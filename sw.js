@@ -1,4 +1,4 @@
-const CACHE = 'bepctest-1795933857108', FILES = ["./","./index.html","./qrcode.js","./xlsx.full.min.js","./manifest.json","./icon-192.png","./icon-512.png","./pdf.min.js","./pdf.worker.min.js"];
+const CACHE = 'bepctest-1795950386689', FILES = ["./","./index.html","./qrcode.js","./xlsx.full.min.js","./manifest.json","./icon-192.png","./icon-512.png","./pdf.min.js","./pdf.worker.min.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('bepctest-') && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -440,8 +440,8 @@ tr.up,.sugg div.up{transform:translateY(-2px) scale(1.01);box-shadow:0 8px 18px 
 .vids a.up{transform:translateY(-3px);box-shadow:0 10px 22px rgba(31,95,191,.2)}
 button.up:active,#side .mi.up:active{transform:perspective(500px) translateZ(6px) scale(.97)}
 
-@media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+@media all{ /* PC: its own on / off button at the bottom decides */
+  body.fxOff *,body.fxOff *::before,body.fxOff *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
 /* ===== PC version ===== */
@@ -579,6 +579,49 @@ table.pvT{border-collapse:separate;border-spacing:0}.pvT th{position:sticky;top:
 .pdfG .pl>div:first-of-type{display:grid!important;grid-template-columns:1fr 1fr;gap:0 14px!important;align-items:start}.pdfG .pl>p{display:none}.pdfG .pl #pdfBillOpts{display:contents}.pdfG .pl #pdfBillOpts[style*=none]{display:none!important}.pdfG .pl .grid2{grid-column:1/-1}.pdfG .pl h3{margin:0}
 
 .pvScroll{max-height:calc(100vh - 372px)}.pvT td input.neg,.neg{color:var(--bad)!important;font-weight:700}.mTop{background:var(--surf);border-color:var(--line)}#modal .mTop button{background:none;color:var(--txt);border:1px solid var(--line)}.rowB button{padding:4px 8px}.acTb tr.row{cursor:pointer}.dupD span{background:var(--acc2)}
+
+/* ===== PC: calm moving background and short inner motion ===== */
+@media screen{html{background:var(--paper)!important}body{background:transparent!important}}@media print{html,body{background:#fff!important}#pcBg{display:none!important}}
+#pcBg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--paper)}
+#modal .box{background:var(--surf)}#modal .box:has(.bill){background:#fff}
+.pvT td{border-bottom-color:var(--line)}#pk div{border-bottom-color:var(--line)}
+/* screen change */
+.view.enter{animation:fxIn .26s var(--ease)}.view.enter .card{animation:fxUp .34s var(--ease) both}
+.view.enter .pvTop,.view.enter .pcBar,.view.enter .vHead{animation:fxUp .28s var(--ease) both}
+.view.enter .pvPage,.view.enter .stBox{animation:fxUp .34s .04s var(--ease) both}.view.enter .pvSide{animation:fxSide .34s .1s var(--ease) both}
+.view.enter .pcK button,.view.enter .tile,.view.enter .hubCard{animation:fxUp .36s var(--ease) both}
+.view.enter :is(.pcK button,.tile,.hubCard):nth-child(2){animation-delay:.04s}.view.enter :is(.pcK button,.tile,.hubCard):nth-child(3){animation-delay:.08s}.view.enter :is(.pcK button,.tile,.hubCard):nth-child(4){animation-delay:.12s}.view.enter :is(.pcK button,.tile,.hubCard):nth-child(5){animation-delay:.16s}.view.enter :is(.pcK button,.tile,.hubCard):nth-child(n+6){animation-delay:.2s}
+.view.enter tbody tr.row:nth-child(-n+14),.view.enter table tr.line:nth-child(-n+14){animation:fxIn .3s both}
+.view.enter tr:nth-child(2n){animation-delay:.03s!important}.view.enter tr:nth-child(3n){animation-delay:.06s!important}.view.enter tr:nth-child(5n){animation-delay:.09s!important}
+@keyframes fxIn{from{opacity:0}}@keyframes fxUp{from{opacity:0;transform:translateY(10px)}}@keyframes fxSide{from{opacity:0;transform:translateX(14px)}}@keyframes fxDrop{from{opacity:0;transform:translateY(-6px)}}@keyframes fxPanel{from{transform:translateX(36px);opacity:0}}
+/* menus and panels */
+#fly.on{animation:fxSideL .18s var(--ease)}@keyframes fxSideL{from{opacity:0;transform:translateX(-10px)}}
+#pk{animation:fxDrop .13s var(--ease)}#gsr:not(:empty){animation:fxDrop .16s var(--ease)}
+#pvMore.on{animation:fxPanel .22s var(--ease)}#acBox.on:not(.sheet){animation:fxIn .15s}#acBox:not(.sheet) .acIn{animation:fxDrop .2s var(--ease)}.acSh.in{animation:fxPanel .26s var(--ease)}
+#rail button i{transition:scale .2s var(--ease),opacity .2s,filter .2s}#rail button:hover i{scale:1.14;opacity:1}#rail button.on i{scale:1.06}
+#pcTabs span{transition:background-color .25s}#pcTabs span.new{animation:fxDrop .22s var(--ease)}
+tr.row,tr.row td,.todo button,.kv{transition:background-color .18s,color .18s}
+.view .card,.tile,.hubCard{transition:border-color .25s}.hubCard:hover,.tile:hover{border-color:var(--acc)!important}
+/* a figure that has just changed */
+.fxChg{animation:fxChg 1.3s ease-out}@keyframes fxChg{0%,25%{background:rgba(240,185,76,.42);border-radius:5px}}
+/* from the lamp into the shop */
+body.fxHello .wrap{animation:fxIn .7s .25s both}body.fxHello #rail{animation:fxSideL .5s .3s var(--ease) both}body.fxHello header,body.fxHello #pcTabs{animation:fxDrop .5s .25s var(--ease) both}
+body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,body.fxOff #gsr,body.fxOff #pvMore,body.fxOff #acBox,body.fxOff #acBox *,body.fxOff .fxChg,body.fxOff #pcTabs span,body.fxOff #modal,body.fxOff #modal .box{animation:none!important}
+#fxBtn{margin:0 0 0 auto;padding:1px 10px;font-size:12px;background:none!important;border:1px solid var(--line);color:var(--mut);border-radius:20px;box-shadow:none!important;transform:none!important;flex:none}
+:root{--good:#1b6e45}.pvTop .no{color:#a04f17}#settingsView .sset,.sset{background:var(--surf)!important}
+.view.fxStill *:not(.fxChg):not(.rip){animation:none!important}
+
+/* ===== Lamp room: ceiling lights, a real cord, a street lamp by the login ===== */
+#lamp{background:#0a0c10}#lamp:before{display:none}
+#lcv{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.1s cubic-bezier(.3,0,.2,1)}
+#lamp.bye #lcv{transform:scale(1.12)}
+.lp{left:0;top:0;margin:0;width:0;height:0;animation:none!important}.lp .wire,.lp .cone,.lp .bulb,.lp .shade{display:none}
+#lamp #cord{left:-30px;top:-34px;width:60px;height:68px;cursor:grab;touch-action:none;transition:none;border-radius:30px}#lamp #cord:active{cursor:grabbing}#cord:before,#cord:after{display:none}#lamp #cord:focus-visible{outline:1px dashed rgba(255,214,130,.5);outline-offset:-8px}
+.lp .tip{left:34px;top:-8px;transition:opacity .4s;font-size:14px}
+.ldesk{left:25%;transition:opacity 1s;background:linear-gradient(#6a4a30,#3c2818)}.ledg{transition:opacity .9s .45s}#lamp.lit .ledg div{animation-delay:.6s}
+#lform{z-index:2;right:11%;top:57%;background:linear-gradient(rgba(48,40,24,.9),rgba(22,20,17,.93) 45%);border-color:rgba(255,214,130,.28);box-shadow:0 -1px 50px rgba(255,205,110,.10);transform:translate(0,calc(-50% + 22px));transition:opacity .8s .55s,transform .9s .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
+#lamp.lit #lform{transform:translate(0,-50%)}
+@media(max-width:820px){.ldesk{display:none}#lform{right:50%;translate:50% 0}}#lbug{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 </style>
 </head>
 <body>
@@ -4197,8 +4240,8 @@ function renderSettings(){
     <div class="grid2"><div><label>${t('pinNew')}</label><input id="pin_new" type="password" inputmode="numeric" placeholder="${t('pinHint')}"></div></div>
     <p class="hint2">${t('pinNote')}</p>`)}
 
-  ${setSec('app', '✨', '#7c3aed', L('ऐप का रूप', 'App look'), L('खुलने वाली ज़िप स्क्रीन', 'Opening zip screen'), `
-    ${swc('zip_on', s.zipOn, L('ऐप खुलते समय ज़िप वाली स्क्रीन दिखाएँ (नीचे खींचकर खोलें)', 'Show the zip screen when the app opens (pull down to open)'))}`)}
+  ${setSec('app', '✨', '#7c3aed', L('ऐप का रूप', 'App look'), L('खुलने वाली बत्ती स्क्रीन', 'Opening zip screen'), `
+    ${swc('zip_on', s.zipOn, L('ऐप खुलते समय बत्ती वाली स्क्रीन दिखाएँ (डोरी खींचकर खोलें)', 'Show the lamp screen when the app opens (pull the cord)'))}`)}
 
   ${setSec('qr', '📱', '#0d9488', t('qrTitle'), s.upi ? esc(s.upi) : L('पहले कंपनी में UPI ID भरें', 'Add a UPI ID in company details first'), `
     ${qr ? `<img class="qr" src="${qr}" alt="QR"><br><a href="${qr}" download="upi-qr.gif"><button class="light">${t('qrDownload')}</button></a>`
@@ -7507,7 +7550,252 @@ pcWatch.observe($id('lock'), { attributes:true, attributeFilter:['style'] });
 const _startLogin = startLogin;
 startLogin = function(){ _startLogin(); const u = $id('ulock'); if(u && !u.dataset.w){ u.dataset.w = 1; pcWatch.observe(u, { attributes:true, attributeFilter:['style'] }); } };
 
-const PC_VER = '2026-11-29';
+
+/* ===== PC: every screen stays up to date by itself. Any change (here or in another window of the app) shows at once, and what the person is typing is never lost. ===== */
+const LIVE = { at:0, base:null, t:0, tries:0, down:false, quiet:false, ms:0, day:today(), per:'' };
+const LIVE_READ = ['home', 'list', 'daybook', 'bank', 'ledger', 'aled', 'outs', 'stocksum', 'ana', 'cflow', 'gstr', 'tb', 'pl', 'bs', 'audit', 'items', 'cust', 'intr', 'smrep'];
+const liveHeld = () => tab === 'new' || tab === 'pos' || (tab === 'purch' && !LIST.purch) || (stKey() && !LIST[stKey()]);
+const liveCtl = v => [...v.querySelectorAll('input,select,textarea')].filter(e => !['file', 'hidden', 'button'].includes(e.type) && !e.hidden);
+const liveFind = e => e.type === 'search' || /search|srch|find|q$/i.test(e.id || '') || /🔍|खोज|search/i.test(e.placeholder || '');
+function liveDirty(e){
+  if(e.tagName === 'SELECT'){ const o = [...e.options], d = o.findIndex(x => x.defaultSelected); return e.selectedIndex !== Math.max(0, d); }
+  return e.type === 'checkbox' || e.type === 'radio' ? e.checked !== e.defaultChecked : e.value !== e.defaultValue;
+}
+function liveKeys(v){ const n = {}; return liveCtl(v).map(e => { const k = e.id ? '#' + e.id : [e.tagName, e.dataset.r, e.dataset.f, e.dataset.h, e.dataset.si, e.dataset.sf, e.name].join('|'); n[k] = (n[k] || 0) + 1; return [k + '~' + n[k], e]; }); }
+function liveSoon(ms){ clearTimeout(LIVE.t); LIVE.t = setTimeout(liveDraw, Math.max(ms || 60, Math.min(4000, LIVE.ms * 2))); } /* a heavy screen is redrawn less often */
+function liveDraw(){
+  const v = $id(tab + 'View'), a = document.activeElement, mine = v && a && v.contains(a); if(!v) return;
+  if(LIVE.down || window._quietSave || SAVING){ liveSoon(120); return; } /* never pull a button away while it is being pressed */
+  if(pk.el && v.contains(pk.el)){ liveSoon(500); return; }
+  const held = liveHeld(), keys = liveKeys(v), typed = keys.filter(([, e]) => liveDirty(e));
+  if(!held && !LIST[tab]){ /* a form being filled stays as it is until it is saved or empty again */
+    const form = e => !liveFind(e), text = mine && /INPUT|TEXTAREA/.test(a.tagName) && !['checkbox', 'radio', 'date'].includes(a.type) && form(a);
+    if((!LIVE_READ.includes(tab) && text) || typed.some(([, e]) => form(e))){ liveSoon(700); return; }
+  }
+  const scr = [...v.querySelectorAll('*')].map((e, i) => e.scrollTop || e.scrollLeft ? [i, e.scrollTop, e.scrollLeft] : 0).filter(Boolean), y = scrollY, x = scrollX, val = typed.map(([k, e]) => [k, e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value, liveFind(e)]);
+  let fk = '', sel = null, av = '', row = ''; if(mine){ const f = keys.find(([, e]) => e === a); fk = f ? f[0] : ''; av = a.value; row = a.dataset.no || ''; try{ sel = [a.selectionStart, a.selectionEnd]; }catch(e){} }
+  const t0 = performance.now(); LIVE.quiet = true;
+  try{
+    _showTab(tab, true); pcShell();
+    const now = liveKeys(v);
+    if(!held) val.forEach(([k, z, find]) => { const f = now.find(q => q[0] === k); if(!f) return; if(typeof z === 'boolean') f[1].checked = z; else f[1].value = z; if(find) f[1].dispatchEvent(new Event('input', { bubbles:true })); });
+    const f = now.find(q => q[0] === fk); if(f){ if(f[1].tagName === 'INPUT' && f[1].type !== 'checkbox' && f[1].value !== av) f[1].value = av; f[1].focus({ preventScroll:true }); try{ if(sel && sel[0] !== null) f[1].setSelectionRange(sel[0], sel[1]); }catch(e){} }
+    else if(row){ const r = [...v.querySelectorAll('tr.row')].find(q => q.dataset.no === row); if(r) r.focus({ preventScroll:true }); }
+    const all = v.querySelectorAll('*'); scr.forEach(([i, p, l]) => { if(all[i]){ all[i].scrollTop = p; all[i].scrollLeft = l; } }); scrollTo(x, y);
+  } finally { LIVE.quiet = false; LIVE.ms = performance.now() - t0; if(LIVE.ms < 80) LIVE.ms = 0; }
+  const box = $id('acBox'); if(box.classList.contains('sheet') && $id('modal').style.display !== 'block' && acKey){ const tb = box.querySelector('.acTb'), p = tb ? tb.scrollTop : 0, n = (box.querySelector('tr.row:focus') || { dataset:{} }).dataset.n; acSheet(acKey, LIVE.per); const t2 = box.querySelector('.acTb'); if(t2) t2.scrollTop = p; const r = n !== undefined && box.querySelector(`tr.row[data-n="${n}"]`); if(r) r.focus({ preventScroll:true }); }
+}
+{ const o = pkOpen; pkOpen = function(){ if(!LIVE.quiet) return o.apply(this, arguments); }; }
+{ const o = acSheet; acSheet = function(k, per){ LIVE.per = per; return o(k, per); }; }
+{ const o = save; save = function(){ o.apply(this, arguments); liveSoon(); }; }
+{ const o = writeBackup; writeBackup = async function(){ const r = await o.apply(this, arguments); if($id('pcFoot')) pcShell(); return r; }; }
+addEventListener('pointerdown', () => { LIVE.down = true; }, true); ['pointerup', 'pointercancel', 'blur', 'dragend'].forEach(n => addEventListener(n, () => setTimeout(() => { LIVE.down = false; }, 40), true));
+/* a new day: today's figures and empty entries move to the new date without a restart */
+setInterval(() => { const d = today(), o = LIVE.day; if(d === o) return; LIVE.day = d;
+  if(!editingNo && !cur.lines.length && cur.cd === o) cur.cd = d; if(purchDraft && !purchDraft.edit && !purchDraft.lines.length && purchDraft.date === o) purchDraft.date = d;
+  Object.values(ST).forEach(R => R.forEach(r => { if(!r.amt && !r.a && r.date === o) r.date = d; })); liveSoon(); }, 15000);
+
+/* ---------- two windows of the app on one computer: each takes in the other's changes, nothing is written over ---------- */
+const liveStored = () => { try{ const m = (localStorage.getItem(DB_KEY) || '').match(/"savedAt":(\d+)/); return m ? Number(m[1]) : 0; }catch(e){ return 0; } };
+const liveId = x => x && typeof x === 'object' ? (x.id !== undefined ? 'i' + x.id : x.no !== undefined ? 'n' + x.no : 'j' + JSON.stringify(x)) : 'v' + JSON.stringify(x);
+const liveEq = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+function liveMerge(b, m, t, key, ctx){
+  if(typeof m === 'number' && typeof t === 'number' && typeof b === 'number' && m !== b && t !== b){ if(key === 'stock') return Math.round((t + m - b) * 1e6) / 1e6; if(/^next/.test(key)) return Math.max(m, t); }
+  if(liveEq(m, b)) return t; if(liveEq(t, b) || m === t) return m;
+  if(Array.isArray(m) && Array.isArray(t)){
+    const B = new Map((Array.isArray(b) ? b : []).map(x => [liveId(x), x])), T = new Map(t.map(x => [liveId(x), x])), M = new Map(m.map(x => [liveId(x), x])), out = [];
+    t.forEach(x => { const k = liveId(x); if(M.has(k)){ if(!B.has(k) && key === 'invoices'){ out.push(x); ctx.clash.push(M.get(k)); } else out.push(liveMerge(B.get(k), M.get(k), x, key, ctx)); } else if(!B.has(k) || !liveEq(B.get(k), x)) out.push(x); });
+    m.forEach(x => { const k = liveId(x); if(!T.has(k) && (!B.has(k) || !liveEq(B.get(k), x))) out.push(x); });
+    return out;
+  }
+  if(m && t && typeof m === 'object' && typeof t === 'object' && !Array.isArray(m) && !Array.isArray(t)){ const o = {}, bb = b && typeof b === 'object' ? b : {}; new Set([...Object.keys(t), ...Object.keys(m)]).forEach(k => { const z = liveMerge(bb[k], m[k], t[k], k, ctx); if(z !== undefined) o[k] = z; }); return o; }
+  return m === undefined ? t : m;
+}
+/* the same objects are kept, so a window that is open on a record keeps working on it */
+function liveAdopt(d, s){
+  if(Array.isArray(d) && Array.isArray(s)){ const old = new Map(d.map(x => [liveId(x), x])); const n = s.map(x => { const o = x && typeof x === 'object' && (x.id !== undefined || x.no !== undefined) ? old.get(liveId(x)) : null; if(o && o !== x){ liveAdopt(o, x); return o; } return x; }); d.length = 0; n.forEach(x => d.push(x)); return; }
+  Object.keys(d).forEach(k => { if(!(k in s)) delete d[k]; });
+  Object.keys(s).forEach(k => { const a = d[k], b = s[k]; if(a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b)) liveAdopt(a, b); else d[k] = b; });
+}
+let liveBusy = false;
+async function liveIn(){
+  if(SAVE_OFF || liveBusy) return; if(window._quietSave || SAVING){ setTimeout(liveIn, 200); return; }
+  const at = liveStored(); if(!LIVE.at) LIVE.at = db.settings.savedAt || 0; if(!at || at <= LIVE.at) return;
+  let raw = localStorage.getItem(DB_KEY); liveBusy = true;
+  try{ if(/^\{"__idb":1/.test(raw)) raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); if(raw) liveTake(raw); }catch(e){ console.error('live:', e); } finally { liveBusy = false; }
+}
+function liveTake(raw){
+  const th = JSON.parse(raw), at = (th.settings || {}).savedAt || 0; if(at <= LIVE.at) return;
+  const lang = db.settings.lang, own = saveDirty && LIVE.base, ed = editingNo && JSON.stringify(db.invoices.find(i => i.no === editingNo) || null); let nx = th;
+  if(own){ const ctx = { clash:[] }, mine = JSON.parse(JSON.stringify(db)), base = JSON.parse(LIVE.base); nx = liveMerge(base, mine, JSON.parse(raw), '', ctx); nx.settings.savedAt = at;
+    ctx.clash.forEach(i => { /* both windows gave a new bill the same number: the one here takes the next */
+      const was = i.no; let n; do{ n = (nx.settings.billPrefix || '') + String(nx.settings.next++).padStart(4, '0'); }while(nx.invoices.some(q => q.no === n)); i.no = n; nx.invoices.push(i);
+      const known = new Set(base.payments.concat(th.payments || []).map(p => p.id)); nx.payments.forEach(p => { if(p.inv === was && !known.has(p.id)) p.inv = n; }); toast(L('बिल नंबर बदला: ', 'Bill number changed: ') + was + ' → ' + n); }); }
+  liveAdopt(db, normalize(nx)); LIVE.at = at; LIVE.base = raw; db.settings.savedAt = at;
+  if(own) markSave();
+  if(editingNo){ const i = db.invoices.find(q => q.no === editingNo); if(!i){ editingNo = null; toast(L('यह बिल दूसरी विंडो में हटा दिया गया। सेव करने पर नया बिल बनेगा।', 'This bill was deleted in another window. Saving will make a new bill.')); } else if(JSON.stringify(i) !== ed) toast(L('यह बिल दूसरी विंडो में बदल गया है। सेव करने से पहले जाँच लें।', 'This bill was changed in another window. Check before saving.')); }
+  if(purchDraft && purchDraft.edit && !db.purchases.some(p => (p.pno || p.id) === purchDraft.edit)){ purchDraft.edit = undefined; toast(L('यह ख़रीद दूसरी विंडो में हटा दी गई।', 'This purchase was deleted in another window.')); }
+  if(lang !== db.settings.lang) applyLang(); liveSoon();
+}
+/* one window writes at a time: before writing it first takes in whatever another window has written. On closing, the app's own quick save still runs. */
+{ const o = flushSave; let q = null;
+  const write = () => { o(); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
+  const plain = () => { if(liveStored() > LIVE.at){ const raw = localStorage.getItem(DB_KEY); if(/^\{"__idb":1/.test(raw)){ if(!liveBusy) liveIn().then(() => { if(saveDirty) flushSave(); }); return; } try{ liveTake(raw); }catch(e){ console.error('live:', e); } } write(); };
+  flushSave = function(){
+    if(!saveDirty || SAVE_OFF || q) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
+    if(!LIVE.at) LIVE.at = db.settings.savedAt || 0;
+    if(!navigator.locks || !LIVE.base){ plain(); return; }
+    q = navigator.locks.request('bepctest_live_' + DB_KEY, async () => {
+      let sv = 0; try{ sv = await idbOp('readonly', st => st.get('sv:' + DB_KEY)) || 0; if(sv > LIVE.at){ const raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); if(raw) liveTake(raw); } }catch(e){ console.error('live:', e); }
+      if(!saveDirty || SAVE_OFF) return; write(); const at = LIVE.at;
+      for(let i = 0; i < 100; i++){ try{ if((await idbOp('readonly', st => st.get('sv:' + DB_KEY)) || 0) >= at) break; }catch(e){ break; } await new Promise(r => setTimeout(r, 15)); }
+    }).catch(e => { console.error('live:', e); if(saveDirty) plain(); }).finally(() => { q = null; if(saveDirty) markSave(); });
+  }; }
+addEventListener('storage', e => {
+  if(e.key === DB_KEY && e.newValue) setTimeout(liveIn, 20);
+  else if(e.key === COS_KEY && e.newValue){ try{ const a = JSON.parse(e.newValue); if(Array.isArray(a)){ COS.length = 0; a.forEach(x => COS.push(x)); pcShell(); } }catch(x){} }
+});
+addEventListener('focus', () => liveIn()); document.addEventListener('visibilitychange', () => { if(!document.hidden) liveIn(); }); addEventListener('pageshow', () => liveIn()); addEventListener('blur', () => flushSave());
+/* the stock report adds up the bills once, not once for every item, so it opens at once with thousands of items */
+stockRows = function(){
+  const fy = rangeOf('fy'), sold = new Map();
+  db.invoices.forEach(i => { if(inRange(i.cd, { f:fy[0], t:fy[1] })) totals(i).rows.forEach(x => { if(!x.l.iid) return; let a = sold.get(x.l.iid); if(!a) sold.set(x.l.iid, a = []); a.push(x); }); });
+  return db.items.map(it => {
+    let soldQ = 0, profit = 0; (sold.get(it.id) || []).forEach(x => { soldQ += x.q + x.fq; profit += x.pre - (x.q + x.fq) * (it.buy || 0); });
+    const q = Number(it.stock) || 0, low = it.minQty > 0 && q <= it.minQty;
+    return { it, q, val:q * (it.buy || 0), soldQ, profit, low, out:q <= 0, margin:it.sale ? ((it.sale - (it.buy || 0)) / it.sale * 100) : 0 };
+  });
+};
+/* ===== PC: a very pale background that drifts through soft colours, so slowly that the change itself is not seen ===== */
+const FX = { C:[[227, 243, 234], [225, 239, 249], [235, 230, 248], [249, 228, 232], [253, 234, 219], [248, 243, 216]], HOLD:75, was:'', t0:Date.now(), on:true }; try{ FX.on = localStorage.getItem('bepctest_pcfx') !== '0'; }catch(e){}
+const fxMix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), fxRgb = c => 'rgb(' + c.map(Math.round).join(',') + ')';
+function fxAt(s){ const n = FX.C.length, p = ((s / FX.HOLD) % n + n) % n, i = Math.floor(p), f = p - i; return fxMix(FX.C[i], FX.C[(i + 1) % n], f * f * (3 - 2 * f)); }
+function fxStep(force){
+  if(document.hidden && !force) return; const s = FX.on ? (Date.now() - FX.t0) / 1000 : 0, st = document.documentElement.style, c = fxAt(s);
+  const w = [255, 255, 255], vals = [['--paper', fxRgb(c)], ['--surf', fxRgb(fxMix(c, w, .6))], ['--line', fxRgb(fxMix(c, [120, 116, 104], .24))]], key = vals.join();
+  if(key !== FX.was){ FX.was = key; vals.forEach(([k, v]) => st.setProperty(k, v)); }
+  const b = (k, x, y, r) => `radial-gradient(circle at ${x.toFixed(2)}% ${y.toFixed(2)}%,${fxRgb(fxAt(s + FX.HOLD * k))} 0,transparent ${r}%)`, q = (sp, ph) => Math.sin(s / sp + ph);
+  $id('pcBg').style.background = [b(.8, 22 + 16 * q(47, 0), 24 + 18 * q(61, 1), 58), b(1.5, 80 + 14 * q(53, 2), 30 + 20 * q(43, 3), 56), b(-.8, 52 + 26 * q(67, 4), 88 + 10 * q(59, 5), 60), fxRgb(c)].join(',');
+}
+$id('pcBg') || document.body.prepend(Object.assign(document.createElement('div'), { id:'pcBg' }));
+function fxToggle(){ FX.on = !FX.on; FX.t0 = Date.now(); try{ localStorage.setItem('bepctest_pcfx', FX.on ? '1' : '0'); }catch(e){} document.body.classList.toggle('fxOff', !FX.on); fxStep(true); pcShell(); }
+document.body.classList.toggle('fxOff', !FX.on); fxStep(true); setInterval(fxStep, 1000); document.addEventListener('visibilitychange', () => fxStep());
+/* a figure that changes while you look at it glows once; panels slide only when they open, not when they are redrawn */
+const FX_N = '.pcK b,.tile b,.pcSum b,.kv b,.acBal b,#rail b';
+{ const o = liveDraw; liveDraw = function(){ const v = $id(tab + 'View'), h = tab, a = v ? [...v.querySelectorAll(FX_N)].map(e => e.textContent) : []; if(v) v.classList.add('fxStill'); o(); if(!v || tab !== h) return; const b = [...v.querySelectorAll(FX_N)]; if(b.length === a.length) b.forEach((e, i) => { if(e.textContent !== a[i]) e.classList.add('fxChg'); }); }; }
+{ const o = acSheet; acSheet = function(){ const was = $id('acBox').classList.contains('sheet'), r = o.apply(this, arguments), s = document.querySelector('#acBox .acSh'); if(s && !was) s.classList.add('in'); return r; }; }
+{ const o = pcShell; let old = ''; pcShell = function(){ o(); $id('pcFoot').insertAdjacentHTML('beforeend', `<button id="fxBtn" onclick="fxToggle()">✨ ${L('हलचल और रंग: ', 'Motion and colours: ')}${FX.on ? L('चालू', 'on') : L('बंद', 'off')}</button>`); const now = pcOpen.join(); if(now !== old){ const had = old.split(','); document.querySelectorAll('#pcTabs [data-t]').forEach(b => { if(old && !had.includes(b.dataset.t)) b.parentElement.classList.add('new'); }); old = now; } }; }
+new MutationObserver(() => { if($id('lamp').classList.contains('bye') && !document.body.classList.contains('fxHello')){ document.body.classList.add('fxHello'); setTimeout(() => document.body.classList.remove('fxHello'), 1500); } }).observe($id('lamp'), { attributes:true, attributeFilter:['class'] });{ const o = showTab; showTab = function(x, h){ const was = tab; o(x, h); if(was !== tab){ const v = $id(tab + 'View'); if(v) v.classList.remove('fxStill'); } }; } /* charts grow when a screen opens, not each time a figure changes */
+
+/* ===== Lamp room drawing: everything is drawn here; the login itself stays the app's own ===== */
+const LR = { raf:0, t:0, w:0, h:0, on:{}, rope:[], ang:0, av:0, pull:0, drag:null, bugs:[], cv:null, bv:null, g:null, b:null, soft:{} };
+const LR_Y = '255,207,98';
+function lrSize(){
+  const c = LR.cv, b2 = LR.bv, d = Math.min(1.5, devicePixelRatio || 1); LR.w = innerWidth; LR.h = innerHeight; c.width = LR.w * d; c.height = LR.h * d; LR.g = c.getContext('2d'); LR.g.setTransform(d, 0, 0, d, 0, 0); b2.width = c.width; b2.height = c.height; LR.b = b2.getContext('2d'); LR.b.setTransform(d, 0, 0, d, 0, 0);
+  const w = LR.w, h = LR.h, small = w <= 820, s = Math.max(.62, Math.min(1.15, h / 720));
+  LR.s = s; LR.ceil = [[small ? .12 : .415, .085], [small ? .4 : .51, .125], [small ? .68 : .605, .075]].map(([x, y]) => ({ x:w * x, y:h * y }));
+  LR.lamp = { x:w * (small ? .25 : .25), y:0, wire:h * .17 };
+  const fw = Math.min(390, w * (small ? .88 : .44)), fr = small ? w / 2 + fw / 2 : w * .89, pole = Math.min(w - 26, fr + (small ? w : w * .055)); LR.pole = { x:pole, top:h * .10, base:h * .955 }; LR.st = { x:fr - fw / 2 + (small ? 0 : fw * .12), y:h * .10 + 62 * s, floor:h * .955, spread:fw * .62 };
+  if(LR.st.x > pole - 60 * s) LR.st.x = pole - 60 * s;
+  LR.soft = {}; lrSoft('lamp', 74 * s, Math.max(120, h * .915 - LR.lamp.wire - 84 * s), Math.min(300, w * .2) * s, 1); lrSoft('ceil', 11 * s, h * .46, 92 * s, .85); lrSoft('st', 15 * s, Math.max(120, LR.st.floor - LR.st.y), LR.st.spread, 1.05);
+  const n = 13, seg = Math.max(7, h * .0135); LR.seg = seg; const a = lrAnchor(); if(LR.rope.length !== n) LR.rope = Array.from({ length:n }, (_, i) => ({ x:a.x, y:a.y + i * seg, px:a.x, py:a.y + i * seg })); else LR.rope.forEach((p, i) => { p.x = p.px = a.x; p.y = p.py = a.y + i * seg; });
+  LR.bugs = Array.from({ length:46 }, (_, i) => { const r = Math.random(); return { x:LR.st.x + (Math.random() - .5) * 60, y:LR.st.y + 20 + r * (LR.st.floor - LR.st.y) * .7, vx:0, vy:0, z:i < 6 ? 1.9 + Math.random() * .6 : .7 + Math.random() * .7, f:Math.random() * 6, o:16 + Math.pow(r, 1.6) * (LR.st.floor - LR.st.y) * .86, d:Math.random() < .5 ? -1 : 1, sp:.5 + Math.random() * .9 }; });
+}
+/* where the cord leaves the lamp, with the lamp swinging about the ceiling */
+function lrAt(dx, dy){ const a = LR.ang, l = LR.lamp, c = Math.cos(a), s = Math.sin(a); return { x:l.x + dx * c - dy * s, y:l.y + dx * s + dy * c }; }
+const lrAnchor = () => lrAt(46 * LR.s, LR.lamp.wire + 84 * LR.s);
+function lrPhys(dt, t){
+  const k = dt / 16.7, calm = document.body.classList.contains('fxOff');
+  /* lamp: a damped pendulum */
+  LR.av += (-LR.ang * .0032 - LR.av * .018) * k; LR.ang += LR.av * k; if(calm) LR.ang = LR.av = 0;
+  const R = LR.rope, a = lrAnchor(), n = R.length, wind = calm ? 0 : (Math.sin(t / 1700) + Math.sin(t / 2900 + 1.3) * .7) * .011;
+  if(LR.pull > 0) LR.pull = Math.max(0, LR.pull - dt);
+  for(let i = 1; i < n; i++){ const p = R[i], vx = (p.x - p.px) * .988, vy = (p.y - p.py) * .985; p.px = p.x; p.py = p.y; p.x += vx * k + wind * (i / n) * k; p.y += vy * k + .34 * k * k + (LR.pull > 60 && i === n - 1 ? 1.5 * k : 0); }
+  for(let j = 0; j < 14; j++){
+    R[0].x = a.x; R[0].y = a.y; if(LR.drag){ const p = R[n - 1]; p.x = LR.drag.x; p.y = LR.drag.y; }
+    const str = LR.pull > 60 || LR.drag ? 1.16 : 1;
+    for(let i = 1; i < n; i++){ const p = R[i - 1], q = R[i], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, f = (d - LR.seg * str) / d * .5; if(i === 1){ q.x -= dx * f * 2; q.y -= dy * f * 2; } else { p.x += dx * f; p.y += dy * f; if(!(LR.drag && i === n - 1)){ q.x -= dx * f; q.y -= dy * f; } } }
+  }
+  if(LR.drag){ const len = LR.seg * (n - 1), dx = R[n - 1].x - a.x; LR.av += (-dx / Math.max(60, len)) * .00035 * k; }
+  /* insects round the street lamp, only as far as its light reaches */
+  const S = LR.st; LR.bugs.forEach(b => {
+    b.f += .9 * k; const dx = S.x - b.x, dy = S.y + 14 - b.y, r = Math.hypot(dx, dy) || 1, pull = (r - b.o) / 900, e = (Math.random() - .5);
+    b.vx += (dx / r * pull + -dy / r * .05 * b.d * b.sp + e * .34) * k; b.vy += (dy / r * pull + dx / r * .05 * b.d * b.sp + (Math.random() - .5) * .34) * k;
+    const reach = lrReach(b.y); if(Math.abs(b.x - S.x) > reach * .92) b.vx += (S.x - b.x) / reach * .25 * k; if(b.y < S.y - 6 * LR.s) b.vy += .7 * k; if(b.y > S.floor - 20) b.vy -= .3 * k;
+    const v = Math.hypot(b.vx, b.vy), mx = 1.5 + b.sp; if(v > mx){ b.vx *= mx / v; b.vy *= mx / v; } b.vx *= .985; b.vy *= .985; b.x += b.vx * k; b.y += b.vy * k; if(Math.random() < .002) b.d *= -1; if(Math.random() < .004) b.o = 16 + Math.pow(Math.random(), 1.6) * (LR.st.floor - LR.st.y) * .86;
+  });
+}
+const lrReach = y => 16 * LR.s + Math.max(0, (y - LR.st.y)) / Math.max(1, LR.st.floor - LR.st.y) * LR.st.spread;
+/* a soft pool of light, blurred once and kept; each frame only places it */
+function lrSoft(id, w0, len, w1, a){
+  const m = 46, W = Math.ceil(w1 * 2.5 + m * 2), H = Math.ceil(len + m * 2), z = .5, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W * z; c.height = H * z; g.scale(z, z); g.translate(W / 2, m);
+  for(let i = 0; i < 4; i++){ const k = .62 + i * .2; g.filter = `blur(${(5 + i * 6) * z}px)`; const q = g.createLinearGradient(0, 0, 0, len); [[0, .3], [.2, .2], [.6, .085], [1, 0]].forEach(([p, v]) => q.addColorStop(p, `rgba(${LR_Y},${(a * v * (1.25 - i * .22)).toFixed(3)})`)); g.fillStyle = q; g.beginPath(); g.moveTo(-w0 * (.8 + i * .12), 0); g.lineTo(w0 * (.8 + i * .12), 0); g.lineTo(w1 * k, len); g.lineTo(-w1 * k, len); g.fill(); }
+  LR.soft[id] = { c, W, H, m };
+}
+function lrCone(id, x, y, ang, k){ const q = LR.soft[id], g = LR.g; g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = k; g.drawImage(q.c, -q.W / 2, -q.m, q.W, q.H); g.restore(); }
+function lrGlow(x, y, r, k, a){ const g = LR.g, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(255,236,178,${(a * k).toFixed(3)})`); q.addColorStop(.18, `rgba(${LR_Y},${(a * k * .5).toFixed(3)})`); q.addColorStop(.5, `rgba(${LR_Y},${(a * k * .13).toFixed(3)})`); q.addColorStop(1, `rgba(${LR_Y},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+const lrMix = (a, b, k) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join()})`;
+function lrDraw(t){
+  const g = LR.g, w = LR.w, h = LR.h, s = LR.s, o = LR.on, P = LR.pole, S = LR.st, all = (o.lamp + o.c0 + o.c1 + o.c2 + o.st) / 5; g.clearRect(0, 0, w, h);
+  let q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, lrMix([9, 11, 16], [24, 19, 13], all)); q.addColorStop(.8, lrMix([11, 13, 18], [33, 25, 15], all)); q.addColorStop(1, lrMix([8, 9, 12], [40, 29, 17], all)); g.fillStyle = q; g.fillRect(0, 0, w, h);
+  g.fillStyle = lrMix([13, 15, 19], [46, 35, 22], all); g.fillRect(0, 0, w, 5 * s); g.globalCompositeOperation = 'lighter';
+  /* light first, objects on top of it */
+  if(o.lamp > .004){ const a = lrAt(0, LR.lamp.wire + 84 * s); lrCone('lamp', a.x, a.y, LR.ang, o.lamp); lrGlow(a.x, a.y + 6, 330 * s, o.lamp, .42); g.save(); g.translate(LR.lamp.x, h * .912); g.scale(1, .16); lrGlow(0, 0, 330 * s, o.lamp, .42); g.restore(); }
+  LR.ceil.forEach((c, i) => { const k = o['c' + i]; if(k > .004){ lrCone('ceil', c.x, c.y + 24 * s, 0, k); lrGlow(c.x, c.y + 24 * s, 130 * s, k, .55); } });
+  if(o.st > .004){ lrCone('st', S.x, S.y + 10 * s, 0, o.st); lrGlow(S.x, S.y + 4 * s, 300 * s, o.st, .55); g.save(); g.translate(S.x, S.floor); g.scale(1, .1); lrGlow(0, 0, S.spread * 1.25, o.st, .5); g.restore(); }
+  g.globalCompositeOperation = 'source-over';
+  /* small ceiling lights */
+  LR.ceil.forEach((c, i) => { const k = o['c' + i]; g.strokeStyle = lrMix([48, 50, 54], [92, 80, 58], all); g.lineWidth = 1.5; g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, c.y); g.stroke(); g.fillStyle = lrMix([40, 43, 47], [66, 58, 44], all); g.beginPath(); g.roundRect(c.x - 12 * s, 0, 24 * s, 6 * s, [0, 0, 4, 4]); g.fill();
+    q = g.createLinearGradient(c.x - 17 * s, 0, c.x + 17 * s, 0); q.addColorStop(0, '#12241f'); q.addColorStop(.45, lrMix([37, 78, 68], [62, 112, 92], k)); q.addColorStop(1, '#0f1e1a'); g.fillStyle = q; g.beginPath(); g.moveTo(c.x - 4 * s, c.y); g.lineTo(c.x + 4 * s, c.y); g.quadraticCurveTo(c.x + 8 * s, c.y + 12 * s, c.x + 18 * s, c.y + 22 * s); g.lineTo(c.x - 18 * s, c.y + 22 * s); g.quadraticCurveTo(c.x - 8 * s, c.y + 12 * s, c.x - 4 * s, c.y); g.fill();
+    g.fillStyle = lrMix([58, 57, 52], [255, 240, 190], k); g.beginPath(); g.ellipse(c.x, c.y + 22 * s, 9 * s, 6 * s, 0, 0, Math.PI); g.fill(); });
+  /* big lamp */
+  g.save(); g.translate(LR.lamp.x, 0); g.rotate(LR.ang); const L = LR.lamp.wire; g.strokeStyle = lrMix([58, 61, 64], [110, 96, 70], all); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.stroke(); g.fillStyle = '#b08a45'; g.beginPath(); g.roundRect(-9 * s, L - 8 * s, 18 * s, 14 * s, 4); g.fill();
+  g.fillStyle = lrMix([60, 58, 53], [255, 243, 203], o.lamp); g.beginPath(); g.arc(0, L + 78 * s, 23 * s, 0, 7); g.fill();
+  q = g.createLinearGradient(-88 * s, 0, 88 * s, 0); q.addColorStop(0, '#10241f'); q.addColorStop(.42, lrMix([45, 91, 80], [70, 128, 106], o.lamp)); q.addColorStop(1, '#0f201c'); g.fillStyle = q; g.beginPath(); g.moveTo(-20 * s, L + 4 * s); g.lineTo(20 * s, L + 4 * s); g.bezierCurveTo(34 * s, L + 34 * s, 62 * s, L + 56 * s, 88 * s, L + 82 * s); g.quadraticCurveTo(0, L + 92 * s, -88 * s, L + 82 * s); g.bezierCurveTo(-62 * s, L + 56 * s, -34 * s, L + 34 * s, -20 * s, L + 4 * s); g.fill();
+  g.strokeStyle = lrMix([120, 94, 48], [255, 214, 130], o.lamp); g.lineWidth = 2; g.beginPath(); g.moveTo(-88 * s, L + 82 * s); g.quadraticCurveTo(0, L + 92 * s, 88 * s, L + 82 * s); g.stroke(); g.restore();
+  /* the cord: twisted thread, brass ring, tassel */
+  const R = LR.rope, n = R.length, path = () => { g.beginPath(); g.moveTo(R[0].x, R[0].y); for(let i = 1; i < n - 1; i++) g.quadraticCurveTo(R[i].x, R[i].y, (R[i].x + R[i + 1].x) / 2, (R[i].y + R[i + 1].y) / 2); g.lineTo(R[n - 1].x, R[n - 1].y); };
+  g.lineCap = 'round'; g.strokeStyle = lrMix([120, 108, 84], [128, 88, 40], o.lamp); g.lineWidth = 3 * s; path(); g.stroke(); g.strokeStyle = 'rgba(40,28,12,.55)'; g.lineWidth = 1.1 * s; g.setLineDash([2.5, 3.5]); path(); g.stroke(); g.setLineDash([]);
+  const e = R[n - 1], b = R[n - 2], th = Math.atan2(e.y - b.y, e.x - b.x) - Math.PI / 2; g.save(); g.translate(e.x, e.y); g.rotate(th); const ng = o.lamp < .5 ? .5 + .5 * Math.sin(t / 480) : 0; if(ng) lrGlow(0, 8, 26 + ng * 10, .5 + ng * .4, .35);
+  g.fillStyle = '#d7a548'; g.beginPath(); g.arc(0, 3 * s, 6.5 * s, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,200,.7)'; g.beginPath(); g.arc(-2 * s, 1 * s, 2 * s, 0, 7); g.fill(); g.fillStyle = '#a8752a'; g.fillRect(-4.5 * s, 8 * s, 9 * s, 3.5 * s); g.strokeStyle = '#c98f3a'; g.lineWidth = 1.4; for(let i = -3; i <= 3; i++){ g.beginPath(); g.moveTo(i * 1.2 * s, 11 * s); g.quadraticCurveTo(i * 1.7 * s + Math.sin(t / 300 + i) * .6, 18 * s, i * 2.1 * s, 26 * s); g.stroke(); } g.restore();
+  /* classic street lamp by the login */
+  const iron = lrMix([27, 31, 34], [74, 63, 44], o.st), ironL = lrMix([44, 49, 53], [150, 121, 70], o.st); q = g.createLinearGradient(P.x - 9 * s, 0, P.x + 9 * s, 0); q.addColorStop(0, ironL); q.addColorStop(.4, iron); q.addColorStop(1, '#0c0e10'); g.fillStyle = q;
+  g.fillRect(P.x - 4 * s, P.top + 24 * s, 8 * s, P.base - P.top - 24 * s); [[.02, 9, 7], [.2, 7.5, 5], [.62, 7, 5], [.84, 9, 7]].forEach(([k, ww, hh]) => { const y = P.top + 24 * s + (P.base - P.top) * k; g.beginPath(); g.roundRect(P.x - ww * s, y, ww * 2 * s, hh * s, 3); g.fill(); });
+  g.beginPath(); g.moveTo(P.x - 8 * s, P.base - 74 * s); g.bezierCurveTo(P.x - 8 * s, P.base - 40 * s, P.x - 17 * s, P.base - 34 * s, P.x - 19 * s, P.base - 12 * s); g.lineTo(P.x + 19 * s, P.base - 12 * s); g.bezierCurveTo(P.x + 17 * s, P.base - 34 * s, P.x + 8 * s, P.base - 40 * s, P.x + 8 * s, P.base - 74 * s); g.fill(); g.beginPath(); g.roundRect(P.x - 24 * s, P.base - 13 * s, 48 * s, 13 * s, 3); g.fill();
+  g.beginPath(); g.moveTo(P.x, P.top - 4 * s); g.lineTo(P.x + 5 * s, P.top + 14 * s); g.lineTo(P.x - 5 * s, P.top + 14 * s); g.fill(); g.beginPath(); g.arc(P.x, P.top + 17 * s, 6 * s, 0, 7); g.fill();
+  g.strokeStyle = ironL; g.lineWidth = 4.5 * s; const ax = S.x, ay = P.top + 22 * s; g.beginPath(); g.moveTo(P.x, P.top + 46 * s); g.bezierCurveTo(P.x - (P.x - ax) * .35, P.top + 8 * s, ax + (P.x - ax) * .3, P.top + 8 * s, ax, ay); g.stroke();
+  g.lineWidth = 2.4 * s; const sx = P.x - Math.min(70 * s, (P.x - ax) * .45); g.beginPath(); g.moveTo(P.x, P.top + 98 * s); g.bezierCurveTo(P.x - 12 * s, P.top + 62 * s, sx, P.top + 78 * s, sx, P.top + 46 * s); g.stroke(); g.beginPath(); g.arc(sx + 9 * s, P.top + 50 * s, 9 * s, Math.PI * .9, Math.PI * 2.5); g.stroke(); g.beginPath(); g.arc(P.x - 14 * s, P.top + 70 * s, 7 * s, -.4, Math.PI * 1.4); g.stroke();
+  /* lantern */
+  const y = S.y - 34 * s; g.strokeStyle = ironL; g.lineWidth = 2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, y - 8 * s); g.stroke(); g.fillStyle = iron; g.beginPath(); g.moveTo(ax, y - 12 * s); g.quadraticCurveTo(ax + 8 * s, y - 2 * s, ax + 24 * s, y + 4 * s); g.lineTo(ax - 24 * s, y + 4 * s); g.quadraticCurveTo(ax - 8 * s, y - 2 * s, ax, y - 12 * s); g.fill(); g.fillStyle = ironL; g.fillRect(ax - 24 * s, y + 4 * s, 48 * s, 3 * s);
+  q = g.createLinearGradient(0, y + 7 * s, 0, S.y + 8 * s); q.addColorStop(0, lrMix([34, 37, 39], [255, 226, 140], o.st)); q.addColorStop(.5, lrMix([44, 47, 48], [255, 247, 214], o.st)); q.addColorStop(1, lrMix([30, 33, 35], [255, 205, 100], o.st)); g.fillStyle = q; g.beginPath(); g.moveTo(ax - 19 * s, y + 7 * s); g.lineTo(ax + 19 * s, y + 7 * s); g.lineTo(ax + 12 * s, S.y + 8 * s); g.lineTo(ax - 12 * s, S.y + 8 * s); g.fill();
+  g.strokeStyle = iron; g.lineWidth = 2 * s; [[-19, -12], [-6.5, -4], [6.5, 4], [19, 12]].forEach(([a, c]) => { g.beginPath(); g.moveTo(ax + a * s, y + 7 * s); g.lineTo(ax + c * s, S.y + 8 * s); g.stroke(); }); g.fillStyle = iron; g.fillRect(ax - 14 * s, S.y + 8 * s, 28 * s, 4 * s); g.beginPath(); g.arc(ax, S.y + 14 * s, 3 * s, 0, 7); g.fill();
+  /* insects: on their own sheet, in front of the login too, as far as the light reaches */
+  LR.b.clearRect(0, 0, w, h);
+  if(o.st > .05 && !document.body.classList.contains('fxOff')) { const g = LR.b; LR.bugs.forEach(c => { const d = Math.hypot(c.x - S.x, c.y - S.y), k = o.st * Math.max(.3, 1 - d / (h * 1.15)) * (Math.abs(c.x - S.x) < lrReach(c.y) * 1.05 ? 1 : .15), wing = Math.abs(Math.sin(c.f)); g.fillStyle = `rgba(255,232,178,${(k * .92).toFixed(2)})`;
+    if(c.z > 1.8){ g.save(); g.translate(c.x, c.y); g.rotate(Math.atan2(c.vy, c.vx) + Math.PI / 2); g.beginPath(); g.ellipse(-c.z * .9, 0, c.z * 1.15 * (.35 + wing * .65), c.z * 1.3, -.5, 0, 7); g.ellipse(c.z * .9, 0, c.z * 1.15 * (.35 + wing * .65), c.z * 1.3, .5, 0, 7); g.fill(); g.fillStyle = `rgba(90,66,34,${k.toFixed(2)})`; g.fillRect(-.5, -c.z, 1, c.z * 2); g.restore(); }
+    else { g.beginPath(); g.arc(c.x, c.y, c.z * .8, 0, 7); g.fill(); g.fillStyle = `rgba(255,240,205,${(k * .35 * wing).toFixed(2)})`; g.beginPath(); g.arc(c.x - c.z, c.y - c.z * .6, c.z * .9, 0, 7); g.arc(c.x + c.z, c.y - c.z * .6, c.z * .9, 0, 7); g.fill(); } }); }
+}
+/* each light warms up in turn, like real bulbs */
+const LR_WAIT = { lamp:0, c0:160, c1:310, c2:460, st:620 };
+function lrLights(dt, t){ const lit = $id('lamp').classList.contains('lit'); if(lit !== LR.lit){ LR.lit = lit; LR.since = t; }
+  Object.keys(LR_WAIT).forEach(k => { const age = t - LR.since - (lit ? LR_WAIT[k] : 0); if(age < 0) return; let to = lit ? 1 : 0; if(lit && k === 'st' && age < 520) to = age < 90 ? .55 : age < 190 ? .1 : age < 300 ? .75 : age < 380 ? .35 : 1; LR.on[k] += (to - LR.on[k]) * (1 - Math.exp(-dt / (lit ? (k === 'st' && age < 520 ? 45 : 170) : 220))); }); }
+function lrFrame(t){
+  const l = $id('lamp'); if(!l.classList.contains('show')){ LR.raf = 0; return; } LR.raf = requestAnimationFrame(lrFrame); if(document.hidden) return;
+  const dt = Math.min(34, t - LR.t || 16); LR.t = t; if(LR.w !== innerWidth || LR.h !== innerHeight) lrSize();
+  lrLights(dt, t); lrPhys(dt, t); lrDraw(t); const e = LR.rope[LR.rope.length - 1], c = $id('cord'); $id('ltip').style.translate = c.style.translate = `${e.x.toFixed(1)}px ${e.y.toFixed(1)}px`;
+}
+function lrStart(){ if(LR.raf) return; const lit = $id('lamp').classList.contains('lit'), now = performance.now(); Object.keys(LR_WAIT).forEach(k => LR.on[k] = 0); LR.lit = lit; LR.since = now - 300; LR.ang = LR.av = 0; lrSize(); LR.t = now; LR.raf = requestAnimationFrame(lrFrame); }
+/* pulling: drag the cord and let go, click it, or press Enter */
+function lrToggle(){ if($id('lamp').classList.toggle('lit')) setTimeout(pcLampFocus, 900); }
+function lrPull(){ if(LR.pull) return; LR.pull = 240; LR.av += (Math.random() < .5 ? -1 : 1) * .0032; setTimeout(() => { const p = LR.rope[LR.rope.length - 1]; p.px = p.x + (Math.random() < .5 ? -3.2 : 3.2); lrToggle(); }, 190); }
+{ const l = $id('lamp'), c = $id('cord'); LR.cv = l.insertBefore(Object.assign(document.createElement('canvas'), { id:'lcv' }), l.firstChild); LR.bv = l.appendChild(Object.assign(document.createElement('canvas'), { id:'lbug' })); let moved = 0, y0 = 0, x0 = 0, down = false, far = 0;
+  c.onclick = e => { e.preventDefault(); if(moved){ moved = 0; return; } lrPull(); };
+  c.addEventListener('pointerdown', e => { down = true; moved = 0; far = 0; x0 = e.clientX; y0 = e.clientY; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if(!down) return; if(!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; moved = 1; const a = lrAnchor(), len = LR.seg * (LR.rope.length - 1) * 1.16, dx = e.clientX - a.x, dy = Math.max(10, e.clientY - a.y), d = Math.hypot(dx, dy), f = d > len ? (len + (1 - Math.exp(-(d - len) / 60)) * 26) / d : 1; LR.drag = { x:a.x + dx * f, y:a.y + dy * f }; far = Math.max(far, d - LR.seg * (LR.rope.length - 1)); });
+  const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-11-29';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
