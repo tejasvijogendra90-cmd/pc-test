@@ -886,6 +886,10 @@ function pick(v, list, def){ return list.includes(v) ? v : def; }
 function cleanLine(l){
   const o = { iid:l.iid ? safeId(l.iid) : null, n:safeStr(l.n, 200), hsn:safeStr(l.hsn, 20),
     unit:pick(l.unit, UNITS, 'pcs'), q:safeNum(l.q), r:safeNum(l.r), gst:safeNum(l.gst) };
+  if(o.iid && Number.isFinite(l.saleCost)){
+    o.saleCost = l.saleCost;
+    if(l.estimatedCost === true) o.estimatedCost = true;
+  }
   if(safeNum(l.fq)) o.fq = Math.abs(safeNum(l.fq));
   if(safeNum(l.dp)) o.dp = Math.min(100, Math.abs(safeNum(l.dp)));
   if(safeNum(l.da)) o.da = Math.abs(safeNum(l.da));
@@ -995,11 +999,20 @@ function normalize(d){
     perms:{ rep:!!(u.perms && u.perms.rep), setup:!!(u.perms && u.perms.setup), del:!!(u.perms && u.perms.del) } })).filter(u => u.name && u.hash);
   s.favs = (Array.isArray(s.favs) ? s.favs : []).map(x => String(x).replace(/[^a-z@]/g, '').slice(0, 20)).filter(Boolean).slice(0, 12);
   ['nextRcpt','nextCn','nextDn','nextQt','nextSo','nextDc','nextPv','nextCt','nextPur','nextPo','nextTr'].forEach(k => { s[k] = Math.max(1, Math.floor(safeNum(s[k])) || 1); });
+  const itemCosts = new Map(d.items.map(item => [item.id, item.buy]));
+  function restoreSaleLine(raw){
+    const result = line(raw);
+    if(result.iid && result.saleCost === undefined && itemCosts.has(result.iid)){
+      result.saleCost = itemCosts.get(result.iid);
+      result.estimatedCost = true;
+    }
+    return result;
+  }
   d.invoices = arr(d.invoices).map(inv => {
     const lines = Array.isArray(inv.lines) ? inv.lines : (Array.isArray(inv.items) ? inv.items.map(l => ({ n:l.n, q:l.q, r:l.r, gst:s.gst })) : []);
     return { no:safeTxt(inv.no, 40), cid:inv.cid ? safeId(inv.cid) : null, cn:safeStr(inv.cn, 200), cp:safeStr(inv.cp, 30),
       cgstin:safeStr(inv.cgstin, 20), cemail:safeStr(inv.cemail, 100), caddr:safeStr(inv.caddr, 300), cextra:extra(inv.cextra),
-      cd:safeDate(inv.cd), lines:lines.filter(l => l && typeof l === 'object').map(line),
+      cd:safeDate(inv.cd), lines:lines.filter(l => l && typeof l === 'object').map(restoreSaleLine),
       paid:!!inv.paid, pmode:safeStr(inv.pmode, 30), total:r2p(safeNum(inv.total)), ts:safeNum(inv.ts) || undefined, gd:inv.gd ? safeId(inv.gd) : undefined, pos:stCode(inv.pos), ...cleanBillExtra(inv) };
   });
   /* bills that repeat every month (rent, service charge): a saved bill is copied on the chosen day */
@@ -2163,6 +2176,16 @@ function saveItemWin(){
   toast(L('सामान बन गया और बिल में जुड़ गया', 'Item created and added to the bill'));
   closePreview(); addFromItem(it.id);
 }
+function recordSale(invoice, editing = false){
+  for(const line of invoice.lines){
+    if(editing && Number.isFinite(line.saleCost)) continue;
+    const item = line.iid && itemById(line.iid);
+    if(item) line.saleCost = Number(item.buy) || 0;
+    else delete line.saleCost;
+    delete line.estimatedCost;
+  }
+  db.invoices.push(invoice);
+}
 let SAVING = false;
 async function saveInv(){
   if(SAVING || !validCur()) return;
@@ -2191,7 +2214,7 @@ async function saveInv(){
   }
   inv.paid = !!cur.paid;
   inv.pmode = cur.pmode || t('mCash');
-  db.invoices.push(inv);
+  recordSale(inv, !!editingNo);
   if(inv.paid) addAutoPayment(inv); else if(inv.total > 0 && billGot(inv.no) >= inv.total - 0.005) inv.paid = true;
   save();
   if(window._quietSave) toast('✅ ' + t('saved') + ': ' + inv.no); else alert(t('saved') + ': ' + inv.no + lowStockNote());
@@ -3128,7 +3151,7 @@ function pdfSaveBills(){
         inv.cid = cust.id; inv.cn = cust.name;
       }
       inv.lines.forEach(l => { const it = take(l); if(it) it.stock = (Number(it.stock)||0) - outQ(l); });
-      db.invoices.push(inv);
+      recordSale(inv);
       if(inv.paid) addAutoPayment(inv);
       /* keep our own bill numbers ahead of the imported ones */
       const pf = db.settings.billPrefix || '', m = inv.no.startsWith(pf) && inv.no.slice(pf.length).match(/^(\d+)$/);
@@ -4842,7 +4865,7 @@ function bsSide(title, side, extra, total, color){
     <div class="bsT"><span>${L('कुल', 'Total')}</span><b>${money(total)}</b></div></div>`;
 }
 function bsBody(){
-  const bs = BSV._bs = balanceSheet(BSV.upto), ok = Math.abs(bs.TL - bs.TA) < 0.5;
+  const bs = BSV._bs = balanceSheet(BSV.upto), ok = r2p(bs.TL) === r2p(bs.TA);
   return `<div class="card">
     <div class="grid2"><div><label>${L('किस तारीख़ तक (As on)', 'As on date')}</label><input type="date" value="${BSV.upto}" onchange="BSV.upto=this.value||today();renderBS()"></div>
       <div style="display:flex;align-items:flex-end"><button class="pdfBtn" style="margin:0" onclick="pdfBS()">📄 ${L('PDF बनाएँ / शेयर', 'Make PDF / share')}</button></div></div>
@@ -5340,7 +5363,7 @@ function stockRows(){
   const fy = rangeOf('fy');
   return db.items.map(it => {
     let soldQ = 0, profit = 0;
-    db.invoices.forEach(i => { if(inRange(i.cd, { f:fy[0], t:fy[1] })) totals(i).rows.forEach(x => { if(x.l.iid === it.id){ soldQ += x.q + x.fq; profit += x.pre - (x.q + x.fq) * (it.buy || 0); } }); });
+    db.invoices.forEach(i => { if(inRange(i.cd, { f:fy[0], t:fy[1] })) totals(i).rows.forEach(x => { if(x.l.iid === it.id){ soldQ += x.q + x.fq; profit += x.pre - (x.q + x.fq) * (x.l.saleCost ?? it.buy ?? 0); } }); });
     const q = Number(it.stock) || 0, low = it.minQty > 0 && q <= it.minQty;
     return { it, q, val:q * (it.buy || 0), soldQ, profit, low, out:q <= 0, margin:it.sale ? ((it.sale - (it.buy || 0)) / it.sale * 100) : 0 };
   });
@@ -5366,7 +5389,7 @@ function renderStockSum(){
   const all = stockRows(), q = (document.getElementById('ss_q') || {}).value || '', grps = [...new Set(db.items.map(i => i.grp).filter(Boolean))].sort();
   const rows = all.filter(r => (SS_F === 'all' || (SS_F === 'low' && r.low) || (SS_F === 'out' && r.out)) && (!SS_G || r.it.grp === SS_G) && (!q || qHit(r.it.name, q)));
   const ex = expiryRows(), soon = ex.filter(e => e.days <= 60);
-  document.getElementById('stocksumView').innerHTML = viewHead('📊', L('स्टॉक रिपोर्ट', 'Stock Summary'), L('कितना सामान है, उसकी क़ीमत, एक्सपायरी और किस पर कितना मुनाफ़ा', 'Stock, value, expiry and profit per item')) +
+  document.getElementById('stocksumView').innerHTML = viewHead('📊', L('स्टॉक रिपोर्ट', 'Stock Summary'), L('कितना सामान है, उसकी क़ीमत, एक्सपायरी और किस पर कितना मुनाफ़ा', 'Stock, value, expiry and profit per item')) + (db.invoices.some(inv => inv.lines.some(line => line.estimatedCost)) ? '<p class="hint2">' + L('पुराने बिलों की मूल लागत उपलब्ध न होने पर उनके मुनाफ़े में अनुमानित लागत शामिल है।', 'Profit includes estimated costs for older bills without a recorded sale cost.') + '</p>' : '') +
     tiles([[L('कुल सामान', 'Items'), all.length, '', '📦'], [L('स्टॉक की क़ीमत', 'Stock value'), money(all.reduce((a, r) => a + r.val, 0)), 'blue', '💰'],
       [L('कम स्टॉक', 'Low stock'), all.filter(r => r.low).length, 'red', '⚠️'], [L('60 दिन में एक्सपायरी', 'Expiring in 60 days'), soon.length, soon.length ? 'red' : '', '⏰'],
       [L('इस साल मुनाफ़ा', 'Profit this year'), money(all.reduce((a, r) => a + r.profit, 0)), 'green', '📈']]) + `
@@ -5411,7 +5434,7 @@ function trialBalance(upto){
 }
 function renderTB(){
   if(!TB_UPTO) TB_UPTO = today();
-  const rows = trialBalance(TB_UPTO), dr = rows.filter(r => r.v > 0).reduce((a, r) => a + r.v, 0), cr = rows.filter(r => r.v < 0).reduce((a, r) => a - r.v, 0), ok = Math.abs(dr - cr) < 0.5;
+  const rows = trialBalance(TB_UPTO), dr = rows.filter(r => r.v > 0).reduce((a, r) => a + r.v, 0), cr = rows.filter(r => r.v < 0).reduce((a, r) => a - r.v, 0), ok = r2p(dr) === r2p(cr);
   const groups = [...new Set(rows.map(r => r.group))];
   document.getElementById('tbView').innerHTML = viewHead('🧮', 'Trial Balance', L('हर खाते का Dr / Cr बाक़ी — दोनों का जोड़ बराबर होना चाहिए', 'Dr / Cr balance of every account — both totals must match')) + `
   <div class="card">
@@ -5640,7 +5663,7 @@ function cashFlow(r){
 }
 function renderCflow(){
   if(!CF_R){ const r = rangeOf('month'); CF_R = { f:r[0], t:r[1] }; }
-  const c = cashFlow(CF_R), ok = Math.abs(c.open + c.tin - c.tout - c.close) < 0.5;
+  const c = cashFlow(CF_R), ok = r2p(c.open + c.tin - c.tout) === r2p(c.close);
   document.getElementById('cflowView').innerHTML = viewHead('🌊', L('कैश फ़्लो', 'Cash flow'), L('पैसा कहाँ से आया और कहाँ गया (कैश + बैंक)', 'Where money came from and where it went (cash + bank)')) + `
   <div class="card"><div class="rchips">${[['month', L('यह महीना', 'This month')], ['last', L('पिछला महीना', 'Last month')], ['fy', L('यह साल', 'This year')], ['all', L('पूरा', 'All')]].map(([k, txt]) =>
     `<button class="light sm" onclick="const r=rangeOf('${k}');CF_R={f:r[0],t:r[1]};renderCflow()">${txt}</button>`).join('')}</div><p class="hint2">📅 ${rangeTxt(CF_R)}</p></div>
@@ -6267,7 +6290,7 @@ function checkRecur(){
     inv.cd = ym + '-' + String(r.day).padStart(2, '0'); inv.ts = Date.now(); inv.paid = false; inv.pmode = ''; delete inv.due;
     const c = db.customers.find(x => x.id === inv.cid); if(c && c.cdays){ const d = new Date(inv.cd + 'T12:00:00'); d.setDate(d.getDate() + c.cdays); inv.due = ymd(d); }
     inv.lines.forEach(l => { const it = l.iid && itemById(l.iid); if(it) it.stock = (Number(it.stock) || 0) - outQ(l); });
-    inv.total = totals(inv).total; db.invoices.push(inv); r.last = ym; made++;
+    inv.total = totals(inv).total; recordSale(inv); r.last = ym; made++;
   });
   if(made){ save(); toast('🔁 ' + made + ' ' + L('हर महीने वाला बिल बन गया', 'monthly bill(s) made')); }
 }
@@ -6967,7 +6990,7 @@ function dupOne(k, id, date, opt){
   if(k === 'inv'){ const c = J(o); if(db.settings.billNoMode === 'manual'){ let i = 1; while(db.invoices.some(x => x.no === safeTxt(o.no, 34) + '-' + i)) i++; c.no = safeTxt(o.no, 34) + '-' + i; } else { c.no = billNumber(); db.settings.next++; }
     if(o.due && o.cd){ const x = new Date(date + 'T12:00:00'); x.setDate(x.getDate() + Math.round((new Date(o.due + 'T12:00:00') - new Date(o.cd + 'T12:00:00')) / 864e5)); c.due = ymd(x); }
     c.cd = date; c.ts = nowId(); if(opt.pid && opt.pid !== o.cid){ const p = db.customers.find(x => x.id === opt.pid); Object.assign(c, { cid:p.id, cn:p.name, cp:p.phone || '', cgstin:p.gstin || '', cemail:p.email || '', caddr:p.address || '', cextra:Object.assign({}, p.extra), pos:p.st || stCode((p.gstin || '').slice(0, 2)) || db.settings.st || undefined }); }
-    c.lines.forEach(l => { if(l.iid) mv(l.iid, -outQ(l)); delete l.sn; }); c.total = totals(c).total; c.paid = !!opt.paid; c.pmode = opt.paid || ''; db.invoices.push(c); if(c.paid) addAutoPayment(c); return [k, c.no]; }
+    c.lines.forEach(l => { if(l.iid) mv(l.iid, -outQ(l)); delete l.sn; }); c.total = totals(c).total; c.paid = !!opt.paid; c.pmode = opt.paid || ''; recordSale(c); if(c.paid) addAutoPayment(c); return [k, c.no]; }
   if(k === 'pur'){ const g = db.purchases.filter(p => (p.pno || p.id) === id).map(J), pno = purNo(); db.settings.nextPur++; const s = db.suppliers.find(x => x.id === (opt.pid || o.sid)) || {}; let tot = 0;
     g.forEach(p => { Object.assign(p, { id:'P' + nowId(), pno, date, bill:'', sid:s.id || p.sid, supplier:s.name || p.supplier }); if(s.id && s.id !== o.sid){ p.sgstin = s.gstin || ''; p.sst = s.st || stCode((s.gstin || '').slice(0, 2)) || db.settings.st || ''; } delete p.sn; db.purchases.push(p); if(p.iid) mv(p.iid, p.q + (p.fq || 0)); tot += pAmt(p); });
     if(opt.paid && tot > 0) db.payments.push({ id:'A' + nowId(), ty:'s', pid:g[0].sid, amt:r2p(tot), date, mode:opt.paid, note:t('purchLabel') + ' ' + pno, auto:true, inv:pno }); return [k, pno]; }
@@ -7835,7 +7858,7 @@ stockRows = function(){
   const fy = rangeOf('fy'), sold = new Map();
   db.invoices.forEach(i => { if(inRange(i.cd, { f:fy[0], t:fy[1] })) totals(i).rows.forEach(x => { if(!x.l.iid) return; let a = sold.get(x.l.iid); if(!a) sold.set(x.l.iid, a = []); a.push(x); }); });
   return db.items.map(it => {
-    let soldQ = 0, profit = 0; (sold.get(it.id) || []).forEach(x => { soldQ += x.q + x.fq; profit += x.pre - (x.q + x.fq) * (it.buy || 0); });
+    let soldQ = 0, profit = 0; (sold.get(it.id) || []).forEach(x => { soldQ += x.q + x.fq; profit += x.pre - (x.q + x.fq) * (x.l.saleCost ?? it.buy ?? 0); });
     const q = Number(it.stock) || 0, low = it.minQty > 0 && q <= it.minQty;
     return { it, q, val:q * (it.buy || 0), soldQ, profit, low, out:q <= 0, margin:it.sale ? ((it.sale - (it.buy || 0)) / it.sale * 100) : 0 };
   });
@@ -8071,7 +8094,7 @@ function pcDemo(){
   for(let i = 0; i < 14; i++){
     const ln = [[i % 6, 2 + i % 5], [(i + 2) % 6, 1 + i % 3]].map(([k, q]) => { const it = db.items[k]; it.stock -= q; return cleanLine({ iid:it.id, n:it.name, hsn:it.hsn, unit:it.unit, q, r:it.sale, gst:it.gst }); }), c = db.customers.find(x => x.id === 'CDEMO' + i % 3);
     const inv = { no:billNumber(), cid:c.id, cn:c.name, cp:c.phone, cgstin:'', cemail:'', caddr:'', cextra:{}, cd:day(13 - i), lines:ln, paid:i % 4 === 0, pmode:t('mCash'), ts:Date.now() + i, ro:true, pos:db.settings.st };
-    inv.total = totals(inv).total; db.invoices.push(inv); db.settings.next++; if(inv.paid) addAutoPayment(inv);
+    inv.total = totals(inv).total; recordSale(inv); db.settings.next++; if(inv.paid) addAutoPayment(inv);
   }
   try{ localStorage.setItem('bepctest_demo', CO); }catch(e){}
   save(); flushSave(); pcSel = ''; showTab('home'); toast(L('नमूना डेटा भर गया', 'Sample data filled'));
