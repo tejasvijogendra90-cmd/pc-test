@@ -610,6 +610,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 #fxBtn{margin:0 0 0 auto;padding:1px 10px;font-size:12px;background:none!important;border:1px solid var(--line);color:var(--mut);border-radius:20px;box-shadow:none!important;transform:none!important;flex:none}
 :root{--good:#1b6e45}.pvTop .no{color:#a04f17}#settingsView .sset,.sset{background:var(--surf)!important}
 .view.fxStill *:not(.fxChg):not(.rip){animation:none!important}
+#qSel{position:fixed;z-index:60;margin:0;border:2px solid var(--acc);background:#fff}#pk{z-index:65}.dupRow{display:flex;gap:12px;align-items:center;justify-content:space-between}.dupRow button{margin:0;flex:none}.warnOv.dupOv{z-index:70}
 
 /* ===== Lamp room: ceiling lights, a real cord, a street lamp by the login ===== */
 #lamp{background:#0a0c10}#lamp:before{display:none}
@@ -622,6 +623,16 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 #lform{z-index:2;right:11%;top:57%;background:linear-gradient(rgba(48,40,24,.9),rgba(22,20,17,.93) 45%);border-color:rgba(255,214,130,.28);box-shadow:0 -1px 50px rgba(255,205,110,.10);transform:translate(0,calc(-50% + 22px));transition:opacity .8s .55s,transform .9s .55s cubic-bezier(.2,.8,.2,1),visibility 0s .55s}
 #lamp.lit #lform{transform:translate(0,-50%)}
 @media(max-width:820px){.ldesk{display:none}#lform{right:50%;translate:50% 0}}#lbug{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+/* ===== Login on the bench: no panel behind it, only a soft shadow under the letters ===== */
+#lform{background:none!important;border:0!important;box-shadow:none!important;top:auto;bottom:80px;padding:4px 12px 2px;gap:9px;transform-origin:50% 100%;transform:perspective(900px) rotateX(-78deg);opacity:0;transition:opacity .7s .5s,transform 1.15s .5s cubic-bezier(.2,.9,.25,1),visibility 0s .5s}
+#lamp.lit #lform{transform:perspective(900px) rotateX(0)}
+#lform h1,#lform p,#lform label,#lerr{text-shadow:0 0 2px #120c02,0 1px 4px #120c02,0 0 12px rgba(18,12,2,.95),0 0 22px rgba(18,12,2,.8)}
+#lform h1{color:#fff6df}#lform p,#lform label{color:#fbeecb;font-weight:600}#lform p{margin:-6px 0 0}#lerr{color:#ffd2c4;font-weight:700;min-height:0}#lerr:empty{display:none}
+#lform input,#lform select{background:rgba(14,10,4,.5);border:1px solid rgba(255,222,150,.65);color:#fff3d6}#lform select option{background:#201a10}
+#lform #lgo{box-shadow:0 6px 22px rgba(0,0,0,.5)!important}
+@media(max-width:820px){#lform{right:50%;translate:50% 0}}.ledg{background:none;transform:none;color:#fff0c8;font-size:14.5px;font-weight:600;padding:0 6px 14px;text-shadow:0 0 3px #1a1003,0 1px 6px #1a1003,0 0 14px rgba(24,15,2,.9)}.ledg div{border:0;line-height:27px;font-variant-numeric:tabular-nums}
+.ldesk{width:min(430px,30vw);margin-left:calc(min(430px,30vw)/-2)}.ledg{left:50%;margin-left:-130px}
 </style>
 </head>
 <body>
@@ -1736,7 +1747,7 @@ function updateItemSugg(){
   const box = document.getElementById('itemSugg'); if(!box) return;
   const q = document.getElementById('itemSearch').value.trim().toLowerCase();
   if(!db.items.length){ box.innerHTML = q ? '' : `<div class="hint">${t('noItems')}</div>`; return; }
-  const list = q ? db.items.filter(i => i.name.toLowerCase().includes(q) || (i.hsn||'').toLowerCase().includes(q) || (i.bc||'') === q)
+  const list = q ? db.items.filter(i => qHit(i.name, q) || (i.hsn||'').toLowerCase().includes(q) || (i.bc||'') === q)
                  : [...db.items].sort((a, b) => a.name.localeCompare(b.name));
   box.innerHTML = list.map(i => `<div onclick="addFromItem('${i.id}')">
     ${i.photo ? `<img class="thumb" src="${i.photo}">` : `<span class="ph">📦</span>`}
@@ -3201,7 +3212,7 @@ function renderItems(){
 function renderItemRows(){
   const el = document.getElementById('itemRows'); if(!el) return;
   const q = (document.getElementById('itemList')||{value:''}).value.trim().toLowerCase();
-  const list = db.items.filter(i => !q || i.name.toLowerCase().includes(q) || (i.hsn||'').toLowerCase().includes(q));
+  const list = db.items.filter(i => !q || qHit(i.name, q) || (i.hsn||'').toLowerCase().includes(q));
   if(!db.items.length){ el.innerHTML = `<p>${t('noItems')}</p>`; return; }
   el.innerHTML = `<table>
     <tr><th></th><th>${t('desc')}</th><th>${t('hsn')}</th><th>${t('gst')}</th><th>${t('unit')}</th>
@@ -3933,7 +3944,7 @@ function renderCustRows(){
   const el = document.getElementById('custRows'); if(!el) return;
   const q = document.getElementById('custSearch').value.trim().toLowerCase();
   const d = digits(q);
-  const list = db.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (d && digits(c.phone).includes(d)));
+  const list = db.customers.filter(c => !q || qHit(c.name, q) || (d && digits(c.phone).includes(d)));
   if(!list.length){ el.innerHTML = `<p>${t('noCust')}</p>`; return; }
   el.innerHTML = `<table>${list.map(c => {
     const bills = custBills(c.id);
@@ -4009,7 +4020,7 @@ function openPartyRates(id){
   const items = [...db.items].sort((a, b) => a.name.localeCompare(b.name));
   openWin(`<h3>🏷️ ${L('पार्टी के हिसाब से रेट', 'Party-wise rates')} · ${esc(c.name)}</h3>
     <p class="hint2">${L('जिस सामान का रेट इस ग्राहक के लिए अलग है, वहाँ रेट लिखें। खाली छोड़ने पर सामान्य रेट लगेगा। बिल में यह रेट अपने-आप आएगा।', 'Type a rate only where this customer pays a different rate. Empty = normal rate. Bills pick it up by themselves.')}</p>
-    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#prTbl tr[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(q)?'':'none')">
+    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#prTbl tr[data-n]').forEach(r=>r.style.display=qHit(r.dataset.n,q)?'':'none')">
     ${items.length ? `<div style="overflow-x:auto;max-height:55vh;margin-top:8px"><table id="prTbl"><tr><th>${t('desc')}</th><th>${L('सामान्य रेट', 'Normal rate')}</th><th>${L('इस पार्टी का रेट', 'Rate for this party')}</th></tr>
       ${items.map(it => `<tr data-n="${esc(it.name.toLowerCase())}"><td>${esc(it.name)}</td><td>${money(it.sale)}</td>
         <td>${amtBox((c.prates || {})[it.id] || '', 'numIn(this)', 'width:110px').replace('<input', `<input data-iid="${it.id}"`)}</td></tr>`).join('')}</table></div>` : `<p>${t('noItems')}</p>`}
@@ -5320,7 +5331,7 @@ function expiryRows(){
 }
 function renderStockSum(){
   const all = stockRows(), q = (document.getElementById('ss_q') || {}).value || '', grps = [...new Set(db.items.map(i => i.grp).filter(Boolean))].sort();
-  const rows = all.filter(r => (SS_F === 'all' || (SS_F === 'low' && r.low) || (SS_F === 'out' && r.out)) && (!SS_G || r.it.grp === SS_G) && (!q || r.it.name.toLowerCase().includes(q.toLowerCase())));
+  const rows = all.filter(r => (SS_F === 'all' || (SS_F === 'low' && r.low) || (SS_F === 'out' && r.out)) && (!SS_G || r.it.grp === SS_G) && (!q || qHit(r.it.name, q)));
   const ex = expiryRows(), soon = ex.filter(e => e.days <= 60);
   document.getElementById('stocksumView').innerHTML = viewHead('📊', L('स्टॉक रिपोर्ट', 'Stock Summary'), L('कितना सामान है, उसकी क़ीमत, एक्सपायरी और किस पर कितना मुनाफ़ा', 'Stock, value, expiry and profit per item')) +
     tiles([[L('कुल सामान', 'Items'), all.length, '', '📦'], [L('स्टॉक की क़ीमत', 'Stock value'), money(all.reduce((a, r) => a + r.val, 0)), 'blue', '💰'],
@@ -5524,7 +5535,7 @@ function globalSearch(q){
   const d = digits(q), out = [];
   Object.keys(MI).filter(k => MI[k][1].toLowerCase().includes(q) || MI[k][2].toLowerCase().includes(q)).slice(0, 5)
     .forEach(k => out.push(['🧭', L(MI[k][1], MI[k][2]), L('विकल्प खोलें', 'Open option'), k[0] === '@' ? `menuAct('${k}')` : `showTab('${k}')`]));
-  db.customers.filter(c => c.name.toLowerCase().includes(q) || (d && digits(c.phone).includes(d))).slice(0, 5)
+  db.customers.filter(c => qHit(c.name, q) || (d && digits(c.phone).includes(d))).slice(0, 5)
     .forEach(c => out.push(['👤', c.name, L('बाक़ी ', 'Balance ') + money(partyBalance('c', c.id)), `showTab('cust');openCust('${c.id}')`]));
   db.suppliers.filter(s => s.name.toLowerCase().includes(q)).slice(0, 3).forEach(s => out.push(['🏭', s.name, L('देना ', 'Payable ') + money(partyBalance('s', s.id)), `openStatement('s','${s.id}')`]));
   db.items.filter(i => i.name.toLowerCase().includes(q) || (i.bc || '') === q).slice(0, 5)
@@ -5770,13 +5781,13 @@ function doNewYear(){
 /* ---------- Counter billing (POS): tap items, take cash, print ---------- */
 let POS = { lines:[], q:'' };
 function renderPos(){
-  const q = POS.q.toLowerCase(), items = db.items.filter(i => !q || i.name.toLowerCase().includes(q) || (i.bc || '') === POS.q).slice(0, 60);
+  const q = POS.q.toLowerCase(), items = db.items.filter(i => !q || qHit(i.name, q) || (i.bc || '') === POS.q).slice(0, 60);
   const tot = totals({ lines:POS.lines }).total;
   document.getElementById('posView').innerHTML = viewHead('⚡', L('काउंटर बिलिंग', 'Counter billing'), L('सामान पर टैप करें, पैसा लें, बिल छापें — सबसे तेज़', 'Tap items, take money, print — the fastest way')) + `
   <div class="posWrap"><div class="card">
     <input id="posQ" placeholder="🔍 ${L('नाम या बारकोड', 'Name or barcode')}" value="${esc(POS.q)}" autocomplete="off"
       oninput="POS.q=this.value;renderPos();const e=document.getElementById('posQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)"
-      onkeydown="if(event.key==='Enter'){const it=db.items.find(i=>(i.bc||'')===this.value.trim())||db.items.find(i=>i.name.toLowerCase().includes(this.value.trim().toLowerCase()));if(it){posAdd(it.id);POS.q='';renderPos();document.getElementById('posQ').focus();}}">
+      onkeydown="if(event.key==='Enter'){const it=db.items.find(i=>(i.bc||'')===this.value.trim())||qFind(db.items,i=>i.name,this.value)[0];if(it){posAdd(it.id);POS.q='';renderPos();document.getElementById('posQ').focus();}}">
     <div class="posGrid">${items.map(i => `<button class="posTile" onclick="posAdd('${i.id}')">${i.photo ? `<img src="${i.photo}" alt="">` : '<span>📦</span>'}<b>${esc(i.name)}</b><small>${money(itemRate(i))}</small></button>`).join('') || `<p class="hint2">${t('noItems')}</p>`}</div>
   </div>
   <div class="card posCart"><h3>🛒 ${L('बिल', 'Bill')} <small class="hint2">(${POS.lines.length})</small></h3>
@@ -6240,7 +6251,7 @@ function renderBarcode(){
   const items = [...db.items].sort((a, b) => a.name.localeCompare(b.name));
   document.getElementById('barcodeView').innerHTML = viewHead('🏷️', L('बारकोड लेबल', 'Barcode labels'), L('सामान पर चिपकाने के लिए लेबल (A4 पर 24 लेबल)', 'Labels to stick on items (24 per A4 sheet)')) + `
   <div class="card">
-    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#bcTbl tr[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(q)?'':'none')">
+    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#bcTbl tr[data-n]').forEach(r=>r.style.display=qHit(r.dataset.n,q)?'':'none')">
     ${items.length ? `<div style="overflow-x:auto;max-height:52vh;margin-top:8px"><table id="bcTbl"><tr><th>${t('desc')}</th><th>${L('बारकोड', 'Barcode')}</th><th>${t('sale')}</th><th>${L('कितने लेबल', 'Labels')}</th></tr>
       ${items.map(it => `<tr data-n="${esc(it.name.toLowerCase())}"><td>${esc(it.name)}</td><td>${esc(it.bc || '—')}</td><td>${money(it.sale)}</td>
         <td><input type="number" min="0" style="width:70px" value="${BC_SEL[it.id] || ''}" oninput="BC_SEL['${it.id}']=Math.max(0,Math.floor(Number(this.value)||0))"></td></tr>`).join('')}</table></div>` : `<p>${t('noItems')}</p>`}
@@ -6363,7 +6374,7 @@ function renderPcount(){
   ${tiles([[L('गिने गए', 'Counted'), done.length + ' / ' + c.rows.length, 'blue', '🔢'], [L('अंतर वाले', 'With difference'), String(diff.length), diff.length ? 'red' : 'green', '⚖️'],
     [L('अंतर की क़ीमत', 'Value of difference'), money(sumBy(diff, r => (r.got - r.sys) * (Number(nm(r.iid).buy) || 0))), 'orange', '₹']])}
   <div class="card"><p class="hint2">${L('गिनती शुरू: ', 'Count started: ')}${fmtDate(c.date)} · ${L('जो गिना, वह "गिना" खाने में लिखें। खाली छोड़ा सामान नहीं बदलेगा।', 'Type what you counted in "Counted". Empty rows are not changed.')}</p>
-    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#pcTbl tr[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(q)?'':'none')">
+    <input placeholder="${t('search')}" oninput="const q=this.value.toLowerCase();document.querySelectorAll('#pcTbl tr[data-n]').forEach(r=>r.style.display=qHit(r.dataset.n,q)?'':'none')">
     <div style="overflow-x:auto;max-height:55vh;margin-top:8px"><table id="pcTbl"><tr><th>${t('desc')}</th><th>${L('ऐप में', 'In app')}</th><th>${L('गिना', 'Counted')}</th><th>${L('अंतर', 'Diff.')}</th></tr>
       ${c.rows.map((r, i) => { const it = nm(r.iid), d = r.got === '' ? '' : r.got - r.sys; return `<tr data-n="${esc(it.name.toLowerCase())}"><td>${esc(it.name)}</td><td>${fmtQty(r.sys)} ${uLabel(it.unit)}</td>
         <td><input type="text" inputmode="decimal" style="width:90px" value="${r.got === '' ? '' : fmtIn(r.got)}" onchange="pcSet(${i},this.value)"></td>
@@ -6780,7 +6791,7 @@ function obEdit(k){ const [ty, id] = k.split(':'); if(ty === 'a') return openAcc
   const v = prompt(accName(k) + ' · ' + L('शुरुआती बाक़ी (देना हो तो − लगाएँ)', 'Opening balance (− for payable)'), db.obs[k]); if(v === null || !mayChange()) return; const n = parseNum(v); if(n) db.obs[k] = n; else delete db.obs[k]; save(); renderBS(); }
 function accRowsHTML(q){
   q = (q || '').trim().toLowerCase(); const all = [...db.accounts.map(a => ({ k:'a:' + a.id, n:a.name, g:a.group, ed:`openAccEd('${a.id}'`, del:`delAccount('${a.id}')` })), ...db.customers.filter(c => c.id !== 'CASH').map(c => ({ k:'c:' + c.id, n:c.name, g:c.group, ed:`openParty('c','${c.id}'` })), ...db.suppliers.filter(s => s.id !== 'CASH').map(s => ({ k:'s:' + s.id, n:s.name, g:'Sundry Creditors', ed:`openParty('s','${s.id}'` }))]
-    .filter(x => !q || (x.n + ' ' + x.g).toLowerCase().includes(q)), list = all.slice(0, 150);
+    .filter(x => !q || qHit(x.n + ' ' + x.g, q)), list = all.slice(0, 150);
   return list.length ? `<table>${list.map(x => `<tr class="line"><td><b>${esc(x.n)}</b><br><small style="color:#6b7a90">${esc(x.g)}</small></td><td style="text-align:right">${balTxt(accBal(x.k))}</td><td><span class="rowB"><button class="light sm" onclick="${x.ed})">✎</button><button class="light sm" onclick="${x.ed},1)">⧉</button>${x.del ? `<button class="red sm" onclick="${x.del}">${t('del')}</button>` : ''}</span></td></tr>`).join('')}</table>${all.length > list.length ? `<p class="hint2">+${all.length - list.length} · ${L('नाम लिखकर खोजें', 'type a name to search')}</p>` : ''}` : `<p class="hint2">${L('कोई खाता नहीं मिला।', 'No account found.')}</p>`;
 }
 function accRows(){ document.getElementById('accRows').innerHTML = accRowsHTML(valOf('acF')); }
@@ -7064,7 +7075,7 @@ renderList = function(){
 };
 function pcList(){
   const q = (($id('billSearch') || {}).value || '').trim().toLowerCase(), d = digits(q), [a, b] = pcRange();
-  return [...db.invoices].reverse().filter(i => (i.cd || '') >= a && (i.cd || '') <= b && (!pcF.due || !i.paid) && (!q || i.no.toLowerCase().includes(q) || i.cn.toLowerCase().includes(q) || (d && digits(i.cp).includes(d))));
+  return [...db.invoices].reverse().filter(i => (i.cd || '') >= a && (i.cd || '') <= b && (!pcF.due || !i.paid) && (!q || i.no.toLowerCase().includes(q) || qHit(i.cn, q) || (d && digits(i.cp).includes(d))));
 }
 renderBillRows = function(){
   const el = $id('billRows'); if(!el) return;
@@ -7193,8 +7204,8 @@ function pkKey(e){
 function pvFocus(k, r, f){ const e = pvView(k).querySelector(f ? `[data-r="${r}"][data-f="${f}"]` : `[data-h="${r}"]`); if(e){ e.focus(); if(e.select && e.type !== 'date') e.select(); } }
 function pvItems(k, r, el){
   const d = pvDoc(k), q = el.value.trim().toLowerCase();
-  const list = q ? db.items.filter(i => i.name.toLowerCase().includes(q) || (i.hsn || '').startsWith(q) || (i.bc && i.bc === el.value.trim())) : db.items;
-  list.sort && (pvItems.l = [...list].sort((a, b) => ((b.bc === q) - (a.bc === q)) || ((a.name.toLowerCase().startsWith(q) ? 0 : 1) - (b.name.toLowerCase().startsWith(q) ? 0 : 1)) || a.name.localeCompare(b.name)).slice(0, 60));
+  const list = q ? qFind(db.items, i => i.name, el.value, qItem) : db.items;
+  pvItems.l = (q ? list : [...list].sort((a, b) => a.name.localeCompare(b.name))).slice(0, 60);
   const opts = pvItems.l.map(i => ({ a:i.name, b:L('स्टॉक ', 'Stock ') + fmtQty(i.stock) + ' · ' + money(k === 'purch' ? i.buy : itemRate(i)) + ' · GST ' + (i.gst || 0) + '%', it:i }));
   if(q){ opts.push({ a:'+ ' + L('नया सामान बनाएँ: ', 'Create item: ') + el.value.trim(), b:'Alt I', mk:1 }); if(k === 'sale') opts.push({ a:L('बिना सूची के जोड़ें: ', 'Add without list: ') + el.value.trim(), b:'', fr:1 }); }
   pkOpen(el, opts, o => {
@@ -7207,7 +7218,7 @@ function pvItems(k, r, el){
 function pvNewItem(n){ pkClose(); $id('itemSearch').value = n || ''; openItemWin(); }
 function pvParty(k, el){
   const q = el.value.trim().toLowerCase(), P = k === 'purch', all = P ? db.suppliers : db.customers.filter(c => c.id !== 'CASH');
-  const opts = all.filter(c => !q || isCashName(q) || c.name.toLowerCase().includes(q) || (digits(q) && digits(c.phone).includes(digits(q)))).slice(0, 40).map(c => ({ a:c.name, b:[c.phone, c.gstin].filter(Boolean).join(' · '), c }));
+  const opts = (!q || isCashName(q) ? all : qFind(all, c => c.name, el.value, qParty)).slice(0, 40).map(c => ({ a:c.name, b:[c.phone, c.gstin].filter(Boolean).join(' · '), c }));
   if(isCashName(el.value) || !q) opts.unshift({ a:'Cash', b:L('नकद', 'Cash'), cash:1 });
   else if(!all.some(c => c.name.trim().toLowerCase() === q)) opts.push({ a:'+ ' + L('नई पार्टी: ', 'New party: ') + el.value.trim(), b:P ? '' : 'Alt P', nw:1 });
   pkOpen(el, opts, o => {
@@ -7401,7 +7412,7 @@ const _rbs = renderBS; renderBS = function(){ _rbs(); if(tab === 'jv') stDraw('j
 ['rcpt', 'pay', 'contra', 'jv'].forEach(k => {
   const v = $id(k + 'View'), foc = (i, f) => { const e = v.querySelector(`[data-si="${i}"][data-sf="${f}"]`); if(e){ e.focus(); if(e.select && e.type !== 'date') e.select(); } };
   const pickAcc = x => { const i = Number(x.dataset.si), f = x.dataset.sf, q = x.value.trim().toLowerCase(), r = ST[k][i];
-    pkOpen(x, stAcc(k, f).filter(o => !q || (r[f] && accName(r[f]).toLowerCase() === q) || o.a.toLowerCase().includes(q)).slice(0, 60), o => { r[f] = o.key; stDraw(k); foc(i, f === 'a' ? (k === 'jv' ? 'b' : k === 'rcpt' ? 'bill' : 'amt') : 'amt'); }); };
+    pkOpen(x, (!q || (r[f] && accName(r[f]).toLowerCase() === q) ? stAcc(k, f) : qFind(stAcc(k, f), o => o.a, x.value)).slice(0, 60), o => { r[f] = o.key; stDraw(k); foc(i, f === 'a' ? (k === 'jv' ? 'b' : k === 'rcpt' ? 'bill' : 'amt') : 'amt'); }); };
   v.addEventListener('focusin', e => { const x = e.target; if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b')){ x.select(); pickAcc(x); } else if(x.dataset.sf === 'amt') x.select(); });
   v.addEventListener('focusout', e => { const x = e.target; if(pk.el === x) setTimeout(() => { if(document.activeElement !== pk.el) pkClose(); }, 0); if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b') && ST[k][x.dataset.si]) x.value = ST[k][x.dataset.si][x.dataset.sf] ? accName(ST[k][x.dataset.si][x.dataset.sf]) : ''; });
   v.addEventListener('input', e => { const x = e.target, f = x.dataset.sf; if(!f) return; const r = ST[k][Number(x.dataset.si)]; if(x.tagName === 'INPUT' && (f === 'a' || f === 'b')){ if(!x.value.trim()) r[f] = ''; pickAcc(x); return; } if(f === 'amt'){ r.amt = numIn(x); $id('stTot').textContent = money(sumBy(ST[k], q => q.amt)); } else if(f === 'note' || f === 'date') r[f] = x.value; });
@@ -7418,7 +7429,7 @@ function acOpen(){
   const o = $id('acBox'); o.innerHTML = `<div class="acIn"><input id="acQ" placeholder="${L('किस खाते को खोलना है?', 'Which account?')}" autocomplete="off"><div id="acL"></div><div class="acH"><kbd>↑</kbd> <kbd>↓</kbd> ${L('चुनें', 'choose')} · <kbd>Enter</kbd> ${L('खोलें', 'open')} · <kbd>Esc</kbd> ${t('close')}</div></div>`; o.className = 'on';
   const d = pvDoc(pvKind()), first = tab === 'new' && cur.cid && cur.cid !== 'CASH' ? 'c:' + cur.cid : tab === 'purch' ? 's:' + ((db.suppliers.find(s => s.name === d.supplier) || {}).id || '') : '';
   let list = [], i = 0; const q = $id('acQ');
-  const draw = () => { const s = q.value.trim().toLowerCase(); list = allAccKeys().filter(k => !s || accName(k).toLowerCase().includes(s)).sort((a, b) => (b === first) - (a === first) || (s ? (accName(a).toLowerCase().startsWith(s) ? 0 : 1) - (accName(b).toLowerCase().startsWith(s) ? 0 : 1) : 0)).slice(0, 40); i = Math.min(i, Math.max(0, list.length - 1));
+  const draw = () => { const s = q.value.trim().toLowerCase(); list = (s ? qFind(allAccKeys(), k => accName(k), q.value, k => { const [ty, id] = k.split(':'), o = ty === 'c' ? db.customers.find(x => x.id === id) : ty === 's' ? db.suppliers.find(x => x.id === id) : null; return o && qParty(o, s); }) : allAccKeys().sort((a, b) => (b === first) - (a === first))).slice(0, 40); i = Math.min(i, Math.max(0, list.length - 1));
     $id('acL').innerHTML = list.map((k, n) => `<div data-k="${esc(k)}" class="${n === i ? 'hi' : ''}"><span>${esc(accName(k))}<small>${esc(accGroup(k))}</small></span><b>${balTxt(accBal(k))}</b></div>`).join('') || `<p class="pcEmpty">${L('कोई खाता नहीं मिला', 'No account found')}</p>`; const h = $id('acL').querySelector('.hi'); if(h) h.scrollIntoView({ block:'nearest' }); };
   q.oninput = () => { i = 0; draw(); };
   q.onkeydown = e => { if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(list.length){ i = (i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length; draw(); } } else if(e.key === 'Enter' && list[i]){ e.preventDefault(); acSheet(list[i]); } else if(e.key === 'Escape'){ e.stopPropagation(); acClose(); } };
@@ -7551,6 +7562,136 @@ const _startLogin = startLogin;
 startLogin = function(){ _startLogin(); const u = $id('ulock'); if(u && !u.dataset.w){ u.dataset.w = 1; pcWatch.observe(u, { attributes:true, attributeFilter:['style'] }); } };
 
 
+/* ===== PC: search by any letters of a name, whichever way it is spelt. "s ram p" finds Shree Ram Trading Com. Pilibanga and Sri Ram Trading Company Plb. ===== */
+const Q_DEV = { 'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri','ए':'e','ऐ':'e','ओ':'o','औ':'o','क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'n','च':'ch','छ':'ch','ज':'j','झ':'j','ञ':'n','ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n','त':'t','थ':'th','द':'d','ध':'dh','न':'n','प':'p','फ':'f','ब':'b','भ':'bh','म':'m','य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h','ळ':'l','ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'e','ो':'o','ौ':'o','ं':'n','ँ':'n','ः':'','्':'','़':'','ॉ':'o','ऑ':'o','ॅ':'e','०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+const qNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u0900-\u097f]/g, c => Q_DEV[c] ?? '').replace(/&/g, ' and ').replace(/['’.](?=[a-z0-9])/g, m => m === '.' ? ' ' : '').replace(/[^a-z0-9]+/g, ' ').trim();
+/* one spelling for sounds that are written in several ways: shree / shri / sri, company / kompani */
+const qFold = w => w.replace(/chh?/g, 'C').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/ph/g, 'f').replace(/([bdgkjt])h/g, '$1').replace(/sh/g, 's').replace(/ck/g, 'k').replace(/q/g, 'k').replace(/w/g, 'v').replace(/z/g, 'j').replace(/x/g, 'ks').replace(/(ee|ii|ea|ey|y)/g, 'i').replace(/(oo|ou)/g, 'u').replace(/aa/g, 'a').replace(/(.)\1+/g, '$1').replace(/([a-z]{3,})a$/, '$1');
+const qSkel = f => f.slice(0, 1) + f.slice(1).replace(/[aeiou]/g, '');
+const Q_MEM = new Map();
+function qPrep(name){ let p = Q_MEM.get(name); if(p) return p; const n = qNorm(name), w = n ? n.split(' ') : []; p = { n, j:n.replace(/ /g, ''), w:w.map(x => { const f = qFold(x); return { x, f, s:qSkel(f) }; }), i:w.map(x => x[0]).join('') }; p.fj = p.w.map(x => x.f).join(''); if(Q_MEM.size > 20000) Q_MEM.clear(); Q_MEM.set(name, p); return p; }
+function qNear(a, b){ /* one letter wrong, missing, extra or swapped */
+  if(Math.abs(a.length - b.length) > 1) return false; let i = 0; while(i < a.length && a[i] === b[i]) i++; if(i === a.length && i === b.length) return true;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function qTok(q, w){ /* how well one typed piece fits one word: 0 best, -1 not at all */
+  if(w.x.startsWith(q.x)) return w.x === q.x ? 0 : .2; if(q.f && w.f.startsWith(q.f)) return .8;
+  const abbr = q.x.length >= 2 && !/[aeiou]/.test(q.x.slice(1)); if(q.s.length >= 2 && (abbr || q.x.length >= 4) && w.s.startsWith(q.s)) return 1.4;
+  if(q.x.length >= 3 && w.x.includes(q.x)) return 2; if(q.x.length >= 4 && w.x[0] === q.x[0] && [0, 1, -1].some(d => qNear(q.x, w.x.slice(0, q.x.length + d)))) return 3; return -1;
+}
+/* -1: no match; otherwise the smaller the better */
+function qScore(name, q){
+  const Q = typeof q === 'string' ? qPrep(q) : q; if(!Q.n) return String(q.n === undefined ? q : '').trim() ? -1 : 0; const P = qPrep(name); if(!P.n) return -1;
+  if(P.n === Q.n) return 0; if(P.n.startsWith(Q.n)) return .1;
+  let best = -1; const put = v => { if(v >= 0 && (best < 0 || v < best)) best = v; };
+  if((' ' + P.n).includes(' ' + Q.n)) put(.4); else if(Q.j.length >= 2 && P.n.includes(Q.n)) put(1.2);
+  if(Q.j.length >= 3 && P.j.startsWith(Q.j)) put(.5); else if(Q.j.length >= 4 && P.fj.startsWith(Q.w.map(x => x.f).join(''))) put(1);
+  if(Q.w.length === 1 && Q.j.length >= 2 && Q.j.length <= 6 && P.i.startsWith(Q.j)) put(1.1);
+  if(Q.w.length <= P.w.length){
+    const fit = inOrder => { const used = new Set(); let at = -1, sum = 0; for(const t of Q.w){ let b = -1, bi = -1; P.w.forEach((w, i) => { if(used.has(i) || (inOrder && i <= at)) return; const v = qTok(t, w); if(v < 0) return; const c = v + (inOrder ? Math.max(0, i - at - 1) * .05 : 0); if(b < 0 || c < b){ b = c; bi = i; } }); if(bi < 0) return -1; used.add(bi); at = bi; sum += b; } return sum + (used.has(0) ? 0 : .3); };
+    const v = fit(true); if(v >= 0) put(.6 + v); else { const u = fit(false); if(u >= 0) put(1.6 + u); }
+  }
+  return best;
+}
+const qHit = (name, q) => !String(q || '').trim() || qScore(name, q) >= 0 || String(name || '').toLowerCase().includes(String(q).trim().toLowerCase());
+/* best matches first; extra(x, q) may add other ways to match, such as phone, GSTIN or barcode */
+function qFind(list, get, q, extra){
+  const s = String(q || '').trim(); if(!s) return [...list]; const Q = qPrep(s), l = s.toLowerCase();
+  return list.map((x, i) => { const n = get(x); let v = Q.n ? qScore(n, Q) : -1; if(v < 0 && String(n || '').toLowerCase().includes(l)) v = 2.2; if(extra && (v < 0 || v > .3) && extra(x, l)) v = .3; return { x, v, n:String(n || ''), i }; }).filter(o => o.v >= 0).sort((a, b) => Math.round(a.v * 10) - Math.round(b.v * 10) || a.n.localeCompare(b.n) || a.i - b.i).map(o => o.x);
+}
+const qParty = (c, l) => { const d = digits(l); return (d.length >= 3 && digits(c.phone).includes(d)) || (l.length >= 4 && (c.gstin || '').toLowerCase().includes(l.replace(/\s/g, ''))); };
+const qItem = (i, l) => (l.length >= 2 && (i.hsn || '').toLowerCase().startsWith(l)) || (i.bc && i.bc.toLowerCase() === l);
+custMatches = function(q){ return q.trim() ? qFind(db.customers, c => c.name, q, qParty).slice(0, 8) : []; };
+globalSearch = function(q){
+  const box = $id('gsr'); q = (q || '').trim(); if(!q){ box.innerHTML = ''; return; } const l = q.toLowerCase(), out = [];
+  qFind(Object.keys(MI).filter(k => allowedTab(k) || k[0] === '@'), k => MI[k][1], q, k => qHit(MI[k][2], q)).slice(0, 4).forEach(k => out.push(['🧭', L(MI[k][1], MI[k][2]), L('विकल्प खोलें', 'Open option'), k[0] === '@' ? `menuAct('${k}')` : `showTab('${k}')`]));
+  qFind(db.customers, c => c.name, q, qParty).slice(0, 8).forEach(c => out.push(['👤', c.name, L('बाक़ी ', 'Balance ') + money(partyBalance('c', c.id)) + (c.gstin ? ' · ' + c.gstin : ''), `showTab('cust');openCust('${c.id}')`]));
+  qFind(db.suppliers, s => s.name, q, qParty).slice(0, 5).forEach(s => out.push(['🏭', s.name, L('देना ', 'Payable ') + money(partyBalance('s', s.id)) + (s.gstin ? ' · ' + s.gstin : ''), `openStatement('s','${s.id}')`]));
+  qFind(db.items, i => i.name, q, qItem).slice(0, 8).forEach(i => out.push(['📦', i.name, L('स्टॉक ', 'Stock ') + fmtQty(i.stock) + ' · ' + money(i.sale), `showTab('items');openItemEd('${i.id}')`]));
+  db.invoices.filter(i => i.no.toLowerCase().includes(l)).slice(-5).reverse().forEach(i => out.push(['🧾', i.no + ' · ' + i.cn, fmtDate(i.cd) + ' · ' + money(i.total), `openPreviewNo('${esc(i.no)}')`]));
+  box.innerHTML = out.length ? out.map(([ic, a, b, go]) => `<div class="gsRow" onclick="${go.replace(/"/g, '&quot;')}"><span>${ic}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('') : `<div class="gsRow"><span>🤷</span><div><b>${L('कुछ नहीं मिला', 'Nothing found')}</b></div></div>`;
+};
+/* boxes that had the browser's own name list, and long drop-down lists: the same search there */
+function qSetVal(el, v){ el.value = v; el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); }
+const qListOpts = el => { const d = $id(el.dataset.qlist); return d ? [...d.options].map(o => o.value) : []; };
+function qListOpen(el){ const all = qListOpts(el), v = el.value.trim(); pkOpen(el, qFind(all, x => x, v === el.dataset.qold ? '' : v).slice(0, 60).map(x => ({ a:x, x })), o => { el.dataset.qold = o.x; qSetVal(el, o.x); pkClose(); el.focus(); }); }
+document.addEventListener('focusin', e => { const el = e.target; if(el.tagName === 'INPUT' && el.getAttribute('list') && /^dl(Cust|Sup|SupQ|PdfSup|Grp)$/.test(el.getAttribute('list')) && $id(el.getAttribute('list'))){ el.dataset.qlist = el.getAttribute('list'); el.removeAttribute('list'); el.autocomplete = 'off'; } if(el.dataset && el.dataset.qlist && !LIVE.quiet){ el.dataset.qold = el.value.trim(); if(!el.value.trim()) qListOpen(el); } });
+document.addEventListener('input', e => { const el = e.target; if(el.dataset && el.dataset.qlist && e.isTrusted) qListOpen(el); });
+document.addEventListener('focusout', e => { const el = e.target; if(el.dataset && el.dataset.qlist && pk.el === el) setTimeout(() => { if(document.activeElement !== pk.el) pkClose(); }, 0); });
+document.addEventListener('keydown', e => {
+  const el = e.target; if(!el || !el.dataset) return;
+  if(el.dataset.qlist && pk.el === el){ if(pkKey(e)) e.stopPropagation(); return; }
+  if(el.tagName === 'SELECT' && el.options.length > 10 && e.key.length === 1 && e.key.trim() && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); qSelOpen(el, e.key); }
+}, true);
+function qSelOpen(sel, first){
+  const old = $id('qSel'); if(old) old.remove(); const r = sel.getBoundingClientRect(), box = document.body.appendChild(Object.assign(document.createElement('input'), { id:'qSel', value:first, autocomplete:'off' })); Object.assign(box.style, { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' });
+  const opts = [...sel.options].filter(o => o.value !== '' || o.textContent.trim()), done = back => { pkClose(); box.remove(); if(back && document.contains(sel)) sel.focus(); };
+  const draw = () => pkOpen(box, qFind(opts, o => o.textContent.replace(/\s*\([^)]*\)\s*$/, ''), box.value).slice(0, 60).map(o => ({ a:o.textContent.trim(), o })), o => { const id = sel.id; sel.value = o.o.value; done(false); sel.dispatchEvent(new Event('input', { bubbles:true })); sel.dispatchEvent(new Event('change', { bubbles:true })); const s2 = document.contains(sel) ? sel : id && $id(id); if(s2) s2.focus(); });
+  box.oninput = draw; box.onkeydown = e => { e.stopPropagation(); if(e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); done(true); return; } if(e.key === 'Enter' && !pk.opts.length){ e.preventDefault(); return; } pkKey(e); }; box.onblur = () => setTimeout(() => { if(document.activeElement !== box){ pkClose(); box.remove(); } }, 120);
+  box.focus(); box.setSelectionRange(first.length, first.length); draw();
+}
+
+/* ===== PC: one firm, one account. The same GSTIN, or the same name in another spelling, asks before a second account is made ===== */
+function dupSame(a, b){ /* the same words in another spelling or cut short */
+  const A = qPrep(a).w, B = qPrep(b).w; if(!A.length || !B.length || Math.abs(A.length - B.length) > 1 || Math.max(A.length, B.length) < 2) return false; const [S, M] = A.length <= B.length ? [A, B] : [B, A], used = new Set(); if(S.length < 2) return false;
+  const two = (x, y) => { if(x.f === y.f) return true; if(x.s === y.s && x.s.length > 1) return true; const [p, q] = x.x.length < y.x.length ? [x, y] : [y, x]; return (p.x.length >= 2 && (q.x.startsWith(p.x) || q.f.startsWith(p.f))) || (p.s.length >= 2 && !/[aeiou]/.test(p.x.slice(1)) && q.s.startsWith(p.s)) || (p.x.length >= 5 && qNear(p.x, q.x)); };
+  let at = -1; return S.every(x => { const i = M.findIndex((y, n) => n > at && !used.has(n) && two(x, y)); if(i < 0) return false; used.add(i); at = i; return true; });
+}
+function dupFind(ty, name, gstin, skip){
+  const list = (ty === 'c' ? db.customers : db.suppliers).filter(x => x.id !== 'CASH' && x.id !== skip), g = String(gstin || '').trim().toUpperCase();
+  const byG = g ? list.filter(x => (x.gstin || '').trim().toUpperCase() === g) : []; if(byG.length) return { why:'gstin', g, list:byG };
+  const byN = list.filter(x => !(g && (x.gstin || '').trim() && (x.gstin || '').trim().toUpperCase() !== g) && dupSame(x.name, name)); return byN.length ? { why:'name', list:byN } : null;
+}
+/* answers with { use:id }, { make:true } or null (go back) */
+function dupAsk(ty, name, hit, canUse){
+  return new Promise(res => { const box = document.createElement('div'); box.className = 'warnOv dupOv'; const G = hit.why === 'gstin';
+    box.innerHTML = `<div class="warnBox" role="alertdialog" aria-modal="true"><div class="warnHead">⚠️ ${G ? L('यह GSTIN पहले से है', 'This GSTIN already exists') : L('मिलता-जुलता नाम पहले से है', 'A similar name already exists')}</div><div class="warnItem"><div>${L('आपने लिखा', 'You typed')}: <b>${esc(name)}</b>${G ? ' · ' + esc(hit.g) : ''}</div></div>
+      ${hit.list.slice(0, 6).map(x => `<div class="warnItem dupRow"><div><b>${esc(x.name)}</b><br><small>${esc([x.gstin, x.phone, x.address].filter(Boolean).join(' · ') || '—')}${' · ' + L('बाक़ी ', 'Balance ') + money(partyBalance(ty, x.id))}</small></div>${canUse ? `<button class="green" data-use="${esc(x.id)}">✓ ${L('यही खाता लें', 'Use this account')}</button>` : ''}</div>`).join('')}
+      <p class="hint2">${canUse ? L('एक ही फ़र्म के दो खाते बनने से बाक़ी और GST का हिसाब बँट जाता है।', 'Two accounts for one firm split its balance and GST.') : L('यही GSTIN दूसरे खाते में भी है। फिर भी सेव करें?', 'Another account has this GSTIN too. Save anyway?')}</p>
+      <div class="warnBtns"><button class="gray" data-make="1">${canUse ? L('नहीं, अलग खाता बनाएँ', 'No, make a separate account') : L('हाँ, सेव करें', 'Yes, save')}</button><button class="light" data-back="1">${L('वापस', 'Back')}</button></div></div>`;
+    const end = v => { box.remove(); document.removeEventListener('keydown', key, true); res(v); }, key = e => { if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(null); } };
+    box.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; if(b.dataset.use) end({ use:b.dataset.use }); else if(b.dataset.make) end({ make:true }); else end(null); });
+    document.addEventListener('keydown', key, true); document.body.append(box); pkClose(); const f = box.querySelector('[data-use]') || box.querySelector('[data-back]'); f.focus(); });
+}
+let dupBusy = false;
+/* sale bill */
+{ const o = saveInv; saveInv = async function(){
+  if(dupBusy || SAVING) return; const nm = (cur.cn || '').trim(); if(!nm || isCashName(nm)) return o();
+  const has = (cur.cid && cur.cid !== 'CASH' && db.customers.find(x => x.id === cur.cid)) || findByPhone(cur.cp) || (!(cur.cp || '').trim() && db.customers.find(x => x.id !== 'CASH' && x.name.trim().toLowerCase() === nm.toLowerCase()));
+  const g = (cur.cgstin || '').trim().toUpperCase(); let hit = null;
+  if(!has) hit = dupFind('c', nm, g); else if(g && g !== (has.gstin || '').trim().toUpperCase()){ const h = dupFind('c', nm, g, has.id); if(h && h.why === 'gstin') hit = h; }
+  if(hit && cur.lines.length){ dupBusy = true; let a; try{ a = await dupAsk('c', nm, hit, true); } finally { dupBusy = false; } if(!a) return;
+    if(a.use){ const c = db.customers.find(x => x.id === a.use); if(!c) return; const put = d => Object.assign(d, { cid:c.id, cn:c.name, cp:c.phone || '', cgstin:c.gstin || '', cemail:c.email || '', caddr:c.address || '', cextra:Object.assign({}, c.extra || {}), cgroup:c.group || 'Sundry Debtors', pos:c.st || stCode((c.gstin || '').slice(0, 2)) || d.pos }); put(cur); if(PV.sale.stack) PV.sale.stack.forEach(d => { if((d.cn || '').trim().toLowerCase() === nm.toLowerCase()) put(d); }); }
+  }
+  return o();
+}; }
+/* customer window on the bill */
+{ const o = saveCustWin; saveCustWin = async function(){
+  if(dupBusy) return; const v = id => ($id(id) || { value:'' }).value.trim(), nm = v('cw_n'), g = v('cw_g').toUpperCase(); if(!nm || isCashName(nm)) return o();
+  const own = cur.cid && cur.cid !== 'CASH' ? cur.cid : (findByPhone(v('cw_p')) || db.customers.find(x => x.id !== 'CASH' && x.name.trim().toLowerCase() === nm.toLowerCase()) || {}).id; const me = own && db.customers.find(x => x.id === own), h = dupFind('c', nm, g, own), hit = h && (!own || (h.why === 'gstin' && (me || {}).gstin !== g)) ? h : null;
+  if(hit){ dupBusy = true; let a; try{ a = await dupAsk('c', nm, hit, !own); } finally { dupBusy = false; } if(!a) return; if(a.use){ pickCustomer(a.use); closePreview(); renderNew(); saveDraft(); toast(L('पुराना खाता लिया गया', 'The existing account was used')); return; } }
+  return o();
+}; }
+/* purchase */
+{ const o = savePurch; savePurch = async function(){
+  if(dupBusy || SAVING) return; const d = purchDraft, nm = (d.supplier || '').trim(), g = (d.sgstin || '').trim().toUpperCase(); if(!nm || isCashName(nm) || !d.lines.length) return o();
+  const has = db.suppliers.find(x => x.name.trim().toLowerCase() === nm.toLowerCase()); let hit = null;
+  if(!has) hit = dupFind('s', nm, g); else if(g && g !== (has.gstin || '').trim().toUpperCase()){ const h = dupFind('s', nm, g, has.id); if(h && h.why === 'gstin') hit = h; }
+  if(hit){ dupBusy = true; let a; try{ a = await dupAsk('s', nm, hit, true); } finally { dupBusy = false; } if(!a) return;
+    if(a.use){ const c = db.suppliers.find(x => x.id === a.use); if(!c) return; const put = x => { x.supplier = c.name; if(c.gstin) x.sgstin = c.gstin; const st = c.st || stCode((c.gstin || '').slice(0, 2)); if(st) x.sst = st; }; put(d); if(PV.purch.stack) PV.purch.stack.forEach(x => { if((x.supplier || '').trim().toLowerCase() === nm.toLowerCase()) put(x); }); } }
+  return o();
+}; }
+/* editing an account */
+{ const o = saveParty; saveParty = async function(ty, id, copy){
+  if(dupBusy) return; const me = (ty === 'c' ? db.customers : db.suppliers).find(x => x.id === id), g = valOf('pe_g').trim().toUpperCase();
+  if(me && g && (copy || g !== (me.gstin || '').trim().toUpperCase())){ const h = dupFind(ty, '', g, copy ? '' : id); if(h && h.why === 'gstin'){ dupBusy = true; let a; try{ a = await dupAsk(ty, valOf('pe_n').trim(), h, false); } finally { dupBusy = false; } if(!a) return; } }
+  return o(ty, id, copy);
+}; }
+{ const o = saveCustEdit; saveCustEdit = async function(){
+  if(dupBusy) return; const c = db.customers.find(x => x.id === selCid), g = ($id('e_g') || { value:'' }).value.trim().toUpperCase();
+  if(c && g && g !== (c.gstin || '').trim().toUpperCase()){ const h = dupFind('c', '', g, c.id); if(h && h.why === 'gstin'){ dupBusy = true; let a; try{ a = await dupAsk('c', $id('e_n').value.trim(), h, false); } finally { dupBusy = false; } if(!a) return; } }
+  return o();
+}; }
 /* ===== PC: every screen stays up to date by itself. Any change (here or in another window of the app) shows at once, and what the person is typing is never lost. ===== */
 const LIVE = { at:0, base:null, t:0, tries:0, down:false, quiet:false, ms:0, day:today(), per:'' };
 const LIVE_READ = ['home', 'list', 'daybook', 'bank', 'ledger', 'aled', 'outs', 'stocksum', 'ana', 'cflow', 'gstr', 'tb', 'pl', 'bs', 'audit', 'items', 'cust', 'intr', 'smrep'];
@@ -7707,8 +7848,8 @@ const lrAnchor = () => lrAt(46 * LR.s, LR.lamp.wire + 84 * LR.s);
 function lrPhys(dt, t){
   const k = dt / 16.7, calm = document.body.classList.contains('fxOff');
   /* lamp: a damped pendulum */
-  LR.av += (-LR.ang * .0032 - LR.av * .018) * k; LR.ang += LR.av * k; if(calm) LR.ang = LR.av = 0;
-  const R = LR.rope, a = lrAnchor(), n = R.length, wind = calm ? 0 : (Math.sin(t / 1700) + Math.sin(t / 2900 + 1.3) * .7) * .011;
+  LR.av += (-LR.ang * .0032 - LR.av * .018 + lrGust(t) * .00013) * k; LR.ceil.forEach((c, i) => { c.v = (c.v || 0) + (-(c.a || 0) * (.0052 + i * .0011) - (c.v || 0) * .02 + lrGust(t - 300 - i * 420) * .00046) * k; c.a = calm ? 0 : (c.a || 0) + c.v * k; }); LR.ang += LR.av * k; if(calm) LR.ang = LR.av = 0;
+  const R = LR.rope, a = lrAnchor(), n = R.length, wind = calm ? 0 : (Math.sin(t / 1700) + Math.sin(t / 2900 + 1.3) * .7) * .011 + lrGust(t) * .012;
   if(LR.pull > 0) LR.pull = Math.max(0, LR.pull - dt);
   for(let i = 1; i < n; i++){ const p = R[i], vx = (p.x - p.px) * .988, vy = (p.y - p.py) * .985; p.px = p.x; p.py = p.y; p.x += vx * k + wind * (i / n) * k; p.y += vy * k + .34 * k * k + (LR.pull > 60 && i === n - 1 ? 1.5 * k : 0); }
   for(let j = 0; j < 14; j++){
@@ -7741,13 +7882,13 @@ function lrDraw(t){
   g.fillStyle = lrMix([13, 15, 19], [46, 35, 22], all); g.fillRect(0, 0, w, 5 * s); g.globalCompositeOperation = 'lighter';
   /* light first, objects on top of it */
   if(o.lamp > .004){ const a = lrAt(0, LR.lamp.wire + 84 * s); lrCone('lamp', a.x, a.y, LR.ang, o.lamp); lrGlow(a.x, a.y + 6, 330 * s, o.lamp, .42); g.save(); g.translate(LR.lamp.x, h * .912); g.scale(1, .16); lrGlow(0, 0, 330 * s, o.lamp, .42); g.restore(); }
-  LR.ceil.forEach((c, i) => { const k = o['c' + i]; if(k > .004){ lrCone('ceil', c.x, c.y + 24 * s, 0, k); lrGlow(c.x, c.y + 24 * s, 130 * s, k, .55); } });
+  LR.ceil.forEach((c, i) => { const k = o['c' + i]; if(k > .004){ const a = c.a || 0, l = c.y + 24 * s, x = c.x - Math.sin(a) * l, y = Math.cos(a) * l; lrCone('ceil', x, y, a, k); lrGlow(x, y, 130 * s, k, .55); } });
   if(o.st > .004){ lrCone('st', S.x, S.y + 10 * s, 0, o.st); lrGlow(S.x, S.y + 4 * s, 300 * s, o.st, .55); g.save(); g.translate(S.x, S.floor); g.scale(1, .1); lrGlow(0, 0, S.spread * 1.25, o.st, .5); g.restore(); }
   g.globalCompositeOperation = 'source-over';
   /* small ceiling lights */
-  LR.ceil.forEach((c, i) => { const k = o['c' + i]; g.strokeStyle = lrMix([48, 50, 54], [92, 80, 58], all); g.lineWidth = 1.5; g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, c.y); g.stroke(); g.fillStyle = lrMix([40, 43, 47], [66, 58, 44], all); g.beginPath(); g.roundRect(c.x - 12 * s, 0, 24 * s, 6 * s, [0, 0, 4, 4]); g.fill();
+  LR.ceil.forEach((c, i) => { const k = o['c' + i]; g.save(); g.translate(c.x, 0); g.rotate(c.a || 0); g.translate(-c.x, 0); g.strokeStyle = lrMix([48, 50, 54], [92, 80, 58], all); g.lineWidth = 1.5; g.beginPath(); g.moveTo(c.x, 0); g.lineTo(c.x, c.y); g.stroke(); g.fillStyle = lrMix([40, 43, 47], [66, 58, 44], all); g.beginPath(); g.roundRect(c.x - 12 * s, 0, 24 * s, 6 * s, [0, 0, 4, 4]); g.fill();
     q = g.createLinearGradient(c.x - 17 * s, 0, c.x + 17 * s, 0); q.addColorStop(0, '#12241f'); q.addColorStop(.45, lrMix([37, 78, 68], [62, 112, 92], k)); q.addColorStop(1, '#0f1e1a'); g.fillStyle = q; g.beginPath(); g.moveTo(c.x - 4 * s, c.y); g.lineTo(c.x + 4 * s, c.y); g.quadraticCurveTo(c.x + 8 * s, c.y + 12 * s, c.x + 18 * s, c.y + 22 * s); g.lineTo(c.x - 18 * s, c.y + 22 * s); g.quadraticCurveTo(c.x - 8 * s, c.y + 12 * s, c.x - 4 * s, c.y); g.fill();
-    g.fillStyle = lrMix([58, 57, 52], [255, 240, 190], k); g.beginPath(); g.ellipse(c.x, c.y + 22 * s, 9 * s, 6 * s, 0, 0, Math.PI); g.fill(); });
+    g.fillStyle = lrMix([58, 57, 52], [255, 240, 190], k); g.beginPath(); g.ellipse(c.x, c.y + 22 * s, 9 * s, 6 * s, 0, 0, Math.PI); g.fill(); g.restore(); });
   /* big lamp */
   g.save(); g.translate(LR.lamp.x, 0); g.rotate(LR.ang); const L = LR.lamp.wire; g.strokeStyle = lrMix([58, 61, 64], [110, 96, 70], all); g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.stroke(); g.fillStyle = '#b08a45'; g.beginPath(); g.roundRect(-9 * s, L - 8 * s, 18 * s, 14 * s, 4); g.fill();
   g.fillStyle = lrMix([60, 58, 53], [255, 243, 203], o.lamp); g.beginPath(); g.arc(0, L + 78 * s, 23 * s, 0, 7); g.fill();
@@ -7765,7 +7906,7 @@ function lrDraw(t){
   g.beginPath(); g.moveTo(P.x, P.top - 4 * s); g.lineTo(P.x + 5 * s, P.top + 14 * s); g.lineTo(P.x - 5 * s, P.top + 14 * s); g.fill(); g.beginPath(); g.arc(P.x, P.top + 17 * s, 6 * s, 0, 7); g.fill();
   g.strokeStyle = ironL; g.lineWidth = 4.5 * s; const ax = S.x, ay = P.top + 22 * s; g.beginPath(); g.moveTo(P.x, P.top + 46 * s); g.bezierCurveTo(P.x - (P.x - ax) * .35, P.top + 8 * s, ax + (P.x - ax) * .3, P.top + 8 * s, ax, ay); g.stroke();
   g.lineWidth = 2.4 * s; const sx = P.x - Math.min(70 * s, (P.x - ax) * .45); g.beginPath(); g.moveTo(P.x, P.top + 98 * s); g.bezierCurveTo(P.x - 12 * s, P.top + 62 * s, sx, P.top + 78 * s, sx, P.top + 46 * s); g.stroke(); g.beginPath(); g.arc(sx + 9 * s, P.top + 50 * s, 9 * s, Math.PI * .9, Math.PI * 2.5); g.stroke(); g.beginPath(); g.arc(P.x - 14 * s, P.top + 70 * s, 7 * s, -.4, Math.PI * 1.4); g.stroke();
-  /* lantern */
+  /* lantern: fixed to its pole */
   const y = S.y - 34 * s; g.strokeStyle = ironL; g.lineWidth = 2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax, y - 8 * s); g.stroke(); g.fillStyle = iron; g.beginPath(); g.moveTo(ax, y - 12 * s); g.quadraticCurveTo(ax + 8 * s, y - 2 * s, ax + 24 * s, y + 4 * s); g.lineTo(ax - 24 * s, y + 4 * s); g.quadraticCurveTo(ax - 8 * s, y - 2 * s, ax, y - 12 * s); g.fill(); g.fillStyle = ironL; g.fillRect(ax - 24 * s, y + 4 * s, 48 * s, 3 * s);
   q = g.createLinearGradient(0, y + 7 * s, 0, S.y + 8 * s); q.addColorStop(0, lrMix([34, 37, 39], [255, 226, 140], o.st)); q.addColorStop(.5, lrMix([44, 47, 48], [255, 247, 214], o.st)); q.addColorStop(1, lrMix([30, 33, 35], [255, 205, 100], o.st)); g.fillStyle = q; g.beginPath(); g.moveTo(ax - 19 * s, y + 7 * s); g.lineTo(ax + 19 * s, y + 7 * s); g.lineTo(ax + 12 * s, S.y + 8 * s); g.lineTo(ax - 12 * s, S.y + 8 * s); g.fill();
   g.strokeStyle = iron; g.lineWidth = 2 * s; [[-19, -12], [-6.5, -4], [6.5, 4], [19, 12]].forEach(([a, c]) => { g.beginPath(); g.moveTo(ax + a * s, y + 7 * s); g.lineTo(ax + c * s, S.y + 8 * s); g.stroke(); }); g.fillStyle = iron; g.fillRect(ax - 14 * s, S.y + 8 * s, 28 * s, 4 * s); g.beginPath(); g.arc(ax, S.y + 14 * s, 3 * s, 0, 7); g.fill();
@@ -7788,14 +7929,91 @@ function lrStart(){ if(LR.raf) return; const lit = $id('lamp').classList.contain
 /* pulling: drag the cord and let go, click it, or press Enter */
 function lrToggle(){ if($id('lamp').classList.toggle('lit')) setTimeout(pcLampFocus, 900); }
 function lrPull(){ if(LR.pull) return; LR.pull = 240; LR.av += (Math.random() < .5 ? -1 : 1) * .0032; setTimeout(() => { const p = LR.rope[LR.rope.length - 1]; p.px = p.x + (Math.random() < .5 ? -3.2 : 3.2); lrToggle(); }, 190); }
-{ const l = $id('lamp'), c = $id('cord'); LR.cv = l.insertBefore(Object.assign(document.createElement('canvas'), { id:'lcv' }), l.firstChild); LR.bv = l.appendChild(Object.assign(document.createElement('canvas'), { id:'lbug' })); let moved = 0, y0 = 0, x0 = 0, down = false, far = 0;
+
+/* ===== Street side of the lamp room: bench, light rain, wind, and the man with the umbrella ===== */
+const RM = { rain:[], spl:[], leaf:[], man:null, bench:null };
+const lrGust = t => document.body.classList.contains('fxOff') ? 0 : Math.sin(t / 2600) * .55 + Math.sin(t / 1130 + 2) * .28 + Math.max(0, Math.sin(t / 5200 + 1)) ** 4 * .9;
+function rmSize(){
+  const w = LR.w, h = LR.h, s = LR.s, small = w <= 820, f = $id('lform'), fw = Math.min(390, w * (small ? .88 : .44)), fr = small ? w / 2 + fw / 2 : w * .89, floor = LR.st.floor; RM.floor = floor;
+  RM.bench = { x0:fr - fw - 20 * s, x1:fr + 16 * s, y:floor - 60 * s }; if(RM.bench.x1 > LR.pole.x - 26 * s) RM.bench.x1 = LR.pole.x - 26 * s;
+  f.style.bottom = (h - RM.bench.y + 7 * s).toFixed(0) + 'px'; RM.x0 = small ? 0 : w * .40; RM.x1 = small ? 40 : w * .52;
+  const n = Math.round(Math.min(190, w * h / 7200)); RM.rain = Array.from({ length:n }, (_, i) => ({ x:RM.x0 + Math.random() * (w - RM.x0 + 120), y:Math.random() * h, z:.55 + Math.random() * .65 })); RM.spl = [];
+  RM.leaf = Array.from({ length:7 }, () => ({ x:RM.x0 + Math.random() * (w - RM.x0), y:h * (.3 + Math.random() * .6), a:Math.random() * 6, z:.6 + Math.random() * .7 }));
+  const stand = small ? Math.max(58, RM.bench.x0 - 66 * s) : RM.bench.x0 - 84 * s; if(!RM.man) RM.man = { x:w + 110, ph:0, st:'away', t:0, dir:-1, arm:0, a:0 }; RM.man.to = stand; if(RM.man.st === 'stand') RM.man.x = stand;
+}
+function rmFit(){ const f = $id('lform'), room = RM.bench.y - (LR.st.y + 22 * LR.s), k = Math.max(.6, Math.min(1, room / Math.max(1, f.offsetHeight))); if(f.dataset.k !== k.toFixed(2)){ f.dataset.k = k.toFixed(2); f.style.scale = k.toFixed(2); } }
+function rmPhys(dt, t){
+  const k = dt / 16.7, w = LR.w, h = LR.h, G = lrGust(t), M = RM.man, s = LR.s, lit = LR.on.st > .6, calm = document.body.classList.contains('fxOff');
+  /* the man: comes once the street lamp is on, stands by the bench, points at the login */
+  if(M.st === 'away' && lit && t - LR.since > 1300){ M.st = 'come'; M.x = calm ? M.to : w + 90; M.dir = -1; M.t = t; }
+  if(!LR.lit && M.st !== 'away'){ M.a += (0 - M.a) * .04 * k; if(M.a < .02){ M.st = 'away'; M.x = w + 110; M.arm = 0; } } else M.a += ((M.st === 'away' ? 0 : 1) - M.a) * .05 * k;
+  if(M.st === 'come'){ const left = M.x - M.to, v = Math.min(2.5 * s, .5 + left * .045) * k; M.x -= v; M.ph += v / (21 * s); if(left < .8){ M.st = 'turn'; M.t = t; } }
+  if(M.st === 'turn' && t - M.t > 260){ M.st = 'stand'; M.dir = 1; M.t = t; }
+  if(M.st === 'stand'){ const c = (t - M.t) % 6200, up = calm ? 1 : c < 500 ? 0 : c < 3600 ? 1 : 0; M.arm += (up - M.arm) * .09 * k; M.nod = c > 1200 && c < 2300 && !calm ? Math.sin((c - 1200) / 1100 * Math.PI * 4) : 0; M.ph *= .9; } else { M.arm += (0 - M.arm) * .1 * k; M.nod = 0; }
+  if(calm){ return; }
+  const U = rmUmb(), B = RM.bench; RM.rain.forEach(d => { d.y += (10.5 + d.z * 6) * k; d.x += (-2.2 - G * 3.2) * d.z * k; let hit = 0;
+    if(M.a > .5 && d.z > .85 && Math.abs(d.x - U.x) < U.r && d.y > U.y - U.r * .42 * Math.sqrt(Math.max(0, 1 - ((d.x - U.x) / U.r) ** 2)) && d.y < U.y + 14) hit = 1; else if(d.z > .95 && d.x > B.x0 && d.x < B.x1 && d.y > B.y && d.y < B.y + 16 && Math.random() < .5) hit = 1; else if(d.y > RM.floor + (d.z - .6) * 26) hit = 2;
+    if(hit){ if(RM.spl.length < 70 && d.z > .7) RM.spl.push({ x:d.x, y:d.y, t:0, z:d.z * (hit === 1 ? .8 : 1) }); d.y = -20 - Math.random() * 60; d.x = RM.x0 + Math.random() * (w - RM.x0 + 160); } });
+  RM.spl.forEach(p => p.t += dt / 260); RM.spl = RM.spl.filter(p => p.t < 1);
+  RM.leaf.forEach(l => { l.x += (-.8 - G * 3) * l.z * k; l.y += (.35 + Math.sin(t / 500 + l.a) * .5) * k; l.a += .03 * k * (1 + Math.abs(G)); if(l.x < RM.x0 - 30 || l.y > RM.floor + 8){ l.x = w + 20 + Math.random() * 120; l.y = h * (.25 + Math.random() * .55); } });
+}
+const rmFade = x => Math.max(0, Math.min(1, (x - RM.x0) / Math.max(1, RM.x1 - RM.x0)));
+const rmUmb = () => { const M = RM.man, s = LR.s * 1.24; return { x:M.x + M.dir * 6 * s, y:RM.floor - 4 * s - 152 * s + (M.st === 'come' ? Math.abs(Math.sin(M.ph)) * -2.5 * s : 0), r:62 * s }; };
+function rmLight(x, y){ /* how much street light falls on a point */ const S = LR.st, r = lrReach(y); return y < S.y ? .06 : Math.max(.06, 1 - Math.abs(x - S.x) / (r * 1.25)) * Math.max(.25, 1 - (y - S.y) / (S.floor - S.y) * .6); }
+function rmBench(g, o){
+  const B = RM.bench, s = LR.s, k = o.st, iron = lrMix([24, 27, 30], [66, 56, 40], k), ironL = lrMix([42, 46, 50], [168, 134, 76], k), W = B.x1 - B.x0;
+  g.save(); g.fillStyle = `rgba(0,0,0,${.35 + .2 * k})`; g.beginPath(); g.ellipse((B.x0 + B.x1) / 2, RM.floor + 2 * s, W * .54, 9 * s, 0, 0, 7); g.fill();
+  const leg = (x, m) => { g.lineCap = 'round'; g.strokeStyle = iron; g.lineWidth = 6 * s; g.beginPath(); g.moveTo(x, B.y + 12 * s); g.bezierCurveTo(x + m * 4 * s, B.y + 30 * s, x + m * 20 * s, B.y + 36 * s, x + m * 15 * s, RM.floor - 1); g.stroke(); g.beginPath(); g.moveTo(x, B.y + 12 * s); g.bezierCurveTo(x - m * 8 * s, B.y + 30 * s, x - m * 14 * s, B.y + 40 * s, x - m * 9 * s, RM.floor - 1); g.stroke();
+    g.strokeStyle = ironL; g.lineWidth = 2.2 * s; g.beginPath(); g.arc(x + m * 3 * s, B.y + 33 * s, 7 * s, 0, 5.4); g.stroke(); g.beginPath(); g.moveTo(x + m * 15 * s, RM.floor - 2); g.quadraticCurveTo(x + m * 25 * s, RM.floor - 1, x + m * 24 * s, RM.floor - 8 * s); g.stroke(); };
+  leg(B.x0 + 20 * s, -1); leg(B.x1 - 20 * s, 1); if(W > 330 * s) leg((B.x0 + B.x1) / 2, 1);
+  g.strokeStyle = iron; g.lineWidth = 2.4 * s; g.beginPath(); g.moveTo(B.x0 + 26 * s, RM.floor - 18 * s); g.lineTo(B.x1 - 26 * s, RM.floor - 18 * s); g.stroke();
+  /* curled arms at both ends */
+  [[B.x0 + 8 * s, -1], [B.x1 - 8 * s, 1]].forEach(([x, m]) => { g.strokeStyle = iron; g.lineWidth = 6 * s; g.beginPath(); g.moveTo(x - m * 6 * s, B.y + 6 * s); g.bezierCurveTo(x + m * 9 * s, B.y - 10 * s, x - m * 5 * s, B.y - 30 * s, x - m * 3 * s, B.y - 40 * s); g.stroke(); g.strokeStyle = ironL; g.lineWidth = 3.4 * s; g.beginPath(); g.moveTo(x - m * 18 * s, B.y - 40 * s); g.lineTo(x + m * 4 * s, B.y - 40 * s); g.bezierCurveTo(x + m * 18 * s, B.y - 40 * s, x + m * 18 * s, B.y - 24 * s, x + m * 8 * s, B.y - 24 * s); g.bezierCurveTo(x, B.y - 24 * s, x + m, B.y - 34 * s, x + m * 8 * s, B.y - 33 * s); g.stroke(); });
+  /* wooden slats */
+  for(let i = 0; i < 4; i++){ const y = B.y + i * 4.6 * s, d = (3 - i) * 5 * s, q = g.createLinearGradient(B.x0, 0, B.x1, 0), c = lrMix([34, 27, 21], [150 - i * 12, 98 - i * 8, 52 - i * 5], k), e = lrMix([26, 21, 17], [84, 54, 30], k); q.addColorStop(0, e); q.addColorStop(.5, c); q.addColorStop(1, e); g.fillStyle = q; g.beginPath(); g.roundRect(B.x0 + d, y, W - d * 2, i === 3 ? 7 * s : 3.7 * s, 2); g.fill(); }
+  g.fillStyle = `rgba(255,226,160,${(.28 * k).toFixed(3)})`; g.fillRect(B.x0 + W * .18, B.y + .5, W * .64, 1.2 * s); [B.x0 + 22 * s, B.x1 - 22 * s].forEach(x => { g.fillStyle = ironL; g.beginPath(); g.arc(x, B.y + 17 * s, 1.8 * s, 0, 7); g.fill(); }); g.restore();
+}
+function rmMan(g, t, o){
+  const M = RM.man; if(M.a < .02) return; const s = LR.s * 1.24, G = lrGust(t), k = .22 + .78 * o.st * Math.max(.62, rmLight(M.x, RM.floor - 90 * s)), y0 = RM.floor - 4 * s, walk = M.st === 'come', bob = walk ? -Math.abs(Math.sin(M.ph)) * 2.5 * s : Math.sin(t / 900) * .5 * s;
+  g.save(); g.globalAlpha = M.a; g.fillStyle = 'rgba(0,0,0,.42)'; g.beginPath(); g.ellipse(M.x, y0 + 4 * s, 34 * s, 6 * s, 0, 0, 7); g.fill();
+  g.translate(M.x, y0 + bob); g.scale(M.dir * s, s); const coat = lrMix([23, 26, 33], [104, 86, 70], k), coatL = lrMix([33, 37, 45], [186, 150, 104], k), trou = lrMix([17, 19, 24], [50, 43, 38], k), skin = lrMix([60, 48, 40], [214, 164, 120], k), shoe = lrMix([10, 11, 13], [34, 26, 20], k), scarf = lrMix([58, 24, 24], [176, 58, 48], k); g.lineCap = 'round'; g.lineJoin = 'round';
+  const leg = (a, col) => { const kn = walk ? Math.max(0, -Math.cos(a + .6)) * .75 : .04, th = walk ? Math.sin(a) * .5 : (col === trou ? .05 : -.05), hx = 0, hy = -60, kx = hx + Math.sin(th) * 30, ky = hy + Math.cos(th) * 30, fx = kx + Math.sin(th - kn) * 29, fy = Math.min(-1.5, ky + Math.cos(th - kn) * 29) - bob * 0; g.strokeStyle = col; g.lineWidth = 9; g.beginPath(); g.moveTo(hx, hy); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke(); g.fillStyle = shoe; g.beginPath(); g.ellipse(fx + 4.5, fy, 8.5, 3.6, walk ? (th - kn) * -.4 : 0, 0, 7); g.fill(); };
+  leg(M.ph + Math.PI, lrMix([13, 15, 19], [38, 33, 30], k)); leg(M.ph, trou);
+  /* umbrella arm, shaft and canopy, behind the head */
+  const tilt = -.05 + G * .05, hx = 12, hy = -86; g.save(); g.translate(hx, hy); g.rotate(tilt); g.strokeStyle = lrMix([60, 50, 40], [150, 112, 66], k); g.lineWidth = 2.2; g.beginPath(); g.moveTo(0, 10); g.lineTo(-6, -84); g.stroke(); g.lineWidth = 2.6; g.beginPath(); g.arc(-3.4, 11, 3.6, 0, Math.PI); g.stroke();
+  const cy = -70, R = 59; g.fillStyle = lrMix([22, 34, 38], [52, 112, 100], k); g.beginPath(); g.moveTo(-6 - R, cy); g.bezierCurveTo(-6 - R * .9, cy - 46, -6 + R * .9, cy - 46, -6 + R, cy); for(let i = 0; i < 5; i++){ const x1 = -6 + R - (i + 1) * R * .4, x0 = -6 + R - i * R * .4; g.quadraticCurveTo((x0 + x1) / 2, cy - 8, x1, cy); } g.fill();
+  g.strokeStyle = `rgba(255,222,150,${(.5 * k).toFixed(2)})`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-6 - R, cy); g.bezierCurveTo(-6 - R * .9, cy - 46, -6 + R * .9, cy - 46, -6 + R, cy); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; [-.6, -.2, .2, .6].forEach(f => { g.beginPath(); g.moveTo(-6 + R * f, cy - 1); g.quadraticCurveTo(-6 + R * f * .8, cy - 22, -6, cy - 34); g.stroke(); }); g.strokeStyle = coatL; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-6, cy - 33); g.lineTo(-6, cy - 41); g.stroke(); g.restore();
+  /* overcoat, its tail moving in the wind */
+  const fl = G * -5 + (walk ? Math.sin(M.ph * 2) * 2 : 0); g.fillStyle = coat; g.beginPath(); g.moveTo(-11, -106); g.bezierCurveTo(-18, -84, -15, -62, -20 + fl, -34); g.quadraticCurveTo(-2, -30, 15 + fl * .4, -35); g.bezierCurveTo(13, -60, 16, -86, 11, -106); g.quadraticCurveTo(0, -112, -11, -106); g.fill(); g.strokeStyle = coatL; g.lineWidth = 1.8; g.beginPath(); g.moveTo(11, -105); g.bezierCurveTo(16, -86, 13, -60, 15 + fl * .4, -36); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(5, -104); g.quadraticCurveTo(8, -70, 6 + fl * .3, -36); g.stroke(); g.fillStyle = coatL; [-92, -80, -68].forEach(y => { g.beginPath(); g.arc(8, y, 1.3, 0, 7); g.fill(); });
+  g.strokeStyle = coat; g.lineWidth = 8.5; g.beginPath(); g.moveTo(-1, -101); g.lineTo(5, -82); g.lineTo(hx, hy + 1); g.stroke(); g.fillStyle = skin; g.beginPath(); g.arc(hx + .5, hy + 1, 3.9, 0, 7); g.fill();
+  /* head: looks at the login, nods */
+  const hn = (M.nod || 0) * .13 + (M.st === 'stand' ? .06 + M.arm * .05 : 0); g.save(); g.translate(0, -110); g.rotate(hn); g.fillStyle = skin; g.fillRect(-3.5, -5, 7, 9); g.beginPath(); g.ellipse(2, -13, 9.4, 11, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(10, -15); g.quadraticCurveTo(15, -11, 10.5, -9.5); g.fill(); g.fillStyle = lrMix([24, 18, 14], [58, 40, 28], k); g.beginPath(); g.ellipse(-3.2, -14, 6.4, 9, 0, 1.1, 4.9); g.fill(); g.beginPath(); g.ellipse(9, -7.4, 4.2, 1.7, -.15, 0, 7); g.fill(); const bl = (t % 3900) < 130; g.fillStyle = '#1a120c'; g.beginPath(); g.ellipse(7, -14.5, 1.2, bl ? .3 : 1.6, 0, 0, 7); g.fill();
+  g.fillStyle = lrMix([20, 22, 27], [58, 48, 42], k); g.beginPath(); g.ellipse(1.5, -20.5, 16.5, 3.4, -.06, 0, 7); g.fill(); g.beginPath(); g.moveTo(-9, -21); g.quadraticCurveTo(-9, -33, 0, -32); g.quadraticCurveTo(4, -29.5, 7, -32); g.quadraticCurveTo(12.5, -31, 12, -21); g.fill(); g.fillStyle = scarf; g.fillRect(-9, -24.2, 21, 3); g.restore();
+  g.strokeStyle = scarf; g.lineWidth = 5; g.beginPath(); g.moveTo(-7, -107); g.quadraticCurveTo(1, -103, 8, -107); g.stroke(); g.lineWidth = 4.2; g.beginPath(); g.moveTo(-6, -106); g.quadraticCurveTo(-14 - G * 4, -100 + Math.sin(t / 240) * 1.5, -20 - G * 9, -97 + Math.sin(t / 190) * 3); g.stroke();
+  /* free arm: hangs, swings while walking, rises to show the login */
+  const A = M.arm, sw = walk ? Math.sin(M.ph) * .5 : .08, w2 = A > .85 && !walk ? Math.sin(t / 210) * .07 : 0, a1 = sw * (1 - A) + A * 1.34 + w2, a2 = sw * .6 * (1 - A) + A * 1.5 + w2 * 1.6, sx = -2, sy = -101, ex = sx + Math.sin(a1) * 21, ey = sy + Math.cos(a1) * 21, px = ex + Math.sin(a2) * 20, py = ey + Math.cos(a2) * 20; g.strokeStyle = coatL; g.lineWidth = 8.2; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.lineTo(px, py); g.stroke(); g.fillStyle = skin; g.beginPath(); g.arc(px, py, 4, 0, 7); g.fill(); if(A > .4){ g.strokeStyle = skin; g.lineWidth = 2.6; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.sin(a2) * 9 * A, py + Math.cos(a2) * 9 * A); g.stroke(); }
+  g.restore();
+  if(M.st === 'stand' && M.arm > .15){ const U = rmUmb(), txt = $id('lpin') ? L('PIN डालिए', 'Type your PIN') : L('दुकान खोलिए', 'Open the shop'); g.save(); g.globalAlpha = Math.min(1, M.arm) * M.a; g.font = `600 ${Math.round(15 * Math.max(.85, LR.s))}px "Nirmala UI","Segoe UI",sans-serif`; g.textAlign = 'center'; g.fillStyle = '#ffe9b8'; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(txt, Math.max(62, U.x - 8 * s), U.y - 52 * s); g.restore(); }
+}
+function rmRain(g, t, o, near){
+  if(document.body.classList.contains('fxOff')) return; const G = lrGust(t), base = .05 + .05 * o.lamp; g.lineCap = 'round';
+  RM.rain.forEach(d => { if(near !== (d.z > 1.08)) return; const l = rmFade(d.x); if(l < .03) return; const a = (base + o.st * rmLight(d.x, d.y) * .34) * l * (near ? .75 : 1), len = (9 + d.z * 11); g.strokeStyle = `rgba(226,222,206,${a.toFixed(3)})`; g.lineWidth = .6 + d.z * .55; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x + (2.2 + G * 3.2) * d.z * len / 15, d.y - len); g.stroke(); });
+  if(!near) RM.spl.forEach(p => { const a = (1 - p.t) * (.10 + .5 * o.st * rmLight(p.x, p.y)) * rmFade(p.x); g.strokeStyle = `rgba(240,230,200,${a.toFixed(3)})`; g.lineWidth = .9; g.beginPath(); g.ellipse(p.x, p.y, (1.5 + p.t * 7) * p.z, (.6 + p.t * 2) * p.z, 0, 0, 7); g.stroke(); if(p.t < .6){ g.fillStyle = g.strokeStyle; [-1, 1].forEach(m => { g.beginPath(); g.arc(p.x + m * p.t * 7, p.y - Math.sin(p.t / .6 * Math.PI) * 5, .9, 0, 7); g.fill(); }); } });
+}
+{ const o = lrSize; lrSize = function(){ o(); rmSize(); }; }
+{ const o = lrPhys; lrPhys = function(dt, t){ o(dt, t); rmPhys(dt, t); }; }
+{ const o = lrDraw; lrDraw = function(t){ o(t); const g = LR.g, on = LR.on, w = LR.w;
+  /* wet ground shining under the lamp */
+  g.save(); g.globalCompositeOperation = 'lighter'; g.translate(LR.st.x, RM.floor); g.scale(1, .13); lrGlow(0, 0, Math.min(460 * LR.s, w * .36), on.st, .34); g.restore();
+  RM.leaf.forEach(l => { const a = (.12 + .6 * on.st * rmLight(l.x, l.y)) * rmFade(l.x); if(a < .03 || document.body.classList.contains('fxOff')) return; g.save(); g.globalAlpha = a; g.translate(l.x, l.y); g.rotate(l.a); g.fillStyle = '#c98b3c'; g.beginPath(); g.ellipse(0, 0, 4.2 * l.z, 1.9 * l.z * Math.abs(Math.cos(l.a * 1.7)) + .4, 0, 0, 7); g.fill(); g.restore(); });
+  rmMan(g, t, on); rmBench(g, on); rmRain(g, t, on, false); rmRain(LR.b, t, on, true); rmFit(); }; }{ const l = $id('lamp'), c = $id('cord'); LR.cv = l.insertBefore(Object.assign(document.createElement('canvas'), { id:'lcv' }), l.firstChild); LR.bv = l.appendChild(Object.assign(document.createElement('canvas'), { id:'lbug' })); let moved = 0, y0 = 0, x0 = 0, down = false, far = 0;
   c.onclick = e => { e.preventDefault(); if(moved){ moved = 0; return; } lrPull(); };
   c.addEventListener('pointerdown', e => { down = true; moved = 0; far = 0; x0 = e.clientX; y0 = e.clientY; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if(!down) return; if(!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; moved = 1; const a = lrAnchor(), len = LR.seg * (LR.rope.length - 1) * 1.16, dx = e.clientX - a.x, dy = Math.max(10, e.clientY - a.y), d = Math.hypot(dx, dy), f = d > len ? (len + (1 - Math.exp(-(d - len) / 60)) * 26) / d : 1; LR.drag = { x:a.x + dx * f, y:a.y + dy * f }; far = Math.max(far, d - LR.seg * (LR.rope.length - 1)); });
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-11-29';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-11-30';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
