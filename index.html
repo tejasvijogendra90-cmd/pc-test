@@ -102,6 +102,7 @@ td,th{border-bottom:1px solid #eef1f6;padding:7px 5px;text-align:left;vertical-a
 .tpl-minimal table td,.tpl-minimal table th{border:none;border-bottom:1px solid #ddd;padding:6px}
 .tpl-minimal table th{color:var(--bcolor,#1f5fbf)}
 
+.gdBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.gdBar select{flex:1 1 180px;width:auto;min-width:0}.gdBar button{margin:0;flex:none}#gdBox{height:calc(100dvh - 235px);min-height:300px;overflow:auto;background:#e5e7eb;border-radius:8px;padding:2px}.gdPg{margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}.hubCard small{overflow-wrap:anywhere}.gdPg canvas{width:100%;height:100%;display:block}
 /* ---------- Motion: short, smooth, never blocks work ---------- */
 :root{--ease:cubic-bezier(.22,.9,.3,1)}
 button{transition:transform .15s var(--ease),box-shadow .2s,background-color .25s,color .25s;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -1402,18 +1403,50 @@ function renderData(){
 function renderHelp(){
   document.getElementById('helpView').innerHTML = viewHead('❓', L('मदद', 'Help'), L('कोई दिक़्क़त हो तो हमसे संपर्क करें', 'Contact us if you need help')) + `
   <div class="hub">
+    <button class="hubCard" style="--hc:#b45309" onclick="openGuide('hi')"><span class="hubIc">📘</span><b>हिन्दी गाइड</b><small>${L('हर विकल्प का पूरा तरीका', 'Every option in Hindi')}</small></button>
+    <button class="hubCard" style="--hc:#1d4ed8" onclick="openGuide('en')"><span class="hubIc">📗</span><b>English guide</b><small>${L('English में पूरा तरीका', 'Every option explained')}</small></button>
     ${SHOW_VIDEOS ? `<button class="hubCard" style="--hc:#e11d48" onclick="showTab('videos')"><span class="hubIc">🎬</span><b>${L('वीडियो ट्यूटोरियल', 'Video tutorials')}</b><small>YouTube</small></button>` : ''}
     <a class="hubCard" style="--hc:#0284c7" href="mailto:billeasysupport@gmail.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>billeasysupport@gmail.com</small></a>
     <a class="hubCard" style="--hc:#475569" href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">🔐</span><b>${L('गोपनीयता नीति', 'Privacy Policy')}</b><small>Privacy</small></a>
     <a class="hubCard" style="--hc:#475569" href="terms.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📜</span><b>${L('उपयोग की शर्तें', 'Terms of Use')}</b><small>Terms</small></a>
   </div>
   <div class="card"><h3>💡 ${L('छोटे सुझाव', 'Quick tips')}</h3><ul class="tips">
-    <li>${L('ग्राहक के नाम पर 3 बार टैप करें: पूरी जानकारी भरें', 'Tap the customer name 3 times to fill full details')}</li>
-    <li>${L('"सामान खोजें" पर 3 बार टैप करें: बिल से ही नया सामान बनाएँ', 'Tap "Find item" 3 times to create an item from the bill')}</li>
-    <li>${L('ग्राहक के नाम में Cash लिखें: तेज़ नकद बिक्री', 'Type Cash as the customer for a quick cash sale')}</li>
-    <li>${L('हर हिस्से में ऊपर "List" बटन से उसकी सूची खुलती है', 'The "List" button at the top of each screen opens its list')}</li>
-    <li>${L('⭐ पसंदीदा में रोज़ के विकल्प जोड़ें', 'Add daily options to ⭐ Favourites')}</li></ul></div>`;
+    <li>${L('नाम के कुछ अक्षर लिखें (जैसे S RAM P), सारे मिलते खाते आ जाएँगे', 'Type a few letters of a name (such as S RAM P) to see all matching accounts')}</li><li>${L('Alt + N नया बिल, Alt + R रजिस्टर, Alt + L कोई भी खाता', 'Alt + N new bill, Alt + R register, Alt + L any account')}</li><li>${L('वापसी के लिए मात्रा के आगे − लगाएँ', 'Type − before the qty for a return')}</li><li>${L('Ctrl + S सेव, Ctrl + K खोज', 'Ctrl + S save, Ctrl + K search')}</li><li>${L('रोज़ बैकअप लें: डेटा → बैकअप', 'Take a backup every day: Data → Backup')}</li></ul></div>`;
 }
+
+/* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf';
+let GD_RUN = 0, GD = null;
+async function openGuide(l){
+  const run = ++GD_RUN, hi = l === 'hi', say = (a, b) => hi ? a : b;
+  openWin(`<h3 style="margin:0 0 6px">📘 ${say('हिन्दी गाइड', 'English guide')}</h3>
+    <div class="gdBar"><select id="gdSel" aria-label="${say('विषय', 'Topic')}" onchange="guideGo(this.value)"><option value="">${say('विषय चुनें…', 'Choose a topic…')}</option></select>
+      <button class="light sm" onclick="guideZoom(-1)" aria-label="${say('छोटा', 'Smaller')}">A−</button><button class="light sm" onclick="guideZoom(1)" aria-label="${say('बड़ा', 'Bigger')}">A+</button>
+      <button class="light sm" onclick="guideSave()">⬇️ ${say('डाउनलोड', 'Download')}</button><button class="light sm" onclick="guideShare()">📤 ${say('शेयर', 'Share')}</button></div>
+    <div id="gdBox"><p class="hint2">⏳ ${say('गाइड खुल रही है…', 'Opening the guide…')}</p></div>`);
+  try{
+    const r = await fetch(GUIDE_FILE(l)); if(!r.ok) throw Error(r.status); const buf = await r.arrayBuffer(), lib = await loadPdfJs(), blob = new Blob([buf], { type:'application/pdf' });
+    const doc = await lib.getDocument({ data:new Uint8Array(buf.slice(0)) }).promise; if(run !== GD_RUN || !document.getElementById('gdBox')){ doc.destroy(); return; }
+    if(GD && GD.doc) GD.doc.destroy(); GD = { doc, blob, name:'BillEasy-' + (hi ? 'Guide-Hindi' : 'Guide-English') + '.pdf', zoom:1, run, jobs:{} };
+    const first = (await doc.getPage(1)).getViewport({ scale:1 }), box = document.getElementById('gdBox'); GD.ratio = first.height / first.width;
+    box.innerHTML = Array.from({ length:doc.numPages }, (_, i) => `<div class="gdPg" data-p="${i + 1}"><canvas></canvas></div>`).join(''); guideSize();
+    GD.io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) guideDraw(Number(e.target.dataset.p)); }), { root:box, rootMargin:'500px 0px' }); box.querySelectorAll('.gdPg').forEach(x => GD.io.observe(x)); let st = 0; box.onscroll = () => { clearTimeout(st); st = setTimeout(guideSeen, 80); }; guideSeen();
+    const out = await doc.getOutline() || [], list = []; const walk = async (a, d) => { for(const o of a){ let dest = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; if(dest && dest[0]){ const pg = await doc.getPageIndex(dest[0]).catch(() => -1); if(pg >= 0 && o.title) list.push([pg + 1, d, o.title.replace(/\s+/g, ' ').trim()]); } if(o.items && o.items.length && d < 1) await walk(o.items, d + 1); } };
+    await walk(out, 0); const sel = document.getElementById('gdSel'); if(sel && run === GD_RUN) sel.insertAdjacentHTML('beforeend', list.map(([p, d, t2]) => `<option value="${p}">${d ? '\u00a0\u00a0\u00a0• ' : ''}${esc(t2)}</option>`).join(''));
+  }catch(e){ const b = document.getElementById('gdBox'); if(b && run === GD_RUN) b.innerHTML = `<p class="due">${say('गाइड नहीं खुली। Internet चालू करके ऐप दोबारा खोलें।', 'The guide did not open. Turn the internet on and reopen the app.')}</p>`; }
+}
+function guideSize(){ const box = document.getElementById('gdBox'); if(!box || !GD) return; const w = Math.round(Math.min(760, box.clientWidth - 4) * GD.zoom); box.querySelectorAll('.gdPg').forEach(x => { x.style.width = w + 'px'; x.style.height = Math.round(w * GD.ratio) + 'px'; }); GD.w = w; }
+async function guideDraw(n){
+  const g = GD, box = document.getElementById('gdBox'); if(!g || !box) return; const el = box.querySelector(`.gdPg[data-p="${n}"]`); if(!el || el.dataset.w === String(g.w) || g.jobs[n]) return; g.jobs[n] = 1;
+  try{ const pg = await g.doc.getPage(n), w = g.w, d = Math.min(2, window.devicePixelRatio || 1), v = pg.getViewport({ scale:w * d / pg.getViewport({ scale:1 }).width }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; await pg.render({ canvasContext:c.getContext('2d'), viewport:v }).promise; el.innerHTML = ''; el.append(c); el.dataset.w = String(w); }catch(e){} finally { delete g.jobs[n]; }
+}
+function guideGo(p){ const x = document.querySelector(`#gdBox .gdPg[data-p="${Number(p) || 0}"]`); if(x){ document.getElementById('gdBox').scrollTop = x.offsetTop - document.getElementById('gdBox').offsetTop; guideSeen(); } }
+function guideZoom(d){
+  const box = document.getElementById('gdBox'); if(!GD || !box) return; const k = box.scrollTop / Math.max(1, box.scrollHeight); GD.zoom = Math.max(.6, Math.min(2.6, GD.zoom + d * .2)); guideSize(); box.scrollTop = k * box.scrollHeight; guideSeen();
+}
+function guideSeen(){ const box = document.getElementById('gdBox'); if(!box || !GD) return; const t0 = box.scrollTop, t1 = t0 + box.clientHeight; box.querySelectorAll('.gdPg').forEach(x => { const y = x.offsetTop - box.offsetTop; if(y < t1 + 400 && y + x.offsetHeight > t0 - 400) guideDraw(Number(x.dataset.p)); }); }
+function guideSave(){ if(!GD) return; const a = document.createElement('a'); a.href = URL.createObjectURL(GD.blob); a.download = GD.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
+async function guideShare(){ if(!GD) return; const f = new File([GD.blob], GD.name, { type:'application/pdf' }); if(navigator.canShare && navigator.canShare({ files:[f] })){ try{ await navigator.share({ files:[f], title:GD.name }); return; }catch(e){ if(e && e.name === 'AbortError') return; } } guideSave(); }
 
 /* ---------- Side menu ---------- */
 function renderSide(){
@@ -7922,7 +7955,7 @@ function lrLights(dt, t){ const lit = $id('lamp').classList.contains('lit'); if(
   Object.keys(LR_WAIT).forEach(k => { const age = t - LR.since - (lit ? LR_WAIT[k] : 0); if(age < 0) return; let to = lit ? 1 : 0; if(lit && k === 'st' && age < 520) to = age < 90 ? .55 : age < 190 ? .1 : age < 300 ? .75 : age < 380 ? .35 : 1; LR.on[k] += (to - LR.on[k]) * (1 - Math.exp(-dt / (lit ? (k === 'st' && age < 520 ? 45 : 170) : 220))); }); }
 function lrFrame(t){
   const l = $id('lamp'); if(!l.classList.contains('show')){ LR.raf = 0; return; } LR.raf = requestAnimationFrame(lrFrame); if(document.hidden) return;
-  const dt = Math.min(34, t - LR.t || 16); LR.t = t; if(LR.w !== innerWidth || LR.h !== innerHeight) lrSize();
+  const dt = Math.max(1, Math.min(34, t - LR.t || 16)); LR.t = t; if(LR.w !== innerWidth || LR.h !== innerHeight) lrSize();
   lrLights(dt, t); lrPhys(dt, t); lrDraw(t); const e = LR.rope[LR.rope.length - 1], c = $id('cord'); $id('ltip').style.translate = c.style.translate = `${e.x.toFixed(1)}px ${e.y.toFixed(1)}px`;
 }
 function lrStart(){ if(LR.raf) return; const lit = $id('lamp').classList.contains('lit'), now = performance.now(); Object.keys(LR_WAIT).forEach(k => LR.on[k] = 0); LR.lit = lit; LR.since = now - 300; LR.ang = LR.av = 0; lrSize(); LR.t = now; LR.raf = requestAnimationFrame(lrFrame); }
