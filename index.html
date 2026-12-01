@@ -634,6 +634,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 #lform #lgo{box-shadow:0 6px 22px rgba(0,0,0,.5)!important}
 @media(max-width:820px){#lform{right:50%;translate:50% 0}}.ledg{background:none;transform:none;color:#fff0c8;font-size:14.5px;font-weight:600;padding:0 6px 14px;text-shadow:0 0 3px #1a1003,0 1px 6px #1a1003,0 0 14px rgba(24,15,2,.9)}.ledg div{border:0;line-height:27px;font-variant-numeric:tabular-nums}
 .ldesk{width:min(430px,30vw);margin-left:calc(min(430px,30vw)/-2)}.ledg{left:50%;margin-left:-130px}
+#billRows{overflow-x:auto}#md_yes:disabled,#md_go:disabled,#pdfGo2:disabled,#pdfGo:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -1031,6 +1032,7 @@ function normalize(d){
   d.counts = arr(d.counts).slice(-100).map(c => ({ id:safeId(c.id) || ('PC' + randHex()), date:safeDate(c.date), done:!!c.done,
     rows:arr(c.rows).slice(0, 5000).map(r => ({ iid:safeId(r.iid), sys:safeNum(r.sys), got:r.got === '' || r.got === undefined || r.got === null ? '' : safeNum(r.got) })).filter(r => r.iid) }));
   d.pdfErrors = arr(d.pdfErrors).slice(-2000).map(e => ({ no:safeTxt(e.no, 40), bill:safeTxt(e.bill, 40), type:pick(e.type, ['sale','purch'], 'sale'), msg:safeStr(e.msg, 300), gst:safeNum(e.gst), ts:safeNum(e.ts) }));
+  s.gone = (Array.isArray(s.gone) ? s.gone : []).slice(-3000).filter(x => x && x.no).map(x => ({ no:safeTxt(x.no, 40), cd:safeDate(x.cd), cn:safeStr(x.cn, 200), total:safeNum(x.total) })); if(!s.gone.length) delete s.gone;
   s.ro = !!s.ro; s.intPct = Math.min(60, Math.abs(safeNum(s.intPct))); s.intGrace = Math.max(0, Math.floor(safeNum(s.intGrace)));
   if(s.warn && typeof s.warn === 'object'){ const w0 = s.warn; s.warn = {};
     ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
@@ -1302,11 +1304,12 @@ const MI = {
   pcount:['🔍', 'स्टॉक गिनती मिलान', 'Physical Stock Check'], fx:['💱', 'दूसरी करेंसी', 'Other Currencies'],
   data:['🗂️', 'बैकअप और Excel', 'Backup & Excel'], help:['❓', 'मदद', 'Help'], videos:['🎬', 'वीडियो', 'Videos'],
   '@pdfimport':['📄', 'PDF से बिल भरें', 'Import bills from PDF'],
+  '@bulkdel':['☑️', 'एक साथ चुनकर हटाएँ', 'Choose many and delete'],
   '@pdferrors':['⚠️', 'PDF इम्पोर्ट एरर', 'PDF Import Errors']
 };
 const MENU = [
   { id:'fav', ic:'⭐', hi:'पसंदीदा', en:'Favourites', c:'#f59e0b', c2:'#d97706' },
-  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','@pdfimport'] },
+  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','@pdfimport','@bulkdel'] },
   { id:'master', ic:'📚', hi:'मास्टर', en:'Masters', c:'#9333ea', c2:'#7e22ce', items:['cust','items','gd','acc','smrep','ccb'] },
   { id:'rep', ic:'📊', hi:'रिपोर्ट', en:'Reports', c:'#2563eb', c2:'#1d4ed8', items:['daybook','list','cash','bank','ledger','aled','outs','stocksum','ana','cflow','gstr','tb','pl','bs','intr'] },
   { id:'print', ic:'🖨️', hi:'प्रिंट-शेयर', en:'Print & Share', c:'#e11d48', c2:'#be123c', items:['share','@design','barcode'] },
@@ -1355,6 +1358,7 @@ function markMenu(x, tip){
   else if(k === '@newyear') openNewYear();
   else if(k === '@warn') openSet('warn');
   else if(k === '@pdfimport') openPdfImport();
+  else if(k === '@bulkdel') mdOpen();
   else if(k === '@pdferrors') openPdfErrors();
 }
 function openSet(sec){ SET_OPEN.add(sec); showTab('settings'); renderSettings(); renderDesignPreview(); setTimeout(() => { const e = document.getElementById('ss_' + sec); if(e) e.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80); }
@@ -1694,7 +1698,7 @@ function renderNew(){
     ${custChips()}${cur.cid && cur.cid !== 'CASH' ? `<button class="light sm" onclick="openParty('c','${cur.cid}')">✎ ${L('ये खाता बदलें', 'Edit this account')}</button>` : ''}
     <label>${t('date')}</label>
     <input type="date" value="${cur.cd}" oninput="cur.cd=this.value">
-    ${db.settings.billNoMode === 'manual' ? `<label>${t('billNo')}</label><input value="${esc(cur.no||'')}" oninput="cur.no=this.value" placeholder="${t('needBillNo')}">` : ''}
+    ${db.settings.billNoMode === 'manual' ? `<label>${t('billNo')}</label><input value="${esc(cur.no||'')}" oninput="cur.no=this.value" placeholder="${t('needBillNo')}">` : ''}${goneRow()}
   </div>
   <div class="card">
     <h3>${t('lines')}</h3>
@@ -1953,9 +1957,8 @@ function pickLogo(input){
 }
 function billNumber(){
   if(db.settings.billNoMode === 'manual') return safeTxt((cur.no || '').trim(), 40);
-  const num = () => (db.settings.billPrefix || '') + String(db.settings.next).padStart(4, '0');
-  while(db.invoices.some(i => i.no === num())) db.settings.next++; /* a number already used is skipped */
-  return num();
+  if(!editingNo && cur.no && cur.no.trim()) return safeTxt(cur.no.trim(), 40); /* a deleted number used again */
+  return autoNo();
 }
 /* purchase numbers also never repeat (a purchase is found and deleted by its number) */
 function purNo(){ while(db.purchases.some(p => p.pno === vno('PUR-', 'nextPur'))) db.settings.nextPur++; return vno('PUR-', 'nextPur'); }
@@ -2185,6 +2188,8 @@ function recordSale(invoice, editing = false){
     delete line.estimatedCost;
   }
   db.invoices.push(invoice);
+  if(db.settings.gone && db.settings.gone.length) db.settings.gone = db.settings.gone.filter(x => x.no !== invoice.no);
+  billPlaceSoon(invoice.no);
 }
 let SAVING = false;
 async function saveInv(){
@@ -2210,13 +2215,14 @@ async function saveInv(){
     }
     inv.no = editingNo;
   } else {
-    db.settings.next++;
+    if(db.settings.billNoMode === 'manual' || inv.no === autoNo()) db.settings.next++;
   }
   inv.paid = !!cur.paid;
   inv.pmode = cur.pmode || t('mCash');
   recordSale(inv, !!editingNo);
   if(inv.paid) addAutoPayment(inv); else if(inv.total > 0 && billGot(inv.no) >= inv.total - 0.005) inv.paid = true;
   save();
+  if(!window._quietSave){ editingNo = null; cur = blankInv(); saveDraft(); flushSave(); } /* written and the draft emptied before the message: closing the app on the message must not bring the saved bill back */
   if(window._quietSave) toast('✅ ' + t('saved') + ': ' + inv.no); else alert(t('saved') + ': ' + inv.no + lowStockNote());
   editingNo = null;
   cur = blankInv(); if(!window._quietSave) showTab('list');
@@ -2285,12 +2291,13 @@ function openBillByNo(){
   toast(L('बिल ' + inv.no + ' बदलने के लिए खुल गया', 'Bill ' + inv.no + ' opened for changes'));
 }
 function delInv(no){
-  if(!confirm(t('confDel'))) return;
-  const inv = db.invoices.find(i=>i.no===no);
+  const inv = db.invoices.find(i=>i.no===no), sr = inv && serOf(no, serMap()), mid = sr && db.invoices.some(i => i.no !== no && serKeys(i.no).some(z => z[0] === sr.k && z[1] > sr.n));
+  if(!confirm((mid ? L('⚠️ ' + no + ' सीरीज़ के बीच का बिल है। हटाने पर यह नंबर ख़ाली रह जाएगा (बाद में "हटाया / छूटा नंबर" से वही नंबर दोबारा डाल सकते हैं)।\n\n', '⚠️ ' + no + ' is in the middle of the series. Its number will stay empty (you can use it again later with "Deleted / missing number").\n\n') : '') + t('confDel'))) return;
   if(inv) inv.lines.forEach(l => { const it = l.iid && itemById(l.iid); if(it) it.stock = (Number(it.stock)||0) + outQ(l); });
   db.payments = db.payments.filter(p => !(p.auto && p.ty === 'c' && p.inv === no)); /* the bill's own paid entry goes with it; receipts typed by hand stay as money on account */
   db.payments.forEach(p => { if(p.ty === 'c' && p.inv === no) p.inv = undefined; });
   if(editingNo === no){ editingNo = null; cur = blankInv(); saveDraft(); }
+  if(inv) goneAdd([inv]);
   db.invoices = db.invoices.filter(i=>i.no!==no); db.recur = (db.recur || []).filter(r => r.no !== no); save(); renderBillRows();
 }
 
@@ -2618,7 +2625,8 @@ async function handlePdfFile(inp){
       let missing = [];
       if(nums.length > 1 && nums[nums.length-1] - nums[0] <= 5000){ const mn = nums[0], mx = nums[nums.length-1], set = new Set(nums); for(let i=mn;i<=mx;i++) if(!set.has(i)) missing.push(i); }
       const ownG = (db.settings.gstin || '').trim().toUpperCase(), otherG = entryType === 'sale' && ownG && parsed.some(p => p.gstins.length) && !parsed.some(p => p.gstins.includes(ownG));
-    infoEl.innerHTML = (otherG ? `<p class="due">⚠️ ${L('इन बिलों पर आपकी कंपनी का GSTIN नहीं है। क्या यह किसी और दुकान की PDF है? सेव करने से पहले जाँचें।', 'Your company GSTIN is not on these bills. Is this PDF from another shop? Check before saving.')}</p>` : '') + `<div style="background:#f0f4ff;border-radius:8px;padding:10px 14px;font-size:13px">
+    const purchG = entryType === 'sale' && ownG && parsed.length && parsed.filter(p => p.gAfter.includes(ownG)).length > parsed.length / 2;
+    infoEl.innerHTML = (purchG ? `<p class="due">⚠️ ${L('इन बिलों में ख़रीदार आपकी कंपनी है, यानी ये आपकी ख़रीद के बिल हैं, बिक्री के नहीं। ऊपर "ख़रीद" चुनकर PDF दोबारा चुनें।', 'Your company is the buyer on these bills, so they are your purchases, not sales. Choose "Purchase" above and pick the PDF again.')}</p>` : '') + (!ownG && entryType === 'sale' && parsed.some(p => p.gstins.length) ? `<p class="hint2">${L('सेटिंग्स में अपनी कंपनी का GSTIN भरें, तब ऐप बता पाएगा कि PDF आपकी बिक्री की है या ख़रीद की।', 'Fill your company GSTIN in Settings, so the app can tell if a PDF is your sale or your purchase.')}</p>` : '') + (otherG ? `<p class="due">⚠️ ${L('इन बिलों पर आपकी कंपनी का GSTIN नहीं है। क्या यह किसी और दुकान की PDF है? सेव करने से पहले जाँचें।', 'Your company GSTIN is not on these bills. Is this PDF from another shop? Check before saving.')}</p>` : '') + `<div style="background:#f0f4ff;border-radius:8px;padding:10px 14px;font-size:13px">
         <b>📊 ${L('जानकारी','Info')}</b><br>
         📄 ${L('पेज','Pages')}: <b>${doc.numPages}</b> · 🧾 ${L('बिल','Bills')}: <b>${bills.length}</b>
         ${missing.length ? `<br>⚠️ ${L('छूटे हुए','Missing')}: <b>${missing.length}</b> — <span style="color:#dc2626">${missing.length<=20?missing.join(', '):missing.slice(0,15).join(', ')+' … +'+(missing.length-15)+L(' और',' more')}</span>` : `<br>✅ ${L('कोई बिल नहीं छूटा','No bills missing')}`}
@@ -2634,14 +2642,17 @@ async function handlePdfFile(inp){
 }
 /* text items → sorted lines */
 function pdfTextLines(items){
-  const tol = 3, lines = [];
+  const tol = 3, lines = []; let prevI = null;
   for(const it of items){
     if(!it.str || !it.str.trim()) continue;
-    const y = Math.round(it.transform[5]), x = Math.round(it.transform[4]);
+    const y = Math.round(it.transform[5]), x = Math.round(it.transform[4]), pv = prevI; prevI = null;
+    /* a word the PDF cut inside (T|otal, Inv|oice) is put together again */
+    if(pv && Math.abs(pv.yy - it.transform[5]) < 0.6 && /(?:^|\s)[A-Za-z]$/.test(pv.o.str) && it.transform[4] - pv.end > -2.4 && it.transform[4] - pv.end < 0.5 && /^[A-Za-z]/.test(it.str)){ pv.o.str += it.str; pv.o.w += it.width || 0; pv.end = it.transform[4] + (it.width || 0); prevI = pv; continue; }
     let ln = lines.find(l => Math.abs(l.y - y) <= tol);
     if(!ln){ ln = { y, items:[] }; lines.push(ln); }
-    ln.items.push({ x, str:it.str, w:it.width||0 });
+    const o = { x, str:it.str, w:it.width||0 }; ln.items.push(o); prevI = { o, yy:it.transform[5], end:it.transform[4] + (it.width || 0) };
   }
+  lines.forEach(l => l.items.forEach(o => { if(/ /.test(o.str)) o.str = o.str.replace(/\b(?:Inv oice|T otal|T ax|T axable|V alue|In v oice|Inv o ice)(?=[a-z]|\b)/gi, z => z.replace(/ /g, '')); }));
   lines.sort((a,b) => b.y - a.y);
   lines.forEach(l => l.items.sort((a,b) => a.x - b.x));
   return lines.map(l => ({ y:l.y, text:l.items.map(i=>i.str).join(' ').trim(), items:l.items }));
@@ -2792,7 +2803,9 @@ function pdfParseBills(pages){
   const bills = [];
   let pending = null;
   for(let pi = 0; pi < pages.length; pi++){
-    const lines = pdfTextLines(pages[pi]);
+    const pl = pdfTextLines(pages[pi]), part = pdfSplitPage(pages[pi], pl) || [pages[pi]];
+   for(const items of part){
+    const lines = pdfTextLines(items);
     const full = lines.map(l=>l.text).join(' ');
     const isCont = /continued\s*from|total\s*b\/f|totals?\s*b\/d/i.test(full);
     const goesOn = /continued\s*on|totals?\s*c\/o/i.test(full);
@@ -2810,25 +2823,33 @@ function pdfParseBills(pages){
       if(cn) pending.pdfNet = cn;
       const tb = pdfFindTaxBases(full);
       if(tb) pending.taxBases = tb;
+      pending.alt = pdfJoin2(pending.alt, pdfRead2(lines, pending.alt && pending.alt.cols));
       if(!goesOn){ bills.push(pending); pending = null; }
       continue;
     }
-    const bill = pdfParseOnePage(lines, full, pi+1);
+    const bill = pdfParseOnePage(lines, full, pi+1, (pending || bills[bills.length - 1] || {}).alt);
     if(!bill) continue;
-    const sig = bill.rawItems.concat(bill.returnItems).map(x => [x.name, x.qty, x.amount, x.isReturn].join('~')).join('|');
+    const sig = bill.rawItems.concat(bill.returnItems).map(x => [x.name, x.qty, x.amount, x.isReturn].join('~')).join('|'), prev = pending || bills[bills.length - 1], okAlone = b => { const s = pdfSolve(b.alt); return !!(s && s.ok); };
     /* the same number again = next page of that bill, or another copy of the same page */
-    const old = bill.no ? [...bills, pending].find(b => b && b.no === bill.no && (b.date === bill.date || !b.date || !bill.date) && (!bill.customer || !b.customer || b.customer === bill.customer))
-      : (!bill.customer && !bill.dateLabel && (pending || bills[bills.length - 1])) || null; /* a page without number, date and party goes with the page before it */
+    let old = bill.no ? [...bills, pending].find(b => b && b.no === bill.no && (b.date === bill.date || !b.date || !bill.date) && (!bill.customer || !b.customer || b.customer === bill.customer))
+      : (!bill.customer && !bill.dateLabel && prev) || null; /* a page without number, date and party goes with the page before it */
+    /* a page without a number: the next page or another copy of the bill before it (same party and date), never a new bill */
+    if(!old && !bill.no && prev && (!bill.customer || !prev.customer || bill.customer === prev.customer) && (!bill.dateLabel || !prev.date || bill.date === prev.date) && (!prev.no || !okAlone(prev)) && (!okAlone(prev) || prev.sigs.includes(sig) || /page\s*(?:no\.?\s*)?:?\s*(?!0*1\b)\d+/i.test(full))) old = prev;
     if(old){
-      if(sig && !old.sigs.includes(sig)){ old.sigs.push(sig); old.rawItems.push(...bill.rawItems); old.returnItems.push(...bill.returnItems); old.returnAmt = (old.returnAmt || 0) + (bill.returnAmt || 0); }
+      const copy = old.sigs.includes(sig) && sig || (bill.alt && old.alt && bill.alt.items.length && bill.alt.nets.length && old.alt.nets.length && Math.abs(bill.alt.nets[0].v - old.alt.nets[0].v) < 0.01 && okAlone(old));
+      if(!copy){
+        if(sig && !old.sigs.includes(sig)){ old.sigs.push(sig); old.rawItems.push(...bill.rawItems); old.returnItems.push(...bill.returnItems); old.returnAmt = (old.returnAmt || 0) + (bill.returnAmt || 0); }
+        old.alt = pdfJoin2(old.alt, bill.alt);
+      }
       if(bill.pdfNet) old.pdfNet = bill.pdfNet; if(bill.taxBases) old.taxBases = bill.taxBases; old.taxRates = old.taxRates.concat(bill.taxRates);
-      old.gstins = [...new Set(old.gstins.concat(bill.gstins))]; if(!old.customer) old.customer = bill.customer; if(!old.date) old.date = bill.date; if(!old.payment) old.payment = bill.payment;
+      old.gstins = [...new Set(old.gstins.concat(bill.gstins))]; if(!old.customer){ old.customer = bill.customer; old.party = bill.party; } if(!old.date) old.date = bill.date; if(!old.payment) old.payment = bill.payment;
       if(old === pending && !goesOn){ bills.push(pending); pending = null; }
       continue;
     }
     bill.sigs = [sig];
     if(goesOn) pending = bill;
     else bills.push(bill);
+   }
   }
   if(pending) bills.push(pending);
   return bills;
@@ -2869,7 +2890,7 @@ function pdfExtractRows(lines, hIdx, cols, full, startInReturn){
 function pdfWordsToNum(s){
   const U = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
   const M = {hundred:100,thousand:1e3,lakh:1e5,lakhs:1e5,lac:1e5,lacs:1e5,crore:1e7,crores:1e7,million:1e6};
-  const [rs, ps] = s.toLowerCase().replace(/[^a-z\s]/g,' ').replace(/\b(and\s+)?(paisa|paise)\b/, ' | ').split('|');
+  const lw = s.toLowerCase().replace(/[^a-z\s]/g,' '), am = lw.match(/^(.*)\b(?:and|rupees?)\b([a-z\s]*?)\b(?:paisa|paise)\b\s*(?:only)?\s*$/), [rs, ps] = am && am[2].trim() ? [am[1], am[2]] : lw.replace(/\b(and\s+)?(paisa|paise)\b/, ' | ').split('|');
   const conv = t => { let total = 0, cur = 0, any = false;
     for(const w of t.split(/\s+/)){
       if(w in U){ cur += U[w]; any = true; }
@@ -2910,7 +2931,7 @@ function pdfBelow(lines, label, value){
   return '';
 }
 function pdfHash(s){ let h = 0; for(const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h.toString(36).toUpperCase(); }
-function pdfParseOnePage(lines, full, pageNum){
+function pdfParseOnePage(lines, full, pageNum, prevAlt){
   const bill = { pageNum, rawItems:[], returnItems:[], returnAmt:0, no:'', date:'', customer:'', payment:'', gstins:[], gAfter:[], taxRates:[] };
   let m;
   /* words that look like the bill's own number or date but are not */
@@ -2932,11 +2953,12 @@ function pdfParseOnePage(lines, full, pageNum){
     bill.customer = m[1].replace(/\s+/g,' ').trim();
   { /* a name is on one line; what ran on into the next lines (address) is cut off */
     const one = s => lines.some(l => l.text.replace(/\s+/g, ' ').includes(s)); let w = bill.customer.split(' ');
-    if(/^(?:invoice|inv|bill|date|dated|gst|gstin|no|ship|shipped|consignee|details|address|name|party|phone|mob|copy|order|state|place)(?=[\s:]|$)/i.test(bill.customer) || (bill.customer && !one(w.slice(0, 1).join(' ')))){
+    if(/^(?:invoice|inv|bill|date|dated|gst|gstin|no|ship|shipped|consignee|details|address|name|party|phone|mob|copy|order|state|place|terms|delivery|dispatch|despatch|mode|other|reference|transport|vehicle|eway|e-way)(?=[\s:]|$)/i.test(bill.customer) || (bill.customer && !one(w.slice(0, 1).join(' ')))){
       bill.customer = (pdfBelow(lines, /^(?:(?:details\s+of\s+)?(?:buyer|receiver|customer|party)(?:\s*\(?\s*(?:bill|billed|sold)\s*to\s*\)?)?|bill(?:ed)?\s*to|sold\s*to|(?:customer|party)\s*name)\s*:?$/i, /[A-Za-z]{2}/) || bill.customer).replace(/\s+/g, ' ').trim(); w = bill.customer.split(' '); }
     while(w.length > 1 && !one(w.join(' '))) w.pop();
     bill.customer = w.join(' ').replace(/[,;:\s]+$/, '').slice(0, 120);
   }
+  if(!bill.customer || /^(?:terms|delivery|dispatch|mode|other|reference)\b/i.test(bill.customer)){ bill.customer = ''; const z = lines.slice(0, 25).flatMap(l => l.items).map(x => x.str.trim().match(/^(?:name|party|customer)\s*(?:name)?\s*[:.\-]+\s*([A-Za-z].{1,80})$/i)).find(Boolean); if(z) bill.customer = z[1].replace(/\s+/g, ' ').trim(); }
   bill.pdfNet = pdfFindNetAmount(full);
   bill.taxBases = pdfFindTaxBases(full);
   bill.taxRates = [...full.matchAll(/\b([CSI])GST\b[^0-9%]{0,14}(\d{1,2}(?:\.\d+)?)\s*%/gi)].map(x => x[1].toUpperCase() === 'I' ? Number(x[2]) : Number(x[2]) * 2).filter(x => x > 0 && x <= 40);
@@ -2956,7 +2978,8 @@ function pdfParseOnePage(lines, full, pageNum){
   }
   { const nos = new Set([...tx.matchAll(new RegExp('(?:Invoice|Bill)[\\s.]*(?:No|Number)(?![a-z])[\\s.:=#]*' + NO, 'ig'))].map(x => x[1]).filter(okNo));
     if(nos.size > 1 && lines.filter(l => pdfFindHeader([l]) === 0).length > 1) bill.multi = true; }
-  if(!bill.no && !bill.rawItems.length) return null;
+  bill.alt = pdfRead2(lines, !bill.no && !bill.customer && prevAlt ? prevAlt.cols : null); bill.party = pdfParty(lines, bill.customer);
+  if(!bill.no && !bill.rawItems.length && !bill.alt.items.length) return null;
   return bill;
 }
 function pdfItemQty(it, qm){ const x = pdfParseQty(it.qty, qm); return !(x.q > 0) && it.amount > 0 ? { q:1, fq:x.fq } : x; }
@@ -3015,14 +3038,245 @@ function pdfItemWise(items, qm, errors, billNo){
       unit:matched?matched.unit:it.unit, q, fq, r:it.amount&&q>0?Math.round(it.amount/q*1e6)/1e6:it.rate, gst:it.gst, dp:0, da:0 };
   });
 }
+/* ---------- PDF reader, second way: every word is placed under its column heading, the lower part (tax, freight, discount, round off) is read
+   separately from the goods, and the bill is accepted only when the arithmetic comes to the total printed on the paper ---------- */
+const PDF_UNIT = /^(?:pcs?|pieces?|nos?|numbers?|pkts?|packs?|packets?|box|boxes|bags?|kgs?|gms?|gm|g|ltrs?|lts?|l|ml|mtrs?|m|sqft|sqm|sqr|ft|feet|inch|doz|dozens?|dz|sets?|pairs?|prs|units?|rolls?|btls?|bottles?|strips?|tabs?|caps?|tins?|jars?|cans?|bundles?|bdls?|ctns?|cartons?|cases?|qtls?|quintals?|tons?|mt|hrs?|hours?|days?|jobs?|reams?|sheets?|coils?|each|ea|tubes?|vials?|plates?|cft|cum|rft|lots?|srv|pouch|pch|नग|किलो|पीस)\.?$/i;
+const PDF_STD = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+function pdfNum(s){
+  s = String(s).trim(); const m = s.match(/^([-(]?)\s*(?:₹|rs\.?|inr|[`¹�])?\s*(-?)((?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d+)?|\.\d+)(\)?)(%|\/-|-)?$/i);
+  if(!m) return null; const v = parseFloat(m[3].replace(/,/g, ''));
+  return { v:m[1] === '(' && m[4] || m[1] === '-' || m[2] ? -v : v, pct:m[5] === '%', dec:/\.\d/.test(m[3]), raw:m[3] };
+}
+/* words of one line with their place; a sign printed apart (₹, %) is joined to its number, letters printed one by one are joined to words */
+function pdfWords(ln){
+  const its = []; for(const it of ln.items){ const p = its[its.length - 1]; if(p && !/\s$/.test(p.str) && !/^\s/.test(it.str) && p.w && Math.abs(it.x - p.x - p.w) < 0.8 && (p.str.length === 1 || it.str.length === 1)){ p.str += it.str; p.w = it.x + (it.w || 0) - p.x; } else its.push({ x:it.x, str:it.str, w:it.w || 0 }); }
+  const out = [];
+  for(const it of its){ const cw = it.str.length ? it.w / it.str.length : 0; for(const m of it.str.matchAll(/\S+/g)) out.push({ s:m[0], x:it.x + m.index * cw, x2:it.x + (m.index + m[0].length) * cw }); }
+  const res = [];
+  for(let i = 0; i < out.length; i++){ const w = out[i], n = out[i + 1], p = res[res.length - 1];
+    if(/^(?:₹|rs\.?|inr|`)$/i.test(w.s) && n && pdfNum(n.s) && n.x - w.x2 < 60) continue;
+    if(w.s === '%' && p && pdfNum(p.s) && w.x - p.x2 < 14){ p.s += '%'; p.x2 = w.x2; continue; }
+    if(w.s === '-' && n && /^[\d₹]/.test(n.s) && n.x - w.x2 < 6){ n.s = '-' + n.s; continue; }
+    if(w.s === '+' && p && n && pdfNum(p.s) && pdfNum(n.s)){ p.s += '+' + n.s; p.x2 = n.x2; i++; continue; }
+    res.push(Object.assign({}, w)); }
+  res.forEach(w => { w.n = pdfNum(w.s); });
+  return res;
+}
+function pdfColKind(c){
+  c = c.toLowerCase().replace(/[().:_*|₹`]/g, ' ').replace(/\s+/g, ' ').trim(); const amt = /amt|amount|value|\brs\b|\binr\b/.test(c), cc = c.replace(/ /g, '');
+  if(/before (?:gst|tax)|excl|without (?:gst|tax)|basic (?:amt|amount|value)|^base/.test(c)) return 'taxable';
+  if(/(?:with|incl\w*(?: of)?|including) (?:all )?(?:gst|tax)/.test(c)) return /rate|price/.test(c) ? 'rateinc' : 'total';
+  if(/cgst/.test(cc)) return amt ? 'cgstamt' : 'cgst'; if(/sgst|utgst/.test(cc)) return amt ? 'sgstamt' : 'sgst'; if(/igst/.test(cc)) return amt ? 'igstamt' : 'igst';
+  if(/cess/.test(c)) return 'other'; if(/taxable|assess/.test(c)) return 'taxable'; if(/gross (?:amt|amount|value)/.test(c)) return 'gross';
+  if(/hsn|sac\b/.test(c)) return 'hsn';
+  if(/\b(?:gst|tax|vat)\b/.test(c)) return /%|rate|slab/.test(c) ? 'gst' : amt ? 'taxamt' : 'gstq';
+  if(/disc|^dis\b|^d %|less/.test(c)) return /%/.test(c) ? 'disc' : amt ? 'discamt' : 'disc';
+  if(/mrp|m r p/.test(c)) return 'mrp'; if(/free|offer|scheme|^sch$/.test(c)) return 'free';
+  if(/batch|\bexp|mfg|mfr|^pack|^size|colou?r|serial|imei|^code$|brand|^date$|\bdt\b/.test(c)) return 'other';
+  if(/^(?:s ?n(?: ?o)?|s ?no|sr(?: ?no)?|sl(?: ?no)?|no|#|क्र|क्रम)$/.test(c) || /^(?:sr|sl|s) (?:no|number)$/.test(c)) return 'sn';
+  if(/qty|quantity|qnty|^nos$|^pcs$|मात्रा/.test(c)) return 'qty'; if(/^(?:per|uom|units?|u o m|unit type)$/.test(c)) return 'unit';
+  if(/rate|price|cost|mrp|दर/.test(c)) return 'rate';
+  if(/total/.test(c)) return 'total'; if(amt || /^net$|रकम|राशि/.test(c)) return 'amount';
+  if(/descr|particular|item|product|goods|name|details|commodity|service|material|विवरण|सामान/.test(c)) return 'name';
+  return '';
+}
+/* the heading of the goods table: one line or up to three lines put together */
+function pdfHeadAt(lines, i){
+  const ws = [], used = [];
+  for(let k = i; k < Math.min(lines.length, i + 3); k++){
+    const w = pdfWords(lines[k]); if(k > i && (lines[k - 1].y - lines[k].y > 19 || w.some(x => x.n && x.n.dec) || w.filter(x => x.n).length > 1 || w.some(x => x.n && x.s.length > 3) || w.filter(x => !pdfColKind(x.s) && !/^[%()₹.]|^(?:code|nos?\.?|of|value|and|&|\(?(?:rs|inr).*)$/i.test(x.s)).length > w.length * 0.4)) break;
+    w.forEach(x => ws.push(Object.assign(x, { k }))); used.push(k);
+  }
+  const prim = s => { const t = s.toLowerCase().replace(/[^a-z%]/g, ''); return /^(?:qty|quantity|unit|uom|per)$/.test(t) ? t.replace('quantity', 'qty') : /^(?:rate|price)/.test(t) ? 'rate' : /^(?:hsn|sac)/.test(t) ? 'hsn' : /^disc/.test(t) ? 'disc' : /^(?:cgst|sgst|igst|gst|tax|taxable)$/.test(t) ? t : /^(?:amount|amt|total|value|net)/.test(t) ? 'amt' : /^(?:desc|partic|item|product|goods|name)/.test(t) ? 'name' : /^(?:sn|sr|sl|sno|srno)$/.test(t) ? 'sn' : ''; };
+  const okPair = (a, b) => a === b || !a || !b || [a, b].join() === 'unit,rate' || (b === 'amt' && /^(?:taxable|gst|tax|cgst|sgst|igst|disc|amt)$/.test(a)) || (b === 'rate' && /^(?:gst|tax|cgst|sgst|igst|amt)$/.test(a)) || (a === 'amt' && /^(?:gst|tax)$/.test(b)) || (a === 'name' && b === 'name');
+  const cells = [];
+  used.forEach(k => { let last = null; ws.filter(w => w.k === k).forEach(w => {
+    if(last && w.x - last.x2 < 7 && okPair(prim(last.w), prim(w.s))){ last.t += ' ' + w.s; last.x2 = w.x2; if(prim(w.s)) last.w = w.s; } else cells.push(last = { t:w.s, w:w.s, x:w.x, x2:w.x2, k }); }); });
+  const top = cells.filter(c => c.k === i), low = cells.filter(c => c.k > i), taxTop = top.filter(c => /^(?:c|s|i|ut)?gst$|^(?:central|state|integrated)?\s*tax$/i.test(c.t.trim()));
+  for(const c of low){
+    const ov = top.filter(t => Math.min(t.x2, c.x2) - Math.max(t.x, c.x) > Math.min(t.x2 - t.x, c.x2 - c.x) * 0.3), tx = /^(?:rate|%|amt|amount|value|rs)\.?%?$/i.test(c.t.trim()) && taxTop.map(t => ({ t, d:Math.abs((t.x + t.x2) / 2 - (c.x + c.x2) / 2) })).sort((a, b) => a.d - b.d)[0];
+    if(tx && tx.d < 55 && (!ov.length || taxTop.includes(ov[0]))){ c.t = tx.t.t + ' ' + c.t; tx.t.split = true; top.push(c); }
+    else if(ov.length === 1){ ov[0].t += ' ' + c.t; ov[0].x = Math.min(ov[0].x, c.x); ov[0].x2 = Math.max(ov[0].x2, c.x2); }
+    else if(!ov.length) top.push(c);
+  }
+  const cols = top.filter(c => !c.split).map(c => ({ kind:pdfColKind(c.t), x:c.x, x2:c.x2, t:c.t })).sort((a, b) => a.x - b.x), has = k => cols.some(c => c.kind === k);
+  if(!has('name')){ const c = cols.find(c => !c.kind && c.x < (cols.find(z => z.kind === 'qty' || z.kind === 'rate' || z.kind === 'hsn') || { x:0 }).x); if(c) c.kind = 'name'; }
+  const money = ['amount', 'total', 'taxable', 'gross'].some(has), score = (has('name') ? 2 : 0) + (has('qty') ? 2 : 0) + (has('rate') || has('rateinc') || has('mrp') ? 2 : 0) + (money ? 2 : 0) + (has('hsn') ? 1 : 0) + (has('sn') ? 1 : 0);
+  /* a tax summary (HSN, taxable, CGST, SGST) is not a goods table */
+  if(!has('name') || !money || !(has('qty') || has('rate') || has('rateinc')) || score < 6) return null;
+  return { cols, end:used[used.length - 1], score };
+}
+/* the heading that begins as low as it can (the lines above it are the bill's own details) */
+function pdfHeadFrom(lines, i){ let h = pdfHeadAt(lines, i); if(!h) return null; h.at = i; for(let k = i + 1; k <= Math.min(h.end, i + 2); k++){ const z = pdfHeadAt(lines, k); if(z && z.score >= h.score - 1) h = Object.assign(z, { at:k }); } return h; }
+function pdfFindHead(lines, from){ let best = null; for(let i = from || 0; i < lines.length; i++){ const h = pdfHeadFrom(lines, i); if(h && (!best || h.score > best.score)){ best = h; if(h.score >= 9) break; } else if(best && i > best.at + 3) break; } return best; }
+const PDF_FOOT = /^(?:(?:add|less)\b|sub\s*-?\s*total|totals?\b|grand|net\b|gross\b|round|rounded|r\s*\/?\s*off|(?:output\s*)?[csi]gst\b|utgst|cess\b|gst\b|tax\b|taxable|freight|transport\w*\s*(?:charge|@|:)|packing\s*(?:&|and|charge|@|:)|p\s*&\s*f|discount|disc\b|rupees|rs\.?\s+[a-z]|amount\s*(?:in|charge|payable|due|before|after)|in\s*words|invoice\s*(?:total|value|amount)|bill\s*(?:total|amount)|bank\b|a\/c\s|ifsc|terms|hsn|sac\b|continued|e\.?\s*&\s*o|for\s|authori[sz]ed|receiver|declaration|certified|remarks?\b|note\s*:|balance|previous|received|paid\b|payment|you\s*saved|thank|carry|carried|c\/f|sale\s*@|gst\s*summary|tax\s*summary|no\.?\s*of\s*items|कुल|रुपये)/i;
+const PDF_CHG = /freight|transport|packing|forward|loading|cartage|insurance|courier|delivery|labou?r|install|handling|service\s*charge|other\s*charge|hamali|postage|discount|\bdisc\b|scheme|rebate|less\b|\btcs\b|charges?\b|shipping|भाड़ा|छूट/i;
+const PDF_NW = /seventeen|seventy|seven|sixteen|sixty|six|eighteen|eighty|eight|nineteen|ninety|nine|fourteen|fourty|forty|four|fifteen|fifty|five|thirteen|thirty|three|twelve|twenty|two|eleven|ten|one|zero|hundred|thousand(?:s(?!ix|eve))?|lakh(?:s(?!ix|eve))?|lac(?:s(?!ix|eve))?|crore(?:s(?!ix|eve))?|million|and|rupees?|paise|paisa/g;
+/* words of the total: "Rupees Four Lakh … Only" */
+function pdfWordsTotal(lines){
+  for(let i = 0; i < lines.length; i++){ const t = lines[i].text.replace(/\s+/g, ' ');
+    for(const s of [t, t + ' ' + ((lines[i + 1] || {}).text || '')]){ const m = s.match(/(?:rupees|\brs\.?|\binr|in\s*words\s*[:\-]*)\s*(?:rupees\s*|rs\.?\s*)?((?:[a-z]+[\s,&-]+){1,44}?)(?:only|paise\s*only)\b/i); if(m){ const sq = (/paise\s*only$/i.test(m[0]) && !/paise/i.test(m[1]) ? m[1] + ' paise' : m[1]).toLowerCase().replace(/[^a-z]/g, ''), tk = sq.match(PDF_NW) || [], v = tk.join('') === sq ? pdfWordsToNum(tk.join(' ').replace(/\brupees?\b/, 'and')) : 0; if(v > 0 && v < 1e10) return { v, i }; } } }
+  return null;
+}
+/* trouble in this second reading never stops the first one */
+function pdfRead2(lines, startCols){ try{ return pdfRead2x(lines, startCols); }catch(e){ console.warn("pdf2:", e); return { items:[], charges:[], taxes:[], taxSum:0, hsn:{}, nets:[], cols:null, round:false }; } }
+function pdfRead2x(lines, startCols){
+  const W = lines.map(pdfWords), head = pdfFindHead(lines, 0) || (startCols ? { cols:startCols, end:-1, at:-1 } : null), out = { items:[], charges:[], taxes:[], taxSum:0, hsn:{}, nets:[], cols:head && head.cols, round:false };
+  const wt = pdfWordsTotal(lines); let end = lines.length;
+  if(head){
+    const cols = head.cols.map((c, i) => Object.assign({}, c, { nx:(head.cols[i + 1] || { x:1e9 }).x, px2:i ? head.cols[i - 1].x2 : -1e9 })), nameC = cols.find(c => c.kind === 'name'), has = k => cols.some(c => c.kind === k), numC = cols.filter(c => c.kind && !['name', 'sn', 'hsn', 'unit', 'other'].includes(c.kind));
+    const NUMK = new Set(['qty', 'rate', 'rateinc', 'mrp', 'disc', 'discamt', 'taxable', 'amount', 'total', 'gross', 'gst', 'gstq', 'taxamt', 'cgst', 'sgst', 'igst', 'cgstamt', 'sgstamt', 'igstamt', 'free']);
+    let last = null, run = 0; const txts = [];
+    const gapY = lines[head.end + 2] && lines[head.end + 1] ? Math.min(24, Math.max(10, lines[head.end + 1].y - lines[head.end + 2].y)) : 16;
+    for(let i = head.end + 1; i < lines.length; i++){
+      const ws = W[i]; if(!ws.length) continue; const txt = ws.map(w => w.s).join(' '), v = {}, nm = [], nw = [];
+      if(/continued|carried\s*(?:over|forward)|contd/i.test(txt) && !ws.some(w => w.n && w.n.dec)){ end = i; break; }
+      /* each word to its column */
+      for(const w of ws){
+        let k = null, bd = 1e9; const isN = !!w.n || /^\d+(?:\.\d+)?\+\d/.test(w.s) || /^-?\d[\d,.]*[A-Za-z]{1,5}\.?$/.test(w.s);
+        for(const c of cols){ if(isN ? c.kind === 'unit' : NUMK.has(c.kind) && !(c.kind === 'qty' && PDF_UNIT.test(w.s))) continue;
+          const x2 = c.kind === 'name' ? Math.max(c.x2, c.nx - (isN ? 22 : 4)) : c.x2, x1 = c.kind === 'name' ? Math.min(c.x, isN ? c.x : c.px2 + 3) : c.x, d = Math.max(0, x1 - w.x2, w.x - x2) + Math.abs((w.x + w.x2) / 2 - (c.x + c.x2) / 2) * (c.kind === 'name' ? 0.0005 : 0.002) + (isN && NUMK.has(c.kind) ? Math.min(Math.abs(w.x2 - c.x2), Math.abs(w.x - c.x)) * 0.02 : 0); if(d < bd){ bd = d; k = c; } }
+        /* a number inside a name (PVC Pipe 4 inch) stays with the name */
+        { const lw = nw[nw.length - 1]; if(isN && lw && k.kind !== 'name' && ws[ws.indexOf(w) - 1] === lw && w.x - lw.x2 < 4 && w.x2 < nameC.nx) k = nameC; }
+        if(!k) continue;
+        if(!isN && PDF_UNIT.test(w.s) && (k.kind === 'unit' || k.kind === 'qty' || (k.kind !== 'name' && k.kind !== 'hsn' && k.kind !== 'other'))){ const wi = ws.indexOf(w), pw = ws[wi - 1]; if(!(k.kind === 'unit' && pw && pw.n && w.x - pw.x2 < 5 && pw.x > k.px2 - 2)) v.$u = v.$u || w.s; continue; }
+        if(k.kind === 'hsn'){ if(/^\d{4,8}$/.test(w.s)) v.hsn = w.s; else if(w.x < k.x - 4 || !w.n){ nm.push(w.s); nw.push(w); } continue; }
+        if(k.kind === 'name' || (!isN && k.kind === 'sn')) { nm.push(w.s); nw.push(w); continue; }
+        if(k.kind === 'other' || !k.kind) continue;
+        (v[k.kind] = v[k.kind] || []).push(w);
+      }
+      /* the code printed left of its centred heading */
+      if(has('hsn') && !v.hsn){ const j = nw.findLastIndex((w, z) => /^\d{4,8}$/.test(w.s) && w.x > nameC.x && (z === 0 || w.x - nw[z - 1].x2 > 5)); if(j >= 0 && (j === nw.length - 1 || nw[j + 1].x - nw[j].x2 > 5)){ v.hsn = nw[j].s; nm.splice(j, 1); nw.splice(j, 1); } }
+      const num = k => { const a = (v[k] || []).filter(w => w.n); return a.length ? a[a.length - 1].n.v : null; };
+      let qS = (v.qty || []).map(w => w.s).find(s => /\d/.test(s)) || ''; { const m = qS.match(/^(-?\d[\d,.]*)([A-Za-z]{1,6})\.?$/); if(m){ qS = m[1]; v.$u = v.$u || m[2]; } }
+      const q = qS ? parseFloat(qS.replace(/,/g, '')) : null, r = num('rate') ?? num('rateinc') ?? num('mrp'), amt = num('taxable') ?? num('amount') ?? num('total') ?? num('gross'); let name = nm.join(' ').trim();
+      const sn = (v.sn || []).length > 0; if(!sn) { const m = name.match(/^(\d{1,3})[.)]\s+(?=\S)/); if(m){ name = name.slice(m[0].length); v.sn = [1]; } }
+      const isFoot = PDF_FOOT.test(txt.replace(/^[\s:.\-]+/, '')) && !((v.sn || []).length && q !== null && r !== null) && !(v.hsn && q !== null && r !== null) && !(q !== null && r !== null && amt !== null && Math.abs(Math.abs(q * r) - Math.abs(amt)) <= Math.max(0.6, Math.abs(amt) * 0.002));
+      if(isFoot){ end = i; break; }
+      /* a line with money but no goods: the sum of the table */
+      if(amt !== null && !name && q === null && r === null){ end = i; break; }
+      if(amt !== null && !name && !v.hsn && !(v.sn || []).length && out.items.length && Math.abs(amt - run) < 1.01){ end = i; break; }
+      if(amt === null && (q === null || r === null)){
+        if(name && /[A-Za-z\u0900-\u097F]/.test(name) && !Object.keys(v).some(z => Array.isArray(v[z]) && z !== 'sn' && v[z].some(w => w.n && w.n.dec && !w.n.pct))) txts.push({ y:lines[i].y, name, hsn:v.hsn || '' });
+        continue;
+      }
+      const it = { li:i, y:lines[i].y, name, tail:[], lead:[], hsn:v.hsn || '', unit:(v.$u || 'pcs').replace(/\.$/, '').toLowerCase(), q, qS, r, rinc:num('rate') === null && num('rateinc') !== null, amt, taxable:num('taxable'), amount:num('amount'), total:num('total'), gross:num('gross'), taxamt:num('taxamt'), g:num('gst'), gq:num('gstq'), cg:num('cgst'), sg:num('sgst'), ig:num('igst'), ca:num('cgstamt'), sa:num('sgstamt'), ia:num('igstamt'), d:num('disc'), da:num('discamt'), gp:(v.gst || v.gstq || []).some(w => w.n && w.n.pct), gqp:(v.gstq || []).some(w => w.n && w.n.pct), free:num('free') };
+      out.items.push(it); last = it; run += amt || 0;
+    }
+    /* a name on several lines: the text between two goods lines is divided at the widest gap */
+    const R = out.items; txts.forEach(t => { t.k = R.filter(z => z.y > t.y).length; });
+    for(let k = 0; k <= R.length; k++){ const g = txts.filter(t => t.k === k); if(!g.length) continue; const up = R[k - 1], dn = R[k];
+      if(!up){ g.forEach(t => dn.lead.push(t)); continue; }
+      if(!dn){ let y = up.y; for(const t of g){ if(y - t.y > gapY * 1.7) break; up.tail.push(t); y = t.y; } continue; }
+      const ys = [up.y, ...g.map(t => t.y), dn.y], gaps = ys.slice(1).map((y, j) => ys[j] - y), mx = Math.max(...gaps), mn = Math.min(...gaps), at = mx > mn * 1.12 ? gaps.indexOf(mx) : g.length; g.forEach((t, j) => (j < at ? up.tail : dn.lead).push(t)); }
+    R.forEach(it => { [...it.lead, ...it.tail].forEach(t => { if(!it.hsn && t.hsn) it.hsn = t.hsn; }); it.name = it.lead.map(t => t.name).concat(it.name || [], it.tail.map(t => t.name)).join(' ').replace(/\s+/g, ' ').trim(); delete it.lead; delete it.tail; });
+  }
+  /* lower part */
+  let sumHead = null;
+  for(let i = head ? Math.min(end, lines.length) : 0; i < lines.length; i++){
+    const ws = W[i]; if(!ws.length) continue; const txt = ws.map(w => w.s).join(' '), low = txt.toLowerCase(), isHead = /\b(?:hsn|sac)\b/.test(low) && /taxable|tax|value|amount/.test(low) && !ws.some(w => w.n && w.n.dec);
+    if(isHead){ sumHead = i; continue; }
+    const ns = ws.filter(w => w.n && !w.n.pct).map(w => w.n), pcs = ws.filter(w => w.n && w.n.pct).map(w => w.n.v), lab = ws.filter(w => !w.n).map(w => w.s).join(' ');
+    /* one row of the HSN-wise tax summary: the rate is worked out from tax ÷ taxable */
+    if(sumHead !== null && /^\d{4,8}$/.test(ws[0].s) && ns.length >= 3){ const big = ns.slice(1), tv = big.find(n => n.v > 40 && n.dec) || big[0], tx = big[big.length - 1].v, cand = [...new Set([...pcs, ...big.slice(0, -1).map(n => n.v), ...big.slice(0, -1).map(n => n.v * 2), ...PDF_STD])].filter(x => x >= 0 && x <= 40);
+      const all = [tx, ...big.map(n => n.v)].filter(x => x < tv.v); let g = PDF_STD.concat(cand).find(p => p > 0 && Math.abs(tv.v * p / 100 - tx) <= Math.max(0.06, tv.v * 0.0004)); if(g === undefined && all.every(x => !x)) g = 0;
+      if(g !== undefined){ const h = ws[0].s; out.hsn[h] = h in out.hsn && out.hsn[h] !== g ? null : g; } continue; }
+    const val = ns.length ? ns[ns.length - 1].v : null; if(val === null) continue; const dec = ns[ns.length - 1].dec, L2 = lab.replace(/[₹:@]/g, ' ').split(/\s+/).filter((z, q, a) => !(q && PDF_UNIT.test(z))).join(' ').trim();
+    if(/round(?:ed)?\s*-?\s*off|\br\s*\/?\s*o(?:ff)?\b|rounding/i.test(L2)){ out.round = true; continue; }
+    if(/grand\s*total|net\s*(?:amt|amount|payable|total|bill|value)|total\s*(?:amount|payable|due|invoice|bill|value|\(?with)|invoice\s*(?:total|value|amount)|amount\s*(?:payable|due|chargeable|after)|bill\s*(?:amount|total|value)|payable|^total\s*(?:rs|inr)?\.?$|^net$|कुल\s*(?:रकम|राशि|देय)?/i.test(L2) && !/taxable|before|qty|quantity|total\s*tax|tax\s*total|sub\s*-?\s*total/i.test(L2)){ const pri = /grand|net\s*(?:amt|amount|payable|total|bill)|payable|invoice\s*(?:total|value)|total\s*(?:amount|due|payable|invoice)|after/i.test(L2) ? 1 : 2; if(dec || ns.length === 1 || val > 40) out.nets.push({ v:Math.abs(val), p:pri, i }); continue; }
+    const tm = L2.match(/\b(cgst|sgst|utgst|igst|cess|vat)\b/i) || (/\b(?:gst|tax)\b/i.test(L2) && !/gstin|taxable|before|summary|invoice/i.test(L2) && L2.match(/\b(gst|tax)\b/i));
+    if(tm && !/amount\s*in|words|gstin/i.test(L2)){ const k = tm[1].toLowerCase(); let p = pcs[0]; if(p === undefined && ns.length > 1 && ns[0].v > 0 && ns[0].v <= 40) p = ns[0].v; if(p === undefined){ const m = txt.match(/@?\s*(\d{1,2}(?:\.\d+)?)\s*%/); if(m) p = Number(m[1]); }
+      const total = /total/i.test(L2); if(val >= 0 && !(total && out.taxes.length)) out.taxes.push({ k, p:p === undefined ? null : (/^[cs]gst|utgst/.test(k) ? p * 2 : p), v:val, half:/^[cs]gst|utgst/.test(k) }); continue; }
+    if(/sub\s*-?\s*total|taxable|before|gross|total/i.test(L2)) continue;
+    if(/^(?:add|less)\b/i.test(L2) || PDF_CHG.test(L2)){ if(!/gst|tax\b|balance|previous|paid|received|saved|@\s*18|p\.?\s*a\b|interest|subject/i.test(L2) && Math.abs(val) > 0.004 && (dec || ns.length === 1)) out.charges.push({ n:(L2.replace(/^(?:add|less)\b\s*/i, '').replace(/[^A-Za-z\u0900-\u097F &.\/-]/g, '').trim() || 'Other').slice(0, 60), a:/less|disc|rebate|scheme|छूट/i.test(L2) ? -Math.abs(val) : val }); }
+  }
+  if(wt) out.nets.unshift({ v:wt.v, p:0, i:wt.i });
+  out.nets.sort((a, b) => a.p - b.p || b.i - a.i);
+  out.taxSum = out.taxes.reduce((a, x) => a + x.v, 0);
+  return out;
+}
+/* two parts of one bill (next page) put together */
+function pdfJoin2(a, b){ if(!a) return b; if(!b) return a; return { items:a.items.concat(b.items), charges:b.charges.length ? b.charges : a.charges, taxes:b.taxes.length ? b.taxes : a.taxes, taxSum:b.taxes.length ? b.taxSum : a.taxSum, hsn:Object.assign({}, a.hsn, b.hsn), nets:b.nets.length ? b.nets : a.nets, cols:b.cols || a.cols, round:a.round || b.round }; }
+/* every sensible reading of the same bill; the one whose arithmetic gives the printed total is taken */
+function pdfSolve(x){
+  if(!x || !x.items.length) return null;
+  const it = x.items, std = v => PDF_STD.find(p => Math.abs(p - v) < 0.11), foot = [...new Set(x.taxes.map(t => t.p).filter(p => p !== null && p > 0 && p <= 40))], z = v => v === null || v === undefined ? 0 : v;
+  const rowG = i => { if(i.g !== null && i.g <= 40) return i.g; if(i.cg !== null && i.cg <= 20) return i.cg * 2; if(i.sg !== null && i.sg <= 20) return i.sg * 2; if(i.ig !== null && i.ig <= 40) return i.ig; if(i.gqp && i.gq <= 40) return i.gq;
+    const tx = i.taxamt ?? (i.ca !== null || i.sa !== null || i.ia !== null ? z(i.ca) + z(i.sa) + z(i.ia) : i.gq), bs = i.taxable ?? (i.total !== null && tx !== null ? i.total - tx : i.amount); if(tx !== null && bs > 0){ const g = std(tx / bs * 100); if(g !== undefined) return g; } return null; };
+  const G = [];
+  if(it.some(i => rowG(i) !== null)) G.push(it.map(i => z(rowG(i))));
+  if(Object.keys(x.hsn).length) { const l = it.map(i => { const k = Object.keys(x.hsn).find(h => i.hsn && (h === i.hsn || h.startsWith(i.hsn) || i.hsn.startsWith(h))); return k === undefined ? null : x.hsn[k]; }); if(l.every(v => v !== null && v !== undefined)) G.push(l); }
+  foot.forEach(p => G.push(it.map(() => p)));
+  const A = [i => i.taxable, i => i.amount, i => i.total !== null && (i.taxamt !== null || i.ca !== null || i.ia !== null) ? i.total - z(i.taxamt ?? z(i.ca) + z(i.sa) + z(i.ia)) : null, i => i.total, i => i.q !== null && i.r !== null ? i.q * i.r * (1 - Math.min(100, z(i.d)) / 100) - z(i.da) : null, i => i.q !== null && i.r !== null ? i.q * i.r : null, i => i.gross].map(f => it.map(f)).filter(l => l.every(v => v !== null && isFinite(v)));
+  if(!A.length) A.push(it.map(i => i.amt ?? z(i.q) * z(i.r)));
+  { const s = A[0].reduce((a, v) => a + v, 0); if(x.taxSum > 0 && s > 0){ const g = std(x.taxSum / s * 100); if(g) G.push(it.map(() => g)); } }
+  /* two rates printed only at the bottom: the goods are divided so that each rate's tax comes right */
+  { const by = {}; x.taxes.forEach(t => { if(t.p > 0) by[t.p] = (by[t.p] || 0) + t.v; }); const ks = Object.keys(by).map(Number); if(ks.length === 2 && it.length > 1 && it.length <= 16){ const need = by[ks[0]] / ks[0] * 100, am = A[0]; for(let m = 1; m < (1 << it.length) - 1; m++){ let s = 0; for(let i = 0; i < it.length; i++) if(m >> i & 1) s += am[i]; if(Math.abs(s - need) <= Math.max(0.5, need * 0.0005)){ G.push(it.map((_, i) => m >> i & 1 ? ks[0] : ks[1])); break; } } } }
+  G.push(it.map(() => 0));
+  const gMax = l => Math.max(0, ...l), C = [x.charges.length ? x.charges.map(c => Object.assign({ gst:0 }, c)) : []];
+  if(x.charges.length) C.push(null, []);
+  const cand = [...new Set(x.nets.map(n => n.v))]; let first = null, best = null;
+  const rowPos = it.some(i => rowG(i) > 0), net0 = cand.length ? cand[0] : null;
+  for(const inc of [0, 1]) for(const [ai, a0] of A.entries()) for(const g of G) for(const c0 of C){
+    if(inc && !g.some(v => v)) continue;
+    const am = inc ? a0.map((v, i) => v / (1 + g[i] / 100)) : a0, ch = c0 || x.charges.map(c => ({ n:c.n, a:c.a, gst:gMax(g) })), T = am.reduce((s, v, i) => s + v * (1 + g[i] / 100), 0) + ch.reduce((s, c) => s + c.a * (1 + c.gst / 100), 0), tax = am.reduce((s, v, i) => s + v * g[i] / 100, 0) + ch.reduce((s, c) => s + c.a * c.gst / 100, 0);
+    const o = { am, g, ch, T, tax, inc }; if(!first) first = o;
+    cand.forEach((n, k) => { if(k && (cand[0] > 0 && x.nets[0].p === 0)) return; const d = Math.abs(T - n); if(d > 1) return; let pen = d + (rowPos && !g.some(Boolean) ? 3 : 0) + ai * 0.02 + k * 3 + inc * 0.4 + (x.taxSum > 0 && Math.abs(tax - x.taxSum) > 1 + it.length * 0.02 ? (x.nets.find(q => q.v === n).p === 2 ? 100 : 5) : 0) + (c0 === null ? 0.05 : c0.length === 0 && x.charges.length ? 0.3 : 0) + (!x.round && d > 0.02 * it.length + 0.02 ? 0.5 : 0); if(pen < 50 && (!best || pen < best.pen)) best = Object.assign({}, o, { pen, net:n }); });
+  }
+  const pickd = best || first; return pickd && Object.assign({}, pickd, { ok:!!best, net:best ? best.net : net0 });
+}
+/* the second reading in the shape the rest of the reader uses */
+function pdfAlt(p){
+  const s = pdfSolve(p.alt); if(!s) return null; const raw = [], ch = s.ch.filter(c => Math.abs(c.a) > 0.004);
+  p.alt.items.forEach((i, k) => { const a = Math.round(s.am[k] * 1e4) / 1e4; if(a < 0 || i.q < 0){ ch.push({ n:(i.name || L('वापसी', 'Return')).slice(0, 60), a:-Math.abs(a), gst:s.g[k] }); return; }
+    raw.push({ name:i.name, hsn:i.hsn, unit:i.unit, qty:/^\d/.test(i.qS) ? i.qS + (i.free > 0 && !/\+/.test(i.qS) ? '+' + i.free : '') : i.r > 0 && a > 0 && Math.abs(a / i.r - Math.round(a / i.r)) < 0.001 ? String(Math.round(a / i.r)) : '0', rate:i.r || 0, amount:a, gst:s.g[k], disc:0 }); });
+  return Object.assign({}, p, { rawItems:raw, returnItems:[], returnAmt:0, taxBases:null, taxRates:[], pdfNet:s.net || 0, charges:ch.length > 10 ? null : ch, solved:s.ok });
+}
+/* one page that holds two bills (side by side or one below the other) is cut into its parts */
+function pdfSplitPage(items, lines){
+  const label = /(?:tax\s*)?(?:invoice|bill)\s*(?:no|number|#)/i;
+  for(const l of lines){ const c = pdfWords(l).filter(w => /^(?:description|particulars?|item|product)/i.test(w.s)); const h = c.length > 1 && l.items.filter(x => /qty|quantity|amount|rate/i.test(x.str)).length >= 3; if(h && c[1].x - c[0].x > 150){ const sn = pdfWords(l).filter(w => w.x < c[1].x && w.x > c[1].x - 60 && /^(?:s\.?\s*n|sr|sl|s\.?no|#|no)/i.test(w.s)).pop(), x = (sn ? sn.x : c[1].x) - 6; if(lines.filter(q => label.test(q.items.filter(z => z.x < x).map(z => z.str).join(' '))).length && lines.filter(q => label.test(q.items.filter(z => z.x >= x).map(z => z.str).join(' '))).length) return [items.filter(z => z.transform[4] < x), items.filter(z => z.transform[4] >= x)]; } }
+  const heads = []; for(let i = 0; i < lines.length; i++){ const h = pdfHeadFrom(lines, i); if(h){ heads.push(h.at); i = h.end + 1; } }
+  if(heads.length > 1){ const cuts = []; for(let k = 1; k < heads.length; k++){ let li = -1; for(let j = heads[k] - 1; j > heads[k - 1]; j--) if(label.test(lines[j].text)){ li = j; break; } if(li < 0) return null; let e = -1; for(let j = li - 1; j > heads[k - 1]; j--) if(/authori[sz]ed|signator|e\.?\s*&\s*o|thank|in\s*words|rupees.*only|grand\s*total|net\s*amount/i.test(lines[j].text)){ e = j; break; } if(e < 0) return null; cuts.push((lines[e].y + lines[e + 1].y) / 2); }
+    const parts = []; let hi = 1e9; cuts.concat(-1e9).forEach(lo => { parts.push(items.filter(z => z.transform[5] < hi && z.transform[5] >= lo)); hi = lo; }); return parts; }
+  return null;
+}
+/* the buyer's address under "Billed to", read only from its own half of the page */
+function pdfParty(lines, name){
+  if(!name) return {}; const i = lines.findIndex(l => l.items.some(x => /^(?:m\/s\.?\s*)?/i.test(x.str) && x.str.replace(/\s+/g, ' ').trim().toLowerCase().endsWith(name.toLowerCase()))); if(i < 1) return {};
+  const me = lines[i].items.find(x => x.str.replace(/\s+/g, ' ').trim().toLowerCase().endsWith(name.toLowerCase())), right = Math.min(1e9, ...lines.slice(i, i + 5).flatMap(l => l.items.filter(x => x.x > me.x + 100).map(x => x.x))), ad = []; let ph = '';
+  for(let j = i + 1; j < Math.min(lines.length, i + 8); j++){ const t = lines[j].items.filter(x => x.x >= me.x - 12 && x.x < right - 5).map(x => x.str).join(' ').replace(/\s+/g, ' ').trim(); if(!t) continue; const m = t.match(/(?:ph|mob|phone|contact|tel)\D{0,12}(\d{10})\b/i) || t.match(/^(?:\+?91[\s-]?)?([6-9]\d{9})$/); if(m){ ph = ph || m[1]; continue; } if(/gst|^state\b|^pan\b|uin|^place|invoice|^date|d\.?l\.?\s*no|description|particular|^s\.?\s*n|^sr\b|qty/i.test(t) || lines[j - 1].y - lines[j].y > 26) break; if(ad.length < 5) ad.push(t); }
+  return { addr:ad.join(', ').replace(/,\s*,/g, ',').slice(0, 300), phone:ph };
+}
+/* the same sale already in the books under another number (same party, date, total and quantity) */
+function pdfTwin(b){ const q = totals(b).qty, k = s => String(s || '').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, ''); return db.invoices.find(e => e.no !== b.no && e.cd === b.cd && Math.abs((e.total || 0) - b.total) < 0.011 && b.total > 0 && ((b.cgstin && e.cgstin === b.cgstin) || k(e.cn) === k(b.cn)) && Math.abs(totals(e).qty - q) < 0.001) || null; }
+const pdfKeyNo = s => String(s || '').toUpperCase().replace(/\s+/g, '');
+/* what must not be saved without the person saying so: a total that does not match, or a bill that is already there */
+function pdfMark(bills){
+  const seen = new Map();
+  bills.forEach(b => { b._off = ''; if(b._ph) return; const bad = b._pdfNet ? Math.abs(b.total - b._pdfNet) > 1 : true, key = pdfKeyNo(b.no);
+    if(b._entryType !== 'purch'){ const e = db.invoices.find(x => pdfKeyNo(x.no) === key), tw = !e && pdfTwin(b);
+      if(e){ b._off = L('यह बिल पहले से है', 'Already in the books') + ': ' + e.no; b._have = 1; } else if(tw) b._off = L('ऐसा ही बिल पहले से है', 'The same bill is already there') + ': ' + tw.no; }
+    if(!b._off && seen.has(key)){ b._off = L('इसी PDF में यह नंबर दोबारा है', 'This number is twice in this PDF'); b._have = 1; } seen.set(key, 1);
+    if(!b._off && bad) b._off = b._pdfNet ? L('कुल नहीं मिला: PDF ', 'Total differs: PDF ') + money(b._pdfNet) + L(', पढ़ा ', ', read ') + money(b.total) : L('PDF में कुल नहीं मिला, मिलान करें', 'No total found in the PDF, please check');
+    b._on = !b._off; });
+  return bills;
+}
+/* the first reading is kept when it is sound; otherwise the second one is tried too */
+function pdfTrust(p){ const a = p.alt, w = a && a.nets.find(n => n.p === 0); return !!(p.pdfNet && !(w && Math.abs(w.v - p.pdfNet) > 1) && !p.rawItems.some(x => !x.name || /^(?:add|less)\b|[csi]gst|utgst|round(?:ed)?\s*off|sub\s*total|^hsn\b|^taxable/i.test(x.name)) && !(a && a.taxSum > 1 && p.rawItems.every(x => !x.gst))); }
+/* same goods and money, but the names are read more fully */
+function pdfFuller(a, b){ const w = s => String(s || '').toLowerCase().match(/[a-z0-9ऀ-ॿ.]+/g) || []; let more = 0; return a.every((x, i) => { const p = w(x.name), q = w(b[i].name).filter(z => !/^d{1,3}.?$/.test(z)); if(Math.abs(x.amount - b[i].amount) > 0.02 && a.length > 1) return false; if(p.join('').length > q.join('').length) more++; return q.every(z => p.join(' ').includes(z)); }) && more > 0; }
+function pdfWays(p){ const a = pdfAlt(p); return a && a.rawItems.length + (a.charges || []).length ? [p, a] : [p]; }
 /* build invoice objects */
 function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
   const bills = [], allErrors = [], gCount = {}; parsed.forEach(p => (p.gstins || []).forEach(g => { gCount[g] = (gCount[g] || 0) + 1; }));
   const common = parsed.length > 2 ? Object.keys(gCount).filter(g => gCount[g] > parsed.length * 0.6) : [];
-  for(const p of parsed){
+  for(const p0 of parsed){
+   const n0 = db.items.length; let best = null;
+   for(const p of pdfWays(p0)){
     let lines, errors = [];
     /* no number in the PDF: a number made from the bill itself, so the same PDF again gives the same number */
-    const bno = safeTxt(p.no, 40) || ('IMP-' + pdfHash([p.date, p.customer, p.pdfNet, p.rawItems.map(x => x.name + x.qty + x.amount).join()].join('|')));
+    const bno = safeTxt(p.no, 40) || ('IMP-' + pdfHash([p0.date, p0.customer, p0.pdfNet, p0.rawItems.map(x => x.name + x.qty + x.amount).join()].join('|')));
     if(!p.no) errors.push({ bill:bno, msg:L('PDF में बिल नंबर नहीं मिला', 'No bill number found in the PDF') });
     if(!p.date) errors.push({ bill:bno, msg:L('तारीख़ नहीं मिली, आज की तारीख़ लगी है — सही करें', 'No date found, today was used — please correct') });
     else if(p.dateGuess) errors.push({ bill:bno, msg:L('तारीख़ बिना लेबल के मिली, जाँच लें: ', 'Date found without a label, please check: ') + fmtDate(p.date) });
@@ -3058,7 +3312,7 @@ function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
     }
     const cust = pdfFindCustomer(p.customer, buyer);
     const inv = { no:bno, _entryType:entryType||'sale',
-      cid:cust?cust.id:'CASH', cn:cust?cust.name:(p.customer||'Cash'), cp:cust?cust.phone:'', cgstin:buyer || (cust && cust.gstin) || '', cemail:'', caddr:'', cextra:{},
+      cid:cust?cust.id:'CASH', cn:cust?cust.name:(p.customer||'Cash'), cp:cust?cust.phone:((p.party||{}).phone||''), cgstin:buyer || (cust && cust.gstin) || '', cemail:'', caddr:cust?(cust.address||''):((p.party||{}).addr||''), cextra:{},
       cd:p.date||ymd(new Date()),
       lines:lines.map(l => cleanLine(l)),
       paid:p.payment==='CASH', pmode:p.payment==='CASH'?t('mCash'):'', _seller:seller, _pg:p.pageNum };
@@ -3074,6 +3328,7 @@ function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
         }
       }
     }
+    if(p.charges && p.charges.length) inv.ch = (inv.ch || []).concat(p.charges);
     inv.total = totals(inv).total;
     if(p.pdfNet){ const d = r2p(p.pdfNet - inv.total);
       if(Math.abs(d) >= 0.005 && Math.abs(d) <= 1 && p.rawItems.length){
@@ -3085,6 +3340,12 @@ function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
       inv._pdfNet = p.pdfNet;
       if(Math.abs(inv.total - p.pdfNet) > 1) errors.push({ bill:bno, msg:L('कुल मेल नहीं खाता — PDF: ','Total mismatch — PDF: ')+money(p.pdfNet)+L(', ऐप: ',', App: ')+money(inv.total) });
     }
+    const gap = p.pdfNet ? Math.abs(inv.total - p.pdfNet) : 1e12, res = { inv, errors, gap, n:p.rawItems.length, made:db.items.splice(n0) };
+    res.ar = p.rawItems.filter(x => { const z = parseFloat(String(x.qty)); return z > 0 && x.rate > 0 && Math.abs(z * x.rate - x.amount) <= Math.max(0.06, x.amount * 0.0006); }).length; res.nm = p.rawItems.filter(x => /[A-Za-zऀ-ॿ]{2}/.test(x.name)).length;
+    if(!best || (!best.n && res.n) || (res.n && res.gap < best.gap - 0.005) || (res.n && p.solved && res.gap <= 1 && (!pdfTrust(p0) || res.ar > best.ar || res.nm > best.nm || (res.n === best.n && pdfFuller(p.rawItems, p0.rawItems))))) best = res;
+    
+   }
+    db.items.push(...best.made); const inv = best.inv, errors = best.errors;
     if(errors.length) inv._errors = errors;
     allErrors.push(...errors);
     bills.push(inv);
@@ -3096,6 +3357,7 @@ function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
         cd:bills[0].cd, lines:[cleanLine({ n:L('प्लेसहोल्डर','Placeholder'), hsn:'', unit:'pcs', q:0, r:0, gst:0 })], paid:false, pmode:'', ts:Date.now(), total:0 }); });
   }
   bills.sort((a,b) => { const na=parseInt(a.no.replace(/\D/g,''))||0, nb=parseInt(b.no.replace(/\D/g,''))||0; return na-nb; });
+  pdfMark(bills);
   window._pdfAllErrors = allErrors;
   return bills;
 }
@@ -3104,26 +3366,26 @@ function pdfRenderPreview(bills){
   const el = document.getElementById('pdfPreview'); if(!el) return;
   if(!bills.length){ el.innerHTML = '<p class="due">'+L('कोई बिल नहीं मिला। हो सकता है यह फ़ोटो (scan) वाली PDF हो।','No bills found. This may be a scanned (photo) PDF.')+'</p>'; return; }
   window._pdfBills = bills;
-  const errCount = (window._pdfAllErrors||[]).length;
-  const rows = bills.slice(0,300).map((b,i) => '<tr'+(b.total<=1&&b.cn==='Cash'?' style="opacity:.5"':'')+(b._errors&&b._errors.length?' style="background:#fff3cd"':'')+'>'
-    +'<td>'+(i+1)+'</td><td>'+esc(b.no)+'</td><td>'+b.cd+'</td>'
-    +'<td>'+esc(b.cn)+(b.cgstin?' <small style="color:#2563eb">GST</small>':'')+'</td>'
-    +'<td>'+fmtQty(totals(b).qty)+'</td><td style="text-align:right">'+money(b.total)+'</td>'
-    +(totals(b).qRet?'<td style="color:#c0392b">-'+fmtQty(totals(b).qRet)+'</td>':'<td></td>')
-    +(b._errors&&b._errors.length?'<td style="color:#dc2626">⚠️'+b._errors.length+'</td>':'<td>✅</td>')+'</tr>').join('');
-  el.innerHTML = (errCount?'<p style="color:#dc2626;font-weight:bold">⚠️ '+errCount+' '+L('एरर मिले — सेव के बाद एरर लिस्ट में ठीक कर सकते हैं','errors found — you can fix them in the error list after saving')+'</p>':'')
-    +'<table style="font-size:13px"><tr><th>#</th><th>'+L('बिल नं.','Bill No')+'</th><th>'+L('तारीख़','Date')+'</th>'
-    +'<th>'+L('ग्राहक','Customer')+'</th><th>'+L('मात्रा','Qty')+'</th><th>'+L('कुल','Total')+'</th><th>'+L('रिटर्न','Return')+'</th><th>'+L('स्टेटस','Status')+'</th></tr>'
-    +rows+'</table>'
+  const off = bills.filter(b => b._off), show = bills.map((b, i) => i).sort((a, b) => (bills[b]._off ? 1 : 0) - (bills[a]._off ? 1 : 0)).slice(0, 300);
+  const rows = show.map(i => { const b = bills[i], x = totals(b); return '<div style="border:1px solid '+(b._off?'#f59e0b':'#cfd8e6')+';border-radius:12px;padding:10px 12px;margin-top:8px;'+(b._off?'background:#fff8e1':'')+(b._ph?'opacity:.5':'')+'"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" style="width:24px;height:24px;flex:none;margin:0" '+(b._on || b._ph?'checked':'')+' '+(b._have || b._ph?'disabled':'')+' onchange="pdfTick('+i+',this.checked)"><span style="flex:1;min-width:0"><b>'+esc(b.no)+'</b> · '+fmtDate(b.cd)+'<br>'+esc(b.cn)+(b.cgstin?' <small style="color:#2563eb">GST</small>':'')+'</span><span style="text-align:right"><b>'+money(b.total)+'</b><br><small>PDF '+(b._pdfNet?money(b._pdfNet):'—')+'</small></span></label>'
+    +'<div style="font-size:13px;color:#5b6b82;margin-top:6px">'+b.lines.slice(0, 4).map(l => esc(l.n)+' · '+fmtQty(l.q)+' × '+money(l.r)+(l.gst?' · '+l.gst+'%':'')).join('<br>')+(b.lines.length > 4 ? '<br>+'+(b.lines.length - 4)+' '+L('और', 'more') : '')+(x.qRet?'<br><span class="retT">'+L('वापसी', 'Return')+' -'+fmtQty(x.qRet)+'</span>':'')+'</div>'
+    +'<div style="margin-top:4px">'+(b._off?'<b class="due">⚠️ '+esc(b._off)+'</b>':'<b class="paid">✅ '+(b._ph?'':L('कुल मिला', 'Total matches'))+'</b>')+((b._errors||[]).length?'<br><small class="due">'+b._errors.slice(0, 3).map(e => esc(e.msg)).join('<br>')+'</small>':'')+'</div></div>'; }).join('');
+  el.innerHTML = (off.length?'<p class="due"><b>⚠️ '+off.length+' '+L('बिल पर अभी टिक नहीं है: कुल नहीं मिला या बिल पहले से है। PDF से मिलाकर ही टिक लगाएँ।','bills are not ticked: the total differs or the bill is already there. Tick only after checking with the PDF.')+'</b></p>':'<p class="paid"><b>✅ '+L('हर बिल का कुल PDF से मिला','Every bill matches the total in the PDF')+'</b></p>')
+    +rows
     +(bills.length>300?'<p>…'+L('और','and')+' '+(bills.length-300)+' '+L('और बिल','more bills')+'</p>':'')
-    +'<div style="margin-top:12px"><button class="green" onclick="pdfSaveBills()">💾 '+L(bills.length+' बिल सेव करें','Save '+bills.length+' bills')
-    +'</button> <button class="gray" onclick="closePreview()">'+L('रद्द','Cancel')+'</button></div>';
+    +'<div style="margin-top:12px"><button class="green" id="pdfGo2" onclick="pdfSaveBills()"></button> <button class="gray" onclick="closePreview()">'+L('रद्द','Cancel')+'</button></div>';
+  pdfTickN();
 }
+function pdfTick(i, on){ const b = (window._pdfBills || [])[i]; if(b && !b._have) b._on = on; pdfTickN(); }
+function pdfTickN(){ const n = (window._pdfBills || []).filter(b => b._on || b._ph).length, g = document.getElementById('pdfGo2') || document.getElementById('pdfGo'); if(g){ g.textContent = '💾 ' + L(n + ' बिल सेव करें', 'Save ' + n + ' bills'); g.disabled = !n; } }
 function pdfSaveBills(){
-  const bills = window._pdfBills; if(!bills||!bills.length) return;
+  const bills = (window._pdfBills || []).filter(b => b._on || b._ph); if(!bills.length) return;
   const entryType = bills[0]._entryType||'sale', supName = ((document.getElementById('pdfSup')||{}).value||'').trim();
   if(entryType === 'purch' && !supName){ alert(L('पहले सप्लायर का नाम लिखें','Type the supplier name first')); return; }
-  if(!confirm(L(bills.length+' बिल सेव होंगे — पक्का है?',bills.length+' bills will be saved — sure?'))) return;
+  const odd = bills.filter(b => b._off);
+  if(odd.length && !confirm(L('इन बिलों में दिक़्क़त है, फिर भी सेव करें?\n', 'These bills have a problem. Save them anyway?\n') + odd.slice(0, 8).map(b => b.no + ': ' + b._off).join('\n') + (odd.length > 8 ? '\n…' : ''))) return;
+  if(!odd.length && !confirm(L(bills.length+' बिल सेव होंगे — पक्का है?',bills.length+' bills will be saved — sure?'))) return;
+  window._pdfBills = null; /* a second tap must not save them again */
   let added = 0, errCount = 0; const skip = [];
   if(!db.pdfErrors) db.pdfErrors = [];
   const used = new Set(), newItems = window._pdfNewItems || [];
@@ -3131,9 +3393,9 @@ function pdfSaveBills(){
   const sid = entryType === 'purch' ? upsertSupplier(supName) : null;
   for(const b of bills){
     const errs = b._errors || [], seller = b._seller || '', inv = Object.assign({}, b);
-    ['_errors','_entryType','_pdfNet','_seller','_pg','_ph'].forEach(k => delete inv[k]);
+    ['_errors','_entryType','_pdfNet','_seller','_pg','_ph','_off','_on','_have'].forEach(k => delete inv[k]);
     if(entryType === 'purch'){
-      if(db.purchases.some(p => p.sid === sid && (p.bill||'').trim().toLowerCase() === inv.no.trim().toLowerCase())){ skip.push(inv.no); continue; }
+      if(db.purchases.some(p => p.sid === sid && pdfKeyNo(p.bill) === pdfKeyNo(inv.no))){ skip.push(inv.no); continue; }
       const sst = stCode(seller.slice(0,2)) || db.settings.st || '', x = totals({ lines:inv.lines, ch:inv.ch, ro:inv.ro, pos:sst });
       const common = { date:inv.cd, supplier:supName, sid, pno:purNo(), bill:inv.no, sgstin:seller, sst };
       let pt = 0; const put = o => { const rec = Object.assign({ id:'P' + nowId(), iid:null, unit:'pcs', q:0, r:0, gst:0, batch:'', exp:'' }, o, common); db.purchases.push(rec); pt += pAmt(rec); };
@@ -3144,10 +3406,10 @@ function pdfSaveBills(){
       const so = db.suppliers.find(s => s.id === sid); if(so && seller && !so.gstin){ so.gstin = seller; so.st = sst; }
       db.settings.nextPur++;
     } else {
-      if(db.invoices.some(e => e.no === inv.no)){ skip.push(inv.no); continue; }
+      if(db.invoices.some(e => pdfKeyNo(e.no) === pdfKeyNo(inv.no))){ skip.push(inv.no); continue; }
       if(!isCashName(inv.cn) && inv.cid === 'CASH'){
         let cust = pdfFindCustomer(inv.cn, inv.cgstin);
-        if(!cust){ cust = { id:'C'+randHex(), name:inv.cn, phone:'', gstin:inv.cgstin||'', email:'', address:'', extra:{}, group:'Sundry Debtors' }; db.customers.push(cust); }
+        if(!cust){ cust = { id:'C'+randHex(), name:inv.cn, phone:inv.cp||'', gstin:inv.cgstin||'', email:'', address:inv.caddr||'', extra:{}, group:'Sundry Debtors' }; db.customers.push(cust); }
         inv.cid = cust.id; inv.cn = cust.name;
       }
       inv.lines.forEach(l => { const it = take(l); if(it) it.stock = (Number(it.stock)||0) - outQ(l); });
@@ -3756,7 +4018,7 @@ function renderBar(){
   bar.style.setProperty('--vc', vc);
   bar.innerHTML = `<span class="vt">${esc(b.title)}</span>` + (inList
     ? `<button class="lb" onclick="${b.back || `toggleList('${tab}')`}">✏️ ${b.newTxt || L('नई एंट्री', 'New entry')}</button>`
-    : `<button class="lb" onclick="${b.go || `toggleList('${tab}')`}">📋 ${L('सूची', 'List')}<span class="n">${b.n}</span></button>`);
+    : `<button class="lb" onclick="${b.go || `toggleList('${tab}')`}">📋 ${L('सूची', 'List')}<span class="n">${b.n}</span></button>`) + (inList && MD_TAB[tab] ? `<button class="lb" onclick="mdOpen()">☑️ ${L('एक साथ हटाएँ', 'Delete many')}</button>` : '');
 }
 function toggleList(v){
   LIST[v] = !LIST[v];
@@ -6139,6 +6401,8 @@ function saleWarnings(){
     out.push({ ic:'🔁', t:L('यह बिल नंबर पहले से है', 'This bill number already exists'), stop:true,
       m:`<b>${esc(dup.no)}</b> · ${esc(dup.cn)} · ${fmtDate(dup.cd)} · ${money(dup.total)}${same ? ' · ' + L('इसी वित्त वर्ष में', 'in this financial year') : ''}<br>${L('एक नंबर के दो बिल नहीं हो सकते (रसीद और पेमेंट बिल नंबर से जुड़ते हैं)। नया नंबर लिखें, या पुराना बिल खोलकर उसमें बदलाव करें।', 'Two bills cannot share a number (receipts and payments are linked to it). Type a new number, or open the old bill and change it.')}`,
       act:[L('📂 पुराना बिल खोलें (Modify)', '📂 Open the old bill (modify)'), () => { if(!editingNo || confirm(L('अभी वाले बदलाव छोड़कर पुराना बिल खोलें?', 'Leave the current changes and open the old bill?'))) editInv(dup.no); }] }); }
+  if(!editingNo && cur.cid !== 'CASH' && !isCashName(cur.cn) && x.total > 0){ const tw = db.invoices.find(i => i.cd === cur.cd && Math.abs((i.total || 0) - x.total) < 0.011 && (cur.cid ? i.cid === cur.cid : i.cn.trim().toLowerCase() === cur.cn.trim().toLowerCase()) && i.lines.length === cur.lines.filter(l => l.n.trim()).length && i.lines.every(l => cur.lines.some(z => z.n.trim() === l.n && Number(z.q) === l.q)));
+    if(tw) out.push({ ic:'🔁', t:L('ऐसा ही बिल पहले से है', 'The same bill is already there'), m:`<b>${esc(tw.no)}</b> · ${esc(tw.cn)} · ${fmtDate(tw.cd)} · ${money(tw.total)}<br>${L('वही ग्राहक, वही तारीख़, वही सामान। कहीं यह दो बार तो नहीं चढ़ रहा?', 'Same customer, date and items. Is it being entered twice?')}` }); }
   const need = {}; cur.lines.forEach(l => { if(l.iid) need[l.iid] = (need[l.iid] || 0) + outQ(l); });
   if(oldInv) oldInv.lines.forEach(l => { if(l.iid && need[l.iid] !== undefined) need[l.iid] -= outQ(l); });
   if(w.negStock){ const neg = Object.keys(need).map(id => ({ it:itemById(id), q:need[id] })).filter(o => o.it && o.q > 0 && (Number(o.it.stock) || 0) - o.q < -0.0005);
@@ -6273,6 +6537,7 @@ function renderRecur(){
 }
 function addRecur(){
   const no = valOf('rc_no'); if(!no) return;
+  if(db.recur.some(r => r.no === no)){ toast(L('यह बिल पहले से हर महीने वाली सूची में है', 'This bill is already in the monthly list')); return; }
   db.recur.push({ id:newId('R'), no, day:Math.min(28, Math.max(1, Math.floor(Number(valOf('rc_d')) || 1))), last:today().slice(0, 7), on:true });
   save(); toast(L('अगले महीने से अपने-आप बनेगा', 'Will be made from next month')); renderRecur();
 }
@@ -6280,11 +6545,13 @@ function toggleRecur(id){ const r = db.recur.find(x => x.id === id); if(r){ r.on
 function checkRecur(){
   if(!db.recur || !db.recur.length) return;
   const d0 = today(), ym = d0.slice(0, 7), day = Number(d0.slice(8, 10)); let made = 0;
+  const seen = new Set();
   db.recur.forEach(r => {
+    if(r.on && seen.has(r.no)){ r.on = false; made += 0; return; } if(r.on) seen.add(r.no); /* the same bill twice in the list is made only once */
     if(!r.on || r.last >= ym || day < r.day) return;
     const src = db.invoices.find(i => i.no === r.no); if(!src) return;
     const inv = JSON.parse(JSON.stringify(src));
-    inv.no = db.settings.billNoMode === 'manual' ? safeTxt(src.no + '-' + ym.replace('-', ''), 40) : billNumber();
+    inv.no = db.settings.billNoMode === 'manual' ? safeTxt(src.no + '-' + ym.replace('-', ''), 40) : autoNo();
     if(db.invoices.some(i => i.no === inv.no)) return;
     if(db.settings.billNoMode !== 'manual') db.settings.next++;
     inv.cd = ym + '-' + String(r.day).padStart(2, '0'); inv.ts = Date.now(); inv.paid = false; inv.pmode = ''; delete inv.due;
@@ -6953,6 +7220,143 @@ function entSave(k, id){
 }
 
 /* ---------- duplicate: one or many, on one date, every day, chosen weekdays or every month ---------- */
+/* ---------- bill series: a deleted number can be used again and the bill goes back to its own place ---------- */
+/* "TJP/26-27/01398": the part that counts up is the one the other bills differ in */
+function serKeys(no){ const out = []; String(no).replace(/\d+/g, (m, at) => { out.push([no.slice(0, at) + '#' + no.slice(at + m.length), Number(m), m.length, at]); return m; }); return out; }
+function serMap(list){ const m = new Map(); (list || db.invoices).forEach(i => serKeys(i.no).forEach(([k, n]) => { let s = m.get(k); if(!s) m.set(k, s = new Set()); s.add(n); })); return m; }
+function serOf(no, map){ let best = null; for(const x of serKeys(no)){ const c = (map.get(x[0]) || { size:0 }).size; if(!best || c >= best.c) best = { k:x[0], n:x[1], c }; } return best; }
+/* bills whose number lies inside an existing series are moved to their own place in the book */
+function billPlace(nos){
+  if(!nos.length || db.invoices.length < 2) return false; const map = serMap(), want = new Set(nos); let moved = false;
+  for(const no of want){ const i = db.invoices.findIndex(x => x.no === no); if(i < 0) continue; const me = serOf(no, map); if(!me || me.c < 2 || me.n > Math.max(...[...map.get(me.k)].filter(n => n !== me.n))) continue;
+    const num = x => { const s = serKeys(x.no).find(z => z[0] === me.k); return s ? s[1] : null; }, inv = db.invoices[i], rest = db.invoices.filter((_, j) => j !== i);
+    let at = -1, lo = -1; rest.forEach((x, j) => { const n = num(x); if(n === null) return; if(n < me.n && (lo < 0 || n > num(rest[lo]))) lo = j; if(n > me.n && (at < 0 || n < num(rest[at]))) at = j; });
+    const to = lo >= 0 ? lo + 1 : at >= 0 ? at : i; if(to !== i){ rest.splice(to, 0, inv); db.invoices = rest; moved = true; } }
+  return moved;
+}
+let placeQ = [];
+function billPlaceSoon(no){ placeQ.push(no); if(placeQ.length === 1) setTimeout(() => { const l = placeQ; placeQ = []; if(billPlace(l)){ markSave(); if(tab === 'list') renderBillRows(); } }, 60); }
+function goneAdd(list){ const g = db.settings.gone = (db.settings.gone || []).filter(x => !list.some(i => i.no === x.no)); list.forEach(i => g.push({ no:i.no, cd:i.cd, cn:i.cn, total:i.total })); if(g.length > 3000) g.splice(0, g.length - 3000); }
+/* numbers that are free inside the series: deleted ones, and holes in our own automatic numbers */
+function goneNos(){
+  const used = new Set(db.invoices.map(i => i.no)), out = (db.settings.gone || []).filter(x => !used.has(x.no)), have = new Set(out.map(x => x.no)), pf = db.settings.billPrefix || '';
+  const own = db.invoices.map(i => i.no.startsWith(pf) && /^\d+$/.test(i.no.slice(pf.length)) ? Number(i.no.slice(pf.length)) : null).filter(n => n !== null); if(own.length){ let c = 0; const vals = new Set(own), p = noPad(); out.forEach(x => { if(x.no.startsWith(pf) && /^\d+$/.test(x.no.slice(pf.length))) vals.add(Number(x.no.slice(pf.length))); }); for(let n = Math.min(...own) + 1; n < Math.min(db.settings.next, Math.max(...own) + 1) && c < 300; n++) if(!vals.has(n)){ out.push({ no:pf + String(n).padStart(p, '0') }); c++; } }
+  return out.sort((a, b) => NAT(a.no, b.no));
+}
+const NAT = (a, b) => String(a).localeCompare(String(b), 'en', { numeric:true });
+/* as many digits as the series already has (01510 -> 01511) */
+function noPad(){ const pf = db.settings.billPrefix || ''; let p = 4; for(const i of db.invoices) if(i.no.startsWith(pf)){ const z = i.no.slice(pf.length); if(z.length > p && /^0\d+$/.test(z)) p = z.length; } return p; }
+const ownNo = n => (db.settings.billPrefix || '') + String(n).padStart(noPad(), '0');
+function autoNo(){ const p = noPad(), num = () => (db.settings.billPrefix || '') + String(db.settings.next).padStart(p, '0'); while(db.invoices.some(i => i.no === num())) db.settings.next++; return num(); /* a number already used is skipped */ }
+function goneOpen(){
+  const g = goneNos();
+  openWin(`<h3>🔢 ${L('हटाया / छूटा नंबर दोबारा डालें', 'Use a deleted / missing number')}</h3><p class="hint2">${L('यहाँ चुना नंबर इसी नए बिल को मिलेगा और बिल सूची में अपनी सही जगह चला जाएगा। आगे की अपने-आप वाली गिनती नहीं बदलेगी।', 'The number chosen here goes to this new bill, and the bill takes its own place in the list. The automatic numbering does not change.')}</p>
+    <label>${t('billNo')}</label><div style="display:flex;gap:8px"><input id="goneIn" value="${esc(cur.no || '')}" placeholder="${esc(g[0] ? g[0].no : autoNo())}" style="flex:1" onkeydown="if(event.key==='Enter')gonePick(this.value)"><button class="green" style="margin:0" onclick="gonePick(document.getElementById('goneIn').value)">✓</button></div>
+    ${g.length ? `<p><b>${L('ख़ाली नंबर', 'Free numbers')}: ${g.length}</b></p><div style="max-height:46vh;overflow:auto">${g.slice(0, 400).map(x => `<button class="light" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="gonePick('${esc(x.no)}')"><b>${esc(x.no)}</b>${x.cn ? ` · ${esc(x.cn)} · ${fmtDate(x.cd)} · ${money(x.total)}` : ''}</button>`).join('')}</div>` : `<p class="hint2">${L('अभी कोई नंबर ख़ाली नहीं है। फिर भी ऊपर अपना नंबर लिख सकते हैं।', 'No number is free now. You may still type one above.')}</p>`}
+    <div style="margin-top:10px">${cur.no ? `<button class="light" onclick="cur.no=undefined;afterClose(()=>{renderNew();saveDraft()})">${L('अपने-आप वाला नंबर लगाएँ', 'Use the automatic number')}</button>` : ''}<button class="gray" onclick="closePreview()">${t('close')}</button></div>`);
+}
+function gonePick(v){
+  const no = safeTxt(String(v || '').trim(), 40); if(!no){ toast(t('needBillNo')); return; }
+  if(db.invoices.some(i => pdfKeyNo(i.no) === pdfKeyNo(no))){ alert(t('dupBillNo') + ': ' + no); return; }
+  cur.no = no; const g = (db.settings.gone || []).find(x => x.no === no); if(g && g.cd && cur.cd === today()) cur.cd = g.cd; else if(!g && cur.cd === today()){ const map = serMap(), me = serOf(no, map); if(me && me.c){ const nb = db.invoices.map(i => [serKeys(i.no).find(z => z[0] === me.k), i]).filter(x => x[0] && x[0][1] < me.n).sort((a, b) => b[0][1] - a[0][1])[0]; if(nb && map.get(me.k) && Math.max(...map.get(me.k)) > me.n) cur.cd = nb[1].cd; } }
+  afterClose(() => { if(tab !== 'new') showTab('new'); else renderNew(); saveDraft(); toast(L('यह बिल इस नंबर से सेव होगा: ', 'This bill will be saved as: ') + no + ' · ' + fmtDate(cur.cd)); });
+}
+function goneRow(){ if(db.settings.billNoMode === 'manual' || editingNo) return ''; const n = goneNos().length; return `<div style="margin-top:6px">${cur.no ? `<b class="paid">🔢 ${esc(cur.no)}</b> ` : ''}${n || cur.no ? `<button class="light sm" onclick="goneOpen()">🔢 ${L('हटाया / छूटा नंबर', 'Deleted / missing number')}${n ? ' (' + n + ')' : ''}</button>` : ''}</div>`; }
+
+/* ---------- choose many entries of any kind and delete them together ---------- */
+const MD = {
+  inv:['🧾', () => L('बिक्री बिल', 'Sale bills'), () => db.invoices.map(i => ({ id:i.no, no:i.no, d:i.cd, n:i.cn, a:i.total }))],
+  pur:['🛒', () => L('ख़रीद', 'Purchases'), () => { const g = new Map(); db.purchases.forEach(p => { const k = p.pno || p.id, o = g.get(k); if(o) o.a += pAmt(p); else g.set(k, { id:k, no:(p.bill ? p.bill + ' · ' : '') + (p.pno || ''), d:p.date, n:p.supplier, a:pAmt(p) }); }); return [...g.values()]; }],
+  rcpt:['💰', () => L('रसीदें', 'Receipts'), () => db.payments.filter(p => p.ty === 'c' && !p.auto && !p.note2).map(p => ({ id:p.id, no:p.rno || '', d:p.date, n:partyName('c', p.pid), a:p.amt }))],
+  pay:['💸', () => L('पेमेंट', 'Payments'), () => db.payments.filter(p => p.ty === 's' && !p.auto && !p.note2).map(p => ({ id:p.id, no:p.rno || '', d:p.date, n:partyName('s', p.pid), a:p.amt })).concat(db.journals.filter(j => j.kind === 'pv').map(j => ({ id:j.id, no:j.vno || '', d:j.date, n:accName(j.dr), a:j.amt })))],
+  ct:['🔁', () => 'Contra', () => db.journals.filter(j => j.kind === 'ct').map(j => ({ id:j.id, no:j.vno || '', d:j.date, n:accName(j.dr) + ' ← ' + accName(j.cr), a:j.amt }))],
+  jv:['📒', () => 'Journal', () => db.journals.filter(j => j.kind !== 'ct' && j.kind !== 'pv').map(j => ({ id:j.id, no:j.note || '', d:j.date, n:accName(j.dr) + ' ← ' + accName(j.cr), a:j.amt }))],
+  cash:['💵', () => L('कैश एंट्री', 'Cash entries'), () => db.cashbook.map(c => ({ id:c.id, no:c.note || '', d:c.date, n:c.dir === 'in' ? L('आया', 'In') : L('गया', 'Out'), a:c.amt }))],
+  cn:['↩️', () => L('क्रेडिट नोट', 'Credit notes'), () => db.notes.filter(n => n.ty === 'cn').map(n => ({ id:n.id, no:n.no, d:n.date, n:partyName('c', n.pid) || n.pname, a:nAmt(n) }))],
+  dn:['↪️', () => L('डेबिट नोट', 'Debit notes'), () => db.notes.filter(n => n.ty === 'dn').map(n => ({ id:n.id, no:n.no, d:n.date, n:partyName('s', n.pid) || n.pname, a:nAmt(n) }))],
+  qt:['📋', () => L('कोटेशन / ऑर्डर / चालान', 'Quotations / orders / challans'), () => db.quotes.map(q => ({ id:q.id, no:q.no, d:q.date, n:q.cn || 'Cash', a:qTotal(q).total }))],
+  sadj:['⚖️', () => L('स्टॉक घट-बढ़', 'Stock adjustments'), () => db.stockadj.map(a => ({ id:a.id, no:a.reason || '', d:a.date, n:((itemById(a.iid) || {}).name || '') + ' ' + fmtQty(a.q), a:0 }))],
+  trf:['🔀', () => L('स्टॉक ट्रांसफ़र', 'Stock transfers'), () => db.transfers.map(x => ({ id:x.id, no:x.no || '', d:x.date, n:((itemById(x.iid) || {}).name || '') + ' ' + fmtQty(x.q), a:0 }))],
+  prod:['🏭', () => L('उत्पादन', 'Production'), () => db.prods.map(p => ({ id:p.id, no:'', d:p.date, n:((itemById(p.iid) || {}).name || '') + ' ' + fmtQty(p.q), a:0 }))],
+  item:['📦', () => L('सामान (जिनकी कोई एंट्री नहीं)', 'Items (without entries)'), () => { const u = mdUsed(); return db.items.filter(i => !u.includes('"' + i.id + '"')).map(i => ({ id:i.id, no:i.hsn || '', d:'', n:i.name, a:0 })); }],
+  cust:['👤', () => L('ग्राहक (जिनकी कोई एंट्री नहीं)', 'Customers (without entries)'), () => { const u = mdUsed(); return db.customers.filter(c => c.id !== 'CASH' && !u.includes('"' + c.id + '"') && !u.includes('"c:' + c.id + '"')).map(c => ({ id:c.id, no:c.phone || '', d:'', n:c.name, a:0 })); }],
+  sup:['🏭', () => L('सप्लायर (जिनकी कोई एंट्री नहीं)', 'Suppliers (without entries)'), () => { const u = mdUsed(); return db.suppliers.filter(c => c.id !== 'CASH' && !u.includes('"' + c.id + '"') && !u.includes('"s:' + c.id + '"')).map(c => ({ id:c.id, no:c.phone || '', d:'', n:c.name, a:0 })); }]
+};
+const mdUsed = () => JSON.stringify(Object.keys(db).filter(k => !['items', 'customers', 'suppliers', 'settings', 'audit'].includes(k)).map(k => db[k])) + JSON.stringify(Object.keys(db.obs || {}).filter(k => Number(db.obs[k])));
+const MD_TAB = { list:'inv', new:'inv', purch:'pur', rcpt:'rcpt', pay:'pay', contra:'ct', jv:'jv', cash:'cash', cn:'cn', dn:'dn', qt:'qt', sadj:'sadj', trf:'trf', bom:'prod', items:'item', cust:'cust' };
+let MDS = null;
+function mdOpen(kind){
+  if(!mayChange()) return; kind = MD[kind] ? kind : MD_TAB[tab] || 'inv'; MDS = { kind, sel:new Set(), rows:[], max:200, last:-1 };
+  openWin(`<h3>☑️ ${L('एक साथ चुनकर हटाएँ', 'Choose many and delete')}</h3><div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div style="grid-column:1/-1"><label>${L('क्या हटाना है', 'What to delete')}</label><select id="md_k" onchange="mdOpen(this.value)">${Object.keys(MD).map(k => `<option value="${k}" ${k === kind ? 'selected' : ''}>${MD[k][0]} ${esc(MD[k][1]())}</option>`).join('')}</select></div>
+    <div style="grid-column:1/-1"><input id="md_q" placeholder="${L('नंबर, नाम या रक़म खोजें', 'Search number, name or amount')}" oninput="mdFilter()"></div>
+    <div><label>${L('तारीख़ से', 'From date')}</label><input id="md_f" type="date" onchange="mdFilter()"></div><div><label>${L('तारीख़ तक', 'To date')}</label><input id="md_t" type="date" onchange="mdFilter()"></div>
+    <div><label>${L('नंबर से', 'From number')}</label><input id="md_nf" autocomplete="off" oninput="mdFilter()"></div><div><label>${L('नंबर तक', 'To number')}</label><input id="md_nt" autocomplete="off" oninput="mdFilter()"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0"><button class="light" style="margin:0" onclick="mdAll(true)">☑️ ${L('सब चुनें', 'Select all')}</button><button class="light" style="margin:0" onclick="mdAll(false)">⬜ ${L('कोई नहीं', 'None')}</button><b id="md_s"></b></div>
+    <div id="md_l" style="max-height:44vh;overflow:auto;border:1px solid #dbe3ee;border-radius:10px"></div>
+    <div style="margin-top:12px"><button class="red" id="md_go" onclick="mdAsk()"></button><button class="gray" onclick="closePreview()">${t('close')}</button></div>`);
+  document.getElementById('md_l').onclick = e => { const r = e.target.closest('[data-mi]'); if(!r) { if(e.target.id === 'md_more'){ MDS.max += 500; mdDraw(); } return; } e.preventDefault(); const i = Number(r.dataset.mi), on = !MDS.sel.has(MDS.rows[i].id); const a = e.shiftKey && MDS.last >= 0 ? Math.min(i, MDS.last) : i, b = e.shiftKey && MDS.last >= 0 ? Math.max(i, MDS.last) : i; for(let k = a; k <= b; k++) on ? MDS.sel.add(MDS.rows[k].id) : MDS.sel.delete(MDS.rows[k].id); MDS.last = i; mdDraw(); };
+  mdFilter();
+}
+function mdFilter(){
+  const q = valOf('md_q').trim().toLowerCase(), f = valOf('md_f'), to = valOf('md_t'), nf = valOf('md_nf').trim(), nt = valOf('md_nt').trim();
+  const num = s => { const m = String(s).match(/(\d+)\D*$/); return m ? Number(m[1]) : null; }, plain = s => /^\d+$/.test(s);
+  const ge = (no, x) => !x || (plain(x) ? (num(no) ?? -1) >= Number(x) : NAT(no, x) >= 0), le = (no, x) => !x || (plain(x) ? (num(no) ?? 1e15) <= Number(x) : NAT(no, x) <= 0);
+  MDS.rows = MD[MDS.kind][2]().filter(r => (!q || (r.no + ' ' + r.n + ' ' + Number(r.a || 0).toFixed(2)).toLowerCase().includes(q)) && (!f || (r.d || '') >= f) && (!to || (r.d || '') <= to) && ge(r.no, nf) && le(r.no, nt)).sort((a, b) => MDS.kind === 'inv' ? NAT(b.no, a.no) : (b.d || '').localeCompare(a.d || '') || NAT(b.no, a.no) || String(a.n).localeCompare(String(b.n)));
+  const vis = new Set(MDS.rows.map(r => r.id)); [...MDS.sel].forEach(id => { if(!vis.has(id)) MDS.sel.delete(id); }); MDS.last = -1; mdDraw();
+}
+function mdAll(on){ MDS.sel = new Set(on ? MDS.rows.map(r => r.id) : []); mdDraw(); }
+function mdDraw(){
+  const el = document.getElementById('md_l'); if(!el) return; const y = el.scrollTop, n = MDS.sel.size;
+  el.innerHTML = MDS.rows.length ? MDS.rows.slice(0, MDS.max).map((r, i) => `<label data-mi="${i}" style="display:flex;gap:10px;align-items:center;padding:9px 10px;margin:0;border-bottom:1px solid #eef2f7;cursor:pointer;user-select:none;${MDS.sel.has(r.id) ? 'background:#fdecea' : ''}"><input type="checkbox" tabindex="-1" style="width:22px;height:22px;flex:none;margin:0" ${MDS.sel.has(r.id) ? 'checked' : ''}><span style="flex:1;min-width:0"><b>${esc(r.no || '')}</b> ${r.d ? `<small>${fmtDate(r.d)}</small>` : ''}<br>${esc(r.n || '')}</span><b>${r.a ? money(r.a) : ''}</b></label>`).join('') + (MDS.rows.length > MDS.max ? `<button class="light" id="md_more" style="margin:8px">${L('और दिखाएँ', 'Show more')} (${MDS.rows.length - MDS.max})</button>` : '') : `<p class="hint2" style="padding:10px">${L('यहाँ कुछ नहीं है।', 'Nothing here.')}</p>`;
+  el.scrollTop = y; document.getElementById('md_s').textContent = n + ' / ' + MDS.rows.length + ' ' + L('चुने', 'chosen') + (n ? ' · ' + money(MDS.rows.reduce((a, r) => a + (MDS.sel.has(r.id) ? Number(r.a) || 0 : 0), 0)) : '');
+  const g = document.getElementById('md_go'); g.disabled = !n; g.textContent = '🗑️ ' + n + ' ' + L('हटाएँ', 'delete');
+}
+/* 1398,1399,1400,1402 -> "…1398–…1400, …1402" */
+function mdRanges(nos){ const s = [...nos].sort(NAT), out = []; const n = x => { const m = x.match(/(\d+)(\D*)$/); return m ? Number(m[1]) : NaN; }; for(const x of s){ const l = out[out.length - 1]; if(l && n(x) === n(l[1]) + 1 && x.replace(/\d+\D*$/, '') === l[1].replace(/\d+\D*$/, '')) l[1] = x; else out.push([x, x]); } return out.map(([a, b]) => a === b ? a : a + ' – ' + b); }
+function mdAsk(){
+  const k = MDS.kind, ids = MDS.sel, n = ids.size; if(!n) return; const w = [], sum = MDS.rows.reduce((a, r) => a + (ids.has(r.id) ? Number(r.a) || 0 : 0), 0); let hard = n > 20;
+  if(k === 'inv'){ const left = db.invoices.filter(i => !ids.has(i.no)), map = serMap(), mx = new Map(); left.forEach(i => serKeys(i.no).forEach(([z, v]) => mx.set(z, Math.max(mx.get(z) ?? -1, v)))); const mid = [...ids].filter(no => { const s = serOf(no, map); return s && (mx.get(s.k) ?? -1) > s.n; });
+    if(mid.length){ hard = true; const R = mdRanges(mid); w.push(`⚠️ <b>${L('बिल नंबर की सीरीज़ बीच से टूटेगी', 'The bill number series will have holes')}:</b> ${R.slice(0, 12).map(esc).join(', ')}${R.length > 12 ? ' …' : ''}<br><small>${L('GST में बीच के नंबर ग़ायब होना ठीक नहीं माना जाता। बाद में "🔢 हटाया / छूटा नंबर" से वही नंबर दोबारा डाल सकते हैं, बिल अपनी जगह चला जाएगा।', 'Missing numbers are not good for GST. Later you can enter the same number again with "🔢 Deleted / missing number"; the bill goes back to its place.')}</small>`); }
+    const r = db.payments.filter(p => p.ty === 'c' && !p.auto && ids.has(p.inv)).length; if(r) w.push(`💰 ${L('इन बिलों की', 'Receipts of these bills')} ${r} ${L('रसीदें रहेंगी, पर किसी बिल से जुड़ी नहीं रहेंगी (ग्राहक के खाते में जमा)।', 'stay, but as money on account.')}`);
+    w.push('📦 ' + L('इन बिलों का सामान स्टॉक में वापस जुड़ेगा।', 'The goods of these bills go back to stock.')); }
+  if(k === 'pur') w.push('📦 ' + L('इन ख़रीद का सामान स्टॉक से घटेगा। "अभी दिया" वाले पैसे भी हटेंगे।', 'The goods of these purchases leave the stock. Money marked as paid now is removed too.'));
+  if(['cn', 'dn', 'sadj', 'prod'].includes(k)) w.push('📦 ' + L('स्टॉक पर इनका असर भी वापस होगा।', 'Their effect on stock is taken back too.'));
+  const tidy = k === 'inv' || k === 'pur'; if(tidy) hard = hard || n > 5;
+  openWin(`<h3>🗑️ ${n} ${esc(MD[k][1]())} ${L('हटाएँ?', 'delete?')}</h3><p><b>${L('कुल रक़म', 'Total amount')}: ${money(sum)}</b></p>${w.map(x => `<div class="warnItem" style="display:block;margin:8px 0;padding:10px;border-radius:10px;background:#fff3e0">${x}</div>`).join('')}
+    ${tidy ? `<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="md_tidy" style="width:22px;height:22px;margin:0;flex:none"> ${L('इनसे बने वे सामान और खाते भी हटाएँ, जिनकी अब कोई एंट्री और स्टॉक नहीं बचेगा', 'Also remove items and accounts made for these, if no entry and no stock of them is left')}</label>` : ''}
+    ${hard ? `<label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="md_ok" style="width:22px;height:22px;margin:0;flex:none" onchange="document.getElementById('md_yes').disabled=!this.checked"> <b>${L('मैंने चेतावनी पढ़ ली है, फिर भी हटाना है', 'I have read the warning and still want to delete')}</b></label>` : ''}
+    <div style="margin-top:14px"><button class="red" id="md_yes" ${hard ? 'disabled' : ''} onclick="mdGo()">🗑️ ${L('हाँ, हटाएँ', 'Yes, delete')}</button><button class="gray" onclick="closePreview()">${L('नहीं, रहने दें', 'No, keep')}</button></div>`);
+}
+async function mdGo(){
+  if(!MDS || !MDS.sel.size || MDS.busy || !mayChange()) return; MDS.busy = true; const k = MDS.kind, S = MDS.sel, tidy = !!(document.getElementById('md_tidy') || {}).checked, snap = JSON.stringify(db), rows = MDS.rows.filter(r => S.has(r.id));
+  try{ await idbOp('readwrite', st => st.put(snap, 'before-delete:' + DB_KEY)); }catch(e){}
+  const mv = (iid, v) => { const it = iid && itemById(iid); if(it) it.stock = Math.round(((Number(it.stock) || 0) + v) * 1e6) / 1e6; }, iids = new Set(), cids = new Set(), sids = new Set();
+  if(k === 'inv'){ const gone = db.invoices.filter(i => S.has(i.no)); gone.forEach(i => { cids.add(i.cid); i.lines.forEach(l => { if(l.iid){ iids.add(l.iid); mv(l.iid, outQ(l)); } }); });
+    db.payments = db.payments.filter(p => !(p.auto && p.ty === 'c' && S.has(p.inv))); db.payments.forEach(p => { if(p.ty === 'c' && S.has(p.inv)) p.inv = undefined; });
+    if(editingNo && S.has(editingNo)){ editingNo = null; cur = blankInv(); saveDraft(); }
+    db.invoices = db.invoices.filter(i => !S.has(i.no)); db.recur = (db.recur || []).filter(r => !S.has(r.no)); db.pdfErrors = (db.pdfErrors || []).filter(e => !(S.has(e.no) && e.type === 'sale')); goneAdd(gone); }
+  else if(k === 'pur'){ const g = db.purchases.filter(p => S.has(p.pno || p.id)), pid = new Set(g.map(p => p.id)); g.forEach(p => { sids.add(p.sid); if(p.iid) iids.add(p.iid); mv(p.iid, -p.q - (p.fq || 0)); }); db.purchases = db.purchases.filter(p => !S.has(p.pno || p.id)); db.payments = db.payments.filter(x => !(x.auto && x.ty === 's' && (S.has(x.inv) || pid.has(x.inv)))); if(purchDraft && purchDraft.edit && S.has(purchDraft.edit)) purchDraft = blankPurch(); }
+  else if(k === 'rcpt' || k === 'pay'){ const inv = new Set(db.payments.filter(p => S.has(p.id) && p.ty === 'c' && p.inv).map(p => p.inv)); db.payments = db.payments.filter(p => !S.has(p.id)); if(k === 'pay') db.journals = db.journals.filter(j => !(j.kind === 'pv' && S.has(j.id))); inv.forEach(syncPaid); }
+  else if(k === 'ct' || k === 'jv') db.journals = db.journals.filter(j => !S.has(j.id));
+  else if(k === 'cash') db.cashbook = db.cashbook.filter(c => !S.has(c.id));
+  else if(k === 'cn' || k === 'dn'){ db.notes.filter(n => S.has(n.id)).forEach(n => mv(n.iid, n.ty === 'cn' ? -n.q : n.q)); db.notes = db.notes.filter(n => !S.has(n.id)); db.payments = db.payments.filter(p => !S.has(p.note2)); }
+  else if(k === 'qt') db.quotes = db.quotes.filter(q => !S.has(q.id));
+  else if(k === 'sadj'){ db.stockadj.filter(a => S.has(a.id)).forEach(a => mv(a.iid, -a.q)); db.stockadj = db.stockadj.filter(a => !S.has(a.id)); }
+  else if(k === 'trf') db.transfers = db.transfers.filter(x => !S.has(x.id));
+  else if(k === 'prod'){ db.prods.filter(p => S.has(p.id)).forEach(p => { mv(p.iid, -p.q); p.parts.forEach(x => mv(x.iid, x.q)); }); db.prods = db.prods.filter(p => !S.has(p.id)); }
+  else if(k === 'item') db.items = db.items.filter(i => !S.has(i.id));
+  else if(k === 'cust'){ db.customers = db.customers.filter(c => !S.has(c.id)); if(cur.cid && S.has(cur.cid)) cur.cid = null; if(selCid && S.has(selCid)) selCid = null; }
+  else if(k === 'sup') db.suppliers = db.suppliers.filter(c => !S.has(c.id));
+  let tn = 0; if(tidy){ const u = mdUsed(), n0 = db.items.length + db.customers.length + db.suppliers.length, free = (id, z) => !u.includes('"' + id + '"') && !u.includes('"' + z + id + '"');
+    db.items = db.items.filter(i => !(iids.has(i.id) && Math.abs(Number(i.stock) || 0) < 1e-6 && free(i.id, 'i:'))); db.customers = db.customers.filter(c => !(c.id !== 'CASH' && cids.has(c.id) && free(c.id, 'c:'))); db.suppliers = db.suppliers.filter(c => !(c.id !== 'CASH' && sids.has(c.id) && free(c.id, 's:'))); tn = n0 - db.items.length - db.customers.length - db.suppliers.length; if(cur.cid && !db.customers.some(c => c.id === cur.cid)) cur.cid = isCashName(cur.cn) ? 'CASH' : null; }
+  save(); flushSave(); logAct(L('एक साथ हटाया', 'Deleted together'), MD[k][1]() + ' × ' + rows.length + ': ' + mdRanges(rows.map(r => r.no || r.n)).join(', ').slice(0, 150));
+  MDS.undo = { snap, fp:fingerprint() }; MDS.sel = new Set();
+  openWin(`<h3>✅ ${rows.length} ${esc(MD[k][1]())} ${L('हट गए', 'deleted')}</h3>${tn ? `<p>${tn} ${L('बेकार सामान / खाते भी हटे।', 'unused items / accounts were removed too.')}</p>` : ''}<p class="hint2">${L('ग़लती से हटे हों तो अभी वापस ला सकते हैं।', 'If this was a mistake, bring them back now.')}</p><div style="margin-top:12px"><button class="light" onclick="mdUndo()">↶ ${L('सब वापस लाएँ', 'Bring all back')}</button><button class="light" onclick="mdOpen('${k}')">☑️ ${L('और हटाएँ', 'Delete more')}</button><button class="green" onclick="afterClose(reDraw)">${t('close')}</button></div>`);
+}
+function mdUndo(){
+  const u = MDS && MDS.undo; if(!u) return; if(fingerprint() !== u.fp){ alert(L('इसके बाद कुछ और बदला जा चुका है, इसलिए अपने-आप वापस नहीं आ सकते। बैकअप से लाएँ या PDF / नंबर से दोबारा चढ़ाएँ।', 'Something else changed after this, so they cannot come back by themselves. Use a backup, or enter them again by PDF or number.')); return; }
+  const au = db.audit; db = normalize(JSON.parse(u.snap)); db.audit = au; MDS.undo = null; save(); flushSave(); logAct(L('हटाया हुआ वापस', 'Deletion undone'), MD[MDS.kind][1]()); toast(L('सब वापस आ गए', 'All are back')); afterClose(reDraw);
+}
 let DUP = null;
 const DUP_N = { inv:() => L('बिक्री बिल', 'Sale bill'), pur:() => L('ख़रीद', 'Purchase'), pay:() => L('रसीद / पेमेंट', 'Receipt / payment'), jr:() => 'Journal / Contra', cash:() => L('कैश एंट्री', 'Cash entry'), note:() => L('क्रेडिट / डेबिट नोट', 'Credit / debit note'), sadj:() => L('स्टॉक घट-बढ़', 'Stock adjustment'), trf:() => L('ट्रांसफ़र', 'Transfer'), qt:() => L('कोटेशन / ऑर्डर', 'Quotation / order'), prod:() => L('उत्पादन', 'Production') };
 function dupOpen(k, id){
@@ -6987,7 +7391,7 @@ function dupDraw(){
 }
 function dupOne(k, id, date, opt){
   const o = entFind(k, id), J = x => JSON.parse(JSON.stringify(x)), mv = (iid, v) => { const it = itemById(iid); if(it) it.stock = (Number(it.stock) || 0) + v; };
-  if(k === 'inv'){ const c = J(o); if(db.settings.billNoMode === 'manual'){ let i = 1; while(db.invoices.some(x => x.no === safeTxt(o.no, 34) + '-' + i)) i++; c.no = safeTxt(o.no, 34) + '-' + i; } else { c.no = billNumber(); db.settings.next++; }
+  if(k === 'inv'){ const c = J(o); if(db.settings.billNoMode === 'manual'){ let i = 1; while(db.invoices.some(x => x.no === safeTxt(o.no, 34) + '-' + i)) i++; c.no = safeTxt(o.no, 34) + '-' + i; } else { c.no = autoNo(); db.settings.next++; }
     if(o.due && o.cd){ const x = new Date(date + 'T12:00:00'); x.setDate(x.getDate() + Math.round((new Date(o.due + 'T12:00:00') - new Date(o.cd + 'T12:00:00')) / 864e5)); c.due = ymd(x); }
     c.cd = date; c.ts = nowId(); if(opt.pid && opt.pid !== o.cid){ const p = db.customers.find(x => x.id === opt.pid); Object.assign(c, { cid:p.id, cn:p.name, cp:p.phone || '', cgstin:p.gstin || '', cemail:p.email || '', caddr:p.address || '', cextra:Object.assign({}, p.extra), pos:p.st || stCode((p.gstin || '').slice(0, 2)) || db.settings.st || undefined }); }
     c.lines.forEach(l => { if(l.iid) mv(l.iid, -outQ(l)); delete l.sn; }); c.total = totals(c).total; c.paid = !!opt.paid; c.pmode = opt.paid || ''; recordSale(c); if(c.paid) addAutoPayment(c); return [k, c.no]; }
@@ -7011,7 +7415,7 @@ function dupGo(){
   if(k === 'inv'){ const need = {}; o.lines.forEach(l => { if(l.iid) need[l.iid] = (need[l.iid] || 0) + outQ(l) * dates.length; }); const sh = Object.keys(need).map(i => ({ it:itemById(i), q:need[i] })).filter(x => x.it && x.q > 0 && (Number(x.it.stock) || 0) < x.q - 0.0005);
     if(sh.length && !confirm(L('इतने बिलों से स्टॉक माइनस में जाएगा: ', 'Stock will go negative: ') + sh.slice(0, 6).map(x => x.it.name + ' ' + fmtQty((Number(x.it.stock) || 0) - x.q)).join(', ') + L('\nफिर भी बनाएँ?', '\nMake them anyway?'))) return;
     const ov = !opt.paid && custOver(opt.pid || o.cid, o.total * dates.length, 0); if(ov && ov.over && !confirm(L('उधार की सीमा पार हो जाएगी। फिर भी बनाएँ?', 'The credit limit will be crossed. Make them anyway?'))) return; }
-  if(dates.length > 20 && !confirm(dates.length + ' ' + L('नकल बनेंगी। पक्का?', 'duplicates will be made. Sure?'))) return;
+  if((dates.length > 20 || k === 'inv' || k === 'pur') && !confirm(DUP_N[k]() + ': ' + dates.length + ' ' + L('नई एंट्री बनेंगी (नकल)। स्टॉक और हिसाब में ये भी जुड़ेंगी। पक्का?', 'new entries will be made (duplicates). They also count in stock and accounts. Sure?'))) return;
   DUP.snap = JSON.stringify(db); DUP.made = dates.map(d => dupOne(k, id, d, opt)); save(); flushSave(); logAct(L('नकल बनाई', 'Duplicated'), DUP_N[k]() + ' × ' + dates.length); DUP.fp = fingerprint(); dupDone();
 }
 function dupDone(){
@@ -7117,7 +7521,7 @@ function pcRange(){
 }
 renderList = function(){
   const o = (v, x) => `<option value="${v}" ${pcF.p === v ? 'selected' : ''}>${x}</option>`;
-  $id('listView').innerHTML = `<div class="pcBar"><h2>${L('बिक्री रजिस्टर', 'Sales register')}</h2><button class="light" onclick="exportBillsXlsx()">Excel</button><button class="light" onclick="openListPdf('sale')">PDF</button><button class="green" onclick="showTab('new')">+ ${L('नया बिल', 'New bill')}</button></div>
+  $id('listView').innerHTML = `<div class="pcBar"><h2>${L('बिक्री रजिस्टर', 'Sales register')}</h2><button class="light" onclick="mdOpen('inv')">☑️ ${L('एक साथ हटाएँ', 'Delete many')}</button><button class="light" onclick="exportBillsXlsx()">Excel</button><button class="light" onclick="openListPdf('sale')">PDF</button><button class="green" onclick="showTab('new')">+ ${L('नया बिल', 'New bill')}</button></div>
   <div class="pcReg"><div class="card"><div class="pcFil"><input type="search" id="billSearch" placeholder="${L('बिल नंबर, नाम या फ़ोन', 'Bill no., name or phone')}" oninput="pcMax=200;renderBillRows()">
     <select id="pcPer">${o('day', L('आज', 'Today'))}${o('mon', L('इस महीने', 'This month'))}${o('fy', L('इस वित्त वर्ष', 'This year'))}${o('all', L('सब', 'All'))}${o('cus', L('तारीख़ चुनें', 'Choose dates'))}</select>
     ${pcF.p === 'cus' ? `<input type="date" id="pcD1" value="${pcF.f}"><input type="date" id="pcD2" value="${pcF.t}">` : ''}
@@ -7182,7 +7586,7 @@ function pvLoad(){
       PV[k].stack = st; PV[k].at = Math.min(Math.max(0, Number(s.at) || 0), st.length - 1); pvSet(k, st[PV[k].at]); });
   }catch(e){}
 }
-const pvNo = (k, i) => k === 'purch' ? 'PUR-' + String(db.settings.nextPur + i).padStart(4, '0') : db.settings.billNoMode === 'manual' ? (cur.no || '') : (db.settings.billPrefix || '') + String(db.settings.next + i).padStart(4, '0');
+const pvNo = (k, i) => k === 'purch' ? 'PUR-' + String(db.settings.nextPur + i).padStart(4, '0') : db.settings.billNoMode === 'manual' ? (cur.no || '') : !PV.sale.stack && cur.no ? cur.no : ownNo(db.settings.next + i); const pvNo0 = (k, i) => (db.settings.billPrefix || '') + String(db.settings.next + i).padStart(4, '0');
 const pvNum = v => v ? fmtIn(Math.round(Number(v) * 1e6) / 1e6) : '';
 
 function pvHTML(k){
@@ -7199,7 +7603,7 @@ function pvHTML(k){
     else rows += `<tr class="bl"><td class="sn"></td><td colspan="${P ? 13 : 11}"></td></tr>`;
   }
   return `<div class="pvTop"><div><h2>${P ? L('ख़रीद', 'Purchase') : editingNo ? L('बिल बदलें', 'Edit bill') : L('बिक्री', 'Sale')}${P && d.edit ? ' · ' + L('बदलें', 'Edit') : ''}</h2><b class="no">${esc(P ? d.edit || pvNo(k, PV[k].at) : editingNo || pvNo(k, PV[k].at))}</b></div>
-    <div class="acts">${(editingNo && !P) || (P && d.edit) ? `<button class="light" data-do="cancel">${t('cancel')}</button>` : `<button class="light ${S ? 'onb' : ''}" data-do="stack">${S ? L('एक बिल पर लौटें', 'Back to one bill') : L('एक पार्टी, कई बिल', 'One party, many bills')} <kbd>Alt G</kbd></button>`}<button class="light" data-do="list">${L('सूची', 'List')}</button><button class="light" data-do="view">${t('prev')}</button>
+    <div class="acts">${(editingNo && !P) || (P && d.edit) ? `<button class="light" data-do="cancel">${t('cancel')}</button>` : `<button class="light ${S ? 'onb' : ''}" data-do="stack">${S ? L('एक बिल पर लौटें', 'Back to one bill') : L('एक पार्टी, कई बिल', 'One party, many bills')} <kbd>Alt G</kbd></button>`}${!P && !S && !editingNo && db.settings.billNoMode !== 'manual' && (cur.no || goneNos().length) ? `<button class="light" onclick="goneOpen()">🔢 ${L('हटाया / छूटा नंबर', 'Deleted number')} (${goneNos().length})</button>` : ''}<button class="light" data-do="list">${L('सूची', 'List')}</button><button class="light" data-do="view">${t('prev')}</button>
     <button class="green" data-do="save">${S ? L('सब सेव करें', 'Save all') + ' (' + S.filter(x => x.lines.length).length + ')' : (editingNo && !P) || (P && d.edit) ? t('updateBill') : t('save')} <kbd>Ctrl S</kbd></button></div></div>
   ${S ? `<div class="pvStack"><span class="lab">${esc(P ? d.supplier : d.cn)}</span>${S.map((x, i) => `<button data-st="${i}" class="${i === PV[k].at ? 'on' : ''}">${esc(pvNo(k, i))} <small>${fmtDate(P ? x.date : x.cd)}</small><b>${money(totals(P ? purchInv(x) : x).total)}</b></button>`).join('')}<button data-do="next" class="add">+ ${L('अगला बिल', 'Next bill')} <kbd>Ctrl Enter</kbd></button>${S.length > 1 ? `<button data-do="drop" class="add">${L('ये बिल हटाएँ', 'Drop this bill')}</button>` : ''}<span class="sum">${L('कुल', 'Total')} <b>${money(sumBy(S, x => totals(P ? purchInv(x) : x).total))}</b></span></div>` : ''}
   <div class="pvGrid"><div class="pvPage"><div class="pvHead">
@@ -7564,12 +7968,12 @@ let pdfOnly = false;
 pdfRenderPreview = function(bills){
   const el = $id('pdfPreview'); if(!el) return; window._pdfBills = bills;
   if(!bills.length){ el.innerHTML = `<p class="due">${L('कोई बिल नहीं मिला', 'No bills found')}</p>`; return; }
-  const diff = b => b._pdfNet ? b.total - b._pdfNet : null, wrong = b => diff(b) === null || Math.abs(diff(b)) > 1, bad = bills.filter(wrong), list = pdfOnly && bad.length ? bad : bills;
+  const diff = b => b._pdfNet ? b.total - b._pdfNet : null, wrong = b => !!b._off || diff(b) === null || Math.abs(diff(b)) > 1, bad = bills.filter(wrong), list = pdfOnly && bad.length ? bad : bills;
   el.innerHTML = `<div class="pdfSum"><span>${L('बिल', 'Bills')} <b>${bills.length}</b></span><span>${L('PDF से मिले', 'Match the PDF')} <b class="paid">${bills.length - bad.length}</b></span><span>${L('देखने वाले', 'To check')} <b class="${bad.length ? 'due' : ''}">${bad.length}</b></span><span>${L('कुल मात्रा', 'Total qty')} <b>${fmtQty(sumBy(bills, b => totals(b).qty))}</b></span><span>${L('कुल', 'Total')} <b>${money(sumBy(bills, b => b.total))}</b></span>${bad.length ? `<label><input type="checkbox" id="pdfOnlyC" ${pdfOnly ? 'checked' : ''}> ${L('सिर्फ़ देखने वाले', 'Only those to check')}</label>` : ''}</div>
-    <div class="pdfTb"><table><thead><tr><th>${t('billNo')}</th><th>${t('date')}</th><th>${L('पार्टी', 'Party')}</th><th class="num">${t('qty')}</th><th class="num">PDF</th><th class="num">${L('ऐप', 'App')}</th><th></th></tr></thead><tbody>${list.slice(0, 1500).map(b => `<tr class="row" tabindex="0" data-pg="${b._pg || 1}"><td>${esc(b.no)}</td><td>${fmtDate(b.cd)}</td><td>${esc(b.cn)}</td><td class="num">${fmtQty(totals(b).qty)}${totals(b).qRet ? `<br><small class="retT">↩ -${fmtQty(totals(b).qRet)}</small>` : ''}</td><td class="num">${b._pdfNet ? money(b._pdfNet) : '—'}</td><td class="num">${money(b.total)}</td><td title="${esc((b._errors || []).map(e => e.msg).join('\n'))}"><span class="pill ${wrong(b) ? 'no' : 'ok'}">${wrong(b) ? L('देखें', 'Check') : L('मिला', 'OK')}</span>${(b._errors || []).length && !wrong(b) ? ' ⚠' : ''}</td></tr>`).join('')}</tbody></table>${list.length > 1500 ? `<p>… +${list.length - 1500}</p>` : ''}</div>
+    <div class="pdfTb"><table><thead><tr><th>✔</th><th>${t('billNo')}</th><th>${t('date')}</th><th>${L('पार्टी', 'Party')}</th><th class="num">${t('qty')}</th><th class="num">PDF</th><th class="num">${L('ऐप', 'App')}</th><th></th></tr></thead><tbody>${list.slice(0, 1500).map(b => `<tr class="row" tabindex="0" data-pg="${b._pg || 1}"><td><input type="checkbox" class="pdfC" data-bi="${bills.indexOf(b)}" ${b._on || b._ph ? 'checked' : ''} ${b._have || b._ph ? 'disabled' : ''}></td><td>${esc(b.no)}</td><td>${fmtDate(b.cd)}</td><td>${esc(b.cn)}</td><td class="num">${fmtQty(totals(b).qty)}${totals(b).qRet ? `<br><small class="retT">↩ -${fmtQty(totals(b).qRet)}</small>` : ''}</td><td class="num">${b._pdfNet ? money(b._pdfNet) : '—'}</td><td class="num">${money(b.total)}</td><td title="${esc([b._off].concat((b._errors || []).map(e => e.msg)).filter(Boolean).join('\n'))}"><span class="pill ${wrong(b) ? 'no' : 'ok'}">${wrong(b) ? L('देखें', 'Check') : L('मिला', 'OK')}</span>${(b._errors || []).length && !wrong(b) ? ' ⚠' : ''}</td></tr>`).join('')}</tbody></table>${list.length > 1500 ? `<p>… +${list.length - 1500}</p>` : ''}</div>
     <div class="pdfAct"><button class="green" id="pdfGo">${L(bills.length + ' बिल सेव करें', 'Save ' + bills.length + ' bills')}</button><button class="light" onclick="closePreview()">${t('cancel')}</button><small>${L('नई पार्टी और सामान सेव करने पर ही जुड़ेंगे। स्टॉक भी बदलेगा।', 'New parties and items are added only on save. Stock changes too.')}</small></div>`;
   const c = $id('pdfOnlyC'); if(c) c.onchange = () => { pdfOnly = c.checked; pdfRenderPreview(bills); };
-  $id('pdfGo').onclick = pdfSaveBills;
+  $id('pdfGo').onclick = pdfSaveBills; el.querySelectorAll('.pdfC').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => pdfTick(Number(c.dataset.bi), c.checked); }); pdfTickN();
   const tb = el.querySelector('tbody'), pick = r => { tb.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); r.classList.add('sel'); pdfShow(Number(r.dataset.pg)); };
   tb.onclick = e => { const r = e.target.closest('tr.row'); if(r) pick(r); };
   tb.onkeydown = e => { const r = e.target.closest('tr.row'), n = e.key === 'ArrowDown' ? r.nextElementSibling : e.key === 'ArrowUp' ? r.previousElementSibling : null; if(n){ e.preventDefault(); n.focus(); pick(n); } };
@@ -7852,7 +8256,7 @@ addEventListener('storage', e => {
   if(e.key === DB_KEY && e.newValue) setTimeout(liveIn, 20);
   else if(e.key === COS_KEY && e.newValue){ try{ const a = JSON.parse(e.newValue); if(Array.isArray(a)){ COS.length = 0; a.forEach(x => COS.push(x)); pcShell(); } }catch(x){} }
 });
-addEventListener('focus', () => liveIn()); document.addEventListener('visibilitychange', () => { if(!document.hidden) liveIn(); }); addEventListener('pageshow', () => liveIn()); addEventListener('blur', () => flushSave());
+addEventListener('focus', () => liveIn()); document.addEventListener('visibilitychange', () => { if(!document.hidden) liveIn(); }); addEventListener('pageshow', () => liveIn()); addEventListener('pagehide', () => { if((db.settings.savedAt || 0) > LIVE.at && !saveDirty){ LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); } }); /* what this window wrote while closing is its own, not another window's */ addEventListener('blur', () => flushSave());
 /* the stock report adds up the bills once, not once for every item, so it opens at once with thousands of items */
 stockRows = function(){
   const fy = rangeOf('fy'), sold = new Map();
