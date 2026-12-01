@@ -1015,7 +1015,7 @@ function normalize(d){
       cgstin:safeStr(inv.cgstin, 20), cemail:safeStr(inv.cemail, 100), caddr:safeStr(inv.caddr, 300), cextra:extra(inv.cextra),
       cd:safeDate(inv.cd), lines:lines.filter(l => l && typeof l === 'object').map(restoreSaleLine),
       paid:!!inv.paid, pmode:safeStr(inv.pmode, 30), total:r2p(safeNum(inv.total)), ts:safeNum(inv.ts) || undefined, gd:inv.gd ? safeId(inv.gd) : undefined, pos:stCode(inv.pos), ...cleanBillExtra(inv) };
-  });
+  }).map(oldReturnDisc);
   /* bills that repeat every month (rent, service charge): a saved bill is copied on the chosen day */
   d.recur = arr(d.recur).slice(0, 200).map(r => ({ id:safeId(r.id) || ('R' + randHex()), no:safeTxt(r.no, 40), day:Math.min(28, Math.max(1, Math.floor(safeNum(r.day)) || 1)),
     last:/^\d{4}-\d{2}$/.test(r.last || '') ? r.last : '', on:r.on !== false })).filter(r => r.no);
@@ -1202,14 +1202,21 @@ function blankItem(){
    split as CGST + SGST (same state) or IGST (other state). Other charges (freight, packing…) are extra lines
    with their own GST. Round off is added last. sub = taxable value, gstAmt = total GST, total = to be paid. */
 function r2p(v){ return Math.round((Number(v) + (v < 0 ? -1e-9 : 1e-9)) * 100) / 100; } /* whole paise */
+/* returns with a discount were worked out differently before. A bill saved by the old rule keeps the amount it was saved (and printed) with, so the books stay right */
+function oldReturnDisc(inv){
+  const N = v => Number(v) || 0; if(!(inv.lines || []).some(l => N(l.q) * N(l.r) < 0)) return inv;
+  const tot = old => { const b = inv.lines.map(l => { const g = N(l.q) * N(l.r), a = Math.abs(g); return { g:N(l.gst), p:g < 0 ? (old ? g - Math.max(g, g * N(l.dp) / 100) : g + Math.min(a, a * N(l.dp) / 100 + N(l.da))) : g - Math.min(g, g * N(l.dp) / 100 + N(l.da)) }; }), p0 = b.reduce((s, x) => s + x.p, 0), bd = old ? (p0 > 0 ? Math.min(p0, p0 * N(inv.bdp) / 100 + N(inv.bda)) : 0) : Math.sign(p0) * Math.min(Math.abs(p0), Math.abs(p0) * N(inv.bdp) / 100 + N(inv.bda)), f = p0 ? (p0 - bd) / p0 : 1, raw = b.reduce((s, x) => s + x.p * f * (1 + x.g / 100), 0) + (inv.ch || []).reduce((s, c) => s + N(c.a) * (1 + N(c.gst) / 100), 0); return { p0, t:inv.ro ? Math.round(raw) : r2p(raw) }; };
+  const n = tot(false), o = tot(true); if(Math.abs(inv.total - n.t) < 0.011 || Math.abs(inv.total - o.t) > 0.011) return inv;
+  inv.lines.forEach(l => { if(N(l.q) * N(l.r) < 0) delete l.da; }); if(o.p0 <= 0){ delete inv.bdp; delete inv.bda; } return inv;
+}
 function totals(inv){
   const inter = isInter(inv.pos), N = v => Number(v) || 0;
   const base = (inv.lines || []).map(l => {
-    const gross = N(l.q) * N(l.r), ld = gross < 0 ? Math.max(gross, gross * N(l.dp) / 100) : Math.min(gross, gross * N(l.dp) / 100 + N(l.da));
+    const gross = N(l.q) * N(l.r), ld = Math.sign(gross) * Math.min(Math.abs(gross), Math.abs(gross) * N(l.dp) / 100 + N(l.da));
     return { l, gross, ld, pre0:gross - ld };
   });
   const pre0 = base.reduce((a, x) => a + x.pre0, 0);
-  const bd = Math.min(pre0, pre0 * N(inv.bdp) / 100 + N(inv.bda)), f = pre0 > 0 ? (pre0 - bd) / pre0 : 1;
+  const bd = Math.sign(pre0) * Math.min(Math.abs(pre0), Math.abs(pre0) * N(inv.bdp) / 100 + N(inv.bda)), f = pre0 !== 0 ? (pre0 - bd) / pre0 : 1;
   const mk = (o, pre, rate) => { const tax = pre * rate / 100;
     return Object.assign(o, { pre, gst:rate, tax, cgst:inter ? 0 : tax / 2, sgst:inter ? 0 : tax / 2, igst:inter ? tax : 0, tot:pre + tax }); };
   const rows = base.map(x => mk({ l:x.l, n:x.l.n, hsn:x.l.hsn, unit:x.l.unit, q:N(x.l.q), fq:N(x.l.fq), r:N(x.l.r), gross:x.gross, disc:x.ld + x.pre0 * (1 - f) }, x.pre0 * f, N(x.l.gst)));
@@ -7173,7 +7180,7 @@ function editPurch(key){
   if(goods.some(p => !itemById(p.iid))){ alert(L('इस ख़रीद का कोई सामान अब सूची में नहीं है, इसलिए यह नहीं बदलेगी।', 'An item of this purchase is no longer in the list, so it cannot be changed.')); return; }
   const ap = db.payments.find(x => x.auto && x.ty === 's' && (x.inv === key || g.some(p => p.id === x.inv)));
   purchDraft = Object.assign(blankPurch(), { edit:key, supplier:p0.supplier, sgstin:p0.sgstin || '', sst:p0.sst || '', bill:p0.bill || '', date:p0.date, gd:p0.gd, paid:!!ap, pmode:ap ? ap.mode : '', ro:g.some(p => p.ro) && Math.abs(sumBy(g, pAmt) - Math.round(sumBy(g, pAmt))) < 0.005,
-    lines:goods.map(p => { const gross = p.q * p.r, d0 = r2p(gross - pVal(p)), keep = Math.abs(r2p(Math.max(0, gross) * (p.dp || 0) / 100 + (p.da || 0)) - d0) < 0.011; return { iid:p.iid, n:p.n, unit:p.unit, q:p.q, r:p.r, gst:p.gst, fq:p.fq, dp:keep ? p.dp : undefined, da:keep ? p.da : (d0 > 0 ? d0 : undefined), batch:p.batch || '', exp:p.exp || '' }; }),
+    lines:goods.map(p => { const gross = p.q * p.r, d0 = r2p(gross - pVal(p)), keep = Math.abs(Math.sign(gross) * r2p(Math.min(Math.abs(gross), Math.abs(gross) * (p.dp || 0) / 100 + (p.da || 0))) - d0) < 0.011; return { iid:p.iid, n:p.n, unit:p.unit, q:p.q, r:p.r, gst:p.gst, fq:p.fq, dp:keep ? p.dp : undefined, da:keep ? p.da : (d0 * Math.sign(gross) > 0 ? Math.abs(d0) : undefined), batch:p.batch || '', exp:p.exp || '' }; }),
     ch:g.filter(p => p.chg).map(p => ({ n:p.n, a:pVal(p), gst:p.gst })) });
   LIST.purch = false; showTab('purch');
 }
@@ -7252,7 +7259,7 @@ function goneOpen(){
   const g = goneNos();
   openWin(`<h3>🔢 ${L('हटाया / छूटा नंबर दोबारा डालें', 'Use a deleted / missing number')}</h3><p class="hint2">${L('यहाँ चुना नंबर इसी नए बिल को मिलेगा और बिल सूची में अपनी सही जगह चला जाएगा। आगे की अपने-आप वाली गिनती नहीं बदलेगी।', 'The number chosen here goes to this new bill, and the bill takes its own place in the list. The automatic numbering does not change.')}</p>
     <label>${t('billNo')}</label><div style="display:flex;gap:8px"><input id="goneIn" value="${esc(cur.no || '')}" placeholder="${esc(g[0] ? g[0].no : autoNo())}" style="flex:1" onkeydown="if(event.key==='Enter')gonePick(this.value)"><button class="green" style="margin:0" onclick="gonePick(document.getElementById('goneIn').value)">✓</button></div>
-    ${g.length ? `<p><b>${L('ख़ाली नंबर', 'Free numbers')}: ${g.length}</b></p><div style="max-height:46vh;overflow:auto">${g.slice(0, 400).map(x => `<button class="light" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="gonePick('${esc(x.no)}')"><b>${esc(x.no)}</b>${x.cn ? ` · ${esc(x.cn)} · ${fmtDate(x.cd)} · ${money(x.total)}` : ''}</button>`).join('')}</div>` : `<p class="hint2">${L('अभी कोई नंबर ख़ाली नहीं है। फिर भी ऊपर अपना नंबर लिख सकते हैं।', 'No number is free now. You may still type one above.')}</p>`}
+    ${g.length ? `<p><b>${L('ख़ाली नंबर', 'Open numbers')}: ${g.length}</b></p><div style="max-height:46vh;overflow:auto">${g.slice(0, 400).map(x => `<button class="light" style="display:block;width:100%;text-align:left;margin:4px 0" onclick="gonePick('${esc(x.no)}')"><b>${esc(x.no)}</b>${x.cn ? ` · ${esc(x.cn)} · ${fmtDate(x.cd)} · ${money(x.total)}` : ''}</button>`).join('')}</div>` : `<p class="hint2">${L('अभी कोई नंबर ख़ाली नहीं है। फिर भी ऊपर अपना नंबर लिख सकते हैं।', 'No number is open now. You may still type one above.')}</p>`}
     <div style="margin-top:10px">${cur.no ? `<button class="light" onclick="cur.no=undefined;afterClose(()=>{renderNew();saveDraft()})">${L('अपने-आप वाला नंबर लगाएँ', 'Use the automatic number')}</button>` : ''}<button class="gray" onclick="closePreview()">${t('close')}</button></div>`);
 }
 function gonePick(v){
