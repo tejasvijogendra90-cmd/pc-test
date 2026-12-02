@@ -4627,6 +4627,32 @@
    }
   ]
  },
+ "p_badround": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "RO-1",
+    "date": "2026-09-05",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Wheat Seed",
+      "01012100",
+      4,
+      0,
+      0,
+      100
+     ]
+    ],
+    "sub": 100,
+    "tax": 0,
+    "round": 0,
+    "total": 100,
+    "ok": false
+   }
+  ]
+ },
  "bank": {
   "type": "bank",
   "open": 10000,
