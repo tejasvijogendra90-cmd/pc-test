@@ -1,0 +1,4697 @@
+{
+ "p_three_suppliers": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "B-101",
+    "date": "2026-11-16",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      22,
+      0,
+      18,
+      19654.36
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      35,
+      0,
+      5,
+      29007.65
+     ]
+    ],
+    "sub": 48662.01,
+    "tax": 4988.16,
+    "round": -0.17,
+    "total": 53650,
+    "ok": true
+   },
+   {
+    "no": "B-101",
+    "date": "2026-04-23",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      3,
+      0,
+      5,
+      1051.98
+     ]
+    ],
+    "sub": 1051.98,
+    "tax": 52.6,
+    "round": 0.42,
+    "total": 1105,
+    "ok": true
+   },
+   {
+    "no": "B-101",
+    "date": "2026-09-26",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      12,
+      1870.2
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      9,
+      0,
+      5,
+      7272.81
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      6,
+      0,
+      18,
+      176.88
+     ]
+    ],
+    "sub": 9319.89,
+    "tax": 619.9,
+    "round": 0.21,
+    "total": 9940,
+    "ok": true
+   },
+   {
+    "no": "B-102",
+    "date": "2026-05-20",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      12,
+      1127.4
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      27,
+      0,
+      5,
+      9443.79
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      13,
+      0,
+      12,
+      10296
+     ]
+    ],
+    "sub": 20867.19,
+    "tax": 1842.98,
+    "round": -0.17,
+    "total": 22710,
+    "ok": true
+   },
+   {
+    "no": "B-102",
+    "date": "2026-08-16",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      12,
+      0,
+      12,
+      9134.88
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      29,
+      0,
+      12,
+      15462.22
+     ]
+    ],
+    "sub": 24597.1,
+    "tax": 2951.66,
+    "round": 0.24,
+    "total": 27549,
+    "ok": true
+   },
+   {
+    "no": "B-102",
+    "date": "2026-07-14",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      22,
+      0,
+      5,
+      9113.06
+     ]
+    ],
+    "sub": 9113.06,
+    "tax": 455.65,
+    "round": 0.29,
+    "total": 9569,
+    "ok": true
+   },
+   {
+    "no": "B-103",
+    "date": "2026-05-22",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      5,
+      0,
+      12,
+      3850.8
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      38,
+      0,
+      12,
+      8695.16
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      26,
+      0,
+      5,
+      16047.2
+     ]
+    ],
+    "sub": 28593.16,
+    "tax": 2307.88,
+    "round": -0.04,
+    "total": 30901,
+    "ok": true
+   },
+   {
+    "no": "B-103",
+    "date": "2026-06-21",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      32,
+      0,
+      12,
+      22230.4
+     ]
+    ],
+    "sub": 22230.4,
+    "tax": 2667.64,
+    "round": -0.04,
+    "total": 24898,
+    "ok": true
+   },
+   {
+    "no": "B-103",
+    "date": "2026-04-27",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      34,
+      0,
+      12,
+      8821.98
+     ]
+    ],
+    "sub": 8821.98,
+    "tax": 1058.64,
+    "round": 0.38,
+    "total": 9881,
+    "ok": true
+   },
+   {
+    "no": "B-104",
+    "date": "2026-06-22",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      7,
+      0,
+      5,
+      5248.11
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      19,
+      0,
+      12,
+      13343.51
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      17,
+      0,
+      18,
+      1742.67
+     ]
+    ],
+    "sub": 20334.29,
+    "tax": 2177.3,
+    "round": 0.41,
+    "total": 22512,
+    "ok": true
+   },
+   {
+    "no": "B-104",
+    "date": "2026-08-28",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      29,
+      0,
+      5,
+      25578
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      20,
+      0,
+      18,
+      7197.6
+     ]
+    ],
+    "sub": 32775.6,
+    "tax": 2574.46,
+    "round": -0.06,
+    "total": 35350,
+    "ok": true
+   },
+   {
+    "no": "B-104",
+    "date": "2026-06-13",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      37,
+      0,
+      12,
+      13157.2
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      19,
+      0,
+      18,
+      5868.91
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      35,
+      0,
+      5,
+      5856.55
+     ]
+    ],
+    "sub": 24882.66,
+    "tax": 2928.09,
+    "round": 0.25,
+    "total": 27811,
+    "ok": true
+   },
+   {
+    "no": "B-105",
+    "date": "2026-06-15",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      33,
+      0,
+      12,
+      7159.68
+     ]
+    ],
+    "sub": 7159.68,
+    "tax": 859.16,
+    "round": 0.16,
+    "total": 8019,
+    "ok": true
+   },
+   {
+    "no": "B-105",
+    "date": "2026-06-24",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      37,
+      0,
+      5,
+      30549.05
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      5,
+      0,
+      12,
+      3730.1
+     ]
+    ],
+    "sub": 34279.15,
+    "tax": 1975.08,
+    "round": -0.23,
+    "total": 36254,
+    "ok": true
+   },
+   {
+    "no": "B-105",
+    "date": "2026-07-21",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      15,
+      0,
+      12,
+      3796.8
+     ]
+    ],
+    "sub": 3796.8,
+    "tax": 455.62,
+    "round": -0.42,
+    "total": 4252,
+    "ok": true
+   },
+   {
+    "no": "B-106",
+    "date": "2026-07-26",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      40,
+      0,
+      12,
+      2876
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      7,
+      0,
+      18,
+      3864.63
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      3,
+      0,
+      12,
+      2432.88
+     ]
+    ],
+    "sub": 9173.51,
+    "tax": 1332.7,
+    "round": -0.21,
+    "total": 10506,
+    "ok": true
+   },
+   {
+    "no": "B-106",
+    "date": "2026-07-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      36,
+      0,
+      5,
+      10704.96
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      3,
+      0,
+      18,
+      2074.05
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      1,
+      0,
+      18,
+      371.08
+     ]
+    ],
+    "sub": 13150.09,
+    "tax": 975.36,
+    "round": -0.45,
+    "total": 14125,
+    "ok": true
+   },
+   {
+    "no": "B-106",
+    "date": "2026-09-14",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      24,
+      0,
+      5,
+      12684.24
+     ]
+    ],
+    "sub": 12684.24,
+    "tax": 634.21,
+    "round": -0.45,
+    "total": 13318,
+    "ok": true
+   },
+   {
+    "no": "B-107",
+    "date": "2026-07-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      40,
+      0,
+      5,
+      5236
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      28,
+      0,
+      18,
+      11161.36
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      3,
+      0,
+      5,
+      16.23
+     ]
+    ],
+    "sub": 16413.59,
+    "tax": 2271.66,
+    "round": -0.25,
+    "total": 18685,
+    "ok": true
+   },
+   {
+    "no": "B-107",
+    "date": "2026-10-20",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      7,
+      0,
+      5,
+      1374.1
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      21,
+      0,
+      18,
+      18631.83
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      7,
+      0,
+      18,
+      1817.41
+     ]
+    ],
+    "sub": 21823.34,
+    "tax": 3749.56,
+    "round": 0.1,
+    "total": 25573,
+    "ok": true
+   },
+   {
+    "no": "B-107",
+    "date": "2026-06-16",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      5,
+      1752.6
+     ]
+    ],
+    "sub": 1752.6,
+    "tax": 87.63,
+    "round": -0.23,
+    "total": 1840,
+    "ok": true
+   },
+   {
+    "no": "B-108",
+    "date": "2026-10-21",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      23,
+      0,
+      12,
+      17822.01
+     ]
+    ],
+    "sub": 17822.01,
+    "tax": 2138.64,
+    "round": 0.35,
+    "total": 19961,
+    "ok": true
+   },
+   {
+    "no": "B-108",
+    "date": "2026-11-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      21,
+      0,
+      18,
+      10106.67
+     ]
+    ],
+    "sub": 10106.67,
+    "tax": 1819.2,
+    "round": 0.13,
+    "total": 11926,
+    "ok": true
+   },
+   {
+    "no": "B-108",
+    "date": "2026-08-13",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      14,
+      0,
+      12,
+      11627.7
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      39,
+      0,
+      18,
+      33012.72
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      2,
+      0,
+      5,
+      1278.34
+     ]
+    ],
+    "sub": 45918.76,
+    "tax": 7401.53,
+    "round": -0.29,
+    "total": 53320,
+    "ok": true
+   },
+   {
+    "no": "B-109",
+    "date": "2026-10-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      34,
+      0,
+      5,
+      25941.32
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      5,
+      0,
+      5,
+      2348.55
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      9,
+      0,
+      18,
+      3473.28
+     ]
+    ],
+    "sub": 31763.15,
+    "tax": 2039.7,
+    "round": 0.15,
+    "total": 33803,
+    "ok": true
+   },
+   {
+    "no": "B-109",
+    "date": "2026-04-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      22,
+      0,
+      5,
+      10244.52
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      22,
+      0,
+      5,
+      1986.16
+     ]
+    ],
+    "sub": 12230.68,
+    "tax": 611.54,
+    "round": -0.22,
+    "total": 12842,
+    "ok": true
+   },
+   {
+    "no": "B-109",
+    "date": "2026-08-27",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      22,
+      0,
+      12,
+      19618.06
+     ]
+    ],
+    "sub": 19618.06,
+    "tax": 2354.17,
+    "round": -0.23,
+    "total": 21972,
+    "ok": true
+   },
+   {
+    "no": "B-110",
+    "date": "2026-09-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      23,
+      0,
+      5,
+      15479
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      19,
+      0,
+      12,
+      16021.75
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      8,
+      0,
+      18,
+      5448.16
+     ]
+    ],
+    "sub": 36948.91,
+    "tax": 3677.24,
+    "round": -0.15,
+    "total": 40626,
+    "ok": true
+   },
+   {
+    "no": "B-110",
+    "date": "2026-04-27",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      9,
+      0,
+      18,
+      5472.63
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      25,
+      0,
+      5,
+      5335.25
+     ]
+    ],
+    "sub": 10807.88,
+    "tax": 1251.84,
+    "round": 0.28,
+    "total": 12060,
+    "ok": true
+   },
+   {
+    "no": "B-110",
+    "date": "2026-05-23",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      16,
+      0,
+      18,
+      4881.44
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      5,
+      0,
+      5,
+      958.95
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      13,
+      0,
+      18,
+      6020.95
+     ]
+    ],
+    "sub": 11861.34,
+    "tax": 2010.38,
+    "round": 0.28,
+    "total": 13872,
+    "ok": true
+   }
+  ]
+ },
+ "s_sales": {
+  "type": "sale",
+  "bills": [
+   {
+    "no": "DS/201/26-27",
+    "date": "2026-10-28",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      26,
+      0,
+      12,
+      16166.28
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      26,
+      0,
+      18,
+      12936.82
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      5,
+      0,
+      18,
+      1290.6
+     ]
+    ],
+    "sub": 30393.7,
+    "tax": 4500.9,
+    "round": 0.4,
+    "total": 34895,
+    "ok": true
+   },
+   {
+    "no": "DS/202/26-27",
+    "date": "2026-05-25",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      27,
+      0,
+      18,
+      6714.9
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      8,
+      0,
+      12,
+      6879.36
+     ]
+    ],
+    "sub": 13594.26,
+    "tax": 2034.2,
+    "round": -0.46,
+    "total": 15628,
+    "ok": true
+   },
+   {
+    "no": "DS/203/26-27",
+    "date": "2026-05-22",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      15,
+      0,
+      18,
+      9365.4
+     ]
+    ],
+    "sub": 9365.4,
+    "tax": 1685.78,
+    "round": -0.18,
+    "total": 11051,
+    "ok": true
+   },
+   {
+    "no": "DS/204/26-27",
+    "date": "2026-04-26",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      7,
+      0,
+      12,
+      3150.7
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      27,
+      0,
+      5,
+      7342.11
+     ]
+    ],
+    "sub": 10492.81,
+    "tax": 745.18,
+    "round": 0.01,
+    "total": 11238,
+    "ok": true
+   },
+   {
+    "no": "DS/205/26-27",
+    "date": "2026-08-14",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      36,
+      0,
+      5,
+      30738.6
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      8,
+      0,
+      5,
+      3341.04
+     ]
+    ],
+    "sub": 34079.64,
+    "tax": 1703.98,
+    "round": 0.38,
+    "total": 35784,
+    "ok": true
+   },
+   {
+    "no": "DS/206/26-27",
+    "date": "2026-09-13",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      7,
+      0,
+      12,
+      6058.43
+     ]
+    ],
+    "sub": 6058.43,
+    "tax": 727.02,
+    "round": -0.45,
+    "total": 6785,
+    "ok": true
+   },
+   {
+    "no": "DS/207/26-27",
+    "date": "2026-08-15",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      8,
+      0,
+      12,
+      980.08
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      25,
+      0,
+      12,
+      19398.75
+     ]
+    ],
+    "sub": 20378.83,
+    "tax": 2445.46,
+    "round": -0.29,
+    "total": 22824,
+    "ok": true
+   },
+   {
+    "no": "DS/208/26-27",
+    "date": "2026-08-14",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      5,
+      0,
+      5,
+      41.2
+     ]
+    ],
+    "sub": 41.2,
+    "tax": 2.06,
+    "round": -0.26,
+    "total": 43,
+    "ok": true
+   },
+   {
+    "no": "DS/209/26-27",
+    "date": "2026-07-26",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      37,
+      0,
+      12,
+      5293.22
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      40,
+      0,
+      5,
+      27382
+     ]
+    ],
+    "sub": 32675.22,
+    "tax": 2004.28,
+    "round": 0.5,
+    "total": 34680,
+    "ok": true
+   },
+   {
+    "no": "DS/210/26-27",
+    "date": "2026-10-22",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      38,
+      0,
+      12,
+      33313.08
+     ]
+    ],
+    "sub": 33313.08,
+    "tax": 3997.56,
+    "round": 0.36,
+    "total": 37311,
+    "ok": true
+   },
+   {
+    "no": "DS/211/26-27",
+    "date": "2026-09-19",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      27,
+      0,
+      18,
+      8855.73
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      15,
+      0,
+      18,
+      13329.3
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      7,
+      0,
+      12,
+      2050.51
+     ]
+    ],
+    "sub": 24235.54,
+    "tax": 4239.36,
+    "round": 0.1,
+    "total": 28475,
+    "ok": true
+   },
+   {
+    "no": "DS/212/26-27",
+    "date": "2026-11-22",
+    "cust": "SITA DEMO HALL",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      25,
+      0,
+      18,
+      19817.5
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      6,
+      0,
+      12,
+      4916.1
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      6,
+      0,
+      18,
+      1549.38
+     ]
+    ],
+    "sub": 26282.98,
+    "tax": 4435.98,
+    "round": 0.04,
+    "total": 30719,
+    "ok": true
+   }
+  ]
+ },
+ "p_exact": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "E-1",
+    "date": "2026-06-23",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      11,
+      0,
+      12,
+      8821.01
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      1,
+      0,
+      12,
+      227.53
+     ]
+    ],
+    "sub": 9048.54,
+    "tax": 1085.82,
+    "round": -0.36,
+    "total": 10134.01,
+    "ok": false
+   },
+   {
+    "no": "E-2",
+    "date": "2026-09-28",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      1,
+      0,
+      5,
+      361
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      3,
+      0,
+      18,
+      413.85
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      7,
+      0,
+      5,
+      3813.18
+     ]
+    ],
+    "sub": 4588.03,
+    "tax": 283.2,
+    "round": -0.23,
+    "total": 4871.75,
+    "ok": false
+   },
+   {
+    "no": "E-3",
+    "date": "2026-11-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      15,
+      0,
+      18,
+      8388.9
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      28,
+      0,
+      5,
+      18452.56
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      2,
+      0,
+      5,
+      706.74
+     ]
+    ],
+    "sub": 27548.2,
+    "tax": 2467.96,
+    "round": -0.16,
+    "total": 30017,
+    "ok": false
+   },
+   {
+    "no": "E-4",
+    "date": "2026-06-28",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      15,
+      0,
+      5,
+      9003.15
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      37,
+      0,
+      12,
+      24286.43
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      21,
+      0,
+      5,
+      7425.81
+     ]
+    ],
+    "sub": 40715.39,
+    "tax": 3735.82,
+    "round": -0.21,
+    "total": 44450.99,
+    "ok": false
+   },
+   {
+    "no": "E-5",
+    "date": "2026-09-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      31,
+      0,
+      18,
+      973.71
+     ]
+    ],
+    "sub": 973.71,
+    "tax": 175.26,
+    "round": 0.03,
+    "total": 1148.25,
+    "ok": false
+   },
+   {
+    "no": "E-6",
+    "date": "2026-11-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      25,
+      0,
+      5,
+      10215.25
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      6,
+      0,
+      18,
+      1457.82
+     ]
+    ],
+    "sub": 11673.07,
+    "tax": 773.16,
+    "round": -0.23,
+    "total": 12445,
+    "ok": false
+   },
+   {
+    "no": "E-9",
+    "date": "2026-09-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      3,
+      0,
+      12,
+      1942.5
+     ]
+    ],
+    "sub": 1942.5,
+    "tax": 233.1,
+    "round": 0.4,
+    "total": 2176,
+    "ok": true
+   }
+  ]
+ },
+ "p_names": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "K-1",
+    "date": "2026-07-20",
+    "sup": "LOCAL DEMO KIRANA",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      20,
+      0,
+      12,
+      10144.8
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      30,
+      0,
+      5,
+      11052.9
+     ]
+    ],
+    "sub": 21197.7,
+    "tax": 1770.02,
+    "round": 0.28,
+    "total": 22968,
+    "ok": true
+   },
+   {
+    "no": "T-1",
+    "date": "2026-11-23",
+    "sup": "TWIN SAMPLE STORES",
+    "gst": "08GGGGG7777G1Z2",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      14,
+      0,
+      18,
+      4741.1
+     ]
+    ],
+    "sub": 4741.1,
+    "tax": 853.4,
+    "round": 0.5,
+    "total": 5595,
+    "ok": true
+   },
+   {
+    "no": "T-1",
+    "date": "2026-05-23",
+    "sup": "TWIN SAMPLE STORES",
+    "gst": "08HHHHH8888H1Z0",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      38,
+      0,
+      5,
+      4091.84
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      23,
+      0,
+      5,
+      14333.6
+     ]
+    ],
+    "sub": 18425.44,
+    "tax": 921.28,
+    "round": 0.28,
+    "total": 19347,
+    "ok": true
+   }
+  ]
+ },
+ "p_missing": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "",
+    "date": "2026-08-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      25,
+      0,
+      5,
+      18368.25
+     ]
+    ],
+    "sub": 18368.25,
+    "tax": 918.42,
+    "round": 0.33,
+    "total": 19287,
+    "ok": false
+   },
+   {
+    "no": "M-2",
+    "date": "",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      28,
+      0,
+      12,
+      23737.56
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      18,
+      0,
+      5,
+      1018.44
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      17,
+      0,
+      12,
+      11374.7
+     ]
+    ],
+    "sub": 36130.7,
+    "tax": 4264.4,
+    "round": -0.1,
+    "total": 40395,
+    "ok": false
+   },
+   {
+    "no": "M-3",
+    "date": "2026-04-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      11,
+      0,
+      12,
+      3835.59
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      1,
+      0,
+      12,
+      687.62
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      23,
+      0,
+      5,
+      6265.89
+     ]
+    ],
+    "sub": 10789.1,
+    "tax": 856.08,
+    "round": 0,
+    "total": 11645.18,
+    "ok": false
+   },
+   {
+    "no": "M-4",
+    "date": "2026-07-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      7,
+      0,
+      12,
+      694.68
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      13,
+      0,
+      12,
+      4680.39
+     ]
+    ],
+    "sub": 5375.07,
+    "tax": 645,
+    "round": -0.07,
+    "total": 6020,
+    "ok": true
+   }
+  ]
+ },
+ "p_doubt": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "D-1",
+    "date": "2026-09-25",
+    "sup": "ALPHA SAMPLE MART",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      18,
+      25183.89
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      22,
+      0,
+      18,
+      8131.64
+     ]
+    ],
+    "sub": 33315.53,
+    "tax": 5996.8,
+    "round": -0.33,
+    "total": 39312,
+    "ok": false
+   }
+  ]
+ },
+ "p_hsn_discount": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "H-1",
+    "date": "2026-05-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      5,
+      0,
+      12,
+      35000
+     ],
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      4,
+      0,
+      12,
+      26002
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      10,
+      0,
+      5,
+      202.5
+     ]
+    ],
+    "sub": 61204.5,
+    "tax": 7330.36,
+    "round": 0.14,
+    "total": 68535,
+    "ok": true
+   },
+   {
+    "no": "H-2",
+    "date": "2026-07-23",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "LED Bulb 9W",
+      "94051090",
+      20,
+      2,
+      18,
+      1110
+     ]
+    ],
+    "sub": 1110,
+    "tax": 199.8,
+    "round": 0.2,
+    "total": 1310,
+    "ok": true
+   },
+   {
+    "no": "H-3",
+    "date": "2026-10-19",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      3,
+      0,
+      18,
+      924.99
+     ]
+    ],
+    "sub": 924.99,
+    "tax": 166.5,
+    "round": -0.49,
+    "total": 1091,
+    "ok": true
+   },
+   {
+    "no": "H-4",
+    "date": "2026-07-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      2,
+      0,
+      18,
+      3000
+     ]
+    ],
+    "sub": 2900,
+    "tax": 522,
+    "round": 0,
+    "total": 3422,
+    "ok": true
+   },
+   {
+    "no": "H-5",
+    "date": "2026-05-13",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      2,
+      0,
+      18,
+      3000
+     ]
+    ],
+    "sub": 3250,
+    "tax": 585,
+    "round": 0,
+    "total": 3835,
+    "ok": true
+   }
+  ]
+ },
+ "p_pages": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "LONG-7",
+    "date": "2026-10-20",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W type 1",
+      "85414300",
+      1,
+      0,
+      5,
+      10.35
+     ],
+     [
+      "Solar Panel Poly 330W type 2",
+      "85414200",
+      2,
+      0,
+      18,
+      41.4
+     ],
+     [
+      "LED Bulb 9W type 3",
+      "94051090",
+      3,
+      0,
+      5,
+      93.15
+     ],
+     [
+      "Copper Wire 1.5 sqmm type 4",
+      "85444920",
+      4,
+      0,
+      18,
+      165.6
+     ],
+     [
+      "Wheat Seed type 5",
+      "01012100",
+      5,
+      0,
+      5,
+      258.75
+     ],
+     [
+      "Ceiling Fan 48 inch type 6",
+      "84145120",
+      6,
+      0,
+      18,
+      372.6
+     ],
+     [
+      "Solar Panel Mono 540W type 7",
+      "85414300",
+      7,
+      0,
+      5,
+      507.15
+     ],
+     [
+      "Solar Panel Poly 330W type 8",
+      "85414200",
+      8,
+      0,
+      18,
+      662.4
+     ],
+     [
+      "LED Bulb 9W type 9",
+      "94051090",
+      9,
+      0,
+      5,
+      838.35
+     ],
+     [
+      "Copper Wire 1.5 sqmm type 10",
+      "85444920",
+      10,
+      0,
+      18,
+      1035
+     ],
+     [
+      "Wheat Seed type 11",
+      "01012100",
+      11,
+      0,
+      5,
+      1252.35
+     ],
+     [
+      "Ceiling Fan 48 inch type 12",
+      "84145120",
+      12,
+      0,
+      18,
+      1490.4
+     ],
+     [
+      "Solar Panel Mono 540W type 13",
+      "85414300",
+      13,
+      0,
+      5,
+      1749.15
+     ],
+     [
+      "Solar Panel Poly 330W type 14",
+      "85414200",
+      14,
+      0,
+      18,
+      2028.6
+     ],
+     [
+      "LED Bulb 9W type 15",
+      "94051090",
+      15,
+      0,
+      5,
+      2328.75
+     ],
+     [
+      "Copper Wire 1.5 sqmm type 16",
+      "85444920",
+      16,
+      0,
+      18,
+      2649.6
+     ],
+     [
+      "Wheat Seed type 17",
+      "01012100",
+      17,
+      0,
+      5,
+      2991.15
+     ],
+     [
+      "Ceiling Fan 48 inch type 18",
+      "84145120",
+      18,
+      0,
+      18,
+      3353.4
+     ],
+     [
+      "Solar Panel Mono 540W type 19",
+      "85414300",
+      19,
+      0,
+      5,
+      3736.35
+     ],
+     [
+      "Solar Panel Poly 330W type 20",
+      "85414200",
+      20,
+      0,
+      18,
+      4140
+     ],
+     [
+      "LED Bulb 9W type 21",
+      "94051090",
+      21,
+      0,
+      5,
+      4564.35
+     ],
+     [
+      "Copper Wire 1.5 sqmm type 22",
+      "85444920",
+      22,
+      0,
+      18,
+      5009.4
+     ],
+     [
+      "Wheat Seed type 23",
+      "01012100",
+      23,
+      0,
+      5,
+      5475.15
+     ],
+     [
+      "Ceiling Fan 48 inch type 24",
+      "84145120",
+      24,
+      0,
+      18,
+      5961.6
+     ]
+    ],
+    "sub": 50715,
+    "tax": 6034.06,
+    "round": -0.06,
+    "total": 56749,
+    "ok": true
+   }
+  ]
+ },
+ "p_two_on_page": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "77",
+    "date": "2026-04-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      28,
+      0,
+      5,
+      13158.32
+     ]
+    ],
+    "sub": 13158.32,
+    "tax": 657.92,
+    "round": -0.24,
+    "total": 13816,
+    "ok": true
+   },
+   {
+    "no": "77",
+    "date": "2026-04-13",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      15,
+      0,
+      12,
+      2864.55
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      27,
+      0,
+      12,
+      8883
+     ]
+    ],
+    "sub": 11747.55,
+    "tax": 1409.7,
+    "round": -0.25,
+    "total": 13157,
+    "ok": true
+   }
+  ]
+ },
+ "p_wrapped": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "W-1",
+    "date": "2026-05-21",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Heavy duty industrial solar charge controller with display and two year company warranty export quality",
+      "85044090",
+      3,
+      0,
+      18,
+      7351.5
+     ],
+     [
+      "Small clip",
+      "39269099",
+      100,
+      0,
+      18,
+      115
+     ]
+    ],
+    "sub": 7466.5,
+    "tax": 1343.98,
+    "round": -0.48,
+    "total": 8810,
+    "ok": true
+   }
+  ]
+ },
+ "p_scan_mix": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "SC-1",
+    "date": "2026-05-22",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      12,
+      16855.38
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      21,
+      0,
+      12,
+      2887.08
+     ]
+    ],
+    "sub": 19742.46,
+    "tax": 2369.1,
+    "round": 0.44,
+    "total": 22112,
+    "ok": true
+   },
+   {
+    "no": "SC-3",
+    "date": "2026-07-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      15,
+      0,
+      12,
+      8586.75
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      21,
+      0,
+      5,
+      11654.58
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      2,
+      0,
+      18,
+      1572.6
+     ]
+    ],
+    "sub": 21813.93,
+    "tax": 1896.2,
+    "round": -0.13,
+    "total": 23710,
+    "ok": true
+   }
+  ],
+  "scan": [
+   2
+  ]
+ },
+ "p_scan_only": {
+  "type": "purch",
+  "bills": []
+ },
+ "p_date": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "AD-1",
+    "date": "2026-04-03",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      15,
+      0,
+      5,
+      112.5
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      34,
+      0,
+      18,
+      19753.66
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      37,
+      0,
+      18,
+      20048.82
+     ]
+    ],
+    "sub": 39914.98,
+    "tax": 7170.06,
+    "round": -0.04,
+    "total": 47085,
+    "ok": true
+   }
+  ]
+ },
+ "p_date_mdy": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "MD-1",
+    "date": "2026-04-03",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      6,
+      0,
+      18,
+      4418.28
+     ]
+    ],
+    "sub": 4418.28,
+    "tax": 795.3,
+    "round": 0.42,
+    "total": 5214,
+    "ok": false
+   },
+   {
+    "no": "MD-2",
+    "date": "2026-04-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      12,
+      5931.9
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      27,
+      0,
+      18,
+      9545.58
+     ]
+    ],
+    "sub": 15477.48,
+    "tax": 2430.02,
+    "round": 0.5,
+    "total": 17908,
+    "ok": true
+   }
+  ]
+ },
+ "p_hundred": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "Q-1001",
+    "date": "2026-07-15",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      6,
+      0,
+      12,
+      970.38
+     ]
+    ],
+    "sub": 970.38,
+    "tax": 116.44,
+    "round": 0.18,
+    "total": 1087,
+    "ok": true
+   },
+   {
+    "no": "Q-1002",
+    "date": "2026-09-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      13,
+      0,
+      18,
+      1340.56
+     ]
+    ],
+    "sub": 1340.56,
+    "tax": 241.3,
+    "round": 0.14,
+    "total": 1582,
+    "ok": true
+   },
+   {
+    "no": "Q-1003",
+    "date": "2026-06-14",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      13,
+      0,
+      5,
+      10527.4
+     ]
+    ],
+    "sub": 10527.4,
+    "tax": 526.38,
+    "round": 0.22,
+    "total": 11054,
+    "ok": true
+   },
+   {
+    "no": "Q-1004",
+    "date": "2026-07-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      7,
+      0,
+      18,
+      4271.26
+     ]
+    ],
+    "sub": 4271.26,
+    "tax": 768.82,
+    "round": -0.08,
+    "total": 5040,
+    "ok": true
+   },
+   {
+    "no": "Q-1005",
+    "date": "2026-04-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      20,
+      0,
+      5,
+      14460.8
+     ]
+    ],
+    "sub": 14460.8,
+    "tax": 723.04,
+    "round": 0.16,
+    "total": 15184,
+    "ok": true
+   },
+   {
+    "no": "Q-1006",
+    "date": "2026-05-17",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      2,
+      0,
+      18,
+      1682.16
+     ]
+    ],
+    "sub": 1682.16,
+    "tax": 302.78,
+    "round": 0.06,
+    "total": 1985,
+    "ok": true
+   },
+   {
+    "no": "Q-1007",
+    "date": "2026-04-19",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      32,
+      0,
+      12,
+      25711.04
+     ]
+    ],
+    "sub": 25711.04,
+    "tax": 3085.32,
+    "round": -0.36,
+    "total": 28796,
+    "ok": true
+   },
+   {
+    "no": "Q-1008",
+    "date": "2026-11-25",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      22,
+      0,
+      5,
+      4159.76
+     ]
+    ],
+    "sub": 4159.76,
+    "tax": 207.98,
+    "round": 0.26,
+    "total": 4368,
+    "ok": true
+   },
+   {
+    "no": "Q-1009",
+    "date": "2026-06-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      35,
+      0,
+      5,
+      28758.8
+     ]
+    ],
+    "sub": 28758.8,
+    "tax": 1437.94,
+    "round": 0.26,
+    "total": 30197,
+    "ok": true
+   },
+   {
+    "no": "Q-1010",
+    "date": "2026-08-21",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      2,
+      0,
+      18,
+      1515.32
+     ]
+    ],
+    "sub": 1515.32,
+    "tax": 272.76,
+    "round": -0.08,
+    "total": 1788,
+    "ok": true
+   },
+   {
+    "no": "Q-1011",
+    "date": "2026-05-14",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      29,
+      0,
+      18,
+      21942.85
+     ]
+    ],
+    "sub": 21942.85,
+    "tax": 3949.72,
+    "round": 0.43,
+    "total": 25893,
+    "ok": true
+   },
+   {
+    "no": "Q-1012",
+    "date": "2026-05-27",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      12,
+      24049.99
+     ]
+    ],
+    "sub": 24049.99,
+    "tax": 2886,
+    "round": 0.01,
+    "total": 26936,
+    "ok": true
+   },
+   {
+    "no": "Q-1013",
+    "date": "2026-09-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      8,
+      0,
+      12,
+      4395.2
+     ]
+    ],
+    "sub": 4395.2,
+    "tax": 527.42,
+    "round": 0.38,
+    "total": 4923,
+    "ok": true
+   },
+   {
+    "no": "Q-1014",
+    "date": "2026-10-24",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      18,
+      0,
+      5,
+      3203.82
+     ]
+    ],
+    "sub": 3203.82,
+    "tax": 160.2,
+    "round": -0.02,
+    "total": 3364,
+    "ok": true
+   },
+   {
+    "no": "Q-1015",
+    "date": "2026-05-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      13,
+      0,
+      12,
+      179.66
+     ]
+    ],
+    "sub": 179.66,
+    "tax": 21.56,
+    "round": -0.22,
+    "total": 201,
+    "ok": true
+   },
+   {
+    "no": "Q-1016",
+    "date": "2026-09-18",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      9,
+      0,
+      5,
+      7637.31
+     ]
+    ],
+    "sub": 7637.31,
+    "tax": 381.86,
+    "round": -0.17,
+    "total": 8019,
+    "ok": true
+   },
+   {
+    "no": "Q-1017",
+    "date": "2026-06-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      33,
+      0,
+      5,
+      17312.13
+     ]
+    ],
+    "sub": 17312.13,
+    "tax": 865.6,
+    "round": 0.27,
+    "total": 18178,
+    "ok": true
+   },
+   {
+    "no": "Q-1018",
+    "date": "2026-11-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      4,
+      0,
+      5,
+      3494.76
+     ]
+    ],
+    "sub": 3494.76,
+    "tax": 174.74,
+    "round": 0.5,
+    "total": 3670,
+    "ok": true
+   },
+   {
+    "no": "Q-1019",
+    "date": "2026-10-16",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      12,
+      12484.5
+     ]
+    ],
+    "sub": 12484.5,
+    "tax": 1498.14,
+    "round": 0.36,
+    "total": 13983,
+    "ok": true
+   },
+   {
+    "no": "Q-1020",
+    "date": "2026-09-19",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      8,
+      0,
+      12,
+      5195.84
+     ]
+    ],
+    "sub": 5195.84,
+    "tax": 623.5,
+    "round": -0.34,
+    "total": 5819,
+    "ok": true
+   },
+   {
+    "no": "Q-1021",
+    "date": "2026-07-14",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      3,
+      0,
+      18,
+      1190.19
+     ]
+    ],
+    "sub": 1190.19,
+    "tax": 214.24,
+    "round": -0.43,
+    "total": 1404,
+    "ok": true
+   },
+   {
+    "no": "Q-1022",
+    "date": "2026-11-26",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      18,
+      14562.9
+     ]
+    ],
+    "sub": 14562.9,
+    "tax": 2621.32,
+    "round": -0.22,
+    "total": 17184,
+    "ok": true
+   },
+   {
+    "no": "Q-1023",
+    "date": "2026-06-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      19,
+      0,
+      12,
+      3901.27
+     ]
+    ],
+    "sub": 3901.27,
+    "tax": 468.16,
+    "round": -0.43,
+    "total": 4369,
+    "ok": true
+   },
+   {
+    "no": "Q-1024",
+    "date": "2026-08-19",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      10,
+      0,
+      12,
+      8209.5
+     ]
+    ],
+    "sub": 8209.5,
+    "tax": 985.14,
+    "round": 0.36,
+    "total": 9195,
+    "ok": true
+   },
+   {
+    "no": "Q-1025",
+    "date": "2026-10-16",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      5,
+      26043.45
+     ]
+    ],
+    "sub": 26043.45,
+    "tax": 1302.18,
+    "round": 0.37,
+    "total": 27346,
+    "ok": true
+   },
+   {
+    "no": "Q-1026",
+    "date": "2026-07-16",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      29,
+      0,
+      12,
+      22450.06
+     ]
+    ],
+    "sub": 22450.06,
+    "tax": 2694,
+    "round": -0.06,
+    "total": 25144,
+    "ok": true
+   },
+   {
+    "no": "Q-1027",
+    "date": "2026-10-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      39,
+      0,
+      5,
+      7960.68
+     ]
+    ],
+    "sub": 7960.68,
+    "tax": 398.04,
+    "round": 0.28,
+    "total": 8359,
+    "ok": true
+   },
+   {
+    "no": "Q-1028",
+    "date": "2026-11-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      12,
+      0,
+      12,
+      4883.04
+     ]
+    ],
+    "sub": 4883.04,
+    "tax": 585.96,
+    "round": 0,
+    "total": 5469,
+    "ok": true
+   },
+   {
+    "no": "Q-1029",
+    "date": "2026-06-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      19,
+      0,
+      12,
+      6790.41
+     ]
+    ],
+    "sub": 6790.41,
+    "tax": 814.84,
+    "round": -0.25,
+    "total": 7605,
+    "ok": true
+   },
+   {
+    "no": "Q-1030",
+    "date": "2026-07-25",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      18,
+      0,
+      5,
+      9360.18
+     ]
+    ],
+    "sub": 9360.18,
+    "tax": 468,
+    "round": -0.18,
+    "total": 9828,
+    "ok": true
+   },
+   {
+    "no": "Q-1031",
+    "date": "2026-07-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      29,
+      0,
+      5,
+      11825.91
+     ]
+    ],
+    "sub": 11825.91,
+    "tax": 591.3,
+    "round": -0.21,
+    "total": 12417,
+    "ok": true
+   },
+   {
+    "no": "Q-1032",
+    "date": "2026-07-18",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      4,
+      0,
+      5,
+      2344.88
+     ]
+    ],
+    "sub": 2344.88,
+    "tax": 117.24,
+    "round": -0.12,
+    "total": 2462,
+    "ok": true
+   },
+   {
+    "no": "Q-1033",
+    "date": "2026-05-14",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      19,
+      0,
+      18,
+      10275.01
+     ]
+    ],
+    "sub": 10275.01,
+    "tax": 1849.5,
+    "round": 0.49,
+    "total": 12125,
+    "ok": true
+   },
+   {
+    "no": "Q-1034",
+    "date": "2026-06-24",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      39,
+      0,
+      5,
+      10263.63
+     ]
+    ],
+    "sub": 10263.63,
+    "tax": 513.18,
+    "round": 0.19,
+    "total": 10777,
+    "ok": true
+   },
+   {
+    "no": "Q-1035",
+    "date": "2026-05-15",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      28,
+      0,
+      5,
+      11315.92
+     ]
+    ],
+    "sub": 11315.92,
+    "tax": 565.8,
+    "round": 0.28,
+    "total": 11882,
+    "ok": true
+   },
+   {
+    "no": "Q-1036",
+    "date": "2026-04-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      15,
+      0,
+      5,
+      7848.45
+     ]
+    ],
+    "sub": 7848.45,
+    "tax": 392.42,
+    "round": 0.13,
+    "total": 8241,
+    "ok": true
+   },
+   {
+    "no": "Q-1037",
+    "date": "2026-04-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      36,
+      0,
+      18,
+      6379.2
+     ]
+    ],
+    "sub": 6379.2,
+    "tax": 1148.26,
+    "round": -0.46,
+    "total": 7527,
+    "ok": true
+   },
+   {
+    "no": "Q-1038",
+    "date": "2026-11-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      6,
+      0,
+      18,
+      1269.42
+     ]
+    ],
+    "sub": 1269.42,
+    "tax": 228.5,
+    "round": 0.08,
+    "total": 1498,
+    "ok": true
+   },
+   {
+    "no": "Q-1039",
+    "date": "2026-11-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      27,
+      0,
+      18,
+      12942.99
+     ]
+    ],
+    "sub": 12942.99,
+    "tax": 2329.74,
+    "round": 0.27,
+    "total": 15273,
+    "ok": true
+   },
+   {
+    "no": "Q-1040",
+    "date": "2026-05-23",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      18,
+      22353.78
+     ]
+    ],
+    "sub": 22353.78,
+    "tax": 4023.68,
+    "round": -0.46,
+    "total": 26377,
+    "ok": true
+   },
+   {
+    "no": "Q-1041",
+    "date": "2026-07-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      33,
+      0,
+      18,
+      23083.83
+     ]
+    ],
+    "sub": 23083.83,
+    "tax": 4155.08,
+    "round": 0.09,
+    "total": 27242.5,
+    "ok": false
+   },
+   {
+    "no": "Q-1042",
+    "date": "2026-10-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      26,
+      0,
+      12,
+      21797.1
+     ]
+    ],
+    "sub": 21797.1,
+    "tax": 2615.66,
+    "round": 0.24,
+    "total": 24413,
+    "ok": true
+   },
+   {
+    "no": "Q-1043",
+    "date": "2026-09-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      4,
+      0,
+      18,
+      1935.76
+     ]
+    ],
+    "sub": 1935.76,
+    "tax": 348.44,
+    "round": -0.2,
+    "total": 2284,
+    "ok": true
+   },
+   {
+    "no": "Q-1044",
+    "date": "2026-10-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      13,
+      0,
+      12,
+      6194.37
+     ]
+    ],
+    "sub": 6194.37,
+    "tax": 743.32,
+    "round": 0.31,
+    "total": 6938,
+    "ok": true
+   },
+   {
+    "no": "Q-1045",
+    "date": "2026-07-23",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      27,
+      0,
+      18,
+      6468.93
+     ]
+    ],
+    "sub": 6468.93,
+    "tax": 1164.4,
+    "round": -0.33,
+    "total": 7633,
+    "ok": true
+   },
+   {
+    "no": "Q-1046",
+    "date": "2026-11-17",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      26,
+      0,
+      5,
+      13193.44
+     ]
+    ],
+    "sub": 13193.44,
+    "tax": 659.68,
+    "round": -0.12,
+    "total": 13853,
+    "ok": true
+   },
+   {
+    "no": "Q-1047",
+    "date": "2026-05-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      19,
+      0,
+      18,
+      1062.1
+     ]
+    ],
+    "sub": 1062.1,
+    "tax": 191.18,
+    "round": -0.28,
+    "total": 1253,
+    "ok": true
+   },
+   {
+    "no": "Q-1048",
+    "date": "2026-08-16",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      40,
+      0,
+      18,
+      14690
+     ]
+    ],
+    "sub": 14690,
+    "tax": 2644.2,
+    "round": -0.2,
+    "total": 17334,
+    "ok": true
+   },
+   {
+    "no": "Q-1049",
+    "date": "2026-04-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      35,
+      0,
+      5,
+      7111.3
+     ]
+    ],
+    "sub": 7111.3,
+    "tax": 355.56,
+    "round": 0.14,
+    "total": 7467,
+    "ok": true
+   },
+   {
+    "no": "Q-1050",
+    "date": "2026-08-16",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      21,
+      0,
+      12,
+      1421.07
+     ]
+    ],
+    "sub": 1421.07,
+    "tax": 170.52,
+    "round": 0.41,
+    "total": 1592,
+    "ok": true
+   },
+   {
+    "no": "Q-1051",
+    "date": "2026-09-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      23,
+      0,
+      5,
+      2936.18
+     ]
+    ],
+    "sub": 2936.18,
+    "tax": 146.8,
+    "round": 0.02,
+    "total": 3083,
+    "ok": true
+   },
+   {
+    "no": "Q-1052",
+    "date": "2026-07-28",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      4,
+      0,
+      5,
+      1263.52
+     ]
+    ],
+    "sub": 1263.52,
+    "tax": 63.18,
+    "round": 0.3,
+    "total": 1327,
+    "ok": true
+   },
+   {
+    "no": "Q-1053",
+    "date": "2026-11-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      14,
+      0,
+      12,
+      669.62
+     ]
+    ],
+    "sub": 669.62,
+    "tax": 80.36,
+    "round": 0.02,
+    "total": 750,
+    "ok": true
+   },
+   {
+    "no": "Q-1054",
+    "date": "2026-05-18",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      2,
+      0,
+      12,
+      1107.42
+     ]
+    ],
+    "sub": 1107.42,
+    "tax": 132.9,
+    "round": -0.32,
+    "total": 1240,
+    "ok": true
+   },
+   {
+    "no": "Q-1055",
+    "date": "2026-08-19",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      28,
+      0,
+      12,
+      1177.68
+     ]
+    ],
+    "sub": 1177.68,
+    "tax": 141.32,
+    "round": 0,
+    "total": 1319,
+    "ok": true
+   },
+   {
+    "no": "Q-1056",
+    "date": "2026-09-21",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      18,
+      10305.3
+     ]
+    ],
+    "sub": 10305.3,
+    "tax": 1854.96,
+    "round": -0.26,
+    "total": 12160,
+    "ok": true
+   },
+   {
+    "no": "Q-1057",
+    "date": "2026-06-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      21,
+      0,
+      18,
+      3740.52
+     ]
+    ],
+    "sub": 3740.52,
+    "tax": 673.3,
+    "round": 0.18,
+    "total": 4414,
+    "ok": true
+   },
+   {
+    "no": "Q-1058",
+    "date": "2026-08-25",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      10,
+      0,
+      5,
+      4043.9
+     ]
+    ],
+    "sub": 4043.9,
+    "tax": 202.2,
+    "round": -0.1,
+    "total": 4246,
+    "ok": true
+   },
+   {
+    "no": "Q-1059",
+    "date": "2026-08-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      3,
+      0,
+      12,
+      558.45
+     ]
+    ],
+    "sub": 558.45,
+    "tax": 67.02,
+    "round": -0.47,
+    "total": 625,
+    "ok": true
+   },
+   {
+    "no": "Q-1060",
+    "date": "2026-05-13",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      10,
+      0,
+      12,
+      7768.6
+     ]
+    ],
+    "sub": 7768.6,
+    "tax": 932.24,
+    "round": 0.16,
+    "total": 8701,
+    "ok": true
+   },
+   {
+    "no": "Q-1061",
+    "date": "2026-10-28",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      13,
+      0,
+      5,
+      5900.96
+     ]
+    ],
+    "sub": 5900.96,
+    "tax": 295.04,
+    "round": 0,
+    "total": 6196,
+    "ok": true
+   },
+   {
+    "no": "Q-1062",
+    "date": "2026-07-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      14,
+      0,
+      18,
+      8669.92
+     ]
+    ],
+    "sub": 8669.92,
+    "tax": 1560.58,
+    "round": 0.5,
+    "total": 10231,
+    "ok": true
+   },
+   {
+    "no": "Q-1063",
+    "date": "2026-05-25",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      21,
+      0,
+      18,
+      11505.69
+     ]
+    ],
+    "sub": 11505.69,
+    "tax": 2071.02,
+    "round": 0.29,
+    "total": 13577,
+    "ok": true
+   },
+   {
+    "no": "Q-1064",
+    "date": "2026-09-18",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      2,
+      0,
+      12,
+      1239.12
+     ]
+    ],
+    "sub": 1239.12,
+    "tax": 148.7,
+    "round": 0.18,
+    "total": 1388,
+    "ok": true
+   },
+   {
+    "no": "Q-1065",
+    "date": "2026-06-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      24,
+      0,
+      12,
+      6809.76
+     ]
+    ],
+    "sub": 6809.76,
+    "tax": 817.18,
+    "round": 0.06,
+    "total": 7627,
+    "ok": true
+   },
+   {
+    "no": "Q-1066",
+    "date": "2026-07-24",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      20,
+      0,
+      12,
+      8581.6
+     ]
+    ],
+    "sub": 8581.6,
+    "tax": 1029.8,
+    "round": -0.4,
+    "total": 9611,
+    "ok": true
+   },
+   {
+    "no": "Q-1067",
+    "date": "2026-04-21",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      9,
+      0,
+      5,
+      891.09
+     ]
+    ],
+    "sub": 891.09,
+    "tax": 44.56,
+    "round": 0.35,
+    "total": 936,
+    "ok": true
+   },
+   {
+    "no": "Q-1068",
+    "date": "2026-05-25",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      6,
+      0,
+      5,
+      1809.9
+     ]
+    ],
+    "sub": 1809.9,
+    "tax": 90.5,
+    "round": -0.4,
+    "total": 1900,
+    "ok": true
+   },
+   {
+    "no": "Q-1069",
+    "date": "2026-08-21",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      11,
+      0,
+      5,
+      2365.88
+     ]
+    ],
+    "sub": 2365.88,
+    "tax": 118.3,
+    "round": -0.18,
+    "total": 2484,
+    "ok": true
+   },
+   {
+    "no": "Q-1070",
+    "date": "2026-08-17",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      17,
+      0,
+      18,
+      4389.91
+     ]
+    ],
+    "sub": 4389.91,
+    "tax": 790.18,
+    "round": -0.09,
+    "total": 5180,
+    "ok": true
+   },
+   {
+    "no": "Q-1071",
+    "date": "2026-07-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      11,
+      0,
+      18,
+      4196.83
+     ]
+    ],
+    "sub": 4196.83,
+    "tax": 755.42,
+    "round": -0.25,
+    "total": 4955.5,
+    "ok": false
+   },
+   {
+    "no": "Q-1072",
+    "date": "2026-06-19",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      1,
+      0,
+      18,
+      664.54
+     ]
+    ],
+    "sub": 664.54,
+    "tax": 119.62,
+    "round": -0.16,
+    "total": 784,
+    "ok": true
+   },
+   {
+    "no": "Q-1073",
+    "date": "2026-10-15",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      5,
+      0,
+      18,
+      4266.2
+     ]
+    ],
+    "sub": 4266.2,
+    "tax": 767.92,
+    "round": -0.12,
+    "total": 5034,
+    "ok": true
+   },
+   {
+    "no": "Q-1074",
+    "date": "2026-09-26",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      20,
+      0,
+      5,
+      9991.8
+     ]
+    ],
+    "sub": 9991.8,
+    "tax": 499.6,
+    "round": -0.4,
+    "total": 10491,
+    "ok": true
+   },
+   {
+    "no": "Q-1075",
+    "date": "2026-06-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      32,
+      0,
+      5,
+      23257.6
+     ]
+    ],
+    "sub": 23257.6,
+    "tax": 1162.88,
+    "round": -0.48,
+    "total": 24420,
+    "ok": true
+   },
+   {
+    "no": "Q-1076",
+    "date": "2026-07-19",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      5,
+      22328.4
+     ]
+    ],
+    "sub": 22328.4,
+    "tax": 1116.42,
+    "round": 0.18,
+    "total": 23445,
+    "ok": true
+   },
+   {
+    "no": "Q-1077",
+    "date": "2026-10-28",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      39,
+      0,
+      12,
+      395.85
+     ]
+    ],
+    "sub": 395.85,
+    "tax": 47.5,
+    "round": -0.35,
+    "total": 443,
+    "ok": true
+   },
+   {
+    "no": "Q-1078",
+    "date": "2026-07-25",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      31,
+      0,
+      18,
+      12259.57
+     ]
+    ],
+    "sub": 12259.57,
+    "tax": 2206.72,
+    "round": -0.29,
+    "total": 14466,
+    "ok": true
+   },
+   {
+    "no": "Q-1079",
+    "date": "2026-09-16",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      27,
+      0,
+      18,
+      1779.57
+     ]
+    ],
+    "sub": 1779.57,
+    "tax": 320.32,
+    "round": 0.11,
+    "total": 2100,
+    "ok": true
+   },
+   {
+    "no": "Q-1080",
+    "date": "2026-10-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      40,
+      0,
+      18,
+      36194
+     ]
+    ],
+    "sub": 36194,
+    "tax": 6514.92,
+    "round": 0.08,
+    "total": 42709,
+    "ok": true
+   },
+   {
+    "no": "Q-1081",
+    "date": "2026-06-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      31,
+      0,
+      12,
+      20243.31
+     ]
+    ],
+    "sub": 20243.31,
+    "tax": 2429.2,
+    "round": 0.49,
+    "total": 22673,
+    "ok": true
+   },
+   {
+    "no": "Q-1082",
+    "date": "2026-09-23",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      26,
+      0,
+      5,
+      13514.28
+     ]
+    ],
+    "sub": 13514.28,
+    "tax": 675.72,
+    "round": 0,
+    "total": 14190,
+    "ok": true
+   },
+   {
+    "no": "Q-1083",
+    "date": "2026-07-21",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      1,
+      0,
+      18,
+      673.83
+     ]
+    ],
+    "sub": 673.83,
+    "tax": 121.28,
+    "round": -0.11,
+    "total": 795,
+    "ok": true
+   },
+   {
+    "no": "Q-1084",
+    "date": "2026-10-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      38,
+      0,
+      5,
+      32224
+     ]
+    ],
+    "sub": 32224,
+    "tax": 1611.2,
+    "round": -0.2,
+    "total": 33835,
+    "ok": true
+   },
+   {
+    "no": "Q-1085",
+    "date": "2026-11-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      14,
+      0,
+      5,
+      3810.66
+     ]
+    ],
+    "sub": 3810.66,
+    "tax": 190.54,
+    "round": -0.2,
+    "total": 4001,
+    "ok": true
+   },
+   {
+    "no": "Q-1086",
+    "date": "2026-07-27",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      16,
+      0,
+      5,
+      4039.52
+     ]
+    ],
+    "sub": 4039.52,
+    "tax": 201.98,
+    "round": 0.5,
+    "total": 4242,
+    "ok": true
+   },
+   {
+    "no": "Q-1087",
+    "date": "2026-06-19",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      21,
+      0,
+      12,
+      18271.89
+     ]
+    ],
+    "sub": 18271.89,
+    "tax": 2192.62,
+    "round": 0.49,
+    "total": 20465,
+    "ok": true
+   },
+   {
+    "no": "Q-1088",
+    "date": "2026-05-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      29,
+      0,
+      12,
+      13906.37
+     ]
+    ],
+    "sub": 13906.37,
+    "tax": 1668.76,
+    "round": -0.13,
+    "total": 15575,
+    "ok": true
+   },
+   {
+    "no": "Q-1089",
+    "date": "2026-07-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      2,
+      0,
+      5,
+      1415.52
+     ]
+    ],
+    "sub": 1415.52,
+    "tax": 70.78,
+    "round": -0.3,
+    "total": 1486,
+    "ok": true
+   },
+   {
+    "no": "Q-1090",
+    "date": "2026-07-15",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      26,
+      0,
+      18,
+      22431.5
+     ]
+    ],
+    "sub": 22431.5,
+    "tax": 4037.68,
+    "round": -0.18,
+    "total": 26469,
+    "ok": true
+   },
+   {
+    "no": "Q-1091",
+    "date": "2026-04-27",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      36,
+      0,
+      12,
+      25740.72
+     ]
+    ],
+    "sub": 25740.72,
+    "tax": 3088.88,
+    "round": 0.4,
+    "total": 28830,
+    "ok": true
+   },
+   {
+    "no": "Q-1092",
+    "date": "2026-11-22",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      35,
+      0,
+      18,
+      22744.05
+     ]
+    ],
+    "sub": 22744.05,
+    "tax": 4093.92,
+    "round": 0.03,
+    "total": 26838,
+    "ok": true
+   },
+   {
+    "no": "Q-1093",
+    "date": "2026-10-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      30,
+      0,
+      5,
+      4884.9
+     ]
+    ],
+    "sub": 4884.9,
+    "tax": 244.24,
+    "round": -0.14,
+    "total": 5129,
+    "ok": true
+   },
+   {
+    "no": "Q-1094",
+    "date": "2026-08-24",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      20,
+      0,
+      18,
+      11206.4
+     ]
+    ],
+    "sub": 11206.4,
+    "tax": 2017.16,
+    "round": 0.44,
+    "total": 13224,
+    "ok": true
+   },
+   {
+    "no": "Q-1095",
+    "date": "2026-09-17",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      14,
+      0,
+      12,
+      1735.3
+     ]
+    ],
+    "sub": 1735.3,
+    "tax": 208.24,
+    "round": 0.46,
+    "total": 1944,
+    "ok": true
+   },
+   {
+    "no": "Q-1096",
+    "date": "2026-06-21",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      25,
+      0,
+      5,
+      15682
+     ]
+    ],
+    "sub": 15682,
+    "tax": 784.1,
+    "round": -0.1,
+    "total": 16466,
+    "ok": true
+   },
+   {
+    "no": "Q-1097",
+    "date": "2026-04-18",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      14,
+      0,
+      18,
+      10953.46
+     ]
+    ],
+    "sub": 10953.46,
+    "tax": 1971.62,
+    "round": -0.08,
+    "total": 12925,
+    "ok": true
+   },
+   {
+    "no": "Q-1098",
+    "date": "2026-10-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      28,
+      0,
+      12,
+      5926.2
+     ]
+    ],
+    "sub": 5926.2,
+    "tax": 711.14,
+    "round": -0.34,
+    "total": 6637,
+    "ok": true
+   },
+   {
+    "no": "Q-1099",
+    "date": "2026-05-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      37,
+      0,
+      12,
+      18706.83
+     ]
+    ],
+    "sub": 18706.83,
+    "tax": 2244.82,
+    "round": 0.35,
+    "total": 20952,
+    "ok": true
+   },
+   {
+    "no": "Q-1100",
+    "date": "2026-04-28",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      31,
+      0,
+      5,
+      20211.38
+     ]
+    ],
+    "sub": 20211.38,
+    "tax": 1010.56,
+    "round": 0.06,
+    "total": 21222,
+    "ok": true
+   }
+  ]
+ },
+ "p_inclusive": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "TI-1",
+    "date": "2026-09-24",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "LED Bulb 9W",
+      "94051090",
+      4,
+      0,
+      18,
+      400
+     ]
+    ],
+    "sub": 400,
+    "tax": 72,
+    "round": 0,
+    "total": 472,
+    "ok": "any"
+   }
+  ]
+ },
+ "s_return": {
+  "type": "sale",
+  "bills": [
+   {
+    "no": "RT-5",
+    "date": "2026-11-28",
+    "cust": "RAM SAMPLE STORE",
+    "lines": [
+     [
+      "LED Bulb 9W",
+      "94051090",
+      10,
+      0,
+      18,
+      1000
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      -2,
+      0,
+      18,
+      -100
+     ]
+    ],
+    "sub": 900,
+    "tax": 162,
+    "round": 0,
+    "total": 1062,
+    "ok": "any"
+   }
+  ]
+ },
+ "p_register": {
+  "type": "purch",
+  "bills": [
+   {
+    "no": "RG/501",
+    "date": "2026-08-10",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      12,
+      0,
+      5,
+      647.62
+     ]
+    ],
+    "sub": 647.62,
+    "tax": 32.38,
+    "round": 0,
+    "total": 680,
+    "ok": true
+   },
+   {
+    "no": "RG/502",
+    "date": "2026-08-11",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      18,
+      0,
+      18,
+      601.68
+     ],
+     [
+      "LED Bulb 9W",
+      "94051090",
+      19,
+      0,
+      5,
+      514.28
+     ]
+    ],
+    "sub": 1115.96,
+    "tax": 134.04,
+    "round": 0,
+    "total": 1250,
+    "ok": true
+   },
+   {
+    "no": "RG/503",
+    "date": "2026-08-12",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "LED Bulb 9W",
+      "94051090",
+      16,
+      0,
+      5,
+      276.18
+     ],
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      16,
+      0,
+      18,
+      237.28
+     ],
+     [
+      "Wheat Seed",
+      "01012100",
+      17,
+      0,
+      5,
+      466.66
+     ]
+    ],
+    "sub": 980.12,
+    "tax": 79.88,
+    "round": 0,
+    "total": 1060,
+    "ok": true
+   },
+   {
+    "no": "RG/504",
+    "date": "2026-08-13",
+    "sup": "SHAKTI DEMO TRADERS",
+    "gst": "08BBBBB2222B1Z3",
+    "lines": [
+     [
+      "Copper Wire 1.5 sqmm",
+      "85444920",
+      10,
+      0,
+      18,
+      211.86
+     ]
+    ],
+    "sub": 211.86,
+    "tax": 38.14,
+    "round": 0,
+    "total": 250,
+    "ok": true
+   },
+   {
+    "no": "RG/505",
+    "date": "2026-08-14",
+    "sup": "GANESH SAMPLE ELECTRICALS",
+    "gst": "08CCCCC3333C1Z1",
+    "lines": [
+     [
+      "Wheat Seed",
+      "01012100",
+      2,
+      0,
+      5,
+      714.28
+     ],
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      8,
+      0,
+      18,
+      220.34
+     ]
+    ],
+    "sub": 934.62,
+    "tax": 75.38,
+    "round": 0,
+    "total": 1010,
+    "ok": true
+   },
+   {
+    "no": "RG/506",
+    "date": "2026-08-15",
+    "sup": "NEW TEST AGENCY & CO.",
+    "gst": "27DDDDD4444D1Z9",
+    "lines": [
+     [
+      "Ceiling Fan 48 inch",
+      "84145120",
+      16,
+      0,
+      18,
+      135.58
+     ],
+     [
+      "Solar Panel Mono 540W",
+      "85414300",
+      1,
+      0,
+      5,
+      85.7
+     ],
+     [
+      "Solar Panel Poly 330W",
+      "85414200",
+      14,
+      0,
+      18,
+      279.66
+     ]
+    ],
+    "sub": 500.94,
+    "tax": 79.06,
+    "round": 0,
+    "total": 580,
+    "ok": true
+   }
+  ]
+ },
+ "bank": {
+  "type": "bank",
+  "open": 10000,
+  "close": 124964.85,
+  "rows": [
+   {
+    "d": "2026-04-02",
+    "n": "UPI/RAM SAMPLE/PAYMENT",
+    "ref": "412345678901",
+    "w": 0,
+    "dp": 5000,
+    "b": 15000
+   },
+   {
+    "d": "2026-04-02",
+    "n": "UPI/RAM SAMPLE/PAYMENT",
+    "ref": "412345678902",
+    "w": 0,
+    "dp": 5000,
+    "b": 20000
+   },
+   {
+    "d": "2026-04-03",
+    "n": "CASH DEPOSIT SELF",
+    "ref": "",
+    "w": 0,
+    "dp": 125000.5,
+    "b": 145000.5
+   },
+   {
+    "d": "2026-04-05",
+    "n": "NEFT SITA DEMO HALL",
+    "ref": "NEFT000012345678",
+    "w": 20000.25,
+    "dp": 0,
+    "b": 125000.25
+   },
+   {
+    "d": "2026-04-06",
+    "n": "BANK CHARGES",
+    "ref": "",
+    "w": 17.7,
+    "dp": 0,
+    "b": 124982.55
+   },
+   {
+    "d": "2026-04-06",
+    "n": "BANK CHARGES",
+    "ref": "",
+    "w": 17.7,
+    "dp": 0,
+    "b": 124964.85
+   }
+  ]
+ },
+ "bank_broken": {
+  "type": "bank",
+  "broken": [
+   3,
+   4
+  ]
+ },
+ "bank_again": {
+  "type": "bank",
+  "same": 4,
+  "may": 1
+ }
+}
