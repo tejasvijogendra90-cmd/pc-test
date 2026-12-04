@@ -1078,7 +1078,7 @@ const VIDEOS = [
    Data goes to quick storage and is also copied to the large IndexedDB store (hundreds of MB). */
 let saveTimer = 0, saveDirty = false, saveWarned = false;
 function flushSave(){
-  if(!saveDirty || SAVE_OFF) return; saveDirty = false; clearTimeout(saveTimer);
+  if(!saveDirty || SAVE_OFF || fyHold()) return; saveDirty = false; clearTimeout(saveTimer);
   const at = db.settings.savedAt = Math.max(Date.now(), (db.settings.savedAt || 0) + 1), str = JSON.stringify(db); let ok = true;
   try{ localStorage.setItem(DB_KEY, str); localStorage.removeItem(DB_KEY + '_big'); }catch(e){ ok = false; try{ localStorage.setItem(DB_KEY + '_big', '1'); }catch(e2){} }
   const put = idbOp('readwrite', st => { st.put(at, 'sv:' + DB_KEY); return st.put(str, 'db:' + DB_KEY); });
@@ -1706,8 +1706,8 @@ function obDue(o){ return r2p(o.due0 - db.payments.reduce((a, p) => a + (p.ty ==
 function purDue(key){ const rows = db.purchases.filter(p => (p.pno || p.id) === key); return r2p(rows.reduce((a, p) => a + pAmt(p), 0) - db.payments.reduce((a, p) => a + (p.ty === 's' && !p.cfy && (p.inv === key || rows.some(r => r.id === p.inv)) ? p.amt : 0), 0)); }
 /* money paid against each bill, found once (a big shop has tens of thousands of bills and payments) */
 const payIdx = (pays, ok) => { const m = new Map(); pays.forEach(p => { if(!p.inv || (ok && !ok(p))) return; const k = p.ty + '|' + p.inv + '|' + (p.cfy || ''); m.set(k, (m.get(k) || 0) + p.amt); }); return m; };
-/* a fingerprint of every record (the save time left out): a close goes ahead only on the records its preview was made from */
-function fyFp(x){ const s = JSON.stringify(x, (k, v) => k === 'savedAt' ? undefined : v); let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) + i | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + s.length.toString(16); }
+/* a fingerprint of every record (the save time and the app's own store mark left out): a close goes ahead only on the records its preview was made from */
+function fyFp(x){ const s = JSON.stringify(x, (k, v) => k === 'savedAt' || k === 'bigGen' ? undefined : v); let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) + i | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + s.length.toString(16); }
 function fyPlan(t){
   const D = JSON.parse(JSON.stringify(db)), lab = fyLabel(t), le = d => !!d && d <= t, far = '9999-12-31', nx = fyNext(t);
   const C = withDb(D, () => {
@@ -1803,14 +1803,31 @@ function fyPreview(){
       <p>${L('साल-फ़ाइल में जाएँगे: ', 'Going to the year file: ')}${P.counts.invoices} ${L('बिक्री बिल', 'sale bills')}, ${P.counts.purchases} ${L('ख़रीद लाइन', 'purchase lines')}, ${P.counts.payments} ${L('भुगतान', 'payments')}</p>
       ${P.bad.length ? `<p class="due"><b>⚠️ ${P.bad.length} ${L('जगह फ़र्क़ है, इसलिए साल बंद नहीं होगा:', 'differences, so the year will not be closed:')}</b><br>${P.bad.slice(0, 12).map(c => esc(c.n) + ': ' + m(c.a) + ' → ' + m(c.b)).join('<br>')}</p>` : `<p class="paid">✅ ${P.chk.length} ${L('जाँचें: हर पार्टी, खाता, सामान, खुला बिल और नया ट्रायल बैलेंस मिला', 'checks: every party, account, item, open bill and the new trial balance match')}</p><button class="red" onclick="fyCloseDo()">🔒 ${L('हाँ, ' + P.lab + ' बंद करें', 'Yes, close ' + P.lab)}</button>`}`; }, 30);
 }
-let FY_RUN = false;
+/* ---- while a year is being closed no other write reaches this shop ----
+   From the "yes" until the new book is written, saves of this window wait (and are kept), and other windows of the
+   same shop are told and do not write. Just before the new book is written the records are checked once more:
+   if anything changed, the close stops, the year store goes back, and the new entry is saved as it is. */
+let FY_RUN = false, FY_WRITING = false, FY_HELD = false, FY_OTHER = false;
+const FY_TAB = 'T' + Math.random().toString(36).slice(2, 10), FY_LK = () => 'be-fyclose-' + DB_KEY, FY_DONE = () => 'be-fyclose-done-' + DB_KEY;
+function fyOtherLock(){ try{ const v = JSON.parse(localStorage.getItem(FY_LK()) || 'null'); return !!(v && v.by !== FY_TAB && Date.now() - v.at < 15 * 60000); }catch(e){ return false; } }
+function fyHold(){
+  if(FY_WRITING) return false; const mine = FY_RUN, other = !mine && fyOtherLock(); if(!mine && !other) return false;
+  if(!fyHold.told){ fyHold.told = true; setTimeout(() => alert(mine ? L('साल बंद हो रहा है। यह बदलाव अभी लिखा नहीं गया; साल बंद होने का काम पूरा होते ही सेव होगा या साफ़ बताया जाएगा।', 'A year is being closed. This change is not written yet; when the close is over it is saved, or you are told clearly.') : L('दूसरी खिड़की में साल बंद हो रहा है। यह बदलाव सेव नहीं हुआ है; साल बंद होने के बाद ऐप दोबारा खुलेगा, तब इसे फिर से डालें।', 'A year is being closed in another window. This change is not saved; after the close the app opens again, then enter it once more.')), 0); }
+  if(mine) FY_HELD = true; else FY_OTHER = true;
+  clearTimeout(fyHold.t); fyHold.t = setTimeout(() => { if(saveDirty) markSave(); }, 1000); return true; }
+addEventListener('storage', e => { if(e.key !== FY_DONE() || !e.newValue || !FY_OTHER) return; let v = null; try{ v = JSON.parse(e.newValue); }catch(x){}
+  FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else if(saveDirty) markSave(); });
+const fyRelease = closed => { try{ localStorage.removeItem(FY_LK()); localStorage.setItem(FY_DONE(), JSON.stringify({ at:Date.now(), by:FY_TAB, closed:!!closed })); }catch(e){} FY_RUN = false; fyHold.told = false; };
 async function fyCloseDo(){
   const P = window._fyP; if(!P || P.bad.length || FY_RUN) return;
   if((db.settings.fyClosed || []).some(z => z.fy === P.lab)){ alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: यह वर्ष पहले ही बंद है', 'The year was not closed, the books are as before: this year is already closed')); return; }
+  if(fyOtherLock()){ alert(L('दूसरी खिड़की में साल बंद हो रहा है। वह पूरा होने दें।', 'A year is being closed in another window. Let it finish.')); return; }
   /* something was added or changed after the preview: the preview is made again and shown, nothing is closed */
-  if(P.fp !== fyFp(db)){ window._fyP = null; alert(L('पूर्वावलोकन के बाद रिकॉर्ड बदले हैं। नया पूर्वावलोकन दिखाया गया है; उसे देखकर फिर से बंद करें।', 'Records changed after the preview. A new preview is shown; check it and close again.')); if(!document.getElementById('fyTo')) fyOpen(); const to = document.getElementById('fyTo'); if(to){ to.value = P.t; fyPreview(); } return; }
+  const again = () => { window._fyP = null; if(!document.getElementById('fyTo')) fyOpen(); const to = document.getElementById('fyTo'); if(to){ to.value = P.t; fyPreview(); } };
+  if(P.fp !== fyFp(db)){ alert(L('पूर्वावलोकन के बाद रिकॉर्ड बदले हैं। नया पूर्वावलोकन दिखाया गया है; उसे देखकर फिर से बंद करें।', 'Records changed after the preview. A new preview is shown; check it and close again.')); again(); return; }
   if(!confirm(L(P.lab + ' बंद होगा। उससे पहले बैकअप ले लिया है?', P.lab + ' will be closed. Have you taken a backup?'))) return;
-  FY_RUN = true; const before = JSON.stringify(db); let d = null, old = null, file = '', put = false;
+  FY_RUN = true; FY_HELD = false; try{ localStorage.setItem(FY_LK(), JSON.stringify({ at:Date.now(), by:FY_TAB })); }catch(e){}
+  const before = JSON.stringify(db); let d = null, old = null, file = '', put = false, changed = false;
   try{
     if((db.settings.fyClosed || []).some(z => z.fy === P.lab)) throw Error(L('यह वर्ष पहले ही बंद है', 'this year is already closed'));
     await bigInit(); d = await bigDb(); old = await bigGet(d, 'years', P.lab); const str = JSON.stringify(old ? mergeYear(await yearBook(old), P.O) : P.O), sha = await bigSha(str); file = 'y-' + P.lab + '-' + sha.slice(0, 16) + '.json';
@@ -1818,12 +1835,23 @@ async function fyCloseDo(){
     const ob = JSON.parse(str), rows = bigIdxRows(ob, P.lab);
     put = true; await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').put({ fy:P.lab, file, sha, size:str.length, to:P.t, at:Date.now(), counts:bookCount(ob), sum:bookSum(ob) }); rows.forEach(r => tx.objectStore('idx').put(r)); });
     const n = (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(P.lab))); if(n !== rows.length) throw Error(L('खोज-सूची पूरी नहीं बनी', 'the search list was not complete'));
-    if(!await writeBook(normalize(P.N))) throw Error(L('नई किताब लिखी नहीं जा सकी', 'the new book could not be written'));
+    /* the last look, right before the new book: nothing may have changed since the preview */
+    if(fyFp(db) !== P.fp){ changed = true; throw Error(L('साल बंद करते समय नया रिकॉर्ड आया', 'a new record came while the year was being closed')); }
+    /* a bill saved while the new book itself is being written goes into the new book; the close counts as done when the
+       stored book is the closed one (with every carried record, and no entry up to the year end) */
+    FY_WRITING = true; let ok = await writeBook(normalize(P.N)); FY_WRITING = false;
+    if(!ok){ try{ const s = await storedBook(), nos = new Set(((s && s.invoices) || []).map(v => v.no)); ok = !!s && (s.settings.fyClosed || []).some(z => z.fy === P.lab) && P.N.invoices.every(v => nos.has(v.no)) && !s.invoices.some(v => v.cd && v.cd <= P.t) && (s.openBills || []).length >= (P.N.openBills || []).length; }catch(x){} }
+    if(!ok) throw Error(L('नई किताब लिखी नहीं जा सकी', 'the new book could not be written'));
     if(old && old.file !== file) await bigDel('', 'y', old.file);
-  }catch(e){ FY_RUN = false; /* the year store goes back to what it was */ try{ if(put && d){ if(old) await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(old)); else { const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(P.lab)); await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(P.lab); ks.forEach(k => tx.objectStore('idx').delete(k)); }); } } if(file && (!old || old.file !== file)) await bigDel('', 'y', file); }catch(x){} db = normalize(JSON.parse(before)); saveDirty = false; try{ await writeBook(normalize(JSON.parse(before))); }catch(x){} alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message); return; }
-  FY_RUN = false; logAct(L('वित्त वर्ष बंद', 'Financial year closed'), P.lab + ' · ' + fmtDate(P.t)); closePreview(); alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".')); showTab('home');
-}
-async function yearBook(y){ const f = await bigFile('', 'y', y.file); return f ? JSON.parse(await f.text()) : null; }
+  }catch(e){ FY_WRITING = false; /* the year store goes back to what it was */ try{ if(put && d){ if(old) await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(old)); else { const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(P.lab)); await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(P.lab); ks.forEach(k => tx.objectStore('idx').delete(k)); }); } } if(file && (!old || old.file !== file)) await bigDel('', 'y', file); }catch(x){}
+    if(changed){ /* the new entry is kept: the book as it is now is written and read back */
+      fyRelease(false); let kept = false; FY_WRITING = true; try{ save(); kept = await bookConfirmIds2([]); }catch(x){} FY_WRITING = false; FY_HELD = false;
+      alert(kept ? L('साल बंद नहीं हुआ, क्योंकि बंद करते समय नया रिकॉर्ड (जैसे बिल) आया। वह रिकॉर्ड सुरक्षित सेव है। नया पूर्वावलोकन देखकर फिर से बंद करें।', 'The year was not closed because a new record (such as a bill) came in while closing. That record is saved safely. Check the new preview and close again.') : L('साल बंद नहीं हुआ। बीच में आया नया रिकॉर्ड अभी लिखा नहीं जा सका; ऐप बंद न करें, जगह देखें और फिर सेव करें।', 'The year was not closed. The new record that came in could not be written yet; do not close the app, check space and save again.')); again(); return; }
+    fyRelease(false); db = normalize(JSON.parse(before)); saveDirty = false; FY_WRITING = true; try{ await writeBook(normalize(JSON.parse(before))); }catch(x){} FY_WRITING = false;
+    alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message + (FY_HELD ? '\n' + L('साल बंद करते समय किया गया बदलाव सेव नहीं हुआ; उसे फिर से डालें।', 'The change made while closing was not saved; enter it once more.') : '')); FY_HELD = false; return; }
+  const held = FY_HELD; fyRelease(true); FY_HELD = false; logAct(L('वित्त वर्ष बंद', 'Financial year closed'), P.lab + ' · ' + fmtDate(P.t)); closePreview();
+  alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".') + (held ? '\n' + L('बंद होते समय नई किताब में जो डाला गया था वह अब सेव हो रहा है।', 'What was entered into the new book while closing is being saved now.') : '')); if(saveDirty) markSave(); showTab('home');
+}async function yearBook(y){ const f = await bigFile('', 'y', y.file); return f ? JSON.parse(await f.text()) : null; }
 /* closing again up to a later date: the year file keeps what it had */
 function mergeYear(a, b){ if(!a) return b; const o = JSON.parse(JSON.stringify(b)); ['invoices', 'purchases', 'payments', 'notes', 'journals', 'cashbook', 'prods', 'counts', 'stockadj', 'transfers', 'quotes'].forEach(k => { const ids = new Set((o[k] || []).map(r => r.id || r.no)); o[k] = (a[k] || []).filter(r => !ids.has(r.id || r.no)).concat(o[k] || []); }); o.obs = a.obs; return o; }
 
@@ -9271,7 +9299,7 @@ function liveTake(raw){
   const write = () => { o(); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
   const plain = () => { if(liveStored() > LIVE.at){ const raw = localStorage.getItem(DB_KEY); if(/^\{"__idb":1/.test(raw)){ if(!liveBusy) liveIn().then(() => { if(saveDirty) flushSave(); }); return; } try{ liveTake(raw); }catch(e){ console.error('live:', e); } } write(); };
   flushSave = function(){
-    if(!saveDirty || SAVE_OFF || q) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
+    if(!saveDirty || SAVE_OFF || q || fyHold()) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
     if(!LIVE.at) LIVE.at = db.settings.savedAt || 0;
     if(!navigator.locks || !LIVE.base){ plain(); return; }
     q = navigator.locks.request('bepctest_live_' + DB_KEY, async () => {
