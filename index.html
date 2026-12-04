@@ -1460,7 +1460,16 @@ const BE_MADE = 'pc';
    the generation in use is written together with the book, so a restore that stops half way never mixes two shops. */
 const BIG = { gen:'', dbp:null, dbn:'' };
 const bigSha = async data => { const b = typeof data === 'string' ? new TextEncoder().encode(data) : data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data; return [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join(''); };
-async function bigGen(){ if(BIG.gen) return BIG.gen; let g = ''; try{ g = await idbOp('readonly', st => st.get('bigdir:' + DB_KEY)) || ''; }catch(e){} if(db.settings.bigGen && db.settings.bigGen !== g){ /* the book was written with another store (a restore stopped after the book): use the book's */ if(await bigComplete(db.settings.bigGen)){ g = db.settings.bigGen; try{ await idbOp('readwrite', st => st.put(g, 'bigdir:' + DB_KEY)); }catch(e){} } } return BIG.gen = g || 'g1'; }
+/* a restore that stopped while switching: the stored book decides. If it is the new book, the new store (already fully
+   written and checked) is finished; otherwise the new store is removed and the earlier shop stays whole. */
+async function bigSwitchFix(){
+  let sw = null; try{ sw = await idbOp('readonly', st => st.get('bigswitch:' + DB_KEY)); }catch(e){} if(!sw || !sw.to || (typeof RS_RUN !== 'undefined' && RS_RUN)) return '';
+  let bg = ''; try{ const s = await storedBook(); bg = (s && s.settings && s.settings.bigGen) || ''; }catch(e){ return ''; }
+  let ready = false; try{ const d = await bigOpen(bigName(sw.to)); ready = !!(await bigGet(d, 'meta', 'ready')) || !!(await bigGet(d, 'meta', 'complete')); if(bg === sw.to && ready) await bigTx(d, ['meta'], 'readwrite', tx => tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'complete')); d.close(); }catch(e){}
+  if(bg === sw.to && ready){ await idbOp('readwrite', st => { st.put(sw.to, 'bigdir:' + DB_KEY); return st.delete('bigswitch:' + DB_KEY); }); return sw.to; }
+  if(bg !== sw.to){ await bigDropGen(sw.to); await idbOp('readwrite', st => st.delete('bigswitch:' + DB_KEY)); }
+  return ''; }
+async function bigGen(){ if(BIG.gen) return BIG.gen; await bigSwitchFix(); let g = ''; try{ g = await idbOp('readonly', st => st.get('bigdir:' + DB_KEY)) || ''; }catch(e){} if(db.settings.bigGen && db.settings.bigGen !== g){ /* the book was written with another store (a restore stopped after the book): use the book's */ if(await bigComplete(db.settings.bigGen)){ g = db.settings.bigGen; try{ await idbOp('readwrite', st => st.put(g, 'bigdir:' + DB_KEY)); }catch(e){} } } return BIG.gen = g || 'g1'; }
 const bigName = g => 'be-big-' + DB_KEY + '-' + g;
 function bigOpen(name){ return new Promise((res, rej) => { const q = indexedDB.open(name, 1); q.onupgradeneeded = () => { const d = q.result; const ix = d.createObjectStore('idx', { keyPath:'k' }); ix.createIndex('fy', 'fy'); ix.createIndex('pn', 'pn'); ix.createIndex('nk', 'nk'); ix.createIndex('cd', 'cd'); d.createObjectStore('files', { keyPath:'id' }); d.createObjectStore('years', { keyPath:'fy' }); d.createObjectStore('meta'); d.createObjectStore('blobs'); }; q.onsuccess = () => { q.result.onversionchange = () => q.result.close(); res(q.result); }; q.onerror = () => rej(q.error); q.onblocked = () => rej(Error('blocked')); }); }
 async function bigDb(gen){ const name = bigName(gen || await bigGen()); if(!gen && BIG.dbp && BIG.dbn === name) return BIG.dbp; const p = bigOpen(name); if(!gen){ BIG.dbp = p; BIG.dbn = name; } return p; }
@@ -1697,6 +1706,8 @@ function obDue(o){ return r2p(o.due0 - db.payments.reduce((a, p) => a + (p.ty ==
 function purDue(key){ const rows = db.purchases.filter(p => (p.pno || p.id) === key); return r2p(rows.reduce((a, p) => a + pAmt(p), 0) - db.payments.reduce((a, p) => a + (p.ty === 's' && !p.cfy && (p.inv === key || rows.some(r => r.id === p.inv)) ? p.amt : 0), 0)); }
 /* money paid against each bill, found once (a big shop has tens of thousands of bills and payments) */
 const payIdx = (pays, ok) => { const m = new Map(); pays.forEach(p => { if(!p.inv || (ok && !ok(p))) return; const k = p.ty + '|' + p.inv + '|' + (p.cfy || ''); m.set(k, (m.get(k) || 0) + p.amt); }); return m; };
+/* a fingerprint of every record (the save time left out): a close goes ahead only on the records its preview was made from */
+function fyFp(x){ const s = JSON.stringify(x, (k, v) => k === 'savedAt' ? undefined : v); let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) + i | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + s.length.toString(16); }
 function fyPlan(t){
   const D = JSON.parse(JSON.stringify(db)), lab = fyLabel(t), le = d => !!d && d <= t, far = '9999-12-31', nx = fyNext(t);
   const C = withDb(D, () => {
@@ -1751,7 +1762,7 @@ function fyPlan(t){
   chk.push({ n:L('शुरुआती बाक़ी का अंतर', 'Difference in opening balances'), a:0, b:diff ? r2p(diff.v) : 0, ok:!diff || Math.abs(diff.v) < 0.005 });
   chk.push({ n:L('बैलेंस शीट दोनों तरफ़ बराबर', 'Balance sheet both sides equal'), a:r2p(bs.TA), b:r2p(bs.TL), ok:Math.abs(bs.TA - bs.TL) < 0.005 });
   const S = (book, upto) => withDb(book, () => ({ cash:accBal('sys:cash', upto), bank:accBal('sys:bank', upto), sv:stockValue(upto), dr:db.customers.reduce((a, c) => a + Math.max(0, partyBalance('c', c.id)), 0), cr:db.suppliers.reduce((a, s) => a + Math.max(0, partyBalance('s', s.id)), 0) }));
-  return { lab, t, nx, O, N, C, chk, bad:chk.filter(c => !c.ok), close:withDb(normalize(JSON.parse(JSON.stringify(D))), () => ({ cash:accBal('sys:cash', t), bank:accBal('sys:bank', t), sv:stockValue(t), profit:C.pl.net })), open:withDb(NN, () => ({ cash:accBal('sys:cash', t), bank:accBal('sys:bank', t), sv:stockValue('', true), bills:C.open.length, due:C.open.filter(o => o.ty === 'c').reduce((a, o) => a + o.due0, 0), pay:C.open.filter(o => o.ty === 's').reduce((a, o) => a + o.due0, 0) })), counts:bookCount(O) };
+  return { fp:fyFp(D), lab, t, nx, O, N, C, chk, bad:chk.filter(c => !c.ok), close:withDb(normalize(JSON.parse(JSON.stringify(D))), () => ({ cash:accBal('sys:cash', t), bank:accBal('sys:bank', t), sv:stockValue(t), profit:C.pl.net })), open:withDb(NN, () => ({ cash:accBal('sys:cash', t), bank:accBal('sys:bank', t), sv:stockValue('', true), bills:C.open.length, due:C.open.filter(o => o.ty === 'c').reduce((a, o) => a + o.due0, 0), pay:C.open.filter(o => o.ty === 's').reduce((a, o) => a + o.due0, 0) })), counts:bookCount(O) };
 }
 function fyOpen(){
   if(BIG.view){ fyBack(); return; } if(!isAdmin() && !can('setup')){ alert(L('यह सिर्फ़ मालिक कर सकते हैं।', 'Only the owner can do this.')); return; }
@@ -1794,7 +1805,11 @@ function fyPreview(){
 }
 let FY_RUN = false;
 async function fyCloseDo(){
-  const P = window._fyP; if(!P || P.bad.length || FY_RUN) return; if(!confirm(L(P.lab + ' बंद होगा। उससे पहले बैकअप ले लिया है?', P.lab + ' will be closed. Have you taken a backup?'))) return;
+  const P = window._fyP; if(!P || P.bad.length || FY_RUN) return;
+  if((db.settings.fyClosed || []).some(z => z.fy === P.lab)){ alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: यह वर्ष पहले ही बंद है', 'The year was not closed, the books are as before: this year is already closed')); return; }
+  /* something was added or changed after the preview: the preview is made again and shown, nothing is closed */
+  if(P.fp !== fyFp(db)){ window._fyP = null; alert(L('पूर्वावलोकन के बाद रिकॉर्ड बदले हैं। नया पूर्वावलोकन दिखाया गया है; उसे देखकर फिर से बंद करें।', 'Records changed after the preview. A new preview is shown; check it and close again.')); if(!document.getElementById('fyTo')) fyOpen(); const to = document.getElementById('fyTo'); if(to){ to.value = P.t; fyPreview(); } return; }
+  if(!confirm(L(P.lab + ' बंद होगा। उससे पहले बैकअप ले लिया है?', P.lab + ' will be closed. Have you taken a backup?'))) return;
   FY_RUN = true; const before = JSON.stringify(db); let d = null, old = null, file = '', put = false;
   try{
     if((db.settings.fyClosed || []).some(z => z.fy === P.lab)) throw Error(L('यह वर्ष पहले ही बंद है', 'this year is already closed'));
@@ -1923,7 +1938,7 @@ async function bkShow(){
 }
 let RS_RUN = false;
 async function bkRestoreGo(){
-  if(RS_RUN) return; const f = window._rsFile, pass = window._rsPass, man = window._rsMan, el = document.getElementById('rsGo'); RS_RUN = true; const t0 = performance.now(), oldGen = await bigGen(), gen = 'g' + Date.now(); let stage = null;
+  if(RS_RUN) return; const f = window._rsFile, pass = window._rsPass, man = window._rsMan, el = document.getElementById('rsGo'); RS_RUN = true; const t0 = performance.now(), oldGen = await bigGen(), gen = 'g' + Date.now(); let stage = null, switching = false, oldStr = '';
   const say = s => { el.innerHTML = '⏳ ' + s; };
   try{
     /* space needed in the app: the years, the files not already on this device, and the book */
@@ -1945,13 +1960,16 @@ async function bkRestoreGo(){
       const byId = new Map(nb.payments.map(z => [z.id, z])), bad = man.pays.filter(p => { const q = byId.get(p.id); return !q || q.ty !== p.ty || q.pid !== p.pid || Math.abs(q.amt - p.amt) > 0.004 || (q.inv || '') !== p.inv || (q.cfy || '') !== p.cfy || withDb(nb, () => partyName(p.ty, p.pid)) !== p.pname; });
       if(bad.length) throw Error(L('भुगतान का पार्टी / बिल से जुड़ाव नहीं मिला: ', 'payment link to party / bill does not match: ') + bad.slice(0, 3).map(p => money(p.amt) + ' ' + p.pname).join(', '));
       const r0 = JSON.stringify(man.refs || []), r1 = JSON.stringify(bookRefs(nb)); if(r0 !== r1) throw Error(L('आपसी जुड़ाव बदल गए', 'links changed'));
-      await bigTx(sd, ['years', 'idx', 'files', 'meta'], 'readwrite', tx => { man.years.forEach(y => tx.objectStore('years').put({ fy:y.fy, file:'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json', sha:y.sha, size:y.size, counts:y.counts, sum:y.sum, at:Date.now() })); man.files.forEach(x => tx.objectStore('files').put({ id:x.id, name:x.name, type:x.type, size:x.size, links:x.links, at:Date.now() })); tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'complete'); });
+      await bigTx(sd, ['years', 'idx', 'files', 'meta'], 'readwrite', tx => { man.years.forEach(y => tx.objectStore('years').put({ fy:y.fy, file:'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json', sha:y.sha, size:y.size, counts:y.counts, sum:y.sum, at:Date.now() })); man.files.forEach(x => tx.objectStore('files').put({ id:x.id, name:x.name, type:x.type, size:x.size, links:x.links, at:Date.now() })); tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'ready'); });
       for(const y of man.years){ const yb = JSON.parse(await (await bigFile(tg, 'y', 'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json')).text()), rows = bigIdxRows(yb, y.fy); await bigTx(sd, ['idx'], 'readwrite', tx => rows.forEach(r => tx.objectStore('idx').put(r))); }
-      /* 3. used: the book and its generation go in together; the earlier shop stays as a safe copy */
+      /* 3. used: the book, its years and its files switch together. A note of the switch is written first; if the app
+         stops half way, the next start finishes it when the stored book is the new one, and otherwise removes the new store. */
       say(L('चालू कर रहे हैं…', 'Switching…'));
-      await idbOp('readwrite', st => { st.put(JSON.stringify(db), 'before-restore:' + DB_KEY); st.put(Date.now(), 'before-restore-at:' + DB_KEY); return st.put(oldGen, 'bigprev:' + DB_KEY); });
-      nb.settings.bigGen = gen; if(!await writeBook(nb)) throw Error(L('किताब लिखी नहीं जा सकी', 'the book could not be written'));
-      await idbOp('readwrite', st => st.put(gen, 'bigdir:' + DB_KEY)); BIG.gen = gen; BIG.dbp = null; sd.close();
+      oldStr = JSON.stringify(db);
+      await idbOp('readwrite', st => { st.put(oldStr, 'before-restore:' + DB_KEY); st.put(Date.now(), 'before-restore-at:' + DB_KEY); st.put(oldGen, 'bigprev:' + DB_KEY); return st.put({ to:gen, from:oldGen, at:Date.now() }, 'bigswitch:' + DB_KEY); });
+      switching = true; nb.settings.bigGen = gen; if(!await writeBook(nb)) throw Error(L('किताब लिखी नहीं जा सकी', 'the book could not be written'));
+      await bigTx(sd, ['meta'], 'readwrite', tx => tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'complete'));
+      await idbOp('readwrite', st => { st.put(gen, 'bigdir:' + DB_KEY); return st.delete('bigswitch:' + DB_KEY); }); switching = false; BIG.gen = gen; BIG.dbp = null; sd.close();
     } else {
       const y = man.years[0], nm = 'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json', fl = await bigFile(tg, 'y', nm + '.new'); await bigPut(tg, 'y', nm, fl); await bigDel(tg, 'y', nm + '.new');
       const yb = JSON.parse(await (await bigFile(tg, 'y', nm)).text()), rows = bigIdxRows(yb, y.fy), old = await bigGet(sd, 'years', y.fy);
@@ -1961,7 +1979,11 @@ async function bkRestoreGo(){
     }
     const secs = ((performance.now() - t0) / 1000).toFixed(1); RS_RUN = false; logAct(L('बैकअप वापस लाया', 'Backup brought back'), f.name + ' · ' + secs + ' s'); closePreview();
     alert('✅ ' + L('बैकअप वापस आया और जाँच में पूरा मिला: गिनती, रक़म, हर भुगतान का पार्टी व बिल से जुड़ाव, वर्ष और फ़ाइलें। समय: ', 'The backup is back and fully checked: counts, amounts, every payment\'s link to party and bill, years and files. Time: ') + secs + ' s'); applyLang(); showTab('home');
-  }catch(e){ RS_RUN = false; if(stage) await bigDropGen(stage); BIG.gen = ''; BIG.dbp = null; await bigGen(); el.innerHTML = '<p class="due">❌ ' + esc(bkErr(e)) + '<br>' + L('मौजूदा दुकान जैसी थी वैसी है।', 'The present shop is as it was.') + '</p>'; }
+  }catch(e){ RS_RUN = false; let back = true;
+    /* the last write failed: the earlier book goes back in, and only when it is read back the new store is removed */
+    if(switching){ back = false; try{ const ob = normalize(JSON.parse(oldStr)); back = await writeBook(ob) && ((await storedBook()) || { settings:{} }).settings.bigGen === ob.settings.bigGen; }catch(x){} if(back){ try{ await idbOp('readwrite', st => st.delete('bigswitch:' + DB_KEY)); }catch(x){} } }
+    if(stage && back) await bigDropGen(stage); BIG.gen = ''; BIG.dbp = null; await bigGen();
+    el.innerHTML = '<p class="due">❌ ' + esc(bkErr(e)) + '<br>' + (back ? L('मौजूदा दुकान जैसी थी वैसी है।', 'The present shop is as it was.') : L('ऐप बंद करके दोबारा खोलें; खुलते ही दुकान पूरी पुरानी या पूरी नई होगी, आधी नहीं।', 'Close and open the app again; it will open with the whole earlier shop or the whole new one, never half.')) + '</p>'; }
 }
 
 /* ---------- Check the database and rebuild the search index ----------
@@ -1976,8 +1998,8 @@ async function dbCheckRun(){
   const seen = new Set(), dupNo = db.invoices.filter(v => { const k = pdfKeyNo(v.no); if(seen.has(k)) return true; seen.add(k); return false; }); add(L('बिल नंबर दोहराए नहीं', 'No bill number twice'), !dupNo.length, dupNo.slice(0, 5).map(v => v.no).join(', '));
   const lostOb = (db.openBills || []).filter(o => !(o.ty === 'c' ? db.customers : db.suppliers).some(x => x.id === o.pid)); add(L('पुराने बकाया बिलों की पार्टी', 'Parties of old due bills'), !lostOb.length, lostOb.slice(0, 5).map(o => o.no).join(', '));
   /* closed years: each file by its fingerprint, its counts, and its search list */
-  for(const y of await bigAll(d, 'years')){ const f = await bigFile('', 'y', y.file); if(!f){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल नहीं मिली', 'file missing')); continue; }
-    const txt = await f.text(), sha = await bigSha(txt); if(sha !== y.sha){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल बदली हुई या ख़राब है', 'file changed or damaged')); continue; }
+  for(const y of await bigAll(d, 'years')){ let f = null, txt = ''; try{ f = await bigFile('', 'y', y.file); if(f) txt = await f.text(); }catch(e){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल पढ़ी नहीं जा सकी', 'file could not be read')); continue; } if(!f){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल नहीं मिली', 'file missing')); continue; }
+    const sha = await bigSha(txt); if(sha !== y.sha){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल बदली हुई या ख़राब है', 'file changed or damaged')); continue; }
     const yb = JSON.parse(txt), c = bookCount(yb), n = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(y.fy)), want = bigIdxRows(yb, y.fy).length;
     add(L('वर्ष ', 'Year ') + y.fy, JSON.stringify(c) === JSON.stringify(y.counts) && n === want, n === want ? c.invoices + L(' बिल', ' bills') : L('खोज-सूची अधूरी: ', 'search list incomplete: ') + n + ' / ' + want); }
   /* original files */
@@ -1985,15 +2007,19 @@ async function dbCheckRun(){
   add(L('मूल PDF / फ़ोटो', 'Original PDFs / photos'), !miss && !wrong, fl.length + L(' फ़ाइलें', ' files') + (miss ? ' · ' + miss + L(' नहीं मिलीं', ' missing') : '') + (wrong ? ' · ' + wrong + L(' का साइज़ अलग', ' wrong size') : ''));
   return R;
 }
-async function dbFingerprint(){ const d = await bigDb(), ys = (await bigAll(d, 'years')).sort((a, b) => a.fy.localeCompare(b.fy)), out = [await bigSha(JSON.stringify(db))]; for(const y of ys){ const f = await bigFile('', 'y', y.file); out.push(y.fy + ':' + (f ? await bigSha(await f.text()) : 'missing')); } return out.join('|'); }
+async function dbFingerprint(){ const d = await bigDb(), ys = (await bigAll(d, 'years')).sort((a, b) => a.fy.localeCompare(b.fy)), out = [await bigSha(JSON.stringify(db))]; for(const y of ys){ let s = 'missing'; try{ const f = await bigFile('', 'y', y.file); if(f) s = await bigSha(await f.text()); }catch(e){ s = 'unreadable'; } out.push(y.fy + ':' + s); } return out.join('|'); }
 async function dbReindex(){
   const d = await bigDb(), before = await dbFingerprint(), ys = await bigAll(d, 'years'), stock0 = JSON.stringify(db.items.map(i => [i.id, i.stock]));
-  await bigTx(d, ['idx'], 'readwrite', tx => tx.objectStore('idx').clear()); let n = 0;
-  const skip = []; for(const y of ys){ const f = await bigFile('', 'y', y.file); if(!f){ skip.push(y.fy); continue; } const txt = await f.text(); if(await bigSha(txt) !== y.sha){ skip.push(y.fy); continue; } const yb = JSON.parse(txt), rows = bigIdxRows(yb, y.fy); await bigTx(d, ['idx'], 'readwrite', tx => rows.forEach(r => tx.objectStore('idx').put(r))); n += rows.length; }
+  /* the new list is made in full first; only then the old one is replaced, in one step. If any year cannot be read
+     or is damaged, the old list stays in use as it was. */
+  const all = [], skip = []; for(const y of ys){ try{ const f = await bigFile('', 'y', y.file); if(!f) throw Error('missing'); const txt = await f.text(); if(await bigSha(txt) !== y.sha) throw Error('damaged'); bigIdxRows(JSON.parse(txt), y.fy).forEach(r => all.push(r)); }catch(e){ skip.push(y.fy); } }
+  const applied = !skip.length; let n = 0;
+  if(applied){ await bigTx(d, ['idx'], 'readwrite', tx => { const st = tx.objectStore('idx'); st.clear(); all.forEach(r => st.put(r)); }); n = all.length;
+    const cnt = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').count()); if(cnt !== n) skip.push(L('खोज-सूची गिनती', 'search list count')); }
   const after = await dbFingerprint(), same = before === after && stock0 === JSON.stringify(db.items.map(i => [i.id, i.stock]));
   /* old bills are found again through the new list */
   let found = 0, tried = 0; for(const y of ys){ const r = (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAll(y.fy, 1)))[0]; if(!r) continue; tried++; if((await bigSearch(r.bill || r.no, 20)).some(z => z.k === r.k)) found++; }
-  return { n, same, found, tried, skip };
+  return { n, same, found, tried, skip, applied };
 }
 function dbOpen(){
   openWin(`<h3>🩺 ${L('डेटाबेस', 'Database')}</h3><p class="hint2">${L('"जाँचें" सिर्फ़ पढ़ता है। "इंडेक्स फिर बनाएँ" सिर्फ़ खोज-सूची दोबारा बनाता है; ग्राहक, बिल, रक़म या स्टॉक नहीं बदलते, और यह पहले-बाद मिलाकर दिखाया जाता है।', '"Check" only reads. "Rebuild index" only rebuilds the search list; customers, bills, amounts and stock do not change, and that is shown by comparing before and after.')}</p>
@@ -2002,7 +2028,7 @@ function dbOpen(){
 async function dbShowCheck(){ const el = document.getElementById('dbOut'); el.innerHTML = '⏳'; const R = await dbCheckRun(), bad = R.filter(r => !r.ok);
   el.innerHTML = '<table style="font-size:13px">' + R.map(r => `<tr><td>${r.ok ? '✅' : '⚠️'}</td><td>${esc(r.n)}</td><td>${esc(r.msg)}</td></tr>`).join('') + '</table>' + (bad.length ? `<p class="due">${bad.length} ${L('जगह गड़बड़ी है।', 'problems found.')}</p>${bad.some(r => /फ़ाइल|file|वर्ष|Year/.test(r.n + r.msg)) ? `<button class="red" onclick="closePreview();setTimeout(bkRestoreOpen,200)">♻️ ${L('सत्यापित बैकअप से वापस लाएँ', 'Bring back from a checked backup')}</button>` : ''}` : `<p class="paid">✅ ${L('सब ठीक है', 'Everything is fine')}</p>`); return R; }
 async function dbShowReindex(){ const el = document.getElementById('dbOut'); el.innerHTML = '⏳'; const r = await dbReindex();
-  el.innerHTML = `<p class="${r.same ? 'paid' : 'due'}">${r.same ? '✅' : '⚠️'} ${r.n} ${L('बिल खोज-सूची में', 'bills in the search list')} · ${L('मूल रिकॉर्ड', 'original records')} ${r.same ? L('वैसे ही', 'unchanged') : L('बदले!', 'changed!')} · ${L('हर वर्ष का एक बिल खोजकर देखा: ', 'one bill of each year searched: ')}${r.found} / ${r.tried}</p>${r.skip.length ? `<p class="due">⚠️ ${L('ये वर्ष ख़राब या ग़ायब हैं, इसलिए छोड़े गए: ', 'These years are damaged or missing and were left out: ')}${r.skip.join(', ')}</p><button class="red" onclick="closePreview();setTimeout(bkRestoreOpen,200)">♻️ ${L('सत्यापित बैकअप से वापस लाएँ', 'Bring back from a checked backup')}</button>` : ''}`; return r; }
+  el.innerHTML = (r.applied ? '' : `<p class="due">⚠️ ${L('नई खोज-सूची पूरी नहीं बन सकी, इसलिए पुरानी सूची ही चालू रखी गई। कुछ नहीं बदला।', 'The new search list could not be made in full, so the old list is kept in use. Nothing changed.')}</p>`) + `<p class="${r.same ? 'paid' : 'due'}">${r.same ? '✅' : '⚠️'} ${r.applied ? r.n + ' ' + L('बिल खोज-सूची में', 'bills in the search list') : ''} · ${L('मूल रिकॉर्ड', 'original records')} ${r.same ? L('वैसे ही', 'unchanged') : L('बदले!', 'changed!')} · ${L('हर वर्ष का एक बिल खोजकर देखा: ', 'one bill of each year searched: ')}${r.found} / ${r.tried}</p>${r.skip.length ? `<p class="due">⚠️ ${L('ये वर्ष पढ़े नहीं जा सके या ख़राब हैं: ', 'These years could not be read or are damaged: ')}${r.skip.join(', ')}</p><button class="red" onclick="closePreview();setTimeout(bkRestoreOpen,200)">♻️ ${L('सत्यापित बैकअप से वापस लाएँ', 'Bring back from a checked backup')}</button>` : ''}`; return r; }
 
 /* ---------- Old-year bills in receipts and payments; original PDFs kept with bills ----------
    A bill of a closed year that is still due is chosen as "cf:<year>:<bill no>"; the saved payment keeps
