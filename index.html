@@ -1495,7 +1495,8 @@ async function bigAddFile(blob, name, link){
   const id = await bigSha(blob), d = await bigDb(), had = await bigGet(d, 'files', id);
   if(!had || !(await bigFile('', 'f', id))) await bigPut('', 'f', id, blob);
   const f = await bigFile('', 'f', id); if(!f || f.size !== blob.size) throw Error(L('फ़ाइल लिखी नहीं जा सकी', 'the file could not be written'));
-  const rec = had || { id, name:safeStr(name, 120), type:blob.type || 'application/pdf', size:blob.size, at:Date.now(), links:[] }; [].concat(link || []).forEach(k => { if(!rec.links.some(x => x.t === k.t && x.k === k.k)) rec.links.push(k); });
+  const rec = had || { id, name:safeStr(name, 120), type:blob.type || 'application/pdf', size:blob.size, at:Date.now(), links:[] }; /* a link is known by year + kind + number: the same file on bill 1 of two years keeps both links */
+  [].concat(link || []).forEach(k => { if(!rec.links.some(x => x.t === k.t && x.k === k.k && (x.fy || '') === (k.fy || ''))) rec.links.push(k); });
   await bigTx(d, ['files'], 'readwrite', tx => tx.objectStore('files').put(rec)); return rec;
 }
 /* a bill is known by its year and its number, never by the number alone: two years can both have bill "1" */
@@ -1839,8 +1840,8 @@ function fyHold(){
   if(!fyHold.told){ fyHold.told = true; setTimeout(() => alert(mine ? L('साल बंद हो रहा है। यह बदलाव अभी लिखा नहीं गया; साल बंद होने का काम पूरा होते ही सेव होगा या साफ़ बताया जाएगा।', 'A year is being closed. This change is not written yet; when the close is over it is saved, or you are told clearly.') : L('दूसरी खिड़की में साल बंद हो रहा है। यह बदलाव सेव नहीं हुआ है; साल बंद होने के बाद ऐप दोबारा खुलेगा, तब इसे फिर से डालें।', 'A year is being closed in another window. This change is not saved; after the close the app opens again, then enter it once more.')), 0); }
   if(mine) FY_HELD = true; else FY_OTHER = true;
   clearTimeout(fyHold.t); fyHold.t = setTimeout(() => { if(saveDirty) markSave(); }, 1000); return true; }
-addEventListener('storage', e => { if(e.key !== FY_DONE() || !e.newValue || !FY_OTHER) return; let v = null; try{ v = JSON.parse(e.newValue); }catch(x){}
-  FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else if(saveDirty) markSave(); });
+addEventListener('storage', e => { if(e.key !== FY_DONE() || !e.newValue) return; let v = null; try{ v = JSON.parse(e.newValue); }catch(x){}
+  const mineHeld = (fyHeldGet() || {}).by === FY_TAB; if(!FY_OTHER && !mineHeld) return; FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else { if(saveDirty) markSave(); setTimeout(() => fyHeldBack(true), 300); } });
 const fyLockOn = () => { const put = () => { try{ localStorage.setItem(FY_LK(), JSON.stringify({ at:Date.now(), by:FY_TAB })); }catch(e){} }; put(); clearInterval(FY_BEAT); FY_BEAT = setInterval(put, 2000); };
 const fyRelease = closed => { clearInterval(FY_BEAT); try{ localStorage.removeItem(FY_LK()); localStorage.setItem(FY_DONE(), JSON.stringify({ at:Date.now(), by:FY_TAB, closed:!!closed })); }catch(e){} FY_RUN = false; fyHold.told = false; };
 /* the stored book, the year file and the search list agree */
@@ -1853,7 +1854,7 @@ async function fyReconcile(){ if(FY_RUN) return; if(fyOtherLock()){ clearTimeout
     if((db.settings.fyClosed || []).some(z => z.fy === y.fy)){ y.pending = false; await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(y)); continue; }
     const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(y.fy));
     if(y.prev){ await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(y.prev)); } else await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(y.fy); ks.forEach(k => tx.objectStore('idx').delete(k)); });
-    if(!y.prev || y.prev.file !== y.file) await bigDel('', 'y', y.file); } }catch(e){ console.warn('year check:', e); } }
+    if(!y.prev || y.prev.file !== y.file) await bigDel('', 'y', y.file); } }catch(e){ console.warn('year check:', e); } setTimeout(() => fyHeldBack(false), 800); }
 async function fyCloseDo(){
   const P = window._fyP; if(!P || P.bad.length || FY_RUN) return;
   if((db.settings.fyClosed || []).some(z => z.fy === P.lab)){ alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: यह वर्ष पहले ही बंद है', 'The year was not closed, the books are as before: this year is already closed')); return; }
@@ -1884,12 +1885,12 @@ async function fyCloseDo(){
   }catch(e){ FY_WRITING = false; /* the year store goes back to what it was */ try{ if(put && d){ if(old) await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(old)); else { const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(P.lab)); await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(P.lab); ks.forEach(k => tx.objectStore('idx').delete(k)); }); } } if(file && (!old || old.file !== file)) await bigDel('', 'y', file); }catch(x){}
     if(changed){ /* the new entry is kept: the book as it is now is written and read back; the lock goes only after that */
       let kept = false; FY_WRITING = true; try{ save(); kept = await bookConfirmIds2([]); }catch(x){} FY_WRITING = false; FY_HELD = false; fyRelease(false);
-      alert(kept ? L('साल बंद नहीं हुआ, क्योंकि बंद करते समय नया रिकॉर्ड (जैसे बिल) आया। वह रिकॉर्ड सुरक्षित सेव है। नया पूर्वावलोकन देखकर फिर से बंद करें।', 'The year was not closed because a new record (such as a bill) came in while closing. That record is saved safely. Check the new preview and close again.') : L('साल बंद नहीं हुआ। बीच में आया नया रिकॉर्ड अभी लिखा नहीं जा सका; ऐप बंद न करें, जगह देखें और फिर सेव करें।', 'The year was not closed. The new record that came in could not be written yet; do not close the app, check space and save again.')); again(); return; }
+      alert(kept ? L('साल बंद नहीं हुआ, क्योंकि बंद करते समय नया रिकॉर्ड (जैसे बिल) आया। वह रिकॉर्ड सुरक्षित सेव है। नया पूर्वावलोकन देखकर फिर से बंद करें।', 'The year was not closed because a new record (such as a bill) came in while closing. That record is saved safely. Check the new preview and close again.') : L('साल बंद नहीं हुआ। बीच में आया नया रिकॉर्ड अभी लिखा नहीं जा सका; ऐप बंद न करें, जगह देखें और फिर सेव करें।', 'The year was not closed. The new record that came in could not be written yet; do not close the app, check space and save again.')); fyHeldBack(true); again(); return; }
     /* the earlier book goes back and is read back; only then are writes allowed again */
     db = normalize(JSON.parse(before)); saveDirty = false; FY_WRITING = true; let back = false; try{ back = await writeBook(normalize(JSON.parse(before))); }catch(x){} FY_WRITING = false; fyRelease(false);
-    alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message + (back ? '' : '\n' + L('पुरानी किताब दोबारा पढ़कर पक्की नहीं हो सकी; ऐप बंद करके फिर खोलें।', 'The earlier book could not be read back; close and open the app again.')) + (FY_HELD ? '\n' + L('साल बंद करते समय किया गया बदलाव सेव नहीं हुआ; उसे फिर से डालें।', 'The change made while closing was not saved; enter it once more.') : '')); FY_HELD = false; return; }
+    alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message + (back ? '' : '\n' + L('पुरानी किताब दोबारा पढ़कर पक्की नहीं हो सकी; ऐप बंद करके फिर खोलें।', 'The earlier book could not be read back; close and open the app again.')) + (FY_HELD ? '\n' + L('साल बंद करते समय किया गया बदलाव सेव नहीं हुआ; उसे फिर से डालें।', 'The change made while closing was not saved; enter it once more.') : '')); FY_HELD = false; fyHeldBack(true); return; }
   const held = FY_HELD; fyRelease(true); FY_HELD = false; logAct(L('वित्त वर्ष बंद', 'Financial year closed'), P.lab + ' · ' + fmtDate(P.t)); closePreview();
-  alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".')); if(saveDirty) markSave(); showTab('home');
+  alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".')); if(saveDirty) markSave(); if(!fyHeldBack(true)) showTab('home');
 }async function yearBook(y){ const f = await bigFile('', 'y', y.file); return f ? JSON.parse(await f.text()) : null; }
 /* closing again up to a later date: the year file keeps what it had */
 function mergeYear(a, b){ if(!a) return b; const o = JSON.parse(JSON.stringify(b)); ['invoices', 'purchases', 'payments', 'notes', 'journals', 'cashbook', 'prods', 'counts', 'stockadj', 'transfers', 'quotes'].forEach(k => { const ids = new Set((o[k] || []).map(r => r.id || r.no)); o[k] = (a[k] || []).filter(r => !ids.has(r.id || r.no)).concat(o[k] || []); }); o.obs = a.obs; return o; }
@@ -2153,7 +2154,28 @@ async function bigAttach(t2, k, file, inv){ if(!file) return; try{ await bigAddF
 /* while a year is being closed (here or in another window), every save of the shop stops before it changes anything:
    the person is told, and what is on the form stays there to be saved afterwards */
 ['saveInv', 'savePurch', 'saveRcpt', 'savePv', 'saveContra', 'saveJv', 'saveCash', 'saveNote', 'saveSadj', 'saveTrf', 'saveQt', 'saveProd', 'saveOb', 'saveAccount', 'saveItem', 'saveItemWin', 'saveCustWin', 'saveCustEdit', 'saveParty', 'saveItemEd', 'saveAccEd', 'impSave', 'pdfSaveBills', 'pdfSaveBankEntries', 'pvSave', 'pvSaveAll', 'stSave', 'bkRestoreGo', 'dbShowReindex'].forEach(n => {
-  const f = window[n]; if(typeof f !== 'function') return; window[n] = function(){ const m = fyBlockMsg(); if(m){ alert(m); return; } return f.apply(this, arguments); }; });
+  const f = window[n]; if(typeof f !== 'function') return; const form = n === 'saveInv' || n === 'savePurch';
+  window[n] = function(){ const m = fyBlockMsg(); if(m){ if(form) fyHeldKeep(n === 'saveInv' ? 'inv' : 'purch'); alert(m); return; }
+    if(form){ const z = fyClosedOn(n === 'saveInv' ? cur.cd : (purchDraft || {}).date); if(z){ alert(L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है, इसलिए बिल सेव नहीं हुआ। फ़ॉर्म में तारीख बदलें, फिर सेव करें।', 'This date is in the closed year ' + z.fy + ', so the bill was not saved. Change the date on the form, then save.')); return; } }
+    return f.apply(this, arguments); }; });
+/* a sale or purchase form that a year close stopped is kept (also if the app is shut) and opened again once the close is over,
+   whether the year closed or the books went back; the shopkeeper checks its date and bill number and saves it */
+const FY_HK = () => 'be-fyheld-' + DB_KEY;
+function fyClosedOn(d){ return d ? (db.settings.fyClosed || []).find(z => z.to && d <= z.to) || null : null; }
+function fyHeldKeep(kind){ try{ if(kind === 'inv') saveDraft(); localStorage.setItem(FY_HK(), JSON.stringify({ kind, by:FY_TAB, at:Date.now(), cur:kind === 'inv' ? cur : undefined, editingNo:kind === 'inv' ? editingNo : undefined, purch:kind === 'purch' ? purchDraft : undefined })); }catch(e){} }
+function fyHeldGet(){ try{ return JSON.parse(localStorage.getItem(FY_HK()) || 'null'); }catch(e){ return null; } }
+/* mine: only a form held in this window (the closing window must not take a form of another window) */
+function fyHeldBack(mine){ const h = fyHeldGet(); if(!h || FY_RUN || fyOtherLock() || (mine && h.by !== FY_TAB)) return false;
+  try{ localStorage.removeItem(FY_HK()); }catch(e){} let date = '', no = '', what = '';
+  if(h.kind === 'inv' && h.cur){ cur = Object.assign(blankInv(), h.cur); editingNo = h.editingNo && db.invoices.some(i => i.no === h.editingNo) ? h.editingNo : null; saveDraft(); try{ closePreview(); }catch(e){} showTab('new');
+    date = cur.cd; no = editingNo || cur.no || autoNo(); what = L('बिक्री बिल', 'sale bill'); }
+  else if(h.kind === 'purch' && h.purch){ purchDraft = Object.assign(blankPurch(), h.purch); try{ LIST.purch = false; }catch(e){} try{ closePreview(); }catch(e){} showTab('purch');
+    date = purchDraft.date; no = (purchDraft.bill || '').trim() || L('(सप्लायर का बिल नंबर ख़ाली)', '(supplier bill number empty)'); what = L('ख़रीद', 'purchase'); }
+  else return false;
+  const z = fyClosedOn(date);
+  alert(L('साल बंद होते समय रोका गया ' + what + ' का फ़ॉर्म फिर खुला है। तारीख: ' + fmtDate(date) + ', बिल नंबर: ' + no + '। दोनों जाँचें, फिर सेव करें।', 'The ' + what + ' form stopped while the year was closed is open again. Date: ' + fmtDate(date) + ', bill number: ' + no + '. Check both, then save.')
+    + (z ? '\n⚠️ ' + L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है; सेव करने से पहले तारीख बदलें।', 'This date is in the closed year ' + z.fy + '; change it before saving.') : ''));
+  return true; }
 function renderData(){
   document.getElementById('dataView').innerHTML = viewHead('🗂️', L('डेटा सँभाल', 'Data'), L('बैकअप लें, वापस लाएँ और Excel में निकालें', 'Back up, restore and export to Excel')) + `
   <div class="hub">
