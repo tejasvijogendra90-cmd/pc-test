@@ -973,7 +973,7 @@ function normalize(d){
   d.payments = arr(d.payments).map(p => ({ id:safeId(p.id) || ('Y' + randHex()), ty:pick(p.ty, ['c','s'], 'c'), pid:safeId(p.pid),
     amt:p.auto ? r2p(safeNum(p.amt)) : safeNum(p.amt), date:safeDate(p.date), mode:safeStr(p.mode, 30), note:safeStr(p.note, 300),
     auto:!!p.auto, inv:p.inv !== undefined ? safeTxt(p.inv, 40) : undefined, rno:p.rno ? safeTxt(p.rno, 30) : undefined,
-    note2:p.note2 ? safeId(p.note2) : undefined, cfy:/^\d{4}-\d{2}$/.test(p.cfy || '') ? p.cfy : undefined }));
+    note2:p.note2 ? safeId(p.note2) : undefined, cfy:/^\d{4}-\d{2}$/.test(p.cfy || '') ? p.cfy : undefined, src:p.src ? safeStr(p.src, 160) : undefined }));
   d.openBills = arr(d.openBills).map(o => ({ ty:pick(o.ty, ['c','s'], 'c'), no:safeTxt(o.no, 40), bill:o.bill ? safeStr(o.bill, 40) : undefined, cd:safeDate(o.cd), pid:safeId(o.pid), pname:safeStr(o.pname, 200), total:r2p(safeNum(o.total)), due0:r2p(safeNum(o.due0)), fy:/^\d{4}-\d{2}$/.test(o.fy || '') ? o.fy : '' })).filter(o => o.no && o.fy && o.due0 > 0);
   /* credit notes (sale return) and debit notes (purchase return) */
   d.notes = arr(d.notes).map(n => ({ id:safeId(n.id) || ('N' + randHex()), ty:pick(n.ty, ['cn','dn'], 'cn'), no:safeTxt(n.no, 30),
@@ -1498,7 +1498,15 @@ async function bigAddFile(blob, name, link){
   const rec = had || { id, name:safeStr(name, 120), type:blob.type || 'application/pdf', size:blob.size, at:Date.now(), links:[] }; [].concat(link || []).forEach(k => { if(!rec.links.some(x => x.t === k.t && x.k === k.k)) rec.links.push(k); });
   await bigTx(d, ['files'], 'readwrite', tx => tx.objectStore('files').put(rec)); return rec;
 }
-async function bigFilesFor(t, k){ const d = await bigDb(); return (await bigAll(d, 'files')).filter(f => f.links.some(x => x.t === t && x.k === k)); }
+/* a bill is known by its year and its number, never by the number alone: two years can both have bill "1" */
+const bigLinkOf = (f, t, k, fy) => f.links.find(x => x.t === t && x.k === k && (x.fy ? x.fy === fy : !x.review));
+async function bigFilesFor(t, k, fy){ const d = await bigDb(); return (await bigAll(d, 'files')).filter(f => !!bigLinkOf(f, t, k, fy)); }
+/* older links carry only the bill number: the year is added when exactly one bill has that number; otherwise the link waits for review */
+async function bigLinkFix(){ try{ const d = await bigDb(), fl = await bigAll(d, 'files'); if(!fl.some(f => f.links.some(x => !x.fy && !x.review))) return 0; let n = 0;
+  const M = new Map(), add = (t, k, fy) => { const key = t + '|' + k; if(!M.has(key)) M.set(key, new Set()); M.get(key).add(fy); };
+  db.invoices.forEach(v => add('s', v.no, fyLabel(v.cd))); db.purchases.forEach(p => add('p', p.pno || p.id, fyLabel(p.date))); (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').getAll())).forEach(r => add(r.kind, r.no, r.fy));
+  const where = async (t, k) => [...(M.get(t + '|' + k) || [])];
+  for(const f of fl){ let ch = false; for(const x of f.links){ if(x.fy || x.review) continue; const ys = await where(x.t, x.k); if(ys.length === 1){ x.fy = ys[0]; ch = true; } else if(ys.length > 1){ x.review = ys.join(','); ch = true; } } if(ch){ await bigTx(d, ['files'], 'readwrite', tx => tx.objectStore('files').put(f)); n++; } } return n; }catch(e){ console.warn('file links:', e); return 0; } }
 async function bigOpenFile(id, page){ const f = await bigFile('', 'f', id); if(!f){ alert(L('यह फ़ाइल इस फ़ोन / कंप्यूटर में नहीं मिली। बैकअप से वापस लाएँ।', 'This file is not on this device. Bring it back from a backup.')); return; } const u = URL.createObjectURL(f); const w = window.open(u + (page ? '#page=' + page : ''), '_blank'); if(!w){ const a = document.createElement('a'); a.href = u; a.download = 'bill.pdf'; a.click(); } setTimeout(() => URL.revokeObjectURL(u), 120000); }
 /* ---- index of bills of closed years: searched without opening the year ---- */
 function bigIdxRows(book, fy){ const out = []; (book.invoices || []).forEach(v => out.push({ k:fy + '|s|' + v.no, fy, kind:'s', no:v.no, nk:pdfKeyNo(v.no), cd:v.cd, pid:v.cid, pn:impKey(v.cn), total:r2p(v.total) }));
@@ -1508,7 +1516,7 @@ async function bigSearch(q, lim){ const d = await bigDb(), s = String(q || '').t
   (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('pn').getAll(IDBKeyRange.bound(pn, pn + '￿'), lim || 200))).forEach(add); return out.slice(0, lim || 200); }
 /* the running book is told which generation it belongs to; the first start after this version makes the store, keeping a copy of the book first */
 async function bigInit(){
-  try{ const g = await bigGen(), d = await bigDb(); if(await bigGet(d, 'meta', 'complete')){ if(db.settings.bigGen !== g){ db.settings.bigGen = g; markSave(); } setTimeout(bigSweep, 5000); return true; }
+  try{ const g = await bigGen(), d = await bigDb(); if(await bigGet(d, 'meta', 'complete')){ if(db.settings.bigGen !== g){ db.settings.bigGen = g; markSave(); } await fyReconcile(); await bigLinkFix(); setTimeout(bigSweep, 5000); return true; }
     await idbOp('readwrite', st => st.put(JSON.stringify(db), 'before-big:' + DB_KEY));
     await bigTx(d, ['meta'], 'readwrite', tx => { tx.objectStore('meta').put({ at:Date.now(), v:1 }, 'complete'); tx.objectStore('meta').put(DB_KEY, 'shop'); });
     await idbOp('readwrite', st => st.put(g, 'bigdir:' + DB_KEY)); db.settings.bigGen = g; markSave(); return true;
@@ -1534,18 +1542,19 @@ const IMP_F = {
   gst:['GST %', /gst\s*%|gst\s*rate|tax\s*%|tax\s*rate|^gst$|^igst\s*%|कर\s*%/i], stock:[L('स्टॉक', 'Stock'), /stock|closing\s*qty|balance\s*qty|स्टॉक|मौजूद/i], mrp:['MRP', /^mrp/i], barcode:[L('बारकोड', 'Barcode'), /barcode|bar\s*code|ean/i], grp:[L('समूह', 'Group'), /^(?:group|category|समूह|ग्रुप)$/i],
   party:[L('पार्टी', 'Party'), /party|customer|supplier|ledger|ग्राहक|सप्लायर|पार्टी|^name$|^नाम$/i], no:[L('बिल नंबर', 'Bill no.'), /bill\s*(?:no|number|#)|invoice\s*(?:no|number|#)|voucher\s*(?:no|number)|^no\.?$|^number$|बिल\s*(?:नं|नंबर)|ref/i],
   date:[L('तारीख़', 'Date'), /date|dated|तारीख|दिनांक/i], amount:[L('रक़म', 'Amount'), /amount|total|value|रक़म|रकम|राशि|कुल/i], due:[L('बाक़ी', 'Due'), /due|balance|pending|outstanding|बाक़ी|बाकी|बकाया/i],
+  pref:[L('भुगतान का संदर्भ / नंबर', 'Payment reference / no.'), /utr|txn|transaction|cheque|chq|payment\s*(?:id|ref|no)|reference|ref\.?\s*(?:no|id)?$|^ref|voucher|receipt\s*no|संदर्भ|रसीद\s*नं/i],
   acct:[L('खाता', 'Account'), /account|ledger|खाता|^name$|^नाम$/i], group:[L('ग्रुप', 'Group'), /group|type|ग्रुप|समूह/i],
   item:[L('सामान', 'Item'), /item|product|particular|description|सामान|वस्तु/i], qty:[L('मात्रा', 'Quantity'), /qty|quantity|मात्रा/i], rate:[L('रेट', 'Rate'), /rate|price|दर|रेट/i],
   disc:[L('छूट', 'Discount'), /disc|छूट/i], dir:[L('मिला / दिया', 'Received / paid'), /type|direction|received|paid|मिला|दिया|in\s*\/\s*out|dr\s*\/\s*cr/i], mode:[L('तरीक़ा', 'Mode'), /mode|cash\s*\/\s*bank|तरीक|माध्यम/i], note:[L('विवरण', 'Note'), /note|narration|remark|विवरण/i]
 };
 const IMP_COLS = { cust:['name*', 'phone', 'gstin', 'address', 'state', 'email', 'climit', 'opening', 'dc'], sup:['name*', 'phone', 'gstin', 'address', 'state', 'email', 'opening', 'dc'],
   item:['name*', 'hsn', 'unit', 'sale', 'buy', 'gst', 'stock', 'mrp', 'barcode', 'grp'], obc:['party*', 'no*', 'date*', 'amount', 'due*'], obs:['party*', 'no*', 'date*', 'amount', 'due*'], acc:['acct*', 'group', 'opening*', 'dc'],
-  sale:['no*', 'date*', 'party*', 'item*', 'qty*', 'rate', 'amount', 'gst', 'hsn', 'unit', 'disc'], pur:['no*', 'date*', 'party*', 'item*', 'qty*', 'rate', 'amount', 'gst', 'hsn', 'unit', 'disc'], pay:['date*', 'party*', 'amount*', 'dir*', 'mode', 'no', 'note'] };
+  sale:['no*', 'date*', 'party*', 'item*', 'qty*', 'rate', 'amount', 'gst', 'hsn', 'unit', 'disc'], pur:['no*', 'date*', 'party*', 'item*', 'qty*', 'rate', 'amount', 'gst', 'hsn', 'unit', 'disc'], pay:['date*', 'party*', 'amount*', 'dir*', 'mode', 'pref', 'no', 'note'] };
 let IMP = null;
 function impNum(v){ if(typeof v === 'number') return v; let s = String(v ?? '').trim(); if(!s) return NaN; const neg = /^\(.*\)$/.test(s) || /-\s*$/.test(s) || /^-/.test(s); s = s.replace(/[₹,\s()]|rs\.?|inr/gi, '').replace(/-$/, '').replace(/^-/, ''); const cr = /cr$/i.test(s), dr = /dr$/i.test(s); s = s.replace(/(?:cr|dr)$/i, ''); const n = Number(s); return isFinite(n) ? (neg || cr ? -Math.abs(n) : n) : NaN; }
 function impDate(v){ if(typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); } if(v instanceof Date) return ymd(v); return pdfParseDate(String(v ?? '').trim()); }
 function impOpen(kind){
-  IMP = { kind:kind || 'cust', rows:null, head:-1, map:{}, file:'', sheet:0, sheets:[], dup:'fill', obMode:'set', taxIn:false, stock:false };
+  IMP = { kind:kind || 'cust', rows:null, head:-1, map:{}, file:'', sheet:0, sheets:[], dup:'fill', obMode:'set', taxIn:false, stock:false, addRev:false };
   openWin(`<h3>📥 ${L('Excel / CSV से डेटा लाएँ', 'Bring data from Excel / CSV')}</h3><p class="hint2">${L('अपनी ही फ़ाइल चुनें, जैसी आपके पास है। ऐप कॉलम ख़ुद पहचानता है; आप देखकर बदल सकते हैं। सेव करने से पहले कुछ नहीं बदलता।', 'Choose your own file as it is. The app finds the columns itself; you can check and change them. Nothing changes before you save.')}</p>
     <label><b>${L('फ़ाइल में क्या है', 'What is in the file')}</b></label><select id="impKind" onchange="IMP.kind=this.value;impShow()">${IMP_KINDS().map(k => `<option value="${k[0]}" ${k[0] === IMP.kind ? 'selected' : ''}>${k[2] === 2 ? L('अगला चरण · ', 'Next step · ') : ''}${esc(k[1])}</option>`).join('')}</select>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn" style="cursor:pointer;background:#7c3aed;color:#fff;border-radius:8px;padding:10px 16px">📂 ${L('फ़ाइल चुनें', 'Choose file')}<input type="file" id="impFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="impRead(this)"></label><button class="light sm" onclick="impTemplate()">❔ ${L('नमूना फ़ाइल (मदद के लिए)', 'Sample file (for help)')}</button></div>
@@ -1575,11 +1584,12 @@ function impShow(){
     ${IMP.head < 0 ? `<p class="due">${L('शीर्षक वाली पंक्ति नहीं पहचानी गई। ऊपर उसकी संख्या लिखें।', 'The heading row was not found. Type its number above.')}</p>` : `<div class="grid2">${cols.map(k => { const key = k.replace('*', ''); return `<div><label>${esc(IMP_F[key][0])}${k.endsWith('*') ? ' *' : ''}</label>${opt(key)}</div>`; }).join('')}</div>`}
     ${['cust', 'sup', 'item'].includes(IMP.kind) ? `<label>${L('जो पहले से हैं उनका क्या करें', 'Those already in the app')}</label><select onchange="IMP.dup=this.value;impShow()"><option value="fill" ${IMP.dup === 'fill' ? 'selected' : ''}>${L('सिर्फ़ ख़ाली जानकारी भरें', 'Only fill what is empty')}</option><option value="skip" ${IMP.dup === 'skip' ? 'selected' : ''}>${L('छोड़ दें', 'Leave them')}</option><option value="all" ${IMP.dup === 'all' ? 'selected' : ''}>${L('फ़ाइल वाली जानकारी लगाएँ', 'Use the file')}</option></select>` : ''}
     ${['obc', 'obs'].includes(IMP.kind) ? `<label>${L('पार्टी का कुल बाक़ी', 'Party total balance')}</label><select onchange="IMP.obMode=this.value;impShow()"><option value="set" ${IMP.obMode === 'set' ? 'selected' : ''}>${L('खुले बिलों के जोड़ के बराबर रखें', 'Equal to the sum of open bills')}</option><option value="keep" ${IMP.obMode === 'keep' ? 'selected' : ''}>${L('जैसा पहले से है (सिर्फ़ बिलवार ब्योरा जोड़ें)', 'As it is (add only the bill-wise detail)')}</option></select>` : ''}
+    ${IMP.kind === 'pay' ? optBox('impRev', IMP.addRev, L('जाँचने वाले (⚠️) भुगतान भी जोड़ें — मैंने देख लिया है', 'Add the payments to check (⚠️) too — I have looked at them')) : ''}
     ${['sale', 'pur'].includes(IMP.kind) ? `${optBox('impTax', IMP.taxIn, L('रेट / रक़म में GST शामिल है', 'Rate / amount include GST'))}${optBox('impStock', IMP.stock, L('इन बिलों से स्टॉक भी बदले (पुराने बिल हों तो बंद रखें)', 'Change stock with these bills too (keep off for old bills)'))}` : ''}
     <div class="card" style="padding:10px"><b>${L('नतीजा', 'Result')}:</b> ${plan.sum.map(esc).join(' · ')}${plan.err.length ? `<br><b class="due">⚠️ ${plan.err.length} ${L('पंक्ति में गड़बड़ी (ये नहीं आएँगी)', 'rows with a problem (they will not come)')}</b><br><small class="due">${plan.err.slice(0, 8).map(esc).join('<br>')}${plan.err.length > 8 ? '<br>…' : ''}</small>` : ''}${plan.note.length ? '<br><small>' + plan.note.slice(0, 6).map(esc).join('<br>') + '</small>' : ''}</div>
     <div style="overflow-x:auto;max-height:34vh"><table style="font-size:12px"><tr><th>#</th>${plan.cols.map(c => `<th>${esc(c)}</th>`).join('')}<th></th></tr>${plan.view.slice(0, 40).map(v => `<tr><td>${v.r}</td>${v.c.map(c => `<td>${esc(c)}</td>`).join('')}<td>${v.s}</td></tr>`).join('')}</table></div>
     <button class="green" id="impGo" ${plan.ok ? '' : 'disabled'} onclick="impSave()">💾 ${L('सेव करें', 'Save')} (${plan.n})</button>`;
-  const a = document.getElementById('impTax'); if(a) a.onchange = () => { IMP.taxIn = a.checked; impShow(); }; const b = document.getElementById('impStock'); if(b) b.onchange = () => { IMP.stock = b.checked; impShow(); };
+  const a = document.getElementById('impTax'); if(a) a.onchange = () => { IMP.taxIn = a.checked; impShow(); }; const b = document.getElementById('impStock'); if(b) b.onchange = () => { IMP.stock = b.checked; impShow(); }; const rv = document.getElementById('impRev'); if(rv) rv.onchange = () => { IMP.addRev = rv.checked; impShow(); };
   IMP.plan = plan;
 }
 const impKey = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -1632,16 +1642,26 @@ function impPlan(){
       const inv = { tv:1, lines:b.lines.map(l => cleanLine(l)), pos:(p && p.st) || db.settings.st }; const x = totals(inv); out.ops.push(Object.assign(b, { ty, pid:p && p.id, total:x.total }));
       row(b.rows[0], [b.no, fmtDate(b.cd), b.pn, b.lines.length, money(x.total)], p ? '✅' : '✅ ' + L('नई पार्टी', 'new party')); });
     out.sum.push(L('बिल ', 'bills ') + out.ops.length, skip ? L('पहले से ', 'already there ') + skip : '', L('कुल ', 'total ') + money(out.ops.reduce((a, o) => a + o.total, 0)), IMP.stock ? L('स्टॉक बदलेगा', 'stock changes') : L('स्टॉक नहीं बदलेगा', 'stock unchanged')); out.n = out.ops.length; }
-  else if(k === 'pay'){ out.cols = [L('तारीख़', 'Date'), L('पार्टी', 'Party'), L('मिला / दिया', 'In / out'), L('रक़म', 'Amount'), L('बिल', 'Bill')]; const seen = new Set();
-    R.forEach((r, i) => { const pn = String(get(r, 'party')).trim(); if(!pn) return; const cd = impDate(get(r, 'date')), amt = impNum(get(r, 'amount')), d = String(get(r, 'dir')).trim().toLowerCase(), no = String(get(r, 'no')).trim();
+  else if(k === 'pay'){ out.cols = [L('तारीख़', 'Date'), L('पार्टी', 'Party'), L('मिला / दिया', 'In / out'), L('रक़म', 'Amount'), L('बिल', 'Bill'), L('संदर्भ', 'Reference')]; const seen = new Map();
+    R.forEach((r, i) => { const pn = String(get(r, 'party')).trim(); if(!pn) return; const cd = impDate(get(r, 'date')), amt = impNum(get(r, 'amount')), d = String(get(r, 'dir')).trim().toLowerCase(), no = String(get(r, 'no')).trim(), ref = String(get(r, 'pref')).trim();
       if(!cd){ bad(i, L('तारीख़ समझ नहीं आई', 'date not understood')); return; } if(isNaN(amt) || !amt){ bad(i, L('रक़म सही नहीं', 'amount not valid')); return; }
       const ty = /^(?:r|in|cr|receipt|received|मिला|जमा)/.test(d) ? 'c' : /^(?:p|out|dr|payment|paid|दिया|नाम)/.test(d) ? 's' : ''; if(!ty){ bad(i, L('मिला या दिया समझ नहीं आया: ', 'received or paid not understood: ') + d); return; }
-      const p = impParty(ty, pn, ''), kk = [cd, ty, impKey(pn), r2p(amt), no].join('|'), dupIn = seen.has(kk); seen.add(kk);
-      const has = p && db.payments.some(x => x.ty === ty && x.pid === p.id && x.date === cd && Math.abs(x.amt - Math.abs(amt)) < 0.005 && (x.inv || '') === (no || x.inv || ''));
-      let link = ''; if(no && p){ link = ty === 'c' ? (db.invoices.some(v => v.no === no && v.cid === p.id) ? 'inv' : (db.openBills || []).some(o => o.ty === 'c' && o.pid === p.id && o.no === no) ? 'ob' : '') : ((db.purchases.some(x => x.sid === p.id && (x.bill === no || x.pno === no))) ? 'pur' : (db.openBills || []).some(o => o.ty === 's' && o.pid === p.id && o.no === no) ? 'ob' : ''); }
-      out.ops.push({ ty, pn, pid:p && p.id, cd, amt:Math.abs(r2p(amt)), mode:String(get(r, 'mode')).trim(), no, link, note:String(get(r, 'note')).trim(), skip:has });
-      row(i, [fmtDate(cd), pn, ty === 'c' ? L('मिला', 'in') : L('दिया', 'out'), money(Math.abs(amt)), no], has ? L('ऐसा भुगतान पहले से है, नहीं आएगा', 'same payment already there, not added') : (dupIn ? L('फ़ाइल में दो बार (दोनों आएँगे)', 'twice in the file (both come)') + ' · ' : '') + (no && !link ? L('बिल नहीं मिला, बिना बिल के जुड़ेगा', 'bill not found, comes on account') : '✅')); });
-    out.sum.push(L('भुगतान ', 'payments ') + out.ops.filter(o => !o.skip).length, L('पहले से ', 'already there ') + out.ops.filter(o => o.skip).length); out.n = out.ops.filter(o => !o.skip).length; }
+      const p = impParty(ty, pn, ''), a = Math.abs(r2p(amt)), mode = String(get(r, 'mode')).trim(), note = String(get(r, 'note')).trim();
+      /* who the payment is: the source's own payment number / reference when the file has one, else the whole row */
+      const src = ref ? 'R|' + ty + '|' + impKey(pn) + '|' + ref.toUpperCase() : 'H|' + [cd, ty, impKey(pn), a, no.toUpperCase(), impKey(mode), impKey(note)].join('|');
+      /* which bill: a supplier's own bill number is looked up only among that supplier's purchases */
+      let inv = '', cfy = '', link = '', amb = ''; if(no && p){ if(ty === 'c'){ if(db.invoices.some(v => v.no === no && v.cid === p.id)){ inv = no; link = 'inv'; } }
+        else { const g = [...new Set(db.purchases.filter(x => x.sid === p.id && (x.bill === no || x.pno === no)).map(x => x.pno || x.id))]; if(g.length === 1){ inv = g[0]; link = 'pur'; } else if(g.length > 1) amb = L('इस सप्लायर के ' + g.length + ' वाउचर में यही बिल नंबर', 'this bill number is on ' + g.length + ' vouchers of this supplier'); }
+        if(!inv && !amb){ const ob = (db.openBills || []).filter(z => z.ty === ty && z.pid === p.id && z.no === no); if(ob.length === 1){ inv = ob[0].no; cfy = ob[0].fy; link = 'ob'; } else if(ob.length > 1) amb = L('पुराने वर्षों में यही बिल नंबर कई बार', 'this bill number is in more than one old year'); } }
+      const same = p ? db.payments.find(x => x.src === src && x.pid === p.id) : null, twin = seen.get(src), loose = p && !same && db.payments.find(x => x.ty === ty && x.pid === p.id && x.date === cd && Math.abs(x.amt - a) < 0.005 && (!ref || !x.src || !x.src.startsWith('R|')));
+      let state = 'new', why = ''; if(same){ state = 'have'; why = L('यही भुगतान पहले आ चुका है (' + (ref ? 'संदर्भ ' + ref : 'वही पंक्ति') + '), नहीं आएगा', 'this payment came in before (' + (ref ? 'reference ' + ref : 'same row') + '), not added'); }
+      else if(twin !== undefined){ if(ref){ state = 'have'; why = L('फ़ाइल में यही संदर्भ दोबारा, नहीं आएगा', 'same reference twice in the file, not added'); } else { state = 'review'; why = L('फ़ाइल में बिल्कुल यही पंक्ति दोबारा — जाँचें', 'exactly the same row twice in the file — please check'); } }
+      else if(loose){ state = 'review'; why = L('इसी पार्टी, तारीख़ और रक़म का भुगतान पहले से है' + (loose.src ? '' : ' (हाथ से डाला)') + ' — दोहराव हो सकता है, जाँचें', 'a payment of this party, date and amount is already there' + (loose.src ? '' : ' (typed by hand)') + ' — may be a repeat, please check'); }
+      else if(amb){ state = 'review'; why = amb + L(' — बिल से नहीं जुड़ेगा, जाँचें', ' — not linked to a bill, please check'); }
+      seen.set(src, i);
+      out.ops.push({ ty, pn, pid:p && p.id, cd, amt:a, mode, no, ref, src, inv, cfy, link, note, state, skip:state === 'have' || (state === 'review' && !IMP.addRev) });
+      row(i, [fmtDate(cd), pn, ty === 'c' ? L('मिला', 'in') : L('दिया', 'out'), money(a), no + (link === 'pur' ? ' → ' + inv : ''), ref], state === 'have' ? why : state === 'review' ? '⚠️ ' + why + (IMP.addRev ? ' · ' + L('फिर भी जुड़ेगा', 'will be added anyway') : ' · ' + L('नहीं जुड़ेगा', 'not added')) : (no && !link ? L('बिल नहीं मिला, बिना बिल के जुड़ेगा', 'bill not found, comes on account') : '✅')); });
+    const rv = out.ops.filter(o => o.state === 'review').length; out.sum.push(L('भुगतान ', 'payments ') + out.ops.filter(o => !o.skip).length, L('पहले आ चुके ', 'came before ') + out.ops.filter(o => o.state === 'have').length, rv ? '⚠️ ' + L('जाँचने को ', 'to check ') + rv : ''); out.n = out.ops.filter(o => !o.skip).length; }
   out.sum = out.sum.filter(Boolean); out.ok = out.n > 0; return out;
 }
 /* saving: all or nothing, and success only when the stored copy has it */
@@ -1670,10 +1690,8 @@ async function impSave(){
       else { const s = db.suppliers.find(z => z.id === pid) || {}, x = totals({ tv:1, lines, pos:s.st || db.settings.st }), pno = purNo(), common = { date:b.cd, supplier:s.name, sid:pid, pno, bill:safeTxt(b.no, 40), sgstin:s.gstin || '', sst:s.st || '' };
         let pt = 0; x.rows.forEach(row => { const it = itemById(row.l.iid); if(IMP.stock) it.stock = (Number(it.stock) || 0) + row.q + row.fq; const rec = Object.assign({ id:'P' + nowId(), iid:it.id, n:it.name, hsn:row.l.hsn || undefined, unit:it.unit, q:row.q, r:row.r, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), batch:'', exp:'' }, common); db.purchases.push(rec); pt += pAmt(rec); });
         db.settings.nextPur++; ids.push(pno); } });
-    else if(k === 'pay') P.ops.filter(o => !o.skip).forEach(o => { const pid = party(o.ty, o.pn, o.pid), p = { id:'Y' + nowId(), ty:o.ty, pid, amt:o.amt, date:o.cd, mode:o.mode || t('mCash'), note:safeStr(o.note || L('Excel से', 'from Excel'), 300) };
-      if(o.no){ if(o.ty === 'c' && db.invoices.some(v => v.no === o.no && v.cid === pid)) p.inv = o.no; else if(o.ty === 's'){ const pr = db.purchases.find(x => x.sid === pid && (x.bill === o.no || x.pno === o.no)); if(pr) p.inv = pr.pno || pr.id; }
-        if(!p.inv){ const ob = (db.openBills || []).find(z => z.ty === o.ty && z.pid === pid && z.no === o.no); if(ob){ p.inv = ob.no; p.cfy = ob.fy; } } }
-      db.payments.push(p); if(p.inv && !p.cfy && o.ty === 'c') syncPaid(p.inv); ids.push(p.id); });
+    else if(k === 'pay') P.ops.filter(o => !o.skip).forEach((o, j) => { const pid = party(o.ty, o.pn, o.pid), p = { id:'Y' + nowId() + j, ty:o.ty, pid, amt:o.amt, date:o.cd, mode:o.mode || t('mCash'), note:safeStr(o.note || L('Excel से', 'from Excel'), 300), src:safeStr(o.src, 160) };
+      if(o.inv){ p.inv = o.inv; if(o.cfy) p.cfy = o.cfy; } db.payments.push(p); if(p.inv && !p.cfy && o.ty === 'c') syncPaid(p.inv); ids.push(p.id); });
     save();
     if(!await bookConfirmIds2(ids)) throw Error(L('फ़ोन / कंप्यूटर में लिखा नहीं जा सका', 'could not be written on this device'));
   }catch(e){ db = normalize(JSON.parse(snap)); SAVING = false; save(); try{ await bookConfirmIds2([]); }catch(x){} alert(L('सेव नहीं हुआ, कुछ नहीं बदला: ', 'Not saved, nothing changed: ') + e.message); impShow(); return; }
@@ -1804,12 +1822,18 @@ function fyPreview(){
       ${P.bad.length ? `<p class="due"><b>⚠️ ${P.bad.length} ${L('जगह फ़र्क़ है, इसलिए साल बंद नहीं होगा:', 'differences, so the year will not be closed:')}</b><br>${P.bad.slice(0, 12).map(c => esc(c.n) + ': ' + m(c.a) + ' → ' + m(c.b)).join('<br>')}</p>` : `<p class="paid">✅ ${P.chk.length} ${L('जाँचें: हर पार्टी, खाता, सामान, खुला बिल और नया ट्रायल बैलेंस मिला', 'checks: every party, account, item, open bill and the new trial balance match')}</p><button class="red" onclick="fyCloseDo()">🔒 ${L('हाँ, ' + P.lab + ' बंद करें', 'Yes, close ' + P.lab)}</button>`}`; }, 30);
 }
 /* ---- while a year is being closed no other write reaches this shop ----
-   From the "yes" until the new book is written, saves of this window wait (and are kept), and other windows of the
-   same shop are told and do not write. Just before the new book is written the records are checked once more:
-   if anything changed, the close stops, the year store goes back, and the new entry is saved as it is. */
-let FY_RUN = false, FY_WRITING = false, FY_HELD = false, FY_OTHER = false;
+   From the "yes" until the new book is written and checked (or the earlier book is put back and checked), every save
+   of this shop stops: sale, purchase, receipt, payment, PDF / Excel import, and saves from another window. The person
+   is told, and nothing on the form is lost. Before writes are allowed again, the new book, the year file and the
+   search list are matched with one another. A close that the app could not finish (it was shut) is put right at the
+   next start: the stored book decides whether the year stays closed. */
+let FY_RUN = false, FY_WRITING = false, FY_HELD = false, FY_OTHER = false, FY_BEAT = 0;
 const FY_TAB = 'T' + Math.random().toString(36).slice(2, 10), FY_LK = () => 'be-fyclose-' + DB_KEY, FY_DONE = () => 'be-fyclose-done-' + DB_KEY;
-function fyOtherLock(){ try{ const v = JSON.parse(localStorage.getItem(FY_LK()) || 'null'); return !!(v && v.by !== FY_TAB && Date.now() - v.at < 15 * 60000); }catch(e){ return false; } }
+/* another window holds the lock while it keeps it fresh (every 2 s); a lock not refreshed for 10 s was left by a closed window */
+function fyOtherLock(){ try{ const v = JSON.parse(localStorage.getItem(FY_LK()) || 'null'); return !!(v && v.by !== FY_TAB && Date.now() - v.at < 10000); }catch(e){ return false; } }
+function fyBlockMsg(){ if(FY_RUN) return L('साल बंद हो रहा है, इसलिए अभी कुछ सेव नहीं होगा। आपने जो भरा है वह फ़ॉर्म में वैसा ही है; साल बंद होने का संदेश आने के बाद फिर से सेव करें।', 'A year is being closed, so nothing is saved right now. What you entered is still on the form; save it again after the year-close message.');
+  if(fyOtherLock()) return L('दूसरी खिड़की में साल बंद हो रहा है, इसलिए अभी कुछ सेव नहीं होगा। आपने जो भरा है वह फ़ॉर्म में वैसा ही है; थोड़ी देर बाद फिर से सेव करें।', 'A year is being closed in another window, so nothing is saved right now. What you entered is still on the form; save it again in a little while.'); return ''; }
+/* the last guard for any other save: it waits and is never written in the middle of a close */
 function fyHold(){
   if(FY_WRITING) return false; const mine = FY_RUN, other = !mine && fyOtherLock(); if(!mine && !other) return false;
   if(!fyHold.told){ fyHold.told = true; setTimeout(() => alert(mine ? L('साल बंद हो रहा है। यह बदलाव अभी लिखा नहीं गया; साल बंद होने का काम पूरा होते ही सेव होगा या साफ़ बताया जाएगा।', 'A year is being closed. This change is not written yet; when the close is over it is saved, or you are told clearly.') : L('दूसरी खिड़की में साल बंद हो रहा है। यह बदलाव सेव नहीं हुआ है; साल बंद होने के बाद ऐप दोबारा खुलेगा, तब इसे फिर से डालें।', 'A year is being closed in another window. This change is not saved; after the close the app opens again, then enter it once more.')), 0); }
@@ -1817,7 +1841,19 @@ function fyHold(){
   clearTimeout(fyHold.t); fyHold.t = setTimeout(() => { if(saveDirty) markSave(); }, 1000); return true; }
 addEventListener('storage', e => { if(e.key !== FY_DONE() || !e.newValue || !FY_OTHER) return; let v = null; try{ v = JSON.parse(e.newValue); }catch(x){}
   FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else if(saveDirty) markSave(); });
-const fyRelease = closed => { try{ localStorage.removeItem(FY_LK()); localStorage.setItem(FY_DONE(), JSON.stringify({ at:Date.now(), by:FY_TAB, closed:!!closed })); }catch(e){} FY_RUN = false; fyHold.told = false; };
+const fyLockOn = () => { const put = () => { try{ localStorage.setItem(FY_LK(), JSON.stringify({ at:Date.now(), by:FY_TAB })); }catch(e){} }; put(); clearInterval(FY_BEAT); FY_BEAT = setInterval(put, 2000); };
+const fyRelease = closed => { clearInterval(FY_BEAT); try{ localStorage.removeItem(FY_LK()); localStorage.setItem(FY_DONE(), JSON.stringify({ at:Date.now(), by:FY_TAB, closed:!!closed })); }catch(e){} FY_RUN = false; fyHold.told = false; };
+/* the stored book, the year file and the search list agree */
+async function fyAgree(lab, t){ const s = await storedBook(); if(!s || !(s.settings.fyClosed || []).some(z => z.fy === lab) || (s.invoices || []).some(v => v.cd && v.cd <= t) || (s.purchases || []).some(p => p.date && p.date <= t)) return L('रखी किताब बंद वाली नहीं है', 'the stored book is not the closed one');
+  const d = await bigDb(), y = await bigGet(d, 'years', lab); if(!y) return L('वर्ष का रिकॉर्ड नहीं मिला', 'year record missing'); const f = await bigFile('', 'y', y.file); if(!f) return L('वर्ष की फ़ाइल नहीं मिली', 'year file missing');
+  const txt = await f.text(); if(await bigSha(txt) !== y.sha) return L('वर्ष की फ़ाइल बदली हुई है', 'year file changed'); const yb = JSON.parse(txt), want = bigIdxRows(yb, lab).length, n = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(lab));
+  if(n !== want) return L('खोज-सूची पूरी नहीं', 'search list incomplete'); if(JSON.stringify(bookCount(yb)) !== JSON.stringify(y.counts)) return L('वर्ष की गिनती नहीं मिली', 'year counts differ'); return ''; }
+/* at start: a year left "pending" by a close that did not finish */
+async function fyReconcile(){ if(FY_RUN) return; if(fyOtherLock()){ clearTimeout(fyReconcile.t); fyReconcile.t = setTimeout(fyReconcile, 11000); return; } try{ const d = await bigDb(); for(const y of await bigAll(d, 'years')){ if(!y.pending) continue;
+    if((db.settings.fyClosed || []).some(z => z.fy === y.fy)){ y.pending = false; await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(y)); continue; }
+    const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(y.fy));
+    if(y.prev){ await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(y.prev)); } else await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(y.fy); ks.forEach(k => tx.objectStore('idx').delete(k)); });
+    if(!y.prev || y.prev.file !== y.file) await bigDel('', 'y', y.file); } }catch(e){ console.warn('year check:', e); } }
 async function fyCloseDo(){
   const P = window._fyP; if(!P || P.bad.length || FY_RUN) return;
   if((db.settings.fyClosed || []).some(z => z.fy === P.lab)){ alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: यह वर्ष पहले ही बंद है', 'The year was not closed, the books are as before: this year is already closed')); return; }
@@ -1826,31 +1862,34 @@ async function fyCloseDo(){
   const again = () => { window._fyP = null; if(!document.getElementById('fyTo')) fyOpen(); const to = document.getElementById('fyTo'); if(to){ to.value = P.t; fyPreview(); } };
   if(P.fp !== fyFp(db)){ alert(L('पूर्वावलोकन के बाद रिकॉर्ड बदले हैं। नया पूर्वावलोकन दिखाया गया है; उसे देखकर फिर से बंद करें।', 'Records changed after the preview. A new preview is shown; check it and close again.')); again(); return; }
   if(!confirm(L(P.lab + ' बंद होगा। उससे पहले बैकअप ले लिया है?', P.lab + ' will be closed. Have you taken a backup?'))) return;
-  FY_RUN = true; FY_HELD = false; try{ localStorage.setItem(FY_LK(), JSON.stringify({ at:Date.now(), by:FY_TAB })); }catch(e){}
+  FY_RUN = true; FY_HELD = false; fyLockOn(); try{ await flushSave(); }catch(e){}
   const before = JSON.stringify(db); let d = null, old = null, file = '', put = false, changed = false;
   try{
     if((db.settings.fyClosed || []).some(z => z.fy === P.lab)) throw Error(L('यह वर्ष पहले ही बंद है', 'this year is already closed'));
     await bigInit(); d = await bigDb(); old = await bigGet(d, 'years', P.lab); const str = JSON.stringify(old ? mergeYear(await yearBook(old), P.O) : P.O), sha = await bigSha(str); file = 'y-' + P.lab + '-' + sha.slice(0, 16) + '.json';
     await bigPut('', 'y', file, str); const back = await bigFile('', 'y', file); if(!back || await bigSha(await back.text()) !== sha) throw Error(L('साल-फ़ाइल लिखकर दोबारा पढ़ने पर नहीं मिली', 'the year file did not read back the same'));
     const ob = JSON.parse(str), rows = bigIdxRows(ob, P.lab);
-    put = true; await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').put({ fy:P.lab, file, sha, size:str.length, to:P.t, at:Date.now(), counts:bookCount(ob), sum:bookSum(ob) }); rows.forEach(r => tx.objectStore('idx').put(r)); });
+    /* the year goes in marked "pending": if the app is shut before the book is written, the next start takes it out again */
+    put = true; await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').put({ fy:P.lab, file, sha, size:str.length, to:P.t, at:Date.now(), counts:bookCount(ob), sum:bookSum(ob), pending:true, prev:old || undefined }); rows.forEach(r => tx.objectStore('idx').put(r)); });
     const n = (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(P.lab))); if(n !== rows.length) throw Error(L('खोज-सूची पूरी नहीं बनी', 'the search list was not complete'));
     /* the last look, right before the new book: nothing may have changed since the preview */
     if(fyFp(db) !== P.fp){ changed = true; throw Error(L('साल बंद करते समय नया रिकॉर्ड आया', 'a new record came while the year was being closed')); }
-    /* a bill saved while the new book itself is being written goes into the new book; the close counts as done when the
-       stored book is the closed one (with every carried record, and no entry up to the year end) */
     FY_WRITING = true; let ok = await writeBook(normalize(P.N)); FY_WRITING = false;
     if(!ok){ try{ const s = await storedBook(), nos = new Set(((s && s.invoices) || []).map(v => v.no)); ok = !!s && (s.settings.fyClosed || []).some(z => z.fy === P.lab) && P.N.invoices.every(v => nos.has(v.no)) && !s.invoices.some(v => v.cd && v.cd <= P.t) && (s.openBills || []).length >= (P.N.openBills || []).length; }catch(x){} }
     if(!ok) throw Error(L('नई किताब लिखी नहीं जा सकी', 'the new book could not be written'));
+    /* before writes are allowed again: book, year file and search list agree */
+    const bad = await fyAgree(P.lab, P.t); if(bad) throw Error(L('मिलान नहीं हुआ: ', 'did not agree: ') + bad);
+    const yr = await bigGet(d, 'years', P.lab); yr.pending = false; delete yr.prev; await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(yr));
     if(old && old.file !== file) await bigDel('', 'y', old.file);
   }catch(e){ FY_WRITING = false; /* the year store goes back to what it was */ try{ if(put && d){ if(old) await bigTx(d, ['years'], 'readwrite', tx => tx.objectStore('years').put(old)); else { const ks = await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').getAllKeys(P.lab)); await bigTx(d, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').delete(P.lab); ks.forEach(k => tx.objectStore('idx').delete(k)); }); } } if(file && (!old || old.file !== file)) await bigDel('', 'y', file); }catch(x){}
-    if(changed){ /* the new entry is kept: the book as it is now is written and read back */
-      fyRelease(false); let kept = false; FY_WRITING = true; try{ save(); kept = await bookConfirmIds2([]); }catch(x){} FY_WRITING = false; FY_HELD = false;
+    if(changed){ /* the new entry is kept: the book as it is now is written and read back; the lock goes only after that */
+      let kept = false; FY_WRITING = true; try{ save(); kept = await bookConfirmIds2([]); }catch(x){} FY_WRITING = false; FY_HELD = false; fyRelease(false);
       alert(kept ? L('साल बंद नहीं हुआ, क्योंकि बंद करते समय नया रिकॉर्ड (जैसे बिल) आया। वह रिकॉर्ड सुरक्षित सेव है। नया पूर्वावलोकन देखकर फिर से बंद करें।', 'The year was not closed because a new record (such as a bill) came in while closing. That record is saved safely. Check the new preview and close again.') : L('साल बंद नहीं हुआ। बीच में आया नया रिकॉर्ड अभी लिखा नहीं जा सका; ऐप बंद न करें, जगह देखें और फिर सेव करें।', 'The year was not closed. The new record that came in could not be written yet; do not close the app, check space and save again.')); again(); return; }
-    fyRelease(false); db = normalize(JSON.parse(before)); saveDirty = false; FY_WRITING = true; try{ await writeBook(normalize(JSON.parse(before))); }catch(x){} FY_WRITING = false;
-    alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message + (FY_HELD ? '\n' + L('साल बंद करते समय किया गया बदलाव सेव नहीं हुआ; उसे फिर से डालें।', 'The change made while closing was not saved; enter it once more.') : '')); FY_HELD = false; return; }
+    /* the earlier book goes back and is read back; only then are writes allowed again */
+    db = normalize(JSON.parse(before)); saveDirty = false; FY_WRITING = true; let back = false; try{ back = await writeBook(normalize(JSON.parse(before))); }catch(x){} FY_WRITING = false; fyRelease(false);
+    alert(L('साल बंद नहीं हुआ, किताबें पहले जैसी हैं: ', 'The year was not closed, the books are as before: ') + e.message + (back ? '' : '\n' + L('पुरानी किताब दोबारा पढ़कर पक्की नहीं हो सकी; ऐप बंद करके फिर खोलें।', 'The earlier book could not be read back; close and open the app again.')) + (FY_HELD ? '\n' + L('साल बंद करते समय किया गया बदलाव सेव नहीं हुआ; उसे फिर से डालें।', 'The change made while closing was not saved; enter it once more.') : '')); FY_HELD = false; return; }
   const held = FY_HELD; fyRelease(true); FY_HELD = false; logAct(L('वित्त वर्ष बंद', 'Financial year closed'), P.lab + ' · ' + fmtDate(P.t)); closePreview();
-  alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".') + (held ? '\n' + L('बंद होते समय नई किताब में जो डाला गया था वह अब सेव हो रहा है।', 'What was entered into the new book while closing is being saved now.') : '')); if(saveDirty) markSave(); showTab('home');
+  alert('✅ ' + L(P.lab + ' बंद हुआ। पुराने बिल "वित्त वर्ष" में खोजें।', P.lab + ' is closed. Find its bills under "Financial year".')); if(saveDirty) markSave(); showTab('home');
 }async function yearBook(y){ const f = await bigFile('', 'y', y.file); return f ? JSON.parse(await f.text()) : null; }
 /* closing again up to a later date: the year file keeps what it had */
 function mergeYear(a, b){ if(!a) return b; const o = JSON.parse(JSON.stringify(b)); ['invoices', 'purchases', 'payments', 'notes', 'journals', 'cashbook', 'prods', 'counts', 'stockadj', 'transfers', 'quotes'].forEach(k => { const ids = new Set((o[k] || []).map(r => r.id || r.no)); o[k] = (a[k] || []).filter(r => !ids.has(r.id || r.no)).concat(o[k] || []); }); o.obs = a.obs; return o; }
@@ -1871,9 +1910,9 @@ async function bkPlan(scope, fy, withFiles){
   const d = await bigDb(), years = (await bigAll(d, 'years')).filter(y => scope === 'all' || y.fy === fy), files = await bigAll(d, 'files');
   let book = null, links = null, keys = null;
   if(scope === 'all') book = JSON.stringify(db);
-  else { const y = years[0]; if(!y) throw Error(L('यह वर्ष नहीं मिला', 'year not found')); const yb = await yearBook(y); keys = new Set([...yb.invoices.map(v => 'inv:' + v.no), ...yb.purchases.map(p => 'pur:' + (p.pno || p.id))]);
+  else { const y = years[0]; if(!y) throw Error(L('यह वर्ष नहीं मिला', 'year not found')); const yb = await yearBook(y); keys = new Set([...yb.invoices.map(v => 's:' + v.no), ...yb.purchases.map(p => 'p:' + (p.pno || p.id))]);
     links = { openBills:(db.openBills || []).filter(o => o.fy === fy), payments:db.payments.filter(p => p.cfy === fy).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv, amt:p.amt, date:p.date })) }; }
-  const fl = files.filter(f => scope === 'all' || f.links.some(x => keys.has(x.t + ':' + x.k)));
+  const fl = files.filter(f => scope === 'all' || f.links.some(x => (!x.fy || x.fy === fy) && keys.has(x.t + ':' + x.k)));
   const pays = (scope === 'all' ? db.payments : []).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv || '', cfy:p.cfy || '', amt:p.amt }));
   return { book, links, years, files:fl, withFiles, man:{ v:1, scope, fy:fy || '', counts:book ? bookCount(db) : null, sums:book ? bookSum(db) : null, bookSha:book ? await bigSha(book) : '', refs:book ? bookRefs(db) : [], years:years.map(y => ({ fy:y.fy, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum })), files:fl.map(f => ({ id:f.id, size:f.size, name:f.name, type:f.type, links:f.links, inside:!!withFiles })), pays, links } };
 }
@@ -1966,7 +2005,7 @@ async function bkShow(){
 }
 let RS_RUN = false;
 async function bkRestoreGo(){
-  if(RS_RUN) return; const f = window._rsFile, pass = window._rsPass, man = window._rsMan, el = document.getElementById('rsGo'); RS_RUN = true; const t0 = performance.now(), oldGen = await bigGen(), gen = 'g' + Date.now(); let stage = null, switching = false, oldStr = '';
+  if(RS_RUN) return; const f = window._rsFile, pass = window._rsPass, man = window._rsMan, el = document.getElementById('rsGo'); RS_RUN = true; const t0 = performance.now(), oldGen = await bigGen(), gen = 'g' + Date.now(); let stage = null, switching = false, oldStr = ''; const part = [];
   const say = s => { el.innerHTML = '⏳ ' + s; };
   try{
     /* space needed in the app: the years, the files not already on this device, and the book */
@@ -1982,7 +2021,7 @@ async function bkRestoreGo(){
     /* 2. checked: every year by its fingerprint, every file, the book, and every payment's customer / supplier and bill */
     say(L('जाँच रहे हैं…', 'Checking…'));
     for(const y of man.years){ const fl = await bigFile(tg, 'y', 'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json' + (stage ? '' : '.new')); if(!fl || await bigSha(await fl.text()) !== y.sha) throw Error(L('वर्ष ठीक से नहीं लिखा गया: ', 'year not written correctly: ') + y.fy); }
-    for(const x of man.files){ const fl = await bigFile(tg, 'f', x.id); if(fl && fl.size !== x.size) throw Error(L('फ़ाइल का साइज़ नहीं मिला: ', 'file size does not match: ') + x.name); }
+    for(const x of man.files){ const fl = await bigFile(tg, 'f', x.id); if(man.scope === 'all' && x.inside && (!fl || !got.has('file:' + x.id))) throw Error(L('बैकअप में शामिल फ़ाइल नहीं मिली: ', 'a file in the backup is missing: ') + x.name); if(fl && fl.size !== x.size) throw Error(L('फ़ाइल का साइज़ नहीं मिला: ', 'file size does not match: ') + x.name); }
     let nb = null; if(man.scope === 'all'){ const txt = await new Blob(book).text(); if(await bigSha(txt) !== man.bookSha) throw Error(L('किताब पूरी नहीं मिली', 'the book is not complete')); nb = normalize(JSON.parse(txt));
       if(bookSum(nb) !== man.sums) throw Error(L('किताब की गिनती या रक़म नहीं मिली', 'book counts or amounts do not match'));
       const byId = new Map(nb.payments.map(z => [z.id, z])), bad = man.pays.filter(p => { const q = byId.get(p.id); return !q || q.ty !== p.ty || q.pid !== p.pid || Math.abs(q.amt - p.amt) > 0.004 || (q.inv || '') !== p.inv || (q.cfy || '') !== p.cfy || withDb(nb, () => partyName(p.ty, p.pid)) !== p.pname; });
@@ -1999,13 +2038,28 @@ async function bkRestoreGo(){
       await bigTx(sd, ['meta'], 'readwrite', tx => tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'complete'));
       await idbOp('readwrite', st => { st.put(gen, 'bigdir:' + DB_KEY); return st.delete('bigswitch:' + DB_KEY); }); switching = false; BIG.gen = gen; BIG.dbp = null; sd.close();
     } else {
+      /* one year: its file, its search list (old entries of that year go first), its original files and their bills */
       const y = man.years[0], nm = 'y-' + y.fy + '-' + y.sha.slice(0, 16) + '.json', fl = await bigFile(tg, 'y', nm + '.new'); await bigPut(tg, 'y', nm, fl); await bigDel(tg, 'y', nm + '.new');
-      const yb = JSON.parse(await (await bigFile(tg, 'y', nm)).text()), rows = bigIdxRows(yb, y.fy), old = await bigGet(sd, 'years', y.fy);
-      await bigTx(sd, ['years', 'idx'], 'readwrite', tx => { tx.objectStore('years').put({ fy:y.fy, file:nm, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum, at:Date.now() }); rows.forEach(r => tx.objectStore('idx').put(r)); });
+      const yb = JSON.parse(await (await bigFile(tg, 'y', nm)).text()), rows = bigIdxRows(yb, y.fy), old = await bigGet(sd, 'years', y.fy), have = new Map((await bigAll(sd, 'files')).map(x => [x.id, x]));
+      await bigTx(sd, ['years', 'idx', 'files'], 'readwrite', tx => { const ix = tx.objectStore('idx'), rq = ix.index('fy').getAllKeys(y.fy);
+        rq.onsuccess = () => { rq.result.forEach(k => ix.delete(k)); rows.forEach(r => ix.put(r)); };
+        tx.objectStore('years').put({ fy:y.fy, file:nm, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum, at:Date.now() });
+        man.files.forEach(x => { const h = have.get(x.id), links = (h ? h.links : []).slice(); x.links.forEach(l => { if(!links.some(z => z.t === l.t && z.k === l.k && (z.fy || '') === (l.fy || ''))) links.push(l); }); tx.objectStore('files').put({ id:x.id, name:x.name, type:x.type, size:x.size, links, at:Date.now() }); }); });
       if(old && old.file !== nm) await bigDel(tg, 'y', old.file);
-      const nos = new Set([...yb.invoices.map(v => v.no), ...yb.purchases.map(p => p.pno || p.id)]), lost = (db.openBills || []).filter(o => o.fy === y.fy && !nos.has(o.no)); if(lost.length) alert('⚠️ ' + L('चालू किताब के कुछ बकाया बिल इस वर्ष में नहीं मिले: ', 'Some due bills of the running book are not in this year: ') + lost.slice(0, 5).map(o => o.no).join(', '));
+      const n2 = await bigTx(sd, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(y.fy)); if(n2 !== rows.length) part.push(L('खोज-सूची पूरी नहीं बनी', 'search list not complete'));
+      /* every original file of the year is here, and each still points to a bill of that year */
+      const nos = new Set([...yb.invoices.map(v => 's|' + v.no), ...yb.purchases.map(p => 'p|' + (p.pno || p.id))]);
+      for(const x of man.files){ const fz = await bigFile(tg, 'f', x.id); if(!fz || fz.size !== x.size) part.push(L('फ़ाइल नहीं मिली: ', 'file missing: ') + x.name); else if(x.inside && !got.has('file:' + x.id)) part.push(L('फ़ाइल बैकअप में अधूरी: ', 'file incomplete in the backup: ') + x.name);
+        if(!x.links.some(l => (!l.fy || l.fy === y.fy) && nos.has(l.t + '|' + l.k))) part.push(L('फ़ाइल का बिल इस वर्ष में नहीं: ', 'the file\'s bill is not in this year: ') + x.name); }
+      /* old bills of this year that the running book still carries, and their payments of the new year */
+      const lk = man.links || { openBills:[], payments:[] };
+      (db.openBills || []).filter(o => o.fy === y.fy && !nos.has(o.ty === 'c' ? 's|' + o.no : 'p|' + o.no)).forEach(o => part.push(L('बकाया बिल इस वर्ष में नहीं: ', 'due bill not in this year: ') + o.no));
+      lk.payments.forEach(p => { const q = db.payments.find(z => z.id === p.id); if(!q) part.push(L('पुराने बिल का भुगतान चालू किताब में नहीं: ', 'payment to an old bill not in the running book: ') + money(p.amt) + ' ' + p.pname);
+        else if(q.pid !== p.pid || q.inv !== p.inv || q.cfy !== y.fy || Math.abs(q.amt - p.amt) > 0.004) part.push(L('पुराने बिल के भुगतान का जुड़ाव बदला: ', 'link of a payment to an old bill changed: ') + money(p.amt) + ' ' + p.pname);
+        else if(!(db.openBills || []).some(o => o.ty === p.ty && o.no === p.inv && o.fy === y.fy)) part.push(L('भुगतान का पुराना बिल चालू किताब में नहीं: ', 'the old bill of a payment is not in the running book: ') + p.inv); });
     }
-    const secs = ((performance.now() - t0) / 1000).toFixed(1); RS_RUN = false; logAct(L('बैकअप वापस लाया', 'Backup brought back'), f.name + ' · ' + secs + ' s'); closePreview();
+    const secs = ((performance.now() - t0) / 1000).toFixed(1); RS_RUN = false; logAct(L('बैकअप वापस लाया', 'Backup brought back'), f.name + ' · ' + secs + ' s' + (part.length ? ' · ' + L('अधूरा', 'incomplete') : '')); closePreview();
+    if(part.length){ alert('⚠️ ' + L('वर्ष वापस आया, पर ये बातें पूरी नहीं मिलीं (इसलिए पूरी सफलता नहीं):\n', 'The year is back, but these did not match (so this is not a full success):\n') + part.slice(0, 10).join('\n') + (part.length > 10 ? '\n…' : '')); applyLang(); showTab('home'); return; }
     alert('✅ ' + L('बैकअप वापस आया और जाँच में पूरा मिला: गिनती, रक़म, हर भुगतान का पार्टी व बिल से जुड़ाव, वर्ष और फ़ाइलें। समय: ', 'The backup is back and fully checked: counts, amounts, every payment\'s link to party and bill, years and files. Time: ') + secs + ' s'); applyLang(); showTab('home');
   }catch(e){ RS_RUN = false; let back = true;
     /* the last write failed: the earlier book goes back in, and only when it is read back the new store is removed */
@@ -2033,6 +2087,8 @@ async function dbCheckRun(){
   /* original files */
   const fl = await bigAll(d, 'files'); let miss = 0, wrong = 0; for(const x of fl){ const f = await bigFile('', 'f', x.id); if(!f) miss++; else if(f.size !== x.size) wrong++; }
   add(L('मूल PDF / फ़ोटो', 'Original PDFs / photos'), !miss && !wrong, fl.length + L(' फ़ाइलें', ' files') + (miss ? ' · ' + miss + L(' नहीं मिलीं', ' missing') : '') + (wrong ? ' · ' + wrong + L(' का साइज़ अलग', ' wrong size') : ''));
+  /* older file links whose bill number is in more than one year wait for review: they are not shown on any bill */
+  const rv = fl.filter(f => f.links.some(x => x.review)); add(L('PDF / फ़ोटो का बिल से जुड़ाव', 'File links to bills'), !rv.length, rv.length ? rv.length + L(' फ़ाइलें समीक्षा में (वही बिल नंबर कई वर्षों में): ', ' files to review (same bill number in several years): ') + rv.slice(0, 5).map(f => f.name + ' → ' + f.links.filter(x => x.review).map(x => x.k + ' [' + x.review + ']').join(', ')).join('; ') : '');
   return R;
 }
 async function dbFingerprint(){ const d = await bigDb(), ys = (await bigAll(d, 'years')).sort((a, b) => a.fy.localeCompare(b.fy)), out = [await bigSha(JSON.stringify(db))]; for(const y of ys){ let s = 'missing'; try{ const f = await bigFile('', 'y', y.file); if(f) s = await bigSha(await f.text()); }catch(e){ s = 'unreadable'; } out.push(y.fy + ':' + s); } return out.join('|'); }
@@ -2079,22 +2135,25 @@ function pvBills(){ const to = (document.getElementById('pv_to') || {}).value ||
 function pvPick(sel){ const e = document.getElementById('pv_amt'), o = cfFind('s', sel.value); if(o){ e.value = fmtIn(obDue(o)); return; } if(sel.value){ const d = purDue(sel.value); if(d > 0) e.value = fmtIn(d); } }
 /* the PDF a bill was read from is kept once (by its content) and opened from the bill only when asked */
 async function pdfKeepOrig(src, go){
-  const links = go.map(b => { const k = pdfKeyNo(b.no); if(b.ty === 'p'){ const p = [...db.purchases].reverse().find(x => pdfKeyNo(x.bill) === k); return p ? { t:'p', k:p.pno || p.id, pg:b.pg || 0 } : null; } return db.invoices.some(v => pdfKeyNo(v.no) === k) ? { t:'s', k:(db.invoices.find(v => pdfKeyNo(v.no) === k) || {}).no, pg:b.pg || 0 } : null; }).filter(Boolean);
+  const links = go.map(b => { const k = pdfKeyNo(b.no); if(b.ty === 'p'){ const p = [...db.purchases].reverse().find(x => pdfKeyNo(x.bill) === k); return p ? { t:'p', k:p.pno || p.id, fy:fyLabel(p.date), pg:b.pg || 0 } : null; } const v = [...db.invoices].reverse().find(z => pdfKeyNo(z.no) === k); return v ? { t:'s', k:v.no, fy:fyLabel(v.cd), pg:b.pg || 0 } : null; }).filter(Boolean);
   if(!links.length) return 0;
   try{ await bigAddFile(src, src.name || 'bill.pdf', links); return links.length; }
   catch(e){ toast('⚠️ ' + L('बिल सेव हो गए, पर मूल PDF नहीं रखी जा सकी: ', 'Bills saved, but the original PDF could not be kept: ') + (/quota/i.test(e.name + e.message) ? L('जगह कम है', 'low space') : e.message)); return 0; }
 }
 if(typeof pdfSaveBills === 'function'){ const _pdfSave7 = pdfSaveBills; pdfSaveBills = async function(){ const src = window._pdfSrc, go = (window._pdfBills || []).filter(b => b._on || b._ph).map(b => ({ no:b.no, pg:b._pg, ty:b._entryType === 'purch' ? 'p' : 's' })); const r = await _pdfSave7.apply(this, arguments); if(src && go.length) await pdfKeepOrig(src, go); return r; }; }
 /* a saved bill shows its kept files (opened only when pressed) and can take a photo or PDF of its own */
-async function bigAttach(t2, k, file, inv){ if(!file) return; try{ await bigAddFile(file, file.name, { t:t2, k }); toast('✅ ' + L('फ़ाइल बिल के साथ रख दी', 'File kept with the bill')); openPreview(inv); }catch(e){ alert('⚠️ ' + L('फ़ाइल नहीं रखी जा सकी: ', 'The file could not be kept: ') + (/quota/i.test(e.name + e.message) ? L('फ़ोन / कंप्यूटर में जगह कम है', 'low space on this device') : e.message)); } }
+async function bigAttach(t2, k, file, inv){ if(!file) return; try{ await bigAddFile(file, file.name, { t:t2, k, fy:fyLabel(inv.cd) }); toast('✅ ' + L('फ़ाइल बिल के साथ रख दी', 'File kept with the bill')); openPreview(inv); }catch(e){ alert('⚠️ ' + L('फ़ाइल नहीं रखी जा सकी: ', 'The file could not be kept: ') + (/quota/i.test(e.name + e.message) ? L('फ़ोन / कंप्यूटर में जगह कम है', 'low space on this device') : e.message)); } }
 { const _openPrev7 = openPreview; openPreview = function(inv){ const r = _openPrev7.apply(this, arguments); try{ const t2 = inv && inv._kind === 'purch' ? 'p' : 's', k = inv && inv.no, saved = k && (t2 === 'p' ? db.purchases.some(p => (p.pno || p.id) === k) : db.invoices.some(v => v.no === k));
-    if(saved) bigFilesFor(t2, k).then(fs => { const box = document.querySelector('#modalBody > div[style*="margin-top:12px"]') || document.getElementById('modalBody'); if(!box || box.querySelector('.bigAdd')) return;
-      fs.forEach(f => { const ln = f.links.find(x => x.t === t2 && x.k === k) || {}, b = document.createElement('button'); b.className = 'light bigPdf'; b.textContent = (/^image\//.test(f.type) ? '🖼️ ' + L('फ़ोटो', 'Photo') : '📄 ' + L('मूल PDF', 'Original PDF')) + (fs.length > 1 ? ' · ' + f.name.slice(0, 18) : ''); b.title = f.name; b.onclick = () => bigOpenFile(f.id, ln.pg); box.prepend(b); });
+    const fy = inv && inv.cd ? fyLabel(inv.cd) : ''; if(saved) bigFilesFor(t2, k, fy).then(fs => { const box = document.querySelector('#modalBody > div[style*="margin-top:12px"]') || document.getElementById('modalBody'); if(!box || box.querySelector('.bigAdd')) return;
+      fs.forEach(f => { const ln = bigLinkOf(f, t2, k, fy) || {}, b = document.createElement('button'); b.className = 'light bigPdf'; b.textContent = (/^image\//.test(f.type) ? '🖼️ ' + L('फ़ोटो', 'Photo') : '📄 ' + L('मूल PDF', 'Original PDF')) + (fs.length > 1 ? ' · ' + f.name.slice(0, 18) : ''); b.title = f.name; b.onclick = () => bigOpenFile(f.id, ln.pg); box.prepend(b); });
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf'; inp.style.display = 'none'; inp.onchange = () => bigAttach(t2, k, inp.files[0], inv);
       const a = document.createElement('button'); a.className = 'light bigAdd'; a.textContent = '📎 ' + L('फ़ाइल / फ़ोटो जोड़ें', 'Add file / photo'); a.onclick = () => inp.click(); box.append(inp, a); }).catch(() => {}); }catch(e){} return r; }; }
 /* bringing back the copy from before a restore also brings back its own store of years and files */
 { const _rb7 = restoreBack; restoreBack = async function(){ const r = await _rb7.apply(this, arguments); BIG.gen = ''; BIG.dbp = null; BIG.dbn = ''; return r; }; }
-
+/* while a year is being closed (here or in another window), every save of the shop stops before it changes anything:
+   the person is told, and what is on the form stays there to be saved afterwards */
+['saveInv', 'savePurch', 'saveRcpt', 'savePv', 'saveContra', 'saveJv', 'saveCash', 'saveNote', 'saveSadj', 'saveTrf', 'saveQt', 'saveProd', 'saveOb', 'saveAccount', 'saveItem', 'saveItemWin', 'saveCustWin', 'saveCustEdit', 'saveParty', 'saveItemEd', 'saveAccEd', 'impSave', 'pdfSaveBills', 'pdfSaveBankEntries', 'pvSave', 'pvSaveAll', 'stSave', 'bkRestoreGo', 'dbShowReindex'].forEach(n => {
+  const f = window[n]; if(typeof f !== 'function') return; window[n] = function(){ const m = fyBlockMsg(); if(m){ alert(m); return; } return f.apply(this, arguments); }; });
 function renderData(){
   document.getElementById('dataView').innerHTML = viewHead('🗂️', L('डेटा सँभाल', 'Data'), L('बैकअप लें, वापस लाएँ और Excel में निकालें', 'Back up, restore and export to Excel')) + `
   <div class="hub">
