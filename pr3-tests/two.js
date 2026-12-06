@@ -1,0 +1,18 @@
+// starts a headless browser with a new empty profile and serves this repository at http://127.0.0.1:8771/app/ (another port: set PORT)
+// the browser is given by its full path: set BROWSER=<path of the browser program> before running a test
+const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), http = require('http'); const wait = ms => new Promise(r => setTimeout(r, ms));
+const ROOT = path.join(__dirname, '..'), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.pdf':'application/pdf', '.webmanifest':'application/manifest+json' };
+const serve = () => new Promise(res => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if(!u.startsWith('/app/') || u.includes('..')){ r.writeHead(404); return r.end(); }
+  const f = path.join(ROOT, u.slice(5) || 'index.html'); if(!fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'Content-Type':TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control':'no-store' }); fs.createReadStream(f).pipe(r); }); s.on('error', () => res(null)); s.listen(+(process.env.PORT || 8771), '127.0.0.1', () => res(s)); });
+const tabOf = async (t) => { const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const cb = {}, log = [];
+  const send = (m, p) => new Promise(r => { const n = ++id; cb[n] = r; ws.send(JSON.stringify({ id:n, method:m, params:p })); });
+  ws.onmessage = m => { const d = JSON.parse(m.data); if(d.id && cb[d.id]){ cb[d.id](d); delete cb[d.id]; } else if(d.method === 'Runtime.exceptionThrown') log.push((d.params.exceptionDetails.exception || {}).description || d.params.exceptionDetails.text); else if(d.method === 'Page.javascriptDialogOpening') send('Page.handleJavaScriptDialog', { accept:true }); else if(d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') log.push('console ' + d.params.args.map(a => a.value || a.description).join(' ')); };
+  await send('Page.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled:true }); await send('Runtime.enable');
+  return { send, log, ev:async x => { const r = await send('Runtime.evaluate', { expression:x, awaitPromise:true, returnByValue:true, replMode:true }); return r.result.exceptionDetails ? 'ERR ' + (r.result.exceptionDetails.exception || {}).description : r.result.result.value; }, go:async u => { await send('Page.navigate', { url:u }); await wait(3000); } }; };
+module.exports = async function(n){ const BR = process.env.BROWSER; if(!BR || !fs.existsSync(BR)) throw Error('set BROWSER to the full path of the browser program');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr3t-')), port = 9600 + Math.floor(Math.random() * 300), srv = await serve();
+  const p = spawn(BR, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', '--window-size=1366,768', 'about:blank'], { stdio:'ignore' });
+  let l; for(let i = 0; i < 40 && !l; i++){ await wait(300); try{ l = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); }catch(e){} }
+  const W = [await tabOf(l)]; while(W.length < n) W.push(await tabOf(await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method:'PUT' })).json()));
+  return { W, wait, close:async () => { try{ await W[0].send('Browser.close'); }catch(e){} p.kill(); if(srv) srv.close(); await wait(800); try{ fs.rmSync(dir, { recursive:true, force:true }); }catch(e){} } }; };
