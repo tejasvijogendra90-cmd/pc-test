@@ -1841,7 +1841,7 @@ function fyHold(){
   if(mine) FY_HELD = true; else FY_OTHER = true;
   clearTimeout(fyHold.t); fyHold.t = setTimeout(() => { if(saveDirty) markSave(); }, 1000); return true; }
 addEventListener('storage', e => { if(e.key !== FY_DONE() || !e.newValue) return; let v = null; try{ v = JSON.parse(e.newValue); }catch(x){}
-  const mineHeld = (fyHeldGet() || {}).by === FY_TAB; if(!FY_OTHER && !mineHeld) return; FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else { if(saveDirty) markSave(); setTimeout(() => fyHeldBack(true), 300); } });
+  const mineHeld = fyHeldMine(); if(!FY_OTHER && !mineHeld) return; FY_OTHER = false; fyHold.told = false; if(v && v.closed){ saveDirty = false; alert(L('दूसरी खिड़की में साल बंद हो गया। आपका रुका हुआ बदलाव सेव नहीं हुआ; ऐप दोबारा खुल रहा है, उसे फिर से डालें।', 'The year was closed in another window. Your held change was not saved; the app opens again, enter it once more.')); location.reload(); } else { if(saveDirty) markSave(); setTimeout(() => fyHeldBack(true), 300); } });
 const fyLockOn = () => { const put = () => { try{ localStorage.setItem(FY_LK(), JSON.stringify({ at:Date.now(), by:FY_TAB })); }catch(e){} }; put(); clearInterval(FY_BEAT); FY_BEAT = setInterval(put, 2000); };
 const fyRelease = closed => { clearInterval(FY_BEAT); try{ localStorage.removeItem(FY_LK()); localStorage.setItem(FY_DONE(), JSON.stringify({ at:Date.now(), by:FY_TAB, closed:!!closed })); }catch(e){} FY_RUN = false; fyHold.told = false; };
 /* the stored book, the year file and the search list agree */
@@ -2136,12 +2136,42 @@ function pvBills(){ const to = (document.getElementById('pv_to') || {}).value ||
 function pvPick(sel){ const e = document.getElementById('pv_amt'), o = cfFind('s', sel.value); if(o){ e.value = fmtIn(obDue(o)); return; } if(sel.value){ const d = purDue(sel.value); if(d > 0) e.value = fmtIn(d); } }
 /* the PDF a bill was read from is kept once (by its content) and opened from the bill only when asked */
 async function pdfKeepOrig(src, go){
-  const links = go.map(b => { const k = pdfKeyNo(b.no); if(b.ty === 'p'){ const p = [...db.purchases].reverse().find(x => pdfKeyNo(x.bill) === k); return p ? { t:'p', k:p.pno || p.id, fy:fyLabel(p.date), pg:b.pg || 0 } : null; } const v = [...db.invoices].reverse().find(z => pdfKeyNo(z.no) === k); return v ? { t:'s', k:v.no, fy:fyLabel(v.cd), pg:b.pg || 0 } : null; }).filter(Boolean);
+  const links = go.map(b => { const k = pdfKeyNo(b.no), a = b.at; if(a && b.ty === 'p') return db.purchases.some(x => x.pno === a.pno && x.sid === a.sid) ? { t:'p', k:a.pno, fy:fyLabel(a.date), pg:b.pg || 0 } : null; if(a) return db.invoices.some(v => v.no === a.no) ? { t:'s', k:a.no, fy:fyLabel(a.date), pg:b.pg || 0 } : null; if(b.ty === 'p'){ const p = [...db.purchases].reverse().find(x => pdfKeyNo(x.bill) === k && (!b.sid || x.sid === b.sid)); return p ? { t:'p', k:p.pno || p.id, fy:fyLabel(p.date), pg:b.pg || 0 } : null; } const v = [...db.invoices].reverse().find(z => pdfKeyNo(z.no) === k); return v ? { t:'s', k:v.no, fy:fyLabel(v.cd), pg:b.pg || 0 } : null; }).filter(Boolean);
   if(!links.length) return 0;
   try{ await bigAddFile(src, src.name || 'bill.pdf', links); return links.length; }
   catch(e){ toast('⚠️ ' + L('बिल सेव हो गए, पर मूल PDF नहीं रखी जा सकी: ', 'Bills saved, but the original PDF could not be kept: ') + (/quota/i.test(e.name + e.message) ? L('जगह कम है', 'low space') : e.message)); return 0; }
 }
-if(typeof pdfSaveBills === 'function'){ const _pdfSave7 = pdfSaveBills; pdfSaveBills = async function(){ const src = window._pdfSrc, go = (window._pdfBills || []).filter(b => b._on || b._ph).map(b => ({ no:b.no, pg:b._pg, ty:b._entryType === 'purch' ? 'p' : 's' })); const r = await _pdfSave7.apply(this, arguments); if(src && go.length) await pdfKeepOrig(src, go); return r; }; }
+if(typeof pdfSaveBills === 'function'){ const _pdfSave7 = pdfSaveBills; pdfSaveBills = async function(){ const src = window._pdfSrc, go = (window._pdfBills || []).filter(pdfGoOk); const r = await _pdfSave7.apply(this, arguments); if(src && go.length) await pdfKeepOrig(src, go.map(b => ({ no:b.no, pg:b._pg, ty:b._entryType === 'purch' ? 'p' : 's', at:b._at, sid:(b._sup || {}).sid || '' }))); return r; }; }
+/* PDF bills: an empty number between bills (₹0, no money, no stock) is only for own sale numbers, never for purchases */
+function pdfGoOk(b){ return !!b && !(b._ph && (b._entryType || '') === 'purch') && !!(b._on || b._ph); }
+/* a bill that prints its tax as 0.00 (a total-tax line, or both CGST and SGST) says it carries no tax: that is checked too */
+function pdfTaxZero(a){ const tx = (a || {}).taxes || [], ks = tx.map(t => t.k), T = (a || {}).tab;
+  if(!tx.length || tx.some(t => Math.abs(Number(t.v) || 0) > 0.004)) return null;
+  if(!(ks.includes('gst') || ks.includes('tax') || ks.includes('cgst') && (ks.includes('sgst') || ks.includes('utgst')))) return null;
+  if(((a || {}).items || []).some(i => (Number(i.ca) || 0) > 0 || (Number(i.sa) || 0) > 0) || T && (T.cg || T.sg || T.ig || T.tt)) return null;
+  return { cg:0, sg:0, ig:0, gt:0, n:1, zero:1 }; }
+/* success only when the stored copy holds every row here exactly as it is (supplier, bill number as printed, own voucher,
+   amount, item, quantity), and each saved bill finds its own rows under its own supplier and number: a bill 77 of
+   supplier A is never taken as bill 77 of supplier B */
+async function bookConfirm(bills, type){
+  const pur = type === 'purch', list = pur ? 'purchases' : 'invoices', sv = bills.filter(b => b._at); if(!sv.length) return true;
+  const sig = pur ? p => JSON.stringify([p.id, p.sid, p.supplier, p.bill, p.pno, r2p(pAmt(p)), p.iid || null, Number(p.q) || 0, Number(p.fq) || 0, Number(p.r) || 0, !!p.ro])
+    : v => JSON.stringify([v.no, v.cid, v.cn, v.cd, r2p(Number(v.total) || 0), (v.lines || []).map(l => [l.iid || null, Number(l.q) || 0, Number(l.r) || 0])]);
+  const same = s => { const have = s[list] || [], mine = db[list]; if(have.length !== mine.length) return false;
+    const cnt = a => { const m = new Map(); a.forEach(x => { const k = sig(x); m.set(k, (m.get(k) || 0) + 1); }); return m; }, H = cnt(have);
+    for(const [k, n] of cnt(mine)) if(H.get(k) !== n) return false;
+    for(const b of sv){ const a = b._at;
+      if(pur){ const ids = new Set(b._rows || []), rs = have.filter(p => ids.has(p.id)); if(!rs.length || rs.length !== ids.size || rs.some(p => p.sid !== a.sid || p.supplier !== a.sup || p.bill !== a.bill || p.pno !== a.pno)) return false;
+        if(have.filter(p => p.sid === a.sid && pdfKeyNo(p.bill) === pdfKeyNo(a.bill)).length !== rs.length) return false; }
+      else { const v = have.filter(z => z.no === a.no); if(v.length !== 1 || v[0].cid !== a.cid) return false; } }
+    return true; };
+  for(let i = 0; i < 25; i++){
+    try{ await flushSave(); }catch(e){}
+    const s = await bookStoredNow(); if(s && !saveDirty && same(s)) return true;
+    await new Promise(r => setTimeout(r, 160));
+  }
+  return false;
+}
 /* a saved bill shows its kept files (opened only when pressed) and can take a photo or PDF of its own */
 async function bigAttach(t2, k, file, inv){ if(!file) return; try{ await bigAddFile(file, file.name, { t:t2, k, fy:fyLabel(inv.cd) }); toast('✅ ' + L('फ़ाइल बिल के साथ रख दी', 'File kept with the bill')); openPreview(inv); }catch(e){ alert('⚠️ ' + L('फ़ाइल नहीं रखी जा सकी: ', 'The file could not be kept: ') + (/quota/i.test(e.name + e.message) ? L('फ़ोन / कंप्यूटर में जगह कम है', 'low space on this device') : e.message)); } }
 { const _openPrev7 = openPreview; openPreview = function(inv){ const r = _openPrev7.apply(this, arguments); try{ const t2 = inv && inv._kind === 'purch' ? 'p' : 's', k = inv && inv.no, saved = k && (t2 === 'p' ? db.purchases.some(p => (p.pno || p.id) === k) : db.invoices.some(v => v.no === k));
@@ -2154,28 +2184,56 @@ async function bigAttach(t2, k, file, inv){ if(!file) return; try{ await bigAddF
 /* while a year is being closed (here or in another window), every save of the shop stops before it changes anything:
    the person is told, and what is on the form stays there to be saved afterwards */
 ['saveInv', 'savePurch', 'saveRcpt', 'savePv', 'saveContra', 'saveJv', 'saveCash', 'saveNote', 'saveSadj', 'saveTrf', 'saveQt', 'saveProd', 'saveOb', 'saveAccount', 'saveItem', 'saveItemWin', 'saveCustWin', 'saveCustEdit', 'saveParty', 'saveItemEd', 'saveAccEd', 'impSave', 'pdfSaveBills', 'pdfSaveBankEntries', 'pvSave', 'pvSaveAll', 'stSave', 'bkRestoreGo', 'dbShowReindex'].forEach(n => {
-  const f = window[n]; if(typeof f !== 'function') return; const form = n === 'saveInv' || n === 'savePurch';
-  window[n] = function(){ const m = fyBlockMsg(); if(m){ if(form) fyHeldKeep(n === 'saveInv' ? 'inv' : 'purch'); alert(m); return; }
-    if(form){ const z = fyClosedOn(n === 'saveInv' ? cur.cd : (purchDraft || {}).date); if(z){ alert(L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है, इसलिए बिल सेव नहीं हुआ। फ़ॉर्म में तारीख बदलें, फिर सेव करें।', 'This date is in the closed year ' + z.fy + ', so the bill was not saved. Change the date on the form, then save.')); return; } }
-    return f.apply(this, arguments); }; });
+  const f = window[n]; if(typeof f !== 'function') return; const form = n === 'saveInv' || n === 'savePurch', kind = n === 'saveInv' ? 'inv' : 'purch';
+  window[n] = function(...args){ const m = fyBlockMsg(); if(m){ if(form) fyHeldKeep(kind); alert(m); return; }
+    if(!form) return f.apply(this, args); return (async () => {
+    const z = fyClosedOn(kind === 'inv' ? cur.cd : (purchDraft || {}).date); if(z){ alert(L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है, इसलिए बिल सेव नहीं हुआ। फ़ॉर्म में तारीख बदलें, फिर सेव करें।', 'This date is in the closed year ' + z.fy + ', so the bill was not saved. Change the date on the form, then save.')); return; }
+    /* a held form that was already saved (here or in another window) is never entered a second time */
+    const hid = FY_FORM[kind]; if(hid && fyHeldDone(hid)){ FY_FORM[kind] = null; fyHeldDrop(FY_WIN, kind, hid); alert(L('यह रोका गया फ़ॉर्म पहले ही सेव हो चुका है, इसलिए दोबारा नहीं चढ़ा। बिल / ख़रीद की सूची में देखें।', 'This held form was already saved, so it was not entered again. See the bill / purchase list.')); return; }
+    const before = kind === 'inv' ? cur : purchDraft, r = await f.apply(this, args), saved = (kind === 'inv' ? cur : purchDraft) !== before;
+    if(saved && hid){ fyHeldMark(hid); fyHeldDrop(FY_WIN, kind, hid); FY_FORM[kind] = null; setTimeout(() => fyHeldBack(false), 700); }
+    return r; })(); }; });
 /* a sale or purchase form that a year close stopped is kept (also if the app is shut) and opened again once the close is over,
-   whether the year closed or the books went back; the shopkeeper checks its date and bill number and saves it */
-const FY_HK = () => 'be-fyheld-' + DB_KEY;
+   whether the year closed or the books went back. Each one is known by shop + window + form, so two windows never overwrite
+   each other's form. It stays kept until it is saved; a form that was saved once is never entered again. */
+const FY_WIN = (() => { let w = ''; try{ w = sessionStorage.getItem('be-win') || ''; }catch(e){}
+  /* a copied tab brings the same name along: while that window is still alive, this one takes a new name */
+  try{ const v = JSON.parse(localStorage.getItem('be-winbeat-' + w) || 'null'); if(v && v.tab !== FY_TAB && Date.now() - v.at < 6000) w = ''; }catch(e){}
+  if(!w) w = 'W' + Math.random().toString(36).slice(2, 10); try{ sessionStorage.setItem('be-win', w); }catch(e){} return w; })();
+const FY_FORM = { inv:null, purch:null };
+{ const beat = () => { try{ localStorage.setItem('be-winbeat-' + FY_WIN, JSON.stringify({ tab:FY_TAB, at:Date.now() })); }catch(e){} }; beat(); setInterval(beat, 2000);
+  addEventListener('pagehide', () => { try{ localStorage.removeItem('be-winbeat-' + FY_WIN); }catch(e){} }); }
+function fyWinLive(w){ if(w === FY_WIN) return true; try{ const v = JSON.parse(localStorage.getItem('be-winbeat-' + w) || 'null'); return !!(v && Date.now() - v.at < 6000); }catch(e){ return false; } }
+const FY_HK = (w, kind) => 'be-fyheld-' + DB_KEY + '-' + w + '-' + kind, FY_HD = () => 'be-fyhdone-' + DB_KEY;
 function fyClosedOn(d){ return d ? (db.settings.fyClosed || []).find(z => z.to && d <= z.to) || null : null; }
-function fyHeldKeep(kind){ try{ if(kind === 'inv') saveDraft(); localStorage.setItem(FY_HK(), JSON.stringify({ kind, by:FY_TAB, at:Date.now(), cur:kind === 'inv' ? cur : undefined, editingNo:kind === 'inv' ? editingNo : undefined, purch:kind === 'purch' ? purchDraft : undefined })); }catch(e){} }
-function fyHeldGet(){ try{ return JSON.parse(localStorage.getItem(FY_HK()) || 'null'); }catch(e){ return null; } }
-/* mine: only a form held in this window (the closing window must not take a form of another window) */
-function fyHeldBack(mine){ const h = fyHeldGet(); if(!h || FY_RUN || fyOtherLock() || (mine && h.by !== FY_TAB)) return false;
-  try{ localStorage.removeItem(FY_HK()); }catch(e){} let date = '', no = '', what = '';
+function fyHeldDone(hid){ try{ return (JSON.parse(localStorage.getItem(FY_HD()) || '[]')).includes(hid); }catch(e){ return false; } }
+function fyHeldMark(hid){ try{ const a = JSON.parse(localStorage.getItem(FY_HD()) || '[]').filter(h => h !== hid); a.push(hid); localStorage.setItem(FY_HD(), JSON.stringify(a.slice(-300))); }catch(e){} }
+function fyHeldDrop(w, kind, hid){ try{ const k = FY_HK(w, kind), h = JSON.parse(localStorage.getItem(k) || 'null'); if(h && (!hid || h.hid === hid)) localStorage.removeItem(k); }catch(e){} }
+/* every held form of this shop, oldest first */
+function fyHeldAll(){ const p = 'be-fyheld-' + DB_KEY + '-', out = []; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k || !k.startsWith(p)) continue; try{ const h = JSON.parse(localStorage.getItem(k)); if(h && h.shop === DB_KEY && h.wid && h.kind) out.push(Object.assign(h, { key:k })); }catch(e){} } }catch(e){} return out.sort((a, b) => a.at - b.at); }
+function fyHeldMine(){ return fyHeldAll().some(h => h.wid === FY_WIN); }
+function fyHeldKeep(kind){ try{ if(kind === 'inv') saveDraft(); const hid = FY_FORM[kind] || 'H' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); FY_FORM[kind] = hid;
+  localStorage.setItem(FY_HK(FY_WIN, kind), JSON.stringify({ shop:DB_KEY, wid:FY_WIN, kind, hid, at:Date.now(), cur:kind === 'inv' ? cur : undefined, editingNo:kind === 'inv' ? editingNo : undefined, purch:kind === 'purch' ? purchDraft : undefined })); }catch(e){} }
+/* mine: only a form held in this window (the closing window must not take a form of another window). Otherwise also a form
+   left by a window that is shut, but never into a form that has someone else's entry on it */
+function fyHeldBack(mine){ if(FY_RUN || fyOtherLock()) return false;
+  const empty = kind => kind === 'inv' ? !(cur.lines || []).some(l => (l.n || '').trim()) : !(purchDraft.lines || []).length && !(purchDraft.bill || '').trim();
+  const all = fyHeldAll().filter(h => { if(fyHeldDone(h.hid)){ try{ localStorage.removeItem(h.key); }catch(e){} return false; } return true; });
+  const h = all.find(x => x.wid === FY_WIN && (!FY_FORM[x.kind] || FY_FORM[x.kind] === x.hid)) || (!mine && all.find(x => !fyWinLive(x.wid) && !FY_FORM[x.kind] && empty(x.kind) && !all.some(y => y.wid === FY_WIN && y.kind === x.kind))); if(!h) return false;
+  /* a form of a shut window becomes this window's own: kept under this window until it is saved */
+  if(h.wid !== FY_WIN){ try{ localStorage.removeItem(h.key); h.wid = FY_WIN; const k = FY_HK(FY_WIN, h.kind), o = Object.assign({}, h); delete o.key; localStorage.setItem(k, JSON.stringify(o)); }catch(e){} }
+  let date = '', no = '', what = '';
   if(h.kind === 'inv' && h.cur){ cur = Object.assign(blankInv(), h.cur); editingNo = h.editingNo && db.invoices.some(i => i.no === h.editingNo) ? h.editingNo : null; saveDraft(); try{ closePreview(); }catch(e){} showTab('new');
     date = cur.cd; no = editingNo || cur.no || autoNo(); what = L('बिक्री बिल', 'sale bill'); }
   else if(h.kind === 'purch' && h.purch){ purchDraft = Object.assign(blankPurch(), h.purch); try{ LIST.purch = false; }catch(e){} try{ closePreview(); }catch(e){} showTab('purch');
     date = purchDraft.date; no = (purchDraft.bill || '').trim() || L('(सप्लायर का बिल नंबर ख़ाली)', '(supplier bill number empty)'); what = L('ख़रीद', 'purchase'); }
-  else return false;
-  const z = fyClosedOn(date);
+  else { fyHeldDrop(FY_WIN, h.kind, h.hid); return false; }
+  FY_FORM[h.kind] = h.hid; const z = fyClosedOn(date), left = fyHeldAll().filter(x => x.hid !== h.hid).length;
   alert(L('साल बंद होते समय रोका गया ' + what + ' का फ़ॉर्म फिर खुला है। तारीख: ' + fmtDate(date) + ', बिल नंबर: ' + no + '। दोनों जाँचें, फिर सेव करें।', 'The ' + what + ' form stopped while the year was closed is open again. Date: ' + fmtDate(date) + ', bill number: ' + no + '. Check both, then save.')
-    + (z ? '\n⚠️ ' + L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है; सेव करने से पहले तारीख बदलें।', 'This date is in the closed year ' + z.fy + '; change it before saving.') : ''));
+    + (z ? '\n⚠️ ' + L('यह तारीख बंद हो चुके वर्ष ' + z.fy + ' की है; सेव करने से पहले तारीख बदलें।', 'This date is in the closed year ' + z.fy + '; change it before saving.') : '')
+    + (left ? '\n' + L('रोके गए और फ़ॉर्म भी हैं (' + left + '); इसे सेव करने के बाद वे एक-एक करके खुलेंगे।', 'More held forms are waiting (' + left + '); they open one by one after this one is saved.') : ''));
   return true; }
+
 function renderData(){
   document.getElementById('dataView').innerHTML = viewHead('🗂️', L('डेटा सँभाल', 'Data'), L('बैकअप लें, वापस लाएँ और Excel में निकालें', 'Back up, restore and export to Excel')) + `
   <div class="hub">
@@ -3085,6 +3143,7 @@ function pdfTypeChanged(ch){
   const opts = document.getElementById('pdfBillOpts');
   if(opts) opts.style.display = v === 'bank' ? 'none' : '';
   const sup = document.getElementById('pdfSupBox'); if(sup) sup.style.display = v === 'purch' ? '' : 'none';
+  const ph = document.getElementById('pdfPlaceholders'); if(ph){ if(v === 'purch') ph.checked = false; const box = ph.closest('div'); if(box) box.style.display = v === 'purch' ? 'none' : ''; }
   const fm = document.getElementById('pdfFillMode'); if(ch && fm && !fm._set) fm.value = v === 'purch' ? 'item' : 'gst';
 }
 /* ---- Bank Statement PDF parser ---- */
@@ -3989,7 +4048,7 @@ function pdfSupTake(sup){
 /* the working that gives the printed total and the printed tax to the paisa: the round off written on the paper is used as it is, nothing is made up */
 function pdfTaxPrinted(a){ const z = { cg:0, sg:0, ig:0, gt:0, n:0 }; ((a || {}).taxes || []).forEach(t => { const k = t.k === 'utgst' ? 'sg' : t.k === 'cgst' ? 'cg' : t.k === 'sgst' ? 'sg' : t.k === 'igst' ? 'ig' : t.k === 'gst' || t.k === 'tax' ? 'gt' : ''; if(k){ z[k] = r2p(z[k] + t.v); z.n++; } }); const it = (a || {}).items || []; if(!z.n && it.length && it.every(i => i.ca !== null && i.sa !== null) && it.some(i => i.ca > 0)){ it.forEach(i => { z.cg = r2p(z.cg + i.ca); z.sg = r2p(z.sg + i.sa); }); z.n = it.length; }
   const T = (a || {}).tab; if(!z.n && T && (T.cg || T.sg || T.ig || T.tt)){ z.cg = r2p(T.cg || 0); z.sg = r2p(T.sg || 0); z.ig = r2p(T.ig || 0); if(!z.cg && !z.sg && !z.ig) z.gt = r2p(T.tt || 0); z.n = 1; }
-  return z.n && (z.cg || z.sg || z.ig || z.gt) ? z : null; }
+  return z.n && (z.cg || z.sg || z.ig || z.gt) ? z : pdfTaxZero(a); }
 function pdfTaxSame(x, z){ if(!z) return null; const e = (a, b) => Math.abs(a - b) < 0.005, any = v => e(v, x.gstAmt); if(z.cg || z.sg){ const c = x.inter ? r2p(x.igst / 2) : x.cgst; if(z.cg && z.sg) return e(z.cg + z.sg, x.gstAmt) && (x.inter || e(z.cg, x.cgst)); return e(z.cg || z.sg, c); } if(z.ig) return any(z.ig); return any(z.gt); }
 /* the taxable value printed on the paper, when there is one, must come out too */
 function pdfTvOk(inv, p){ const tv = pdfPrinted(p.alt || {}).tvs; if(!tv.length) return true; const x = totals(inv); return pdfParts(Object.assign({}, inv, { _pp:{ tvs:tv, cg:null, sg:null, ig:null, tt:null, rnd:{ v:Math.abs(x.round), s:Math.sign(x.round) || 1 } } }), x).every(q => q.ok); }
@@ -4011,7 +4070,7 @@ function pdfParts(b, x){
   if(P.cg !== null) out.push({ n:'CGST', pt:m(P.cg), rt:m(x.cgst), ok:e(P.cg, x.cgst) });
   if(P.sg !== null) out.push({ n:'SGST', pt:m(P.sg), rt:m(x.sgst), ok:e(P.sg, x.sgst) });
   if(P.ig !== null) out.push({ n:'IGST', pt:m(P.ig), rt:m(x.igst), ok:e(P.ig, x.igst) || (!P.ig && !x.igst) });
-  if(P.tt !== null && P.tt > 0) out.push({ n:L('कुल कर', 'Total tax'), pt:m(P.tt), rt:m(x.gstAmt), ok:e(P.tt, x.gstAmt) });
+  if(P.tt !== null && (P.tt > 0 || !P.cg && !P.sg && !P.ig)) out.push({ n:L('कुल कर', 'Total tax'), pt:m(P.tt), rt:m(x.gstAmt), ok:e(P.tt, x.gstAmt) });
   if(P.rnd){ const want = P.rnd.s ? P.rnd.s * P.rnd.v : null; out.push({ n:L('राउंड ऑफ़', 'Round off'), pt:P.rnd.s ? m(want) : '±' + m(P.rnd.v), rt:m(x.round), ok:want !== null ? e(want, x.round) : e(Math.abs(x.round), P.rnd.v) }); }
   else if(Math.abs(x.round) > 0.004) out.push({ n:L('राउंड ऑफ़', 'Round off'), pt:L('छपा नहीं', 'not printed'), rt:m(x.round), ok:false });
   if(P.rnd && P.rnd.v > 0.5) out[out.length - 1].ok = false; /* a round off above 50 paise is not a round off */
@@ -4120,7 +4179,7 @@ function pdfBuildInvoices(parsed, fillMode, qtyMode, withPH, entryType){
     allErrors.push(...errors);
     bills.push(inv);
   }
-  if(withPH && bills.length > 1){ /* empty numbers: ₹0 bills, no money and no stock */
+  if(withPH && entryType !== 'purch' && bills.length > 1){ /* empty numbers: ₹0 bills, no money and no stock */
     const grp = {}; bills.forEach(b => { const m = b.no.match(/^(.*?)(\d+)$/); if(m) (grp[m[1]] = grp[m[1]] || []).push(m[2]); });
     Object.keys(grp).forEach(pf => { const set = new Set(grp[pf].map(Number)), mn = Math.min(...set), mx = Math.max(...set), pad = Math.max(...grp[pf].map(x => x.length)); if(mx - mn > 2000) return;
       for(let n = mn + 1; n < mx; n++) if(!set.has(n)) bills.push({ no:pf + String(n).padStart(pad, '0'), _entryType:entryType||'sale', _ph:1, cid:'CASH', cn:'Cash', cp:'', cgstin:'', cemail:'', caddr:'', cextra:{},
@@ -4219,7 +4278,7 @@ function pdfCheck(b){
   if(b._pdfNet === undefined || b._pdfNet === null) soft.push(L('PDF में कुल रक़म नहीं मिली, मिलान नहीं हुआ', 'No total found in the PDF, not matched'));
   else if(Math.abs(x.total - b._pdfNet) > 0.004) soft.push(L('कुल में फ़र्क़ ', 'Total differs by ') + money(r2p(x.total - b._pdfNet)) + ' (PDF ' + pdfNetTxt(b) + ', ' + L('पढ़ा ', 'read ') + money(x.total) + ')');
   else if(b._nets && !b._net1) soft.push(L('PDF में दो अलग कुल दिखे: ', 'Two different totals in the PDF: ') + b._nets.map(money).join(' / '));
-  if(b._tax && pdfTaxSame(x, b._tax) === false){ const z = b._tax; soft.push(L('छपे टैक्स से फ़र्क़: PDF ', 'Tax differs from the paper: PDF ') + [z.cg && 'CGST ' + money(z.cg), z.sg && 'SGST ' + money(z.sg), z.ig && 'IGST ' + money(z.ig), !z.cg && !z.ig && z.gt && 'GST ' + money(z.gt)].filter(Boolean).join(' ') + L(', पढ़ा ', ', read ') + money(x.gstAmt)); }
+  if(b._tax && pdfTaxSame(x, b._tax) === false){ const z = b._tax; soft.push(L('छपे टैक्स से फ़र्क़: PDF ', 'Tax differs from the paper: PDF ') + [z.cg && 'CGST ' + money(z.cg), z.sg && 'SGST ' + money(z.sg), z.ig && 'IGST ' + money(z.ig), !z.cg && !z.ig && (z.gt || z.zero) && 'GST ' + money(z.gt)].filter(Boolean).join(' ') + L(', पढ़ा ', ', read ') + money(x.gstAmt)); }
   b._parts = pdfParts(b, x); const bad = b._parts.filter(q => !q.ok); if(bad.length) soft.push(L('छपे हिस्से से फ़र्क़: ', 'Differs from the printed part: ') + bad.map(q => q.n + ' PDF ' + q.pt + ', ' + L('पढ़ा ', 'read ') + q.rt).join(' · '));
   if(f.ret) soft.push(L('वापसी की मात्रा या रेट पक्का नहीं', 'Returned quantity or rate is not certain'));
   if((f.row || []).length && !b._edited) soft.push(L('मात्रा × रेट से रक़म नहीं मिलती, मात्रा देखें: ', 'Quantity × rate does not give the amount, check the quantity: ') + f.row.join(', '));
@@ -4261,7 +4320,7 @@ function pdfCard(i){
     + (b._ph ? '' : '<div style="margin-top:4px">' + (b._hard || []).map(m => '<b class="due">⛔ ' + esc(m) + '</b><br>').join('') + (b._soft || []).map(m => '<b class="due">⚠️ ' + esc(m) + '</b><br>').join('') + (b._off ? '' : '<b class="paid">✅ ' + L('कुल पैसे तक मिला', 'Total matches to the paisa') + '</b><br>') + (b._note || []).map(m => '<small>ℹ️ ' + esc(m) + '</small><br>').join('') + '<button class="sm light" onclick="pdfEdit(' + i + ')">✏️ ' + L('देखें / बदलें', 'See / change') + '</button>' + (window._pdfDoc && b._pg ? ' <button class="sm light" onclick="pdfPageOpen(' + i + ',' + b._pg + ')">📄 ' + L('मूल पन्ना', 'Original page') + '</button>' : '') + '</div><div id="pdfPg' + i + '"></div>' + (b._parts && b._parts.length && (b._off || PDFV.open === i) ? pdfPartsHtml(b) : '') + (PDFV.open === i ? pdfEditor(i) : '')) + '</div>';
 }
 function pdfTick(i, on){ const b = (window._pdfBills || [])[i]; if(b && !(b._hard || []).length) b._on = on; pdfTickN(); }
-function pdfTickN(){ const n = (window._pdfBills || []).filter(b => b._on || b._ph).length, g = document.getElementById('pdfGo'); if(g){ g.textContent = '💾 ' + L(n + ' बिल सेव करें', 'Save ' + n + ' bills'); g.disabled = !n || PDF_SAVING; } }
+function pdfTickN(){ const n = (window._pdfBills || []).filter(pdfGoOk).length, g = document.getElementById('pdfGo'); if(g){ g.textContent = '💾 ' + L(n + ' बिल सेव करें', 'Save ' + n + ' bills'); g.disabled = !n || PDF_SAVING; } }
 function pdfEdit(i){ PDFV.open = PDFV.open === i ? -1 : i; pdfList(); const c = document.getElementById('pdfC' + i), b = (window._pdfBills || [])[i]; if(c && PDFV.open === i){ c.scrollIntoView({ block:'nearest' }); /* a bill that differs from its paper opens with the original page beside it */ if(window._pdfDoc && b && b._pg && (b._off || pdfIsPC())) pdfPageOpen(i, b._pg); } }
 async function pdfPageOpen(i, n){
   if(pdfIsPC()){ pdfShow(n); return; } const box = document.getElementById('pdfPg' + i), doc = window._pdfDoc, b = window._pdfBills[i]; if(!box || !doc) return;
@@ -4310,28 +4369,17 @@ async function bookStoredNow(){
   const at = d => (d && d.settings && d.settings.savedAt) || 0; return at(b) > at(a) ? b : a || b;
 }
 /* success only when the stored copy has every saved bill once */
-async function bookConfirm(bills, type){
-  const want = bills.map(b => type === 'purch' ? pdfKeyNo(b.no) : pdfKeyNo(b.no)); if(!want.length) return true;
-  for(let i = 0; i < 25; i++){
-    try{ await flushSave(); }catch(e){}
-    const s = await bookStoredNow();
-    if(s && !saveDirty){ const have = type === 'purch' ? (s.purchases || []).map(p => pdfKeyNo(p.bill)) : (s.invoices || []).map(v => pdfKeyNo(v.no)), mine = type === 'purch' ? db.purchases.map(p => pdfKeyNo(p.bill)) : db.invoices.map(v => pdfKeyNo(v.no));
-      if(want.every(k => have.filter(z => z === k).length === mine.filter(z => z === k).length && have.includes(k)) && (type === 'purch' ? (s.purchases || []).length === db.purchases.length : (s.invoices || []).length === db.invoices.length)) return true; }
-    await new Promise(r => setTimeout(r, 160));
-  }
-  return false;
-}
 async function bookConfirmIds(list, ids){
   for(let i = 0; i < 25; i++){ try{ await flushSave(); }catch(e){} const s = await bookStoredNow(); if(s && !saveDirty){ const h = new Set((s[list] || []).map(x => x.id)); if(ids.every(id => h.has(id)) && (s[list] || []).length === db[list].length) return true; } await new Promise(r => setTimeout(r, 160)); }
   return false;
 }
 let PDF_SAVING = false;
 async function pdfSaveBills(){
-  if(PDF_SAVING) return; const all = window._pdfBills || [], bills = all.filter(b => b._on || b._ph); if(!bills.length) return;
-  bills.forEach(b => { if(!b._ph){ pdfCheck(b); if(b._hard.length) b._on = false; } }); const go = bills.filter(b => b._on || b._ph); if(!go.length){ pdfList(); return; }
+  if(PDF_SAVING) return; const all = window._pdfBills || [], bills = all.filter(pdfGoOk); if(!bills.length) return;
+  bills.forEach(b => { if(!b._ph){ pdfCheck(b); if(b._hard.length) b._on = false; } }); const go = bills.filter(pdfGoOk); if(!go.length){ pdfList(); return; }
   const odd = go.filter(b => b._off && !b._ph);
   if(odd.length ? !confirm(L('इन बिलों में दिक़्क़त है, फिर भी सेव करें?\n', 'These bills have a problem. Save them anyway?\n') + odd.slice(0, 8).map(b => b.no + ': ' + b._soft.join('; ')).join('\n') + (odd.length > 8 ? '\n…' : '')) : !confirm(L(go.length + ' बिल सेव होंगे — पक्का है?', go.length + ' bills will be saved — sure?'))) return;
-  PDF_SAVING = true; pdfTickN(); const snap = JSON.stringify(db), done = new Set(), skip = []; let added = 0, errCount = 0;
+  go.forEach(b => { delete b._at; delete b._rows; }); PDF_SAVING = true; pdfTickN(); const snap = JSON.stringify(db), done = new Set(), skip = []; let added = 0, errCount = 0;
   try{
     if(!db.pdfErrors) db.pdfErrors = []; const entryType = go[0]._entryType || 'sale', newItems = (window._pdfNewItems || []).map(o => JSON.parse(JSON.stringify(o))); /* copies: a save that fails must not leave changed stock in them */
     const take = l => { let it = l.iid && (itemById(l.iid) || newItems.find(x => x.id === l.iid)); if(!it && (l.n || l.hsn)) it = pdfMatchItem(l.n, l.hsn, l.gst); if(!it) it = { id:'I' + randHex(), name:(l.n || 'HSN ' + l.hsn).slice(0, 200), photo:'', hsn:hsnFull(l.hsn), gst:l.gst || 0, unit:l.unit || 'pcs', sale:entryType === 'purch' ? 0 : l.r || 0, buy:entryType === 'purch' ? l.r || 0 : 0, stock:0, bc:'', minQty:0, stockDate:'' };
@@ -4342,8 +4390,8 @@ async function pdfSaveBills(){
       if(entryType === 'purch'){
         const so = pdfSupTake(b._sup), sid = so.id; if(db.purchases.some(p => p.sid === sid && pdfKeyNo(p.bill) === pdfKeyNo(inv.no))){ skip.push(inv.no); done.add(b); continue; }
         const g = (b._sup.gstin || so.gstin || '').toUpperCase(), sst = stCode(g.slice(0, 2)) || db.settings.st || '', x = totals({ lines:inv.lines, ch:inv.ch, tv:inv.tv, rnd:inv.rnd, ta:inv.ta, ts:inv.ts, pos:sst });
-        const common = { date:inv.cd, supplier:so.name, sid, pno:purNo(), bill:inv.no, sgstin:g, sst };
-        let pt = 0; const put = o => { const rec = Object.assign({ id:'P' + nowId(), iid:null, unit:'pcs', q:0, r:0, gst:0, batch:'', exp:'' }, o, common); db.purchases.push(rec); pt += pAmt(rec); };
+        const common = { date:inv.cd, supplier:so.name, sid, pno:purNo(), bill:inv.no, sgstin:g, sst }; b._rows = []; b._at = { sid, sup:so.name, bill:inv.no, pno:common.pno, date:inv.cd };
+        let pt = 0; const put = o => { const rec = Object.assign({ id:'P' + nowId(), iid:null, unit:'pcs', q:0, r:0, gst:0, batch:'', exp:'' }, o, common); db.purchases.push(rec); b._rows.push(rec.id); pt += pAmt(rec); };
         x.rows.forEach(row => { const l = row.l, it = take(l); it.stock = (Number(it.stock) || 0) + row.q + row.fq; if(row.q > 0){ if(it.openingCost === undefined) it.openingCost = Number(it.buy) || 0; it.buy = row.r; }
           put({ iid:it.id, n:it.name, hsn:l.hsn || undefined, unit:l.unit, q:row.q, r:row.r, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), fq:row.fq || undefined }); });
         x.chRows.forEach(row => put({ n:row.n, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), chg:true }));
@@ -4355,7 +4403,7 @@ async function pdfSaveBills(){
           if(!cust){ cust = { id:'C' + randHex(), name:inv.cn, phone:inv.cp || '', gstin:inv.cgstin || '', email:'', address:inv.caddr || '', extra:{}, group:'Sundry Debtors' }; db.customers.push(cust); }
           inv.cid = cust.id; inv.cn = cust.name; }
         inv.lines.forEach(l => { if(b._ph) return; const it = take(l); it.stock = (Number(it.stock) || 0) - outQ(l); });
-        inv.lines = inv.lines.map(l => cleanLine(l)); recordSale(inv); if(inv.paid) addAutoPayment(inv);
+        inv.lines = inv.lines.map(l => cleanLine(l)); recordSale(inv); if(inv.paid) addAutoPayment(inv); b._at = { no:inv.no, cid:inv.cid, date:inv.cd };
         /* keep our own bill numbers ahead of the imported ones */
         const pf = db.settings.billPrefix || '', m = inv.no.startsWith(pf) && inv.no.slice(pf.length).match(/^(\d+)$/); if(m && Number(m[1]) >= db.settings.next && Number(m[1]) < 1e9) db.settings.next = Number(m[1]) + 1;
       }
