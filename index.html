@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BillEasy PC जाँच</title>
+<title>TEJBILLING</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#fffdf9">
@@ -141,7 +141,7 @@ tr.line.added{animation:rowSlide .35s var(--ease)}
 @keyframes boxIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
 input,select,textarea{transition:border-color .2s,box-shadow .2s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#3a8ee6;box-shadow:0 0 0 3px rgba(58,142,230,.18)}
-header .brand svg{animation:logoIn .6s var(--ease)}
+header .brand svg,header .brand img{animation:logoIn .6s var(--ease)}
 @keyframes logoIn{from{transform:rotate(-12deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
 #lock{animation:fadeIn .25s ease}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:24px;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:toastIn .3s var(--ease)}
@@ -453,7 +453,7 @@ body{font:14px/1.45 "Nirmala UI","Segoe UI",system-ui,sans-serif;color:var(--txt
 .num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* header, rail, tabs, status */
 header{position:fixed;left:0;right:0;top:0;height:54px;z-index:30;background:var(--surf)!important;color:var(--txt);box-shadow:none;border-bottom:1px solid var(--line);padding:0 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;justify-content:flex-start}
-header .brand svg{width:36px;height:36px}header .brand b{font-size:18px;letter-spacing:0;color:var(--ink)}#tagline{display:none}
+header .brand svg,header .brand img{width:36px;height:36px}header .brand b{font-size:18px;letter-spacing:0;color:var(--ink)}#tagline{display:none}
 .burger{display:none!important}
 #pcCo{margin:0;border:0;border-left:1px solid var(--line);border-radius:0;background:none!important;color:var(--txt);text-align:left;padding:2px 14px;line-height:1.25;box-shadow:none!important}#pcCo b{display:block;font-size:14px}#pcCo small{color:var(--mut);font-size:12px}
 .pcS{position:relative;flex:1;max-width:560px;margin:0 auto}.pcS input{padding:8px 64px 8px 14px;background:var(--paper);border-color:var(--line);font-size:14px}.pcS kbd{position:absolute;right:10px;top:9px}
@@ -542,7 +542,7 @@ tr.row{cursor:pointer}tr.row:hover{background:var(--paper)}tr.row.sel{background
 #lamp.lit .ledg div{animation:lpW .45s both}@keyframes lpW{from{opacity:0;transform:translateX(-12px)}}
 .lsp{position:absolute;color:#ffd27a;opacity:0}#lamp.lit .lsp{animation:lpF 6s infinite}@keyframes lpF{0%{opacity:0;transform:none}30%{opacity:.8}100%{opacity:0;transform:translate(24px,-150px)}}
 #lform{position:absolute;right:9%;top:50%;width:min(390px,44vw);padding:34px;border-radius:16px;background:rgba(26,24,20,.88);border:1px solid rgba(255,214,130,.22);display:flex;flex-direction:column;gap:12px;transform:translate(40px,-50%);opacity:0;visibility:hidden;transition:.6s .2s}
-#lform svg{width:50px;height:50px}#lform h1{margin:0;font-size:25px}#lform p{margin:-8px 0 2px;color:#cbbfa6}#lform label{color:#dccfb4;font-size:13px;margin:0}#lform input,#lform select{width:100%;margin-top:4px;padding:11px 12px;border:1px solid #6b6249;background:#201d18;color:#f4ead6;font-size:15px}#lpin{letter-spacing:6px}
+#lform svg,#lform img{width:50px;height:50px}#lform h1{margin:0;font-size:25px}#lform p{margin:-8px 0 2px;color:#cbbfa6}#lform label{color:#dccfb4;font-size:13px;margin:0}#lform input,#lform select{width:100%;margin-top:4px;padding:11px 12px;border:1px solid #6b6249;background:#201d18;color:#f4ead6;font-size:15px}#lpin{letter-spacing:6px}
 #lform #lgo{background:#f0b94c;color:#2a1d05;padding:12px;font-weight:700;margin:4px 0 0}#lerr{color:#ffb4a2;min-height:20px;font-size:13px}
 #lamp.lit:before,#lamp.lit .cone{opacity:1}#lamp.lit .bulb{background:#fff1c4;box-shadow:0 0 50px 16px rgba(255,205,110,.65)}#lamp.lit .ldesk,#lamp.lit .ledg{opacity:1}#lamp.lit .tip{opacity:0}#lamp.lit #cord:after{animation:none}#lamp.lit #lform{transform:translate(0,-50%);opacity:1;visibility:visible}#lamp.lit .lp{animation:lpS 1.6s ease-out}@keyframes lpS{20%{transform:rotate(1.6deg)}50%{transform:rotate(-1deg)}75%{transform:rotate(.5deg)}}
 #lamp.bye{opacity:0;pointer-events:none;transition:opacity .6s .35s}#lamp.bye .cone{transform:scale(7);transition:transform .9s}
@@ -640,13 +640,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 <body>
 <header>
   <button id="backBtn" class="burger" onclick="goBack()" aria-label="Back"></button><button id="burger" class="burger" aria-label="Menu"></button>
-  <div class="brand"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-      <rect width="44" height="44" rx="12" fill="#fff"/>
-      <path d="M12 8h20v28l-3-2-3 2-3-2-3 2-3-2-3 2z" fill="#1f5fbf"/>
-      <path d="M16 15h12M16 20h12M16 25h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="33" cy="33" r="7" fill="#2e8b57"/>
-      <text x="33" y="37" font-size="10" fill="#fff" text-anchor="middle" font-family="Arial" font-weight="bold">₹</text>
-    </svg><div><b>BillEasy</b><small id="tagline"></small></div></div>
+  <div class="brand"><img src="icon-192.png" width="44" height="44" alt="" style="border-radius:12px;display:block"><div><b>TEJBILLING</b><small id="tagline"></small></div></div>
   <button id="pcCo" onclick="openCompany()"></button>
   <div class="pcS"><input id="gsq" oninput="globalSearch(this.value)" autocomplete="off"><kbd>Ctrl K</kbd><div id="gsr"></div></div>
   <select id="langSel" onchange="setLang(this.value)" aria-label="Language"></select>
@@ -711,7 +705,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 </div>
 
 <div id="lock" style="display:none;position:fixed;inset:0;background:#1f5fbf;z-index:20;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:10px">
-  <h2 style="margin:0">BillEasy</h2>
+  <h2 style="margin:0">TEJBILLING</h2>
   <div>PIN दर्ज करें / Enter PIN</div>
   <input id="pinIn" type="password" inputmode="numeric" style="width:200px;text-align:center;font-size:22px;padding:8px;border-radius:8px;border:0" onkeydown="if(event.key==='Enter')unlock()">
   <button class="green" onclick="unlock()">खोलें / Open</button>
@@ -1060,19 +1054,8 @@ function L(hi, en){ return db.settings.lang === 'hi' ? hi : en; }
 /* ---------- Video tutorials (Tejo Labs YouTube). Kept hidden until the videos are public: set SHOW_VIDEOS = true ---------- */
 const SHOW_VIDEOS = false || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /videos/.test(location.search)); /* preview on own computer only: ?videos */
 const VIDEOS = [
-  { id:'NeiApAxSb3Y', t:0,   hi:'पूरा ट्यूटोरियल: शुरू से आख़िर तक', en:'Full tutorial: start to finish' },
-  { id:'NeiApAxSb3Y', t:79,  hi:'दुकान की जानकारी (सेटिंग्स)', en:'Shop details (Settings)' },
-  { id:'NeiApAxSb3Y', t:202, hi:'सामान जोड़ें', en:'Add items' },
-  { id:'NeiApAxSb3Y', t:265, hi:'Excel से एक साथ सामान', en:'Import items from Excel' },
-  { id:'NeiApAxSb3Y', t:292, hi:'सामान की सूची और स्टॉक', en:'Item list and stock' },
-  { id:'NeiApAxSb3Y', t:334, hi:'नया बिल बनाएँ (UPI QR के साथ)', en:'Make a new bill (with UPI QR)' },
-  { id:'NeiApAxSb3Y', t:437, hi:'सभी बिल', en:'All bills' },
-  { id:'NeiApAxSb3Y', t:475, hi:'माल की खरीद', en:'Purchases' },
-  { id:'NeiApAxSb3Y', t:504, hi:'उधार का हिसाब', en:'Credit ledger' },
-  { id:'NeiApAxSb3Y', t:534, hi:'ग्राहक', en:'Customers' },
-  { id:'NeiApAxSb3Y', t:553, hi:'बैकअप', en:'Backup' },
-  { id:'NeiApAxSb3Y', t:580, hi:'PIN लॉक', en:'PIN lock' },
-  { id:'JPxgRIj-i30', t:0, short:true, hi:'1 मिनट में बिल (Shorts)', en:'A bill in 1 minute (Shorts)' },
+  { id:'JM4VShOyWBU', t:0, hi:'TEJBILLING परिचय (हिन्दी आवाज़)', en:'TEJBILLING introduction (Hindi voice)' },
+  { id:'ZKKqWG4xtLA', t:0, hi:'TEJBILLING परिचय (English आवाज़)', en:'TEJBILLING introduction (English voice)' },
 ];
 /* Saving is batched: many quick changes are written once, a moment later, so the app never stutters.
    Data goes to quick storage and is also copied to the large IndexedDB store (hundreds of MB). */
@@ -1295,7 +1278,7 @@ const outQ = l => (Number(l.q) || 0) + (Number(l.fq) || 0);
 function itemById(id){ return db.items.find(i => i.id === id); }
 function qrUrl(amount){
   if(!db.settings.upi) return '';
-  let link = 'upi://pay?pa=' + encodeURIComponent(db.settings.upi) + '&pn=' + encodeURIComponent(db.settings.name || 'BillEasy') + '&cu=INR';
+  let link = 'upi://pay?pa=' + encodeURIComponent(db.settings.upi) + '&pn=' + encodeURIComponent(db.settings.name || 'TEJBILLING') + '&cu=INR';
   if(amount) link += '&am=' + Number(amount).toFixed(2);
   /* QR is made on the phone itself (qrcode.js); nothing is sent to any website */
   if(typeof qrcode === 'undefined') return '';
@@ -1917,7 +1900,7 @@ async function bkPlan(scope, fy, withFiles){
   const pays = (scope === 'all' ? db.payments : []).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv || '', cfy:p.cfy || '', amt:p.amt }));
   return { book, links, years, files:fl, withFiles, man:{ v:1, scope, fy:fy || '', counts:book ? bookCount(db) : null, sums:book ? bookSum(db) : null, bookSha:book ? await bigSha(book) : '', refs:book ? bookRefs(db) : [], years:years.map(y => ({ fy:y.fy, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum })), files:fl.map(f => ({ id:f.id, size:f.size, name:f.name, type:f.type, links:f.links, inside:!!withFiles })), pays, links } };
 }
-const bkName = (scope, fy) => 'BillEasy-' + (db.settings.name || 'shop').replace(/[^\wऀ-ॿ-]+/g, '-').slice(0, 30) + '-' + (scope === 'all' ? 'all' : fy) + '-' + today() + '.bebk';
+const bkName = (scope, fy) => 'TEJBILLING-' + (db.settings.name || 'shop').replace(/[^\wऀ-ॿ-]+/g, '-').slice(0, 30) + '-' + (scope === 'all' ? 'all' : fy) + '-' + today() + '.bebk';
 /* the file goes straight to the place the person chose (a folder, USB, drive) when the device allows it; otherwise into the app's own space, then downloaded */
 async function bkWrite(P, pass, onStep, target){
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveAes(pass, salt), name = target ? target.name : bkName(P.man.scope, P.man.fy);
@@ -1936,7 +1919,7 @@ async function bkWrite(P, pass, onStep, target){
 }
 /* reading a backup a piece at a time */
 async function* bkRecords(file){
-  const mg = new TextDecoder().decode(await file.slice(0, BK_MAGIC.length).arrayBuffer()); if(mg !== BK_MAGIC) throw Error(L('यह बिलईज़ी बैकअप फ़ाइल नहीं है', 'This is not a BillEasy backup file'));
+  const mg = new TextDecoder().decode(await file.slice(0, BK_MAGIC.length).arrayBuffer()); if(mg !== BK_MAGIC) throw Error(L('यह TEJBILLING बैकअप फ़ाइल नहीं है', 'This is not a TEJBILLING backup file'));
   let pos = BK_MAGIC.length; while(pos < file.size){ if(pos + 4 > file.size) throw Error(L('बैकअप फ़ाइल अधूरी है', 'The backup file is incomplete')); const n = new DataView(await file.slice(pos, pos + 4).arrayBuffer()).getUint32(0, true); if(pos + 4 + n > file.size) throw Error(L('बैकअप फ़ाइल अधूरी है', 'The backup file is incomplete')); yield new Uint8Array(await file.slice(pos + 4, pos + 4 + n).arrayBuffer()); pos += 4 + n; }
 }
 async function bkHead(file){ const it = bkRecords(file), h = await it.next(); if(h.done) throw Error(L('बैकअप फ़ाइल ख़ाली है', 'The backup file is empty')); return { head:JSON.parse(new TextDecoder().decode(h.value)), it }; }
@@ -1963,7 +1946,7 @@ async function bkMake(){
   if(BK_RUN) return; const p1 = valOf('bkP1'), p2 = valOf('bkP2'), sc = valOf('bkScope'), out = document.getElementById('bkOut'); if(p1.length < 8){ alert(L('पासवर्ड कम से कम 8 अक्षर का रखें', 'Use at least 8 characters')); return; } if(p1 !== p2){ alert(L('दोनों पासवर्ड एक जैसे नहीं हैं', 'The two passwords are not the same')); return; }
   BK_RUN = true; const t0 = performance.now(); let target = null;
   /* where to keep it is asked first (on a computer); a phone keeps it in the app's space and then downloads or shares it */
-  if(window.showSaveFilePicker){ try{ target = await showSaveFilePicker({ suggestedName:bkName(sc === 'all' ? 'all' : 'year', sc), types:[{ description:'BillEasy backup', accept:{ 'application/octet-stream':['.bebk'] } }] }); }catch(e){ if(e.name === 'AbortError'){ BK_RUN = false; return; } target = null; } }
+  if(window.showSaveFilePicker){ try{ target = await showSaveFilePicker({ suggestedName:bkName(sc === 'all' ? 'all' : 'year', sc), types:[{ description:'TEJBILLING backup', accept:{ 'application/octet-stream':['.bebk'] } }] }); }catch(e){ if(e.name === 'AbortError'){ BK_RUN = false; return; } target = null; } }
   try{ await bigInit(); const P = await bkPlan(sc === 'all' ? 'all' : 'year', sc === 'all' ? '' : sc, chk('bkFiles')), need = (P.book ? P.book.length : 0) + P.years.reduce((a, y) => a + y.size, 0) + (P.withFiles ? P.files.reduce((a, f) => a + f.size, 0) : 0);
     if(!target){ const e = await navigator.storage.estimate(); if(e.quota && e.quota - e.usage < bkNow(need)){ throw Error(L('जगह कम है: बैकअप के लिए ऐप की जगह में लगभग ', 'Not enough space: the backup needs about ') + (need / 1048576).toFixed(0) + ' MB ' + L('और चाहिए (अभी ', 'more in the app\'s space (now ') + ((e.quota - e.usage) / 1048576).toFixed(0) + ' MB' + L(' ख़ाली)। एक-एक वर्ष का बैकअप बनाएँ, या "मूल PDF और फ़ोटो भी डालें" हटाकर बनाएँ, या जगह ख़ाली करें।', ' empty). Make a backup of one year at a time, or without "original PDFs and photos", or clear some space.')); } }
     out.innerHTML = '⏳ ' + L('बन रहा है…', 'Making…'); const R = await bkWrite(P, p1, s => { out.innerHTML = '⏳ ' + (s / 1048576).toFixed(0) + ' / ' + (need / 1048576).toFixed(0) + ' MB'; }, target);
@@ -1981,7 +1964,7 @@ async function bkVerify(file, pass, man){ const book = [], ok = new Set(); let c
   await bkUnseal(file, pass, { part:async (m, body) => { if(m.t === 'book'){ book.push(body); return; } const k = m.t + ':' + (m.fy || m.id); if(!cur || cur.k !== k){ await done(); cur = { k, t:m.t, fy:m.fy, id:m.id }; } buf.push(body); if(m.part === m.of - 1) await done(); } }); await done();
   if(man.bookSha && await bigSha(new Blob(book)) !== man.bookSha) throw Error(L('बैकअप में किताब पूरी नहीं मिली', 'The book in the backup is not complete'));
   if(man.years.some(y => !ok.has('year:' + y.fy)) || man.files.some(f => f.inside && !ok.has('file:' + f.id))) throw Error(L('बैकअप में कोई हिस्सा नहीं मिला', 'A part is missing in the backup'));
-  return true; }async function bkSave(){ const f = window._bkFile; if(!f) return; if(window.showSaveFilePicker){ try{ const h = await showSaveFilePicker({ suggestedName:f.name, types:[{ description:'BillEasy backup', accept:{ 'application/octet-stream':['.bebk'] } }] }), w = await h.createWritable(); await f.stream().pipeTo(w); toast('✅ ' + L('रख दिया', 'Saved')); return; }catch(e){ if(e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  return true; }async function bkSave(){ const f = window._bkFile; if(!f) return; if(window.showSaveFilePicker){ try{ const h = await showSaveFilePicker({ suggestedName:f.name, types:[{ description:'TEJBILLING backup', accept:{ 'application/octet-stream':['.bebk'] } }] }), w = await h.createWritable(); await f.stream().pipeTo(w); toast('✅ ' + L('रख दिया', 'Saved')); return; }catch(e){ if(e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function bkShare(){ const f = window._bkFile; if(!f) return; try{ await navigator.share({ files:[f], title:f.name }); }catch(e){} }
 /* ---------- bringing a backup back: shown first, opened apart, checked, and only then used ---------- */
 function bkRestoreOpen(){
@@ -2280,7 +2263,7 @@ async function openGuide(l){
   try{
     const r = await fetch(GUIDE_FILE(l)); if(!r.ok) throw Error(r.status); const buf = await r.arrayBuffer(), lib = await loadPdfJs(), blob = new Blob([buf], { type:'application/pdf' });
     const doc = await lib.getDocument({ data:new Uint8Array(buf.slice(0)) }).promise; if(run !== GD_RUN || !document.getElementById('gdBox')){ doc.destroy(); return; }
-    if(GD && GD.doc) GD.doc.destroy(); GD = { doc, blob, name:'BillEasy-' + (hi ? 'Guide-Hindi' : 'Guide-English') + '.pdf', zoom:1, run, jobs:{} };
+    if(GD && GD.doc) GD.doc.destroy(); GD = { doc, blob, name:'TEJBILLING-' + (hi ? 'Guide-Hindi' : 'Guide-English') + '.pdf', zoom:1, run, jobs:{} };
     const first = (await doc.getPage(1)).getViewport({ scale:1 }), box = document.getElementById('gdBox'); GD.ratio = first.height / first.width;
     box.innerHTML = Array.from({ length:doc.numPages }, (_, i) => `<div class="gdPg" data-p="${i + 1}"><canvas></canvas></div>`).join(''); guideSize();
     GD.io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) guideDraw(Number(e.target.dataset.p)); }), { root:box, rootMargin:'500px 0px' }); box.querySelectorAll('.gdPg').forEach(x => GD.io.observe(x)); let st = 0; box.onscroll = () => { clearTimeout(st); st = setTimeout(guideSeen, 80); }; guideSeen();
@@ -5121,7 +5104,7 @@ function rcptHTML(p){
   const s = db.settings, c = db.customers.find(x => x.id === p.pid) || {};
   return `<div class="bill" style="max-width:420px;margin:auto;border:2px solid ${s.design.color};border-radius:12px;padding:16px">
     <div style="text-align:center">${s.logo ? `<img src="${s.logo}" style="width:54px;height:54px;object-fit:contain">` : ''}
-      <h2 style="margin:4px 0;text-align:center">${esc(s.name || 'BillEasy')}</h2><div style="font-size:12px;color:#555">${esc([s.addr, s.city, s.phone].filter(Boolean).join(' · '))}</div>
+      <h2 style="margin:4px 0;text-align:center">${esc(s.name || 'TEJBILLING')}</h2><div style="font-size:12px;color:#555">${esc([s.addr, s.city, s.phone].filter(Boolean).join(' · '))}</div>
       <div style="margin:10px 0;font-weight:800;letter-spacing:1px;color:${s.design.color}">${L('पेमेंट रसीद', 'PAYMENT RECEIPT')}</div></div>
     <table style="font-size:14px">
       <tr><td>${L('रसीद नं.', 'Receipt no.')}</td><td><b>${esc(p.rno || '—')}</b></td></tr>
@@ -5136,7 +5119,7 @@ function rcptHTML(p){
 function openRcpt(id){
   const p = db.payments.find(x => x.id === id); if(!p) return;
   const c = db.customers.find(x => x.id === p.pid) || {};
-  const txt = `*${db.settings.name || 'BillEasy'}*\n${L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
+  const txt = `*${db.settings.name || 'TEJBILLING'}*\n${L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
   let num = digits(c.phone); if(num.length === 10) num = '91' + num;
   document.getElementById('modalBody').innerHTML = rcptHTML(p) + `<div style="margin-top:12px">
     <button onclick="printHTML(rcptHTML(db.payments.find(x=>x.id==='${p.id}')),'${esc(p.rno || 'receipt')}')">${t('print')}</button>
@@ -5455,7 +5438,7 @@ function invoiceHTML(inv){
         <div>
           ${S.logo && s.logo ? `<img src="${s.logo}" style="width:56px;height:56px;object-fit:contain;display:block;margin-bottom:4px">` : ''}
           <div class="title">${PU ? L('ख़रीद बिल (Purchase)', 'Purchase Voucher') : esc(D.title)}</div>
-          <h2 style="margin:0">${S.bizName ? (esc(s.name) || 'BillEasy') : ''}</h2>
+          <h2 style="margin:0">${S.bizName ? (esc(s.name) || 'TEJBILLING') : ''}</h2>
           <div>${S.addr ? esc(s.addr) : ''}${S.city && s.city ? (S.addr && s.addr ? ', ' : '') + esc(s.city) : ''}</div>
           <div>${S.phone ? esc(s.phone) : ''}</div>
           ${S.gstin && s.gstin ? `<div>GSTIN: ${esc(s.gstin)}</div>` : ''}
@@ -5546,7 +5529,7 @@ function printInv(inv){ return printHTML(invoiceHTML(inv), String(billDocNo(inv)
 function shareText(inv){
   const x = totals(inv), s = db.settings, S0 = s.show;
   const lines = x.all.map(r => r.charge ? `• ${r.n} = ${money(r.tot)}` : `• ${r.n} x${fmtQty(r.q)}${r.fq ? ' +' + fmtQty(r.fq) + ' ' + L('फ़्री', 'free') : ''} ${uLabel(r.unit)} = ${money(r.tot)}`).join('\n');
-  return `*${s.name || 'BillEasy'}*\n${billDocNo(inv) ? (inv._kind === 'purch' ? L('सप्लायर बिल नंबर', 'Supplier bill no.') : t('billNo')) + ': ' + billDocNo(inv) + '\n' : ''}${t('date')}: ${fmtDate(inv.cd)}${inv.ts ? ' · ' + fmtTime(inv.ts) : ''}\n${inv._kind === 'purch' ? L('सप्लायर', 'Bill from') : t('billTo')}: ${inv.cn}\n\n${lines}\n\n${S0.totalQty ? L('कुल मात्रा', 'Total qty') + ': ' + qtyTxt(x) + '\n' : ''}${x.disc > 0.004 ? L('छूट', 'Discount') + ': ' + money(x.disc) + '\n' : ''}GST: ${money(x.gstAmt)}\n${Math.abs(x.round) > 0.0051 ? L('राउंड ऑफ़', 'Round off') + ': ' + money(x.round) + '\n' : ''}${t('total')}: *${money(x.total)}*` +
+  return `*${s.name || 'TEJBILLING'}*\n${billDocNo(inv) ? (inv._kind === 'purch' ? L('सप्लायर बिल नंबर', 'Supplier bill no.') : t('billNo')) + ': ' + billDocNo(inv) + '\n' : ''}${t('date')}: ${fmtDate(inv.cd)}${inv.ts ? ' · ' + fmtTime(inv.ts) : ''}\n${inv._kind === 'purch' ? L('सप्लायर', 'Bill from') : t('billTo')}: ${inv.cn}\n\n${lines}\n\n${S0.totalQty ? L('कुल मात्रा', 'Total qty') + ': ' + qtyTxt(x) + '\n' : ''}${x.disc > 0.004 ? L('छूट', 'Discount') + ': ' + money(x.disc) + '\n' : ''}GST: ${money(x.gstAmt)}\n${Math.abs(x.round) > 0.0051 ? L('राउंड ऑफ़', 'Round off') + ': ' + money(x.round) + '\n' : ''}${t('total')}: *${money(x.total)}*` +
     (s.upi ? `\nUPI: ${s.upi}` : '') + `\n\n${t('thanks')}`;
 }
 function sendWA(inv){
@@ -5887,7 +5870,7 @@ function startZip(){
     f.fillStyle = '#2e8b57'; f.beginPath(); f.arc(cx + 22, ly + 24, 12, 0, Math.PI * 2); f.fill();
     f.fillStyle = '#fff'; f.font = 'bold 14px Arial'; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText('₹', cx + 22, ly + 25);
     f.fillStyle = '#fff'; f.font = `800 ${Math.min(46, W * .11)}px system-ui, "Segoe UI", sans-serif`; f.textBaseline = 'alphabetic';
-    f.shadowColor = 'rgba(0,0,0,.25)'; f.shadowBlur = 10; f.fillText('BillEasy', cx, ly + 98);
+    f.shadowColor = 'rgba(0,0,0,.25)'; f.shadowBlur = 10; f.fillText('TEJBILLING', cx, ly + 98);
     f.shadowBlur = 0; f.globalAlpha = .9; f.font = `500 ${Math.min(17, W * .042)}px "Nirmala UI", system-ui, sans-serif`;
     f.fillText(L('बिल · स्टॉक · उधार खाता', 'Bills · Stock · Credit ledger'), cx, ly + 128); f.globalAlpha = 1;
     coverFg(f, ly + 150);
@@ -6751,7 +6734,7 @@ function renderOuts(){
 function remindWA(id){
   const c = db.customers.find(x => x.id === id); if(!c) return;
   const s = db.settings, bal = partyBalance('c', id);
-  const msg = L(`नमस्ते ${c.name} जी,\n${s.name || 'BillEasy'} में आपका ${money(bal)} बाक़ी है। कृपया सुविधा अनुसार भुगतान कर दें।`, `Hello ${c.name},\nYour pending amount at ${s.name || 'our shop'} is ${money(bal)}. Kindly pay at your convenience.`) +
+  const msg = L(`नमस्ते ${c.name} जी,\n${s.name || 'TEJBILLING'} में आपका ${money(bal)} बाक़ी है। कृपया सुविधा अनुसार भुगतान कर दें।`, `Hello ${c.name},\nYour pending amount at ${s.name || 'our shop'} is ${money(bal)}. Kindly pay at your convenience.`) +
     (s.upi ? `\nUPI: ${s.upi}` : '') + `\n\n${t('thanks')}`;
   let num = digits(c.phone); if(num.length === 10) num = '91' + num;
   window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
@@ -6994,7 +6977,7 @@ function renderHome(){
     return { k:d.toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'short' }), v:sales(k, k) }; });
   const act = (ic, txt, go, c) => `<button class="qa" style="--hc:${c}" onclick="${go}"><span>${ic}</span>${txt}</button>`;
   document.getElementById('homeView').innerHTML = `
-  <div class="homeHi"><div><b>${L('नमस्ते', 'Hello')} 🙏</b><small>${esc(db.settings.name || 'BillEasy')} · ${new Date().toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</small></div></div>
+  <div class="homeHi"><div><b>${L('नमस्ते', 'Hello')} 🙏</b><small>${esc(db.settings.name || 'TEJBILLING')} · ${new Date().toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</small></div></div>
   <div class="srch"><input id="gsq" placeholder="🔍 ${L('कुछ भी खोजें: ग्राहक, सामान, बिल नंबर, विकल्प…', 'Search anything: customer, item, bill no., option…')}" oninput="globalSearch(this.value)" autocomplete="off"><div id="gsr"></div></div>
   <div class="qas">${act('🧾', L('नई बिक्री', 'New sale'), "showTab('new')", '#16a34a')}${act('🛒', L('ख़रीद', 'Purchase'), "showTab('purch')", '#ea580c')}${act('💰', L('रसीद', 'Receipt'), "showTab('rcpt')", '#0891b2')}${act('💸', L('पेमेंट', 'Payment'), "showTab('pay')", '#e11d48')}</div>
   ${tiles([[L('आज की बिक्री', 'Sales today'), money(sales(d0, d0)), 'green', '🧾'], [L('इस महीने', 'This month'), money(sales(m0, d0)), 'blue', '📅'],
@@ -7251,7 +7234,7 @@ function delUser(id){ const u = db.users.find(x => x.id === id); if(!u || !confi
 function startLogin(){
   if(!db.users.length) return;
   const el = document.getElementById('ulock') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'ulock' }));
-  el.innerHTML = `<div class="ulBox"><h2>🔐 BillEasy</h2><p>${esc(db.settings.name || '')}</p>
+  el.innerHTML = `<div class="ulBox"><h2>🔐 TEJBILLING</h2><p>${esc(db.settings.name || '')}</p>
     <div class="ulUsers">${db.users.map(u => `<button class="light" onclick="pickLoginUser('${u.id}', this)">${u.role === 'admin' ? '👑' : '🧑‍💼'} ${esc(u.name)}</button>`).join('')}</div>
     <input id="ul_pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="green" onclick="doLogin()">${L('खोलें', 'Open')}</button><div id="ul_err" style="color:#fecaca;min-height:20px"></div></div>`;
@@ -7980,7 +7963,7 @@ async function drawReport(doc){
     if(pages.length === 1){
       let tx = M;
       if(logo){ const r = Math.min(110 / logo.width, 110 / logo.height); g.drawImage(logo, M, M, logo.width * r, logo.height * r); tx = M + logo.width * r + 24; }
-      g.fillStyle = '#111827'; font(44, 800); g.fillText(fitTxt(g, s.name || 'BillEasy', 620), tx, M + 26);
+      g.fillStyle = '#111827'; font(44, 800); g.fillText(fitTxt(g, s.name || 'TEJBILLING', 620), tx, M + 26);
       g.fillStyle = '#4b5563'; font(23);
       const info = [[s.addr, s.city].filter(Boolean).join(', '), [s.phone && '📞 ' + s.phone, s.gstin && 'GSTIN ' + s.gstin].filter(Boolean).join('   ')].filter(Boolean);
       info.forEach((l, i) => g.fillText(fitTxt(g, l, 640), tx, M + 70 + i * 32));
@@ -7996,7 +7979,7 @@ async function drawReport(doc){
         y += h + 22;
       }
     } else {
-      g.fillStyle = '#111827'; font(26, 800); g.fillText(fitTxt(g, s.name || 'BillEasy', 600), M, M + 10);
+      g.fillStyle = '#111827'; font(26, 800); g.fillText(fitTxt(g, s.name || 'TEJBILLING', 600), M, M + 10);
       g.textAlign = 'right'; g.fillStyle = color; g.fillText(fitTxt(g, doc.title + (doc.period ? ' · ' + doc.period : ''), 520), W - M, M + 10); g.textAlign = 'left';
       y = M + 36; g.fillStyle = color; g.fillRect(M, y, IW, 3); y += 18;
     }
@@ -8051,7 +8034,7 @@ async function drawReport(doc){
   }
   pages.forEach((c, i) => {
     const p = c.getContext('2d'); p.textBaseline = 'middle'; p.font = `400 19px ${PFONT}`; p.fillStyle = '#9ca3af';
-    p.fillText(L('BillEasy से बनाया गया', 'Made with BillEasy'), M, PG.H - M + 10);
+    p.fillText(L('TEJBILLING से बनाया गया', 'Made with TEJBILLING'), M, PG.H - M + 10);
     p.textAlign = 'right'; p.fillText(L(`पेज ${i + 1} / ${pages.length}`, `Page ${i + 1} of ${pages.length}`), W - M, PG.H - M + 10); p.textAlign = 'left';
   });
   return pages;
@@ -9174,7 +9157,7 @@ $id('gsq').addEventListener('keydown', e => {
 const pcNeed = () => $id('ulock') && $id('ulock').style.display === 'flex' ? 'staff' : $id('lock').style.display === 'flex' ? 'pin' : '';
 function pcLampForm(){
   const n = pcNeed(), u = n === 'staff' ? db.users : [];
-  $id('lform').innerHTML = `<svg viewBox="0 0 44 44" aria-hidden="true">${document.querySelector('header .brand svg').innerHTML}</svg><h1>${L('दुकान खोलें', 'Open the shop')}</h1><p>${esc(db.settings.name || L('मेरी कंपनी', 'My company'))}</p>
+  $id('lform').innerHTML = `<img src="icon-192.png" alt="" style="border-radius:12px"><h1>${L('दुकान खोलें', 'Open the shop')}</h1><p>${esc(db.settings.name || L('मेरी कंपनी', 'My company'))}</p>
     ${u.length ? `<label>${L('कौन', 'Who')}<select id="lwho">${u.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>` : ''}
     ${n ? `<label>PIN<input id="lpin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>` : ''}<button id="lgo" type="button">${L('खाता खोलें', 'Open')}</button><div id="lerr" role="alert"></div>`;
   $id('lgo').onclick = pcEnter;
@@ -9649,7 +9632,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-11-30';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-07';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -9689,9 +9672,9 @@ function pcFeed(){
   openWin(`<h3>${L('आपकी राय', 'Your feedback')}</h3><div class="fbG">${FQ.map(q => `<label>${esc(L(q[1], q[2]))}<select data-q="${q[0]}"><option value="">—</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} / 5</option>`).join('')}</select></label>`).join('')}</div>
     <label>${L('आपका नाम (चाहें तो)', 'Your name (optional)')}<input id="fbN"></label><label>${L('आपका काम (जैसे दवा, किराना, CA)', 'Your business')}<input id="fbB"></label><label>${L('क्या अच्छा लगा?', 'What did you like?')}<textarea id="fbG" rows="2"></textarea></label><label>${L('क्या बदलें? कहाँ अटके?', 'What to change? Where did you get stuck?')}<textarea id="fbC" rows="3"></textarea></label><label>${L('कौन-सा काम नहीं मिला जो रोज़ चाहिए?', 'What daily work is missing?')}<textarea id="fbM" rows="2"></textarea></label>
     <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">WhatsApp</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
-  const v = x => $id(x).value.trim(), txt = () => 'BillEasy PC जाँच · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
+  const v = x => $id(x).value.trim(), txt = () => 'TEJBILLING PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
   $id('fbW').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt()), '_blank', 'noopener,noreferrer');
-  $id('fbE').onclick = () => { location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent('BillEasy PC जाँच') + '&body=' + encodeURIComponent(txt()); };
+  $id('fbE').onclick = () => { location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent('TEJBILLING PC') + '&body=' + encodeURIComponent(txt()); };
   $id('fbK').onclick = async () => { try{ await navigator.clipboard.writeText(txt()); toast(L('Copy हो गया', 'Copied')); }catch(e){ toast(L('Copy नहीं हो पाया', 'Could not copy')); } };
 }
 (async function boot(){
@@ -9721,7 +9704,7 @@ if(!db.users.length){ if(document.readyState === 'loading') document.addEventLis
 })();
 </script>
 <div id="licLock" style="display:none;position:fixed;inset:0;background:#1f5fbf;z-index:30;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:10px;padding:20px;text-align:center">
-  <h2 style="margin:0">BillEasy</h2>
+  <h2 style="margin:0">TEJBILLING</h2>
   <div id="licMsg"></div>
   <input id="licIn" placeholder="BE-YYYYMMDD-XXXX" style="width:260px;text-align:center;font-size:18px;padding:8px;border-radius:8px;border:0">
   <button class="green" onclick="activateLic()">सक्रिय करें / Activate</button>

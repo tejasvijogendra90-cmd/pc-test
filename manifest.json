@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "BillEasy PC जाँच",
-  "short_name": "BillEasy PC जाँच",
+  "name": "TEJBILLING - बिल और स्टॉक",
+  "short_name": "TEJBILLING",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
