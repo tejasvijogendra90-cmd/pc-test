@@ -74,6 +74,9 @@ td,th{border-bottom:1px solid #eef1f6;padding:7px 5px;text-align:left;vertical-a
   #print *{animation:none!important;transition:none!important;box-shadow:none!important}
   table.pw{width:100%;border-collapse:collapse;border:0}table.pw>thead>tr>td,table.pw>tfoot>tr>td{height:10mm;padding:0!important;border:0!important}table.pw>tbody>tr>td{padding:0 10mm!important;border:0!important}
   table.pw.th>thead>tr>td,table.pw.th>tfoot>tr>td{height:3mm}table.pw.th>tbody>tr>td{padding:0 2mm!important}
+table.pw.pp-th58>tbody>tr>td{padding:0 1mm!important}table.pw.pp-th58 .bill{font-size:10px}
+table.pw.pp-a5>tbody>tr>td{padding:0 7mm!important}
+table.pw.pp-dot *{font-family:"Courier New",Courier,monospace!important;color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}table.pw.pp-dot img{display:none!important}table.pw.pp-dot td,table.pw.pp-dot th{border-color:#000!important}
   #print .billTbl thead{display:table-header-group}#print div{overflow:visible!important}#print .tot{font-size:14px!important;line-height:1.4}#print .billTbl tr,#print .tot,#print .qr{break-inside:avoid}
 }
 .bill{font-family:var(--bfont,system-ui,sans-serif)}
@@ -681,7 +684,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
   <div id="outsView" class="view"></div>
   <div id="stocksumView" class="view"></div>
   <div id="tbView" class="view"></div>
-  <div id="smrepView" class="view"></div><div id="intrView" class="view"></div><div id="recurView" class="view"></div><div id="barcodeView" class="view"></div>
+  <div id="smrepView" class="view"></div><div id="intrView" class="view"></div><div id="recurView" class="view"></div><div id="tdsView" class="view"></div><div id="salView" class="view"></div><div id="dashView" class="view"></div><div id="barcodeView" class="view"></div>
   <div id="bomView" class="view"></div><div id="ccbView" class="view"></div><div id="pcountView" class="view"></div><div id="fxView" class="view"></div>
   <div id="homeView" class="view"></div>
   <div id="gstrView" class="view"></div>
@@ -919,7 +922,7 @@ function normalize(d){
   s.billPrefix = safeTxt(s.billPrefix, 20);
   s.billNoMode = pick(s.billNoMode, ['auto','manual'], 'auto');
   s.entryMode = pick(s.entryMode, ['manual','scan'], 'manual');
-  s.paper = pick(s.paper, ['a4','thermal'], 'a4');
+  s.paper = pick(s.paper, ['a4','a5','thermal','th58','dot'], 'a4');
   s.logo = safeImg(s.logo); s.sign = safeImg(s.sign);
   s.cfields = (Array.isArray(s.cfields) ? s.cfields : []).map(f => safeTxt(f, 40)).filter(Boolean);
   const b = (s.bank && typeof s.bank === 'object') ? s.bank : {};
@@ -941,7 +944,7 @@ function normalize(d){
   d.customers = arr(d.customers).map(c => ({ id:safeId(c.id) || ('C' + randHex()), name:safeStr(c.name, 200), phone:safeStr(c.phone, 30),
     gstin:safeStr(c.gstin, 20), email:safeStr(c.email, 100), address:safeStr(c.address, 300), extra:extra(c.extra),
     group:safeStr(c.group, 80) || (c.id === 'CASH' ? 'Cash-in-hand' : 'Sundry Debtors'), st:stCode(c.st),
-    climit:Math.abs(safeNum(c.climit)) || undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined,
+    climit:Math.abs(safeNum(c.climit)) || undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined,
     prates:(() => { const o = {}; if(c.prates && typeof c.prates === 'object') Object.keys(c.prates).forEach(k => { const v = safeNum(c.prates[k]); if(safeId(k) === k && v > 0) o[k] = v; }); return Object.keys(o).length ? o : undefined; })() }));
   /* a ready "Cash" account in every company, so nobody has to make one */
   if(!d.customers.some(c => c.id === 'CASH')) d.customers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', email:'', address:'', extra:{}, group:'Cash-in-hand' });
@@ -979,7 +982,9 @@ function normalize(d){
   d.accounts = arr(d.accounts).map(a => ({ id:safeId(a.id) || ('A' + randHex()), name:safeStr(a.name, 120), group:safeStr(a.group, 80) || 'Indirect Expenses' })).filter(a => a.name);
   const okKey = k => /^(a|c|s|sys):[A-Za-z0-9_-]{1,40}$/.test(String(k || ''));
   d.journals = arr(d.journals).map(j => ({ id:safeId(j.id) || ('J' + randHex()), date:safeDate(j.date), dr:okKey(j.dr) ? j.dr : '', cr:okKey(j.cr) ? j.cr : '',
-    amt:Math.abs(safeNum(j.amt)), note:safeStr(j.note, 300), kind:pick(j.kind, ['jv','pv','ct'], 'jv'), ref:j.ref ? safeTxt(j.ref, 40) : undefined, vno:j.vno ? safeTxt(j.vno, 30) : undefined, cc:j.cc ? safeStr(j.cc, 60) : undefined }))
+    amt:Math.abs(safeNum(j.amt)), note:safeStr(j.note, 300), kind:pick(j.kind, ['jv','pv','ct'], 'jv'), ref:j.ref ? safeTxt(j.ref, 40) : undefined,
+    tx:['tds','tcs','tdsr','tdsdep','tcsdep','sal','sadv','srec'].includes(j.tx) ? j.tx : undefined, sec:j.sec ? safeStr(j.sec, 20) : undefined, base:Math.abs(safeNum(j.base)) || undefined,
+    pct:j.pct !== undefined && j.pct !== null && j.pct !== '' ? Math.min(100, Math.abs(safeNum(j.pct))) : undefined, emp:j.emp ? safeId(j.emp) : undefined, m:/^\d{4}-\d{2}$/.test(j.m || '') ? j.m : undefined, vno:j.vno ? safeTxt(j.vno, 30) : undefined, cc:j.cc ? safeStr(j.cc, 60) : undefined }))
     .filter(j => j.dr && j.cr && j.dr !== j.cr && j.amt > 0);
   /* quotations, sale orders and delivery challans (no effect on stock or accounts until billed) */
   d.quotes = arr(d.quotes).map(q => ({ id:safeId(q.id) || ('Q' + randHex()), ty:pick(q.ty, ['qt','so','dc','po'], 'qt'), no:safeTxt(q.no, 30), date:safeDate(q.date),
@@ -1028,14 +1033,19 @@ function normalize(d){
   d.ccs = arr(d.ccs).map(c => ({ id:safeId(c.id) || ('CC' + randHex()), name:safeStr(c.name, 60), budget:Math.abs(safeNum(c.budget)) })).filter(c => c.name);
   /* salesmen / agents with commission % */
   d.smen = arr(d.smen).map(m => ({ id:safeId(m.id) || ('SM' + randHex()), name:safeStr(m.name, 60), phone:safeStr(m.phone, 30), com:Math.min(100, Math.abs(safeNum(m.com))) })).filter(m => m.name);
+  /* staff, attendance (month -> staff -> days present) and salary paid */
+  d.emps = arr(d.emps).map(e => ({ id:safeId(e.id) || ('E' + randHex()), name:safeStr(e.name, 60), phone:safeStr(e.phone, 30), sal:Math.abs(safeNum(e.sal)), join:safeDate(e.join), on:e.on !== false })).filter(e => e.name);
+  { const a0 = (d.att && typeof d.att === 'object') ? d.att : {}; d.att = {}; Object.keys(a0).forEach(m => { if(!/^\d{4}-\d{2}$/.test(m) || !a0[m] || typeof a0[m] !== 'object') return; const o = {}; Object.keys(a0[m]).forEach(k => { const v = safeNum(a0[m][k]); if(safeId(k) === k && v >= 0 && v <= 31) o[k] = v; }); d.att[m] = o; }); }
+  d.sals = arr(d.sals).map(x => ({ id:safeId(x.id) || ('SL' + randHex()), emp:safeId(x.emp), m:/^\d{4}-\d{2}$/.test(x.m || '') ? x.m : '', days:Math.min(31, Math.max(1, Math.floor(safeNum(x.days)) || 30)), pres:Math.min(31, Math.abs(safeNum(x.pres))),
+    gross:r2p(Math.abs(safeNum(x.gross))), rec:r2p(Math.abs(safeNum(x.rec))), net:r2p(Math.abs(safeNum(x.net))), date:safeDate(x.date), mode:safeStr(x.mode, 30), jids:(Array.isArray(x.jids) ? x.jids : []).map(j => safeId(j)).filter(Boolean) })).filter(x => x.emp && x.m);
   /* physical stock count sessions */
   d.counts = arr(d.counts).map(c => ({ id:safeId(c.id) || ('PC' + randHex()), date:safeDate(c.date), done:!!c.done,
     rows:arr(c.rows).map(r => ({ iid:safeId(r.iid), sys:safeNum(r.sys), got:r.got === '' || r.got === undefined || r.got === null ? '' : safeNum(r.got) })).filter(r => r.iid) }));
   d.pdfErrors = arr(d.pdfErrors).map(e => ({ no:safeTxt(e.no, 40), bill:safeTxt(e.bill, 40), type:pick(e.type, ['sale','purch'], 'sale'), msg:safeStr(e.msg, 300), gst:safeNum(e.gst), ts:safeNum(e.ts) }));
   s.gone = (Array.isArray(s.gone) ? s.gone : []).filter(x => x && x.no).map(x => ({ no:safeTxt(x.no, 40), cd:safeDate(x.cd), cn:safeStr(x.cn, 200), total:safeNum(x.total) })); if(!s.gone.length) delete s.gone;
-  s.ro = !!s.ro; s.intPct = Math.min(60, Math.abs(safeNum(s.intPct))); s.intGrace = Math.max(0, Math.floor(safeNum(s.intGrace)));
+  s.bkDays = s.bkDays === undefined ? undefined : [0, 1, 3, 7].includes(Number(s.bkDays)) ? Number(s.bkDays) : 1; s.ro = !!s.ro; s.intPct = Math.min(60, Math.abs(safeNum(s.intPct))); s.intGrace = Math.max(0, Math.floor(safeNum(s.intGrace)));
   if(s.warn && typeof s.warn === 'object'){ const w0 = s.warn; s.warn = {};
-    ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
+    ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale','negBlock','minStock','expired','negCash'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
     s.warn.discPct = Math.min(100, Math.abs(safeNum(w0.discPct ?? 20))); s.warn.gstinAmt = Math.abs(safeNum(w0.gstinAmt ?? 50000)); } else delete s.warn;
   s.curs = (Array.isArray(s.curs) ? s.curs : []).filter(c => c && /^[A-Z]{3}$/.test(c.c)).map(c => ({ c:c.c, fx:Math.abs(safeNum(c.fx)) })).filter(c => c.fx > 0);
   return d;
@@ -1142,7 +1152,7 @@ async function writeFolderCopy(){
     const data = JSON.stringify(db), put = async n => { const fh = await backupDir.getFileHandle(n, { create:true }), w = await fh.createWritable(); await w.write(data); await w.close(); const size = new Blob([data]).size; if(((await fh.getFile()).size || 0) !== size) throw Error('size'); };
     await put(CO === 'main' ? 'billeasy-backup.json' : 'billeasy-backup-' + CO + '.json');
     await put('billeasy-' + CO + '-day-' + new Date().getDay() + '.json');
-    lastBackup = new Date().toLocaleString(); backupFailed = ''; try{ localStorage.setItem('backup-time:' + DB_KEY, lastBackup); }catch(e){}
+    lastBackup = new Date().toLocaleString(); backupFailed = ''; bkMark(); try{ localStorage.setItem('backup-time:' + DB_KEY, lastBackup); }catch(e){}
     return true;
   }catch(e){
     const why = backupWhy(e), first = !backupFailed; backupFailed = why; if(first) alert(L('फ़ोल्डर में बैकअप नहीं हुआ। ', 'The folder backup was not written. ') + why + (lastBackup ? L('\nपिछला सही बैकअप: ', '\nLast good backup: ') + lastBackup : ''));
@@ -1331,7 +1341,8 @@ const MI = {
   home:['🏠', 'होम', 'Home'], aled:['📘', 'खाते का लेजर', 'Account Ledger'], cflow:['🌊', 'कैश फ़्लो', 'Cash Flow'], ana:['📊', 'बिक्री विश्लेषण', 'Sales Analysis'],
   gstr:['🧾', 'GST रिपोर्ट', 'GST Report'], pos:['⚡', 'काउंटर बिलिंग', 'Counter (POS)'], audit:['🕵️', 'बदलाव का रिकॉर्ड', 'Change Log'], users:['👥', 'स्टाफ़ और अधिकार', 'Staff & Rights'], '@newyear':['🗓️', 'नया वित्त वर्ष', 'New Financial Year'],
   gd:['🏬', 'गोदाम', 'Godowns'], trf:['🔀', 'स्टॉक ट्रांसफ़र', 'Stock Transfer'],
-  smrep:['🧑‍💼', 'सेल्समैन / एजेंट', 'Salesman / Agent'], intr:['📈', 'बाक़ी पर ब्याज', 'Interest on Dues'], recur:['🔁', 'हर महीने वाले बिल', 'Monthly Bills'],
+  smrep:['🧑‍💼', 'सेल्समैन / एजेंट', 'Salesman / Agent'], intr:['📈', 'बाक़ी पर ब्याज', 'Interest on Dues'], recur:['🔁', 'हर महीने वाले बिल', 'Monthly Bills'], tds:['🧾', 'TDS / TCS', 'TDS / TCS'], sal:['👷', 'वेतन', 'Salary'], dash:['👑', 'मालिक का डैशबोर्ड', 'Owner Dashboard'],
+  '@acct':['🧮', 'अकाउंटेंट फ़ाइल', 'Accountant File'], '@remind':['💬', 'सभी को याद दिलाएँ', 'Remind All'],
   barcode:['🏷️', 'बारकोड लेबल', 'Barcode Labels'], bom:['🏭', 'उत्पादन (BOM)', 'Production (BOM)'], ccb:['🎯', 'Cost Centre / बजट', 'Cost Centre / Budget'],
   pcount:['🔍', 'स्टॉक गिनती मिलान', 'Physical Stock Check'], fx:['💱', 'दूसरी करेंसी', 'Other Currencies'],
   data:['🗂️', 'बैकअप और Excel', 'Backup & Excel'], help:['❓', 'मदद', 'Help'], videos:['🎬', 'वीडियो', 'Videos'],
@@ -1341,12 +1352,12 @@ const MI = {
 };
 const MENU = [
   { id:'fav', ic:'⭐', hi:'पसंदीदा', en:'Favourites', c:'#f59e0b', c2:'#d97706' },
-  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','@pdfimport','@bulkdel'] },
+  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','tds','sal','@pdfimport','@bulkdel'] },
   { id:'master', ic:'📚', hi:'मास्टर', en:'Masters', c:'#9333ea', c2:'#7e22ce', items:['cust','items','gd','acc','smrep','ccb'] },
-  { id:'rep', ic:'📊', hi:'रिपोर्ट', en:'Reports', c:'#2563eb', c2:'#1d4ed8', items:['daybook','list','cash','bank','ledger','aled','outs','stocksum','ana','cflow','gstr','tb','pl','bs','intr'] },
+  { id:'rep', ic:'📊', hi:'रिपोर्ट', en:'Reports', c:'#2563eb', c2:'#1d4ed8', items:['dash','daybook','list','cash','bank','ledger','aled','outs','@remind','stocksum','ana','cflow','gstr','tb','pl','bs','intr'] },
   { id:'print', ic:'🖨️', hi:'प्रिंट-शेयर', en:'Print & Share', c:'#e11d48', c2:'#be123c', items:['share','@design','barcode'] },
   { id:'setup', ic:'🛠️', hi:'सेटअप', en:'Setup', c:'#475569', c2:'#334155', items:['@company','settings','@warn','fx','users','@pin'] },
-  { id:'datas', ic:'🗂️', hi:'डेटा सँभाल', en:'Data', c:'#0d9488', c2:'#0f766e', items:['data','audit','@newyear'] },
+  { id:'datas', ic:'🗂️', hi:'डेटा सँभाल', en:'Data', c:'#0d9488', c2:'#0f766e', items:['data','@acct','audit','@newyear'] },
   { id:'helps', ic:'❓', hi:'मदद', en:'Help', c:'#0284c7', c2:'#0369a1', items:['help'] }
 ];
 let menuOpen = 'entry';
@@ -1392,6 +1403,8 @@ function markMenu(x, tip){
   else if(k === '@pdfimport') openPdfImport();
   else if(k === '@bulkdel') mdOpen();
   else if(k === '@pdferrors') openPdfErrors();
+  else if(k === '@acct') openAcctPack();
+  else if(k === '@remind') openRemindAll();
 }
 function openSet(sec){ SET_OPEN.add(sec); showTab('settings'); renderSettings(); renderDesignPreview(); setTimeout(() => { const e = document.getElementById('ss_' + sec); if(e) e.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80); }
 function openFavWin(){
@@ -1951,7 +1964,7 @@ async function bkMake(){
     if(!target){ const e = await navigator.storage.estimate(); if(e.quota && e.quota - e.usage < bkNow(need)){ throw Error(L('जगह कम है: बैकअप के लिए ऐप की जगह में लगभग ', 'Not enough space: the backup needs about ') + (need / 1048576).toFixed(0) + ' MB ' + L('और चाहिए (अभी ', 'more in the app\'s space (now ') + ((e.quota - e.usage) / 1048576).toFixed(0) + ' MB' + L(' ख़ाली)। एक-एक वर्ष का बैकअप बनाएँ, या "मूल PDF और फ़ोटो भी डालें" हटाकर बनाएँ, या जगह ख़ाली करें।', ' empty). Make a backup of one year at a time, or without "original PDFs and photos", or clear some space.')); } }
     out.innerHTML = '⏳ ' + L('बन रहा है…', 'Making…'); const R = await bkWrite(P, p1, s => { out.innerHTML = '⏳ ' + (s / 1048576).toFixed(0) + ' / ' + (need / 1048576).toFixed(0) + ' MB'; }, target);
     out.innerHTML = '⏳ ' + L('बना हुआ बैकअप दोबारा पढ़कर जाँच रहे हैं…', 'Reading the backup again to check it…'); const file = await R.fh.getFile(); await bkVerify(file, p1, P.man);
-    const secs = ((performance.now() - t0) / 1000).toFixed(1); window._bkFile = file; logAct(L('बैकअप बनाया', 'Backup made'), R.name + ' · ' + (R.size / 1048576).toFixed(1) + ' MB');
+    const secs = ((performance.now() - t0) / 1000).toFixed(1); window._bkFile = file; bkMark(); logAct(L('बैकअप बनाया', 'Backup made'), R.name + ' · ' + (R.size / 1048576).toFixed(1) + ' MB');
     out.innerHTML = `<p class="paid">✅ ${L('बैकअप बना और दोबारा पढ़कर पूरा मिला', 'The backup was made and read back complete')} · ${esc(R.name)} · ${(R.size / 1048576).toFixed(1)} MB · ${secs} s${R.outside ? ' · ' + L('आपकी चुनी जगह पर रखा गया', 'kept at the place you chose') : ''}</p>
       ${R.outside ? '' : `<button class="green" onclick="bkSave()">⬇️ ${L('डाउनलोड / फ़ोल्डर में रखें', 'Download / keep in a folder')}</button>`}${navigator.canShare && navigator.canShare({ files:[file] }) ? `<button class="light" onclick="bkShare()">📤 ${R.size < 20 * 1048576 ? L('ईमेल / ऐप से साझा करें', 'Share by email / app') : L('ड्राइव पर रखें / साझा करें', 'Keep on a drive / share')}</button>` : ''}
       ${R.size >= 20 * 1048576 ? `<p class="hint2">${L('फ़ाइल बड़ी है; ईमेल से नहीं जाएगी। इसे अपनी ड्राइव या USB पर रखें।', 'The file is big and will not go by email. Keep it on your drive or USB.')}</p>` : ''}`;
@@ -2226,6 +2239,7 @@ function renderData(){
     <button class="hubCard" style="--hc:#0d9488" onclick="openSet('backup')"><span class="hubIc">📁</span><b>${t('backupFolderTitle')}</b><small>${L('अपने-आप बैकअप', 'Automatic backup')}</small></button>
     <button class="hubCard" style="--hc:#ea580c" onclick="exportBillsXlsx()"><span class="hubIc">📗</span><b>${t('exportBills')}</b><small>Excel</small></button>
     <button class="hubCard" style="--hc:#9333ea" onclick="exportItemsXlsx()"><span class="hubIc">📦</span><b>${t('exportItems')}</b><small>Excel</small></button>
+    <button class="hubCard" style="--hc:#0f766e" onclick="openAcctPack()"><span class="hubIc">🧮</span><b>${L('अकाउंटेंट के लिए पूरी फ़ाइल', 'Complete file for the accountant')}</b><small>Excel</small></button>
     <button class="hubCard" style="--hc:#7c3aed" onclick="showTab('items')"><span class="hubIc">📥</span><b>${L('Excel से सामान लाएँ', 'Import items from Excel')}</b><small>${L('सामान वाले पेज पर', 'On the items page')}</small></button>
     <button class="hubCard" style="--hc:#be185d" onclick="bkOpen()"><span class="hubIc">🗄️</span><b>${L('बैकअप बनाएँ', 'Make a backup')}</b><small>${L('पूरी दुकान या एक वर्ष, PDF सहित', 'Whole shop or one year, with PDFs')}</small></button>
     <button class="hubCard" style="--hc:#15803d" onclick="impOpen()"><span class="hubIc">📥</span><b>${L('Excel / CSV से डेटा लाएँ', 'Bring data from Excel / CSV')}</b><small>${L('ग्राहक, सप्लायर, सामान, बाक़ी, बिल', 'Customers, suppliers, items, dues, bills')}</small></button>
@@ -2446,7 +2460,7 @@ function showTab(x, fromHistory){
   if(changed && !fromHistory){ try{ history.pushState({ tab:x }, ''); }catch(e){} }
   if(!RESTORE_TAB){ try{ sessionStorage.setItem('bepctest_tab', JSON.stringify({ co:CO, tab:x })); }catch(e){} }
   if(x === 'videos' && !SHOW_VIDEOS) x = tab = 'new';
-  ['new','list','items','purch','ledger','rcpt','cash','cn','dn','cust','qt','pay','contra','sadj','daybook','bank','outs','stocksum','tb','bs','pl','acc','jv','share','data','help','gd','trf','home','aled','cflow','ana','pos','audit','users','gstr','settings','videos','smrep','intr','recur','barcode','bom','ccb','pcount','fx'].forEach(k => {
+  ['new','list','items','purch','ledger','rcpt','cash','cn','dn','cust','qt','pay','contra','sadj','daybook','bank','outs','stocksum','tb','bs','pl','acc','jv','share','data','help','gd','trf','home','aled','cflow','ana','pos','audit','users','gstr','settings','videos','smrep','intr','recur','barcode','bom','ccb','pcount','fx','tds','sal','dash'].forEach(k => {
     const v = document.getElementById(k+'View');
     v.style.display = k===x ? 'block' : 'none';
     if(k === x && changed){ v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); setTimeout(() => v.classList.remove('enter'), 700); }
@@ -2458,7 +2472,7 @@ function showTab(x, fromHistory){
   if(x==='cash') renderCash();
   if(x==='cn') renderNote('cn');
   if(['bs','pl','acc','jv'].includes(x)){ BSV.tab = x; renderBS(); }
-  ({ qt:renderQt, pay:renderPay, contra:renderContra, sadj:renderSadj, daybook:renderDaybook, bank:renderBank, outs:renderOuts, stocksum:renderStockSum, tb:renderTB, share:renderShare, data:renderData, help:renderHelp, gd:renderGd, trf:renderTrf, home:renderHome, aled:renderAled, cflow:renderCflow, ana:renderAna, pos:renderPos, audit:renderAudit, users:renderUsers, gstr:renderGstr, smrep:renderSmrep, intr:renderIntr, recur:renderRecur, barcode:renderBarcode, bom:renderBom, ccb:renderCcb, pcount:renderPcount, fx:renderFx }[x] || (() => {}))();
+  ({ qt:renderQt, pay:renderPay, contra:renderContra, sadj:renderSadj, daybook:renderDaybook, bank:renderBank, outs:renderOuts, stocksum:renderStockSum, tb:renderTB, share:renderShare, data:renderData, help:renderHelp, gd:renderGd, trf:renderTrf, home:renderHome, aled:renderAled, cflow:renderCflow, ana:renderAna, pos:renderPos, audit:renderAudit, users:renderUsers, gstr:renderGstr, smrep:renderSmrep, intr:renderIntr, recur:renderRecur, barcode:renderBarcode, bom:renderBom, ccb:renderCcb, pcount:renderPcount, fx:renderFx, tds:renderTds, sal:renderSal, dash:renderDash }[x] || (() => {}))();
   if(x==='dn') renderNote('dn');
   if(x==='new') renderNew();
   if(x==='list') renderList();
@@ -4922,6 +4936,16 @@ function partyBalance(ty, id){
   const paid = db.payments.filter(p => p.ty === 's' && p.pid === id).reduce((a,p) => a + p.amt, 0);
   return buy - paid - ret - jdr;
 }
+/* every party's balance in one pass over the books (same sums as partyBalance), for lists of many parties */
+function partyBalMap(ty){
+  const m = new Map(), add = (id, v) => { if(id) m.set(id, (m.get(id) || 0) + v); }, pre = ty + ':', sg = ty === 'c' ? 1 : -1, nty = ty === 'c' ? 'cn' : 'dn';
+  (db.notes || []).forEach(n => { if(n.ty === nty) add(n.pid, -nAmt(n)); });
+  (db.journals || []).forEach(j => { if(typeof j.dr === 'string' && j.dr.startsWith(pre)) add(j.dr.slice(pre.length), sg * j.amt); if(typeof j.cr === 'string' && j.cr.startsWith(pre)) add(j.cr.slice(pre.length), -sg * j.amt); });
+  const ob = db.obs || {}; Object.keys(ob).forEach(k => { if(k.startsWith(pre)) add(k.slice(pre.length), sg * ob[k]); });
+  if(ty === 'c'){ db.invoices.forEach(i => add(i.cid, i.total)); db.payments.forEach(p => { if(p.ty === 'c') add(p.pid, -p.amt); }); }
+  else { db.purchases.forEach(p => add(p.sid, pAmt(p))); db.payments.forEach(p => { if(p.ty === 's') add(p.pid, -p.amt); }); }
+  return m;
+}
 /* net Dr of one account from journal vouchers (optionally up to a date / within a period) */
 function jrnlDr(key, upto, from){
   return (db.journals || []).filter(j => (!upto || (j.date || '') <= upto) && (!from || (j.date || '') >= from))
@@ -5189,10 +5213,11 @@ function renderCash(){
 function cashKinds(){ return cashDir === 'out' ? [['exp', L('ख़र्चा (किराया, बिजली, तनख़्वाह…)', 'Expense (rent, power, salary…)'), L('लाभ-हानि में ख़र्चे के रूप में आएगा।', 'Counts as an expense in profit and loss.')], ['tobank', L('बैंक में जमा किया', 'Deposited in the bank'), L('कैश घटेगा, बैंक बढ़ेगा। मुनाफ़ा नहीं बदलेगा।', 'Cash goes down, bank goes up. Profit does not change.')], ['draw', L('मालिक ने निकाला (घर ख़र्च आदि)', 'Taken by the owner (home use etc.)'), L('मालिक की पूँजी से घटेगा। मुनाफ़ा नहीं बदलेगा।', "Reduces the owner's capital. Profit does not change.")]]
   : [['cap', L('मालिक ने गल्ले में डाला', 'Put in by the owner'), L('पूँजी में जुड़ेगा, बिक्री या मुनाफ़े में नहीं।', 'Adds to capital, not to sales or profit.')], ['frombank', L('बैंक से निकाला', 'Withdrawn from the bank'), L('बैंक घटेगा, कैश बढ़ेगा।', 'Bank goes down, cash goes up.')]]; }
 function drawAcc(){ let a = db.accounts.find(x => /^(मालिक की निकासी|drawings?)/i.test(x.name)); if(!a){ a = { id:'A' + nowId(), name:L('मालिक की निकासी (Drawings)', 'Drawings (owner)'), group:'Capital Account' }; db.accounts.push(a); } return a; }
-function saveCash(){
+async function saveCash(){
   const amt = parseNum(document.getElementById('ca_amt').value);
   if(!(amt > 0)){ alert(t('badAmt')); return; }
   const date = document.getElementById('ca_date').value || today(), note = document.getElementById('ca_note').value.trim(), kind = cashKinds().some(k => k[0] === cashKind) ? cashKind : cashKinds()[0][0];
+  if((kind === 'tobank' || kind === 'draw' || (kind !== 'frombank' && cashDir === 'out')) && !(await cashWarnOk(amt))) return;
   /* one entry in one place only, so the cash book and the journal never count it twice */
   if(kind === 'tobank' || kind === 'frombank'){ db.journals.push({ id:'J' + nowId(), date, dr:kind === 'tobank' ? 'sys:bank' : 'sys:cash', cr:kind === 'tobank' ? 'sys:cash' : 'sys:bank', amt, note, kind:'ct', vno:vno('CT-', 'nextCt') }); db.settings.nextCt++; }
   else if(kind === 'draw') db.journals.push({ id:'J' + nowId(), date, dr:'a:' + drawAcc().id, cr:'sys:cash', amt, note, kind:'jv' });
@@ -5411,7 +5436,7 @@ function invoiceHTML(inv){
   const qr = S.qr ? qrUrl(x.total) : '';
   const extra = Object.keys(inv.cextra||{}).filter(k => inv.cextra[k]).map(k => `<br>${esc(k)}: ${esc(inv.cextra[k])}`).join('');
   /* column order: Description, HSN, Unit, Qty, Rate, (Discount), GST %, Amount before GST, GST amount, CGST + SGST or IGST, Total with GST */
-  const thermal = db.settings.paper === 'thermal', thHsn = thermal && S.hsn;
+  const thermal = paperNarrow(), thHsn = thermal && S.hsn;
   if(thermal){ if(S.amtCol) S.lineTotalCol = true; S.photo = S.hsn = S.unitCol = S.amtCol = S.gstAmtCol = false; } /* narrow paper: only what fits, so no amount is cut off */
   const hasDisc = x.rows.some(r => Math.abs(r.disc) > 0.004), split = S.splitCol && !thermal && x.gstAmt > 0;
   const num = 'style="text-align:right;white-space:nowrap"';
@@ -5433,7 +5458,7 @@ function invoiceHTML(inv){
   const meta = [inv.sm && [L('सेल्समैन', 'Salesman'), inv.sm], inv.ref && [L('ऑर्डर / रेफ़रेंस', 'Order / ref.'), inv.ref], inv.due && [L('भुगतान की आख़िरी तारीख़', 'Payment due by'), fmtDate(inv.due)],
     inv.trn && [L('ट्रांसपोर्ट', 'Transport'), inv.trn], inv.veh && [L('गाड़ी नंबर', 'Vehicle no.'), inv.veh], inv.lr && [L('LR / बिल्टी नंबर', 'LR / bilty no.'), inv.lr]].filter(Boolean);
   return `
-    <div class="bill tpl-${D.template}" style="${db.settings.paper === 'thermal' ? 'max-width:72mm;margin:auto' : ''}">
+    <div class="bill tpl-${D.template}" style="${db.settings.paper === 'thermal' ? 'max-width:72mm;margin:auto' : db.settings.paper === 'th58' ? 'max-width:48mm;margin:auto' : db.settings.paper === 'a5' ? 'max-width:128mm;margin:auto' : ''}">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           ${S.logo && s.logo ? `<img src="${s.logo}" style="width:56px;height:56px;object-fit:contain;display:block;margin-bottom:4px">` : ''}
@@ -5501,10 +5526,10 @@ function closePreview(fromHistory){
 }
 let modalClosing = false, PDF_RUN = 0;
 let PRINTING = false;
-function printBox(html){ document.getElementById('print').innerHTML = `<table class="pw${db.settings.paper === 'thermal' ? ' th' : ''}"><thead><tr><td></td></tr></thead><tbody><tr><td>${html}</td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table>`; printFit(); }
+function printBox(html){ document.getElementById('print').innerHTML = `<table class="pw${paperNarrow() ? ' th' : ''} pp-${db.settings.paper}"><thead><tr><td></td></tr></thead><tbody><tr><td>${html}</td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table>`; paperPage(); printFit(); }
 /* a bill wider than the paper is made smaller instead of losing its last columns */
 function printFit(){
-  const p = document.getElementById('print'), w = db.settings.paper === 'thermal' ? 268 : 716, tb = p.querySelector('.billTbl'); if(!tb) return;
+  const p = document.getElementById('print'), w = paperW(), tb = p.querySelector('.billTbl'); if(!tb) return;
   p.classList.add('meas'); p.style.width = w + 'px'; const real = tb.scrollWidth, has = tb.parentElement.clientWidth || w; p.classList.remove('meas'); p.style.width = '';
   if(real > has + 1) tb.style.zoom = Math.max(0.4, has / real * 0.99).toFixed(3);
 }
@@ -5589,7 +5614,7 @@ function renderSettings(){
 
   ${setSec('print', '🖨️', '#ea580c', L('प्रिंट और बिल का डिज़ाइन', 'Print and bill design'), L('काग़ज़, बिल पर क्या दिखे, रंग, शर्तें', 'Paper, what shows on the bill, colours, terms'), `
     <div class="grid2">
-      <div><label>${t('paper')}</label><select id="paper">${opt('a4', s.paper === 'thermal' ? '' : 'a4', t('paperA4'))}${opt('thermal', s.paper, t('paperThermal'))}</select></div>
+      <div><label>${t('paper')}</label><select id="paper">${opt('a4', s.paper, t('paperA4'))}${opt('a5', s.paper, L('A5 (आधा A4)', 'A5 (half of A4)'))}${opt('thermal', s.paper, t('paperThermal'))}${opt('th58', s.paper, L('थर्मल 58mm (बहुत छोटा बिल प्रिंटर)', 'Thermal 58mm (very small bill printer)'))}${opt('dot', s.paper, L('डॉट-मैट्रिक्स (सादा, सिर्फ़ काला)', 'Dot-matrix (plain, black only)'))}</select></div>
       <div><label>${t('dTitle')}</label><input id="dTitle" value="${esc(D.title)}" onchange="designChanged()"></div>
     </div>
     <div class="secT">👁️ ${t('showSec')}</div>
@@ -5689,7 +5714,7 @@ async function exportData(){
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'billeasy-backup-' + ymd(new Date()) + '.json';
-  a.click();
+  a.click(); bkMark();
 }
 /* ---------- restoring a backup: counts shown first, a safe copy of the present books, the new copy read again before saying it is done ---------- */
 const BOOK_LISTS = () => [['invoices', L('बिक्री बिल', 'Sale bills')], ['purchases', L('ख़रीद की लाइनें', 'Purchase lines')], ['customers', L('ग्राहक', 'Customers')], ['suppliers', L('सप्लायर', 'Suppliers')], ['items', L('सामान', 'Items')], ['payments', L('पैसे की एंट्री', 'Payments')], ['notes', L('क्रेडिट / डेबिट नोट', 'Credit / debit notes')], ['journals', L('जर्नल', 'Journals')], ['cashbook', L('कैश एंट्री', 'Cash entries')], ['quotes', L('कोटेशन / चालान', 'Quotations / challans')], ['obs', L('शुरुआती बाक़ी', 'Opening balances')]];
@@ -6421,11 +6446,11 @@ function qTotal(q){ return totals({ lines:q.lines }); }
 function renderQt(){
   const v = document.getElementById('qtView'); if(!qDraft) qDraft = blankQ();
   if(LIST.qt){
-    const list = [...db.quotes].reverse();
-    v.innerHTML = viewHead('📋', L('कोटेशन / ऑर्डर / चालान की सूची', 'Quotations, orders and challans'), L('बिल बनाएँ, PDF भेजें या हटाएँ', 'Make a bill, send a PDF or delete')) +
+    const list = [...db.quotes].reverse().filter(qtShow);
+    v.innerHTML = viewHead('📋', L('कोटेशन / ऑर्डर / चालान की सूची', 'Quotations, orders and challans'), L('बिल बनाएँ, PDF भेजें या हटाएँ', 'Make a bill, send a PDF or delete')) + qtFilterBar() +
       (list.length ? list.map(q => { const x = qTotal(q);
         return `<div class="card docRow"><div class="docTop"><span class="badge b-${q.ty}">${QT[q.ty][0]} ${QT[q.ty][1]()}</span><b>${esc(q.no)}</b><span class="hint2">${fmtDate(q.date)}</span>
-          ${q.status === 'billed' ? `<span class="badge b-done">✅ ${L('बिल बना', 'Billed')} ${esc(q.billNo || '')}</span>` : ''}</div>
+          ${q.status === 'billed' ? `<span class="badge b-done">✅ ${L('बिल बना', 'Billed')} ${esc(q.billNo || '')}</span>` : ''}${qtAge(q) >= 0 && q.ty !== 'qt' ? `<span class="badge" style="${qtAge(q) > 7 ? 'background:#fee2e2;color:#b91c1c' : ''}">⏳ ${qtAge(q)} ${L('दिन से बाक़ी', 'days open')}</span>` : ''}</div>
           <div class="docMid"><span>${q.ty === 'po' ? '🏭' : '👤'} ${esc(q.cn || 'Cash')}</span><b>${money(x.total)}</b></div>
           <div class="hint2">${q.lines.map(l => esc(l.n) + ' ×' + fmtQty(l.q)).join(', ')}</div>
           <div>${q.status === 'open' ? `<button class="green sm" onclick="qtToBill('${q.id}')">${q.ty === 'po' ? '🛒 ' + L('ख़रीद बनाएँ', 'Make purchase') : '🧾 ' + L('बिल बनाएँ', 'Make bill')}</button>` : ''}
@@ -6529,11 +6554,12 @@ function renderPay(){
     ${exp.length ? '' : `<p class="hint2">💡 ${L('किराया, बिजली, तनख़्वाह जैसे ख़र्चों के लिए पहले "Accounts" में खाता बनाएँ।', 'For rent, power or salary, first create the account under "Accounts".')}</p>`}
   </div>`;
 }
-function savePv(){
+async function savePv(){
   const to = document.getElementById('pv_to').value, amt = parseNum(document.getElementById('pv_amt').value);
   const mode = document.getElementById('pv_mode').value, date = document.getElementById('pv_date').value || today(), note = document.getElementById('pv_note').value.trim();
   if(!to){ alert(t('pickParty')); return; }
   if(!(amt > 0)){ alert(t('badAmt')); return; }
+  if(isCash(mode) && !(await cashWarnOk(amt))) return;
   const no = vno('PAY-', 'nextPv');
   if(to.startsWith('s:')) db.payments.push(cfFix({ id:'Y' + nowId(), ty:'s', pid:to.slice(2), amt, date, mode, note, rno:no, inv:(document.getElementById('pv_bill') || {}).value || undefined }));
   else db.journals.push({ id:'J' + nowId(), date, dr:to, cr:isCash(mode) ? 'sys:cash' : 'sys:bank', amt, note:(note ? note + ' · ' : '') + mode, kind:'pv', vno:no });
@@ -6712,9 +6738,28 @@ function ageing(ty, id){
     b[days <= 30 ? 0 : days <= 60 ? 1 : days <= 90 ? 2 : 3] += left; oldest = Math.max(oldest, days); });
   return { b, oldest };
 }
+/* ageing of every party in one pass (same rules as ageing(), only dates and amounts are read) */
+function ageingMap(ty){
+  const E = new Map(), add = (id, d, amt) => { if(!id) return; let a = E.get(id); if(!a) E.set(id, a = []); a.push({ d:d || '', amt }); }, pre = ty + ':';
+  if(ty === 'c'){ db.invoices.forEach(i => add(i.cid, i.cd, i.total)); db.payments.forEach(x => { if(x.ty === 'c') add(x.pid, x.date, -x.amt); }); db.notes.forEach(n => { if(n.ty === 'cn') add(n.pid, n.date, -nAmt(n)); }); }
+  else { db.purchases.forEach(x => add(x.sid, x.date, -pAmt(x))); db.payments.forEach(x => { if(x.ty === 's') add(x.pid, x.date, x.amt); }); db.notes.forEach(n => { if(n.ty === 'dn') add(n.pid, n.date, nAmt(n)); }); }
+  const ob = db.obs || {}; Object.keys(ob).forEach(k => { if(k.startsWith(pre) && ob[k]) add(k.slice(pre.length), '', ob[k]); });
+  (db.journals || []).forEach(j => { if(typeof j.dr === 'string' && j.dr.startsWith(pre)) add(j.dr.slice(pre.length), j.date, j.amt); if(typeof j.cr === 'string' && j.cr.startsWith(pre)) add(j.cr.slice(pre.length), j.date, -j.amt); });
+  const sg = ty === 'c' ? 1 : -1, now = new Date(today() + 'T12:00:00'), out = new Map();
+  E.forEach((list, id) => {
+    const L2 = list.sort((a, b) => a.d.localeCompare(b.d)).map(e => ({ d:e.d, v:sg * e.amt }));
+    let credit = L2.filter(e => e.v < 0).reduce((a, e) => a - e.v, 0); const b = [0, 0, 0, 0]; let oldest = 0;
+    L2.filter(e => e.v > 0).forEach(e => { const use = Math.min(credit, e.v); credit -= use; const left = e.v - use; if(left < 0.005) return;
+      const days = e.d ? Math.max(0, Math.round((now - new Date(e.d + 'T12:00:00')) / 86400000)) : 999;
+      b[days <= 30 ? 0 : days <= 60 ? 1 : days <= 90 ? 2 : 3] += left; oldest = Math.max(oldest, days); });
+    out.set(id, { b, oldest });
+  });
+  return out;
+}
 function osList(ty){
-  return (ty === 'c' ? db.customers : db.suppliers).map(x => ({ x, bal:partyBalance(ty, x.id) })).filter(o => o.bal > 0.005)
-    .map(o => Object.assign(o, ageing(ty, o.x.id))).sort((a, b) => b.bal - a.bal);
+  const M = partyBalMap(ty), A = ageingMap(ty);
+  return (ty === 'c' ? db.customers : db.suppliers).map(x => ({ x, bal:M.get(x.id) || 0 })).filter(o => o.bal > 0.005)
+    .map(o => Object.assign(o, A.get(o.x.id) || { b:[0, 0, 0, 0], oldest:0 })).sort((a, b) => b.bal - a.bal);
 }
 function renderOuts(){
   const list = osList(OS_TY), tot = list.reduce((a, o) => a + o.bal, 0), B = [0, 1, 2, 3].map(i => list.reduce((a, o) => a + o.b[i], 0));
@@ -6723,7 +6768,7 @@ function renderOuts(){
   <div class="card"><div class="segs"><button class="${OS_TY === 'c' ? 'on' : 'light'}" onclick="OS_TY='c';renderOuts()">📥 ${L('लेना है (ग्राहक)', 'To receive')}</button>
     <button class="${OS_TY === 's' ? 'on' : 'light'}" onclick="OS_TY='s';renderOuts()">📤 ${L('देना है (सप्लायर)', 'To pay')}</button></div></div>
   ${tiles([[L('कुल', 'Total'), money(tot), OS_TY === 'c' ? 'red' : 'blue', '💰'], ...lab.map((l, i) => [l, money(B[i]), i === 3 ? 'red' : '', ['🟢', '🟡', '🟠', '🔴'][i]])])}
-  <div class="card"><button class="pdfBtn sm" onclick="outsPdf()">📄 ${L('PDF बनाएँ / शेयर', 'Make PDF / share')}</button><div id="pdfOut"></div>
+  <div class="card"><button class="pdfBtn sm" onclick="outsPdf()">📄 ${L('PDF बनाएँ / शेयर', 'Make PDF / share')}</button>${OS_TY === 'c' && list.length ? ` <button class="wa sm" onclick="openRemindAll()">💬 ${L('सभी को याद दिलाएँ', 'Remind everyone')} (${list.length})</button>` : ''}<div id="pdfOut"></div>
     ${list.length ? list.map(o => `<div class="osRow"><div class="osTop"><div><b>${esc(o.x.name)}</b><small>${esc(o.x.phone || '')}${o.oldest ? ' · ' + L('सबसे पुराना ', 'oldest ') + (o.oldest >= 999 ? L('शुरुआती', 'opening') : o.oldest + L(' दिन', ' days')) : ''}</small></div><b class="${OS_TY === 'c' ? 'due' : 'low'}">${money(o.bal)}</b></div>
       <div class="ageBar">${o.b.map((v, i) => v > 0.005 ? `<span class="ag${i}" style="flex:${v}" title="${lab[i]}: ${money(v)}"></span>` : '').join('')}</div>
       <div class="osBtns">${OS_TY === 'c' && digits(o.x.phone) ? `<button class="wa sm" onclick="remindWA('${o.x.id}')">💬 ${L('WhatsApp पर याद दिलाएँ', 'Remind on WhatsApp')}</button>` : ''}
@@ -6987,6 +7032,7 @@ function renderHome(){
     <button style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer" onclick="openPdfImport()">📄 ${L('PDF से बिल भरें', 'Import bills from PDF')}</button>
     ${(db.pdfErrors&&db.pdfErrors.length)?`<button style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:15px;cursor:pointer" onclick="openPdfErrors()">⚠️ ${db.pdfErrors.length} ${L('एरर ठीक करें','Fix errors')}</button>`:''}
   </div>
+  ${homeDashCard()}
   ${low || exp ? `<div class="card alerts">${low ? `<button class="light" onclick="SS_F='low';showTab('stocksum')">⚠️ ${low} ${L('सामान का स्टॉक कम है', 'items are low on stock')}</button>` : ''}
     ${exp ? `<button class="light" onclick="SS_F='exp';showTab('stocksum')">⏰ ${exp} ${L('बैच 30 दिन में एक्सपायर', 'batches expire within 30 days')}</button>` : ''}</div>` : ''}
   ${chartCard()}`;
@@ -7251,7 +7297,7 @@ async function doLogin(){
 }
 function logout(){ CUR_USER = null; startLogin(); }
 /* block screens a staff member is not allowed to open */
-const RIGHTS = { rep:['smrep','intr','ccb','gstr','daybook','list','cash','bank','ledger','aled','outs','stocksum','ana','cflow','tb','pl','bs','acc','jv','share'], setup:['settings','data','users','audit'] };
+const RIGHTS = { rep:['dash','tds','smrep','intr','ccb','gstr','daybook','list','cash','bank','ledger','aled','outs','stocksum','ana','cflow','tb','pl','bs','acc','jv','share'], setup:['settings','data','users','audit','sal'] };
 function allowedTab(x){ return !Object.keys(RIGHTS).some(k => RIGHTS[k].includes(x) && !can(k)); }
 
 /* ---------- New financial year ---------- */
@@ -7535,10 +7581,14 @@ const WARNS = [
   ['dateFy',    '📅', 'तारीख़ इस वित्त वर्ष से बाहर / आगे की', 'Date outside this financial year / in future', 'बिल की तारीख़ आज से आगे की या चालू वित्त वर्ष से बाहर हो तो', 'When the date is in the future or outside the current financial year'],
   ['bigDisc',   '🏷️', 'ज़्यादा छूट', 'High discount', 'कुल छूट तय % से ज़्यादा हो तो', 'When the total discount is above a set %'],
   ['noGstin',   '🪪', 'बड़े बिल में ग्राहक का GSTIN नहीं', 'Big bill without customer GSTIN', 'तय रक़म से बड़े बिल में ग्राहक का GSTIN न हो तो', 'When a bill above a set amount has no customer GSTIN'],
-  ['buyAboveSale', '🛒', 'ख़रीद रेट बिक्री रेट से ज़्यादा', 'Purchase rate above sale rate', 'ख़रीद में रेट, सामान के बिक्री रेट से ज़्यादा हो तो', 'When the purchase rate is above the item\'s sale rate']
+  ['buyAboveSale', '🛒', 'ख़रीद रेट बिक्री रेट से ज़्यादा', 'Purchase rate above sale rate', 'ख़रीद में रेट, सामान के बिक्री रेट से ज़्यादा हो तो', 'When the purchase rate is above the item\'s sale rate'],
+  ['negBlock',  '⛔', 'स्टॉक से ज़्यादा बिक्री बिल्कुल न होने दें', 'Never allow selling more than stock', 'चालू करने पर, स्टॉक माइनस में ले जाने वाला बिल सेव ही नहीं होगा', 'When on, a bill that would make stock negative cannot be saved'],
+  ['minStock',  '🔻', 'स्टॉक न्यूनतम मात्रा तक पहुँचा', 'Stock reaches its minimum level', 'बिक्री के बाद स्टॉक, सामान की न्यूनतम मात्रा तक या उससे नीचे आए तो', 'When a sale brings stock down to the item\'s minimum quantity'],
+  ['expired',   '⏰', 'एक्सपायर हो चुके बैच का माल बेचना', 'Selling from an expired batch', 'पुराना माल पहले बिकता है यह मानकर, बिकने वाला बैच एक्सपायर हो चुका हो तो', 'When, taking older stock first, the batch being sold has expired'],
+  ['negCash',   '💵', 'कैश माइनस में जाना', 'Cash going negative', 'पेमेंट, ख़र्च, वेतन या टैक्स जमा के बाद हाथ का कैश माइनस में जाए तो', 'When a payment, expense, salary or tax deposit would make cash in hand negative']
 ];
 function warnCfg(){
-  const w = db.settings.warn = Object.assign({ dupNo:true, negStock:true, belowCost:true, climit:true, overdue:true, zeroRate:true, dateFy:true, bigDisc:true, noGstin:false, buyAboveSale:true, discPct:20, gstinAmt:50000 },
+  const w = db.settings.warn = Object.assign({ dupNo:true, negStock:true, belowCost:true, climit:true, overdue:true, zeroRate:true, dateFy:true, bigDisc:true, noGstin:false, buyAboveSale:true, negBlock:false, minStock:true, expired:true, negCash:true, discPct:20, gstinAmt:50000 },
     (db.settings.warn && typeof db.settings.warn === 'object') ? db.settings.warn : {});
   return w;
 }
@@ -7585,8 +7635,8 @@ function saleWarnings(){
     if(tw) out.push({ ic:'🔁', t:L('ऐसा ही बिल पहले से है', 'The same bill is already there'), m:`<b>${esc(tw.no)}</b> · ${esc(tw.cn)} · ${fmtDate(tw.cd)} · ${money(tw.total)}<br>${L('वही ग्राहक, वही तारीख़, वही सामान। कहीं यह दो बार तो नहीं चढ़ रहा?', 'Same customer, date and items. Is it being entered twice?')}` }); }
   const need = {}; cur.lines.forEach(l => { if(l.iid) need[l.iid] = (need[l.iid] || 0) + outQ(l); });
   if(oldInv) oldInv.lines.forEach(l => { if(l.iid && need[l.iid] !== undefined) need[l.iid] -= outQ(l); });
-  if(w.negStock){ const neg = Object.keys(need).map(id => ({ it:itemById(id), q:need[id] })).filter(o => o.it && o.q > 0 && (Number(o.it.stock) || 0) - o.q < -0.0005);
-    if(neg.length) out.push({ ic:'📦', t:L('स्टॉक माइनस में जाएगा', 'Stock will go negative'), m:neg.map(o => `${esc(o.it.name)}: ${L('स्टॉक', 'stock')} ${fmtQty(o.it.stock)}, ${L('बिल में', 'in bill')} ${fmtQty(o.q)} → <b class="due">${fmtQty((Number(o.it.stock) || 0) - o.q)}</b>`).join('<br>') }); }
+  if(w.negStock || w.negBlock){ const neg = Object.keys(need).map(id => ({ it:itemById(id), q:need[id] })).filter(o => o.it && o.q > 0 && (Number(o.it.stock) || 0) - o.q < -0.0005);
+    if(neg.length) out.push({ ic:'📦', stop:!!w.negBlock, t:L('स्टॉक माइनस में जाएगा', 'Stock will go negative'), m:neg.map(o => `${esc(o.it.name)}: ${L('स्टॉक', 'stock')} ${fmtQty(o.it.stock)}, ${L('बिल में', 'in bill')} ${fmtQty(o.q)} → <b class="due">${fmtQty((Number(o.it.stock) || 0) - o.q)}</b>`).join('<br>') }); }
   if(w.belowCost){ const low = x.rows.filter(r => { const it = r.l.iid && itemById(r.l.iid); return it && Number(it.buy) > 0 && r.q > 0 && r.pre / (r.q + r.fq) < Number(it.buy) - 0.004; });
     if(low.length) out.push({ ic:'📉', t:L('ख़रीद रेट से कम में बिक्री', 'Selling below purchase rate'), m:low.map(r => `${esc(r.n)}: ${L('बिक्री', 'sale')} ${money(r.pre / (r.q + r.fq))} / ${L('ख़रीद', 'purchase')} ${money(itemById(r.l.iid).buy)}`).join('<br>') }); }
   if(w.climit){ const o = custOver(cur.cid, cur.paid ? 0 : x.total, oldInv ? oldInv.total : 0);
@@ -7600,6 +7650,7 @@ function saleWarnings(){
     if(d > today() || d < f || d > t2) out.push({ ic:'📅', t:L('तारीख़ जाँचें', 'Check the date'), m:`${fmtDate(d)} · ${d > today() ? L('आज से आगे की तारीख़', 'a future date') : L('चालू वित्त वर्ष से बाहर', 'outside the current financial year')} (${fmtDate(f)} – ${fmtDate(t2)})` }); }
   if(w.bigDisc && x.gross > 0 && x.disc / x.gross * 100 > (Number(w.discPct) || 0) + 0.004)
     out.push({ ic:'🏷️', t:L('ज़्यादा छूट', 'High discount'), m:`${L('कुल छूट', 'Total discount')} ${money(x.disc)} = <b>${(x.disc / x.gross * 100).toFixed(1)}%</b> (${L('सीमा', 'limit')} ${w.discPct}%)` });
+  out.push(...upSaleWarnings(w, need));
   if(w.noGstin && !isCashName(cur.cn) && !(cur.cgstin || '').trim() && x.total >= (Number(w.gstinAmt) || 0))
     out.push({ ic:'🪪', t:L('ग्राहक का GSTIN नहीं है', 'Customer GSTIN missing'), m:`${L('बिल', 'Bill')} ${money(x.total)} ≥ ${money(w.gstinAmt)}`, act:[L('✏️ ग्राहक की जानकारी भरें', '✏️ Fill customer details'), openCustWin] });
   return out;
@@ -7626,6 +7677,426 @@ function warnSettingsHTML(){
       <div><label>🪪 ${L('GSTIN चेतावनी: बिल इतने ₹ या ज़्यादा', 'GSTIN warning: bill of ₹ or more')}</label><input type="number" min="0" step="any" value="${w.gstinAmt}" onchange="warnCfg().gstinAmt=Math.abs(Number(this.value)||0);save()"></div>
     </div>`;
 }
+
+/* ================= Upgrade (10 Dec 2026): more warnings, TDS / TCS, salary, owner dashboard, reminders, backup reminder, accountant file ================= */
+/* fixed accounts made on first use; normal accounts after that (they show in ledgers, trial balance, P&L and balance sheet) */
+const UP_ACC = {
+  TDSP:['TDS देना है (TDS Payable)', 'Duties & Taxes'],
+  TCSP:['TCS देना है (TCS Payable)', 'Duties & Taxes'],
+  TDSR:['ग्राहक द्वारा काटा TDS (TDS Receivable)', 'Loans & Advances (Asset)'],
+  SALX:['वेतन (Salary)', 'Indirect Expenses'],
+  SADV:['स्टाफ़ एडवांस (Staff Advance)', 'Loans & Advances (Asset)']
+};
+function upAcc(id){ if(!db.accounts.some(a => a.id === id)) db.accounts.push({ id, name:UP_ACC[id][0], group:UP_ACC[id][1] }); return 'a:' + id; }
+const upBal = id => db.accounts.some(a => a.id === id) ? accBal('a:' + id) : 0;
+const r0 = v => Math.round((Number(v) || 0) * 100) / 100;
+const panOf = g => /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$/.test(String(g || '').trim().toUpperCase()) ? String(g).trim().toUpperCase().slice(2, 12) : '';
+const upMonth = d => String(d || today()).slice(0, 7);
+const monthDays = m => new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
+const monthName = m => new Date(m + '-15T12:00:00').toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { month:'long', year:'numeric' });
+
+/* ---------- cash going negative (payments, expenses, salary, tax deposit) ---------- */
+async function cashWarnOk(amt){
+  if(!warnCfg().negCash) return true;
+  const have = accBal('sys:cash');
+  if(have - amt >= -0.004) return true;
+  return await warnAsk([{ ic:'💵', t:L('कैश माइनस में जाएगा', 'Cash will go negative'),
+    m:`${L('हाथ में कैश', 'Cash in hand')} ${money(have)} · ${L('यह एंट्री', 'this entry')} ${money(amt)} → <b class="due">${money(have - amt)}</b><br>${L('कहीं यह बैंक / UPI से तो नहीं दिया? या पहले की कोई कैश एंट्री छूट गई?', 'Was it paid by bank / UPI? Or is an earlier cash entry missing?')}` }]);
+}
+/* oldest stock first (FIFO): which batches a sale of q would take, using the batches still in stock */
+function upBatchesFor(iid){
+  const it = itemById(iid); if(!it) return [];
+  let left = Math.max(0, Number(it.stock) || 0); const out = [];
+  db.purchases.filter(p => p.iid === iid && p.exp).sort((x, y) => (y.date || '').localeCompare(x.date || '')).forEach(p => {
+    const inS = Math.min(left, p.q + (p.fq || 0)); left -= inS; if(inS > 0) out.push({ p, q:inS }); });
+  return out.reverse();
+}
+/* the extra sale warnings: stock reaching its minimum, and goods from an expired batch */
+function upSaleWarnings(w, need){
+  const out = [], bd = cur.cd || today();
+  if(w.minStock){
+    const hit = Object.keys(need).map(id => ({ it:itemById(id), q:need[id] })).filter(o => o.it && o.q > 0 && Number(o.it.minQty) > 0)
+      .filter(o => { const before = Number(o.it.stock) || 0, after = before - o.q; return after <= Number(o.it.minQty) + 0.0005 && before > Number(o.it.minQty) + 0.0005 && after >= -0.0005; });
+    if(hit.length) out.push({ ic:'🔻', t:L('स्टॉक न्यूनतम मात्रा तक पहुँचा', 'Stock reaches its minimum level'),
+      m:hit.map(o => `${esc(o.it.name)}: ${L('इस बिल के बाद', 'after this bill')} <b>${fmtQty((Number(o.it.stock) || 0) - o.q)}</b> · ${L('न्यूनतम', 'minimum')} ${fmtQty(o.it.minQty)}`).join('<br>') + '<br>' + L('नया माल मँगाने का समय है।', 'Time to order more.') });
+  }
+  if(w.expired){
+    const bad = [];
+    Object.keys(need).forEach(id => { let q = need[id]; if(!(q > 0)) return;
+      for(const b of upBatchesFor(id)){ if(q <= 0) break; const take = Math.min(q, b.q); q -= take; if(b.p.exp && b.p.exp < bd) bad.push({ it:itemById(id), p:b.p, q:take }); } });
+    if(bad.length) out.push({ ic:'⏰', t:L('एक्सपायर हो चुके बैच का माल', 'Goods from an expired batch'),
+      m:bad.map(b => `${esc(b.it.name)}: ${L('बैच', 'batch')} ${esc(b.p.batch || '—')} · ${L('एक्सपायरी', 'expiry')} ${fmtDate(b.p.exp)} · ${fmtQty(b.q)}`).join('<br>') + `<br><small>${L('पुराना माल पहले बिकता है, यह मानकर।', 'Assuming older stock sells first.')}</small>` });
+  }
+  return out;
+}
+
+/* ---------- TDS / TCS: entries and register (filing on the government site is not part of the app) ---------- */
+const TDS_SECS = [
+  ['194C', 'ठेकेदार / काम का ठेका', 'Contractor / work contract', 1],
+  ['194J', 'प्रोफ़ेशनल / तकनीकी फ़ीस', 'Professional / technical fees', 10],
+  ['194H', 'कमीशन / दलाली', 'Commission / brokerage', 2],
+  ['194I', 'किराया: ज़मीन / बिल्डिंग', 'Rent: land / building', 10],
+  ['194I(a)', 'किराया: मशीन / सामान', 'Rent: plant / machinery', 2],
+  ['194Q', 'माल की ख़रीद', 'Purchase of goods', 0.1],
+  ['194A', 'ब्याज', 'Interest', 10],
+  ['OTHER', 'दूसरा', 'Other', 0]];
+const TCS_SECS = [['206C(1)', 'कबाड़ / स्क्रैप आदि', 'Scrap and similar goods', 1], ['206C(1F)', 'गाड़ी (₹10 लाख से ऊपर)', 'Motor vehicle above ₹10 lakh', 1], ['OTHER', 'दूसरा', 'Other', 0]];
+const TX_KIND = { tds:['✂️', 'हमने TDS काटा (सप्लायर का)', 'TDS we deducted (supplier)'], tcs:['➕', 'हमने TCS लिया (ग्राहक से)', 'TCS we collected (customer)'],
+  tdsr:['🧾', 'ग्राहक ने हमारा TDS काटा', 'TDS a customer deducted from us'], dep:['🏛️', 'सरकार में जमा किया', 'Deposited with the government'] };
+function fyQuarter(off){
+  const fm = (db.settings.fyM || 4) - 1, n = new Date(), mIdx = (n.getMonth() - fm + 12) % 12, qStartM = n.getMonth() - (mIdx % 3) + off * 3;
+  const s = new Date(n.getFullYear(), qStartM, 1), e = new Date(s.getFullYear(), s.getMonth() + 3, 0);
+  return { f:ymd(s), t:off === 0 ? ymd(n) : ymd(e) };
+}
+let TX = null;
+function txState(){ if(!TX){ const r = rangeOf('fy'); TX = { ty:'tds', R:{ f:r[0], t:r[1] }, sec:'194C', pid:'', base:'', pct:1, ref:'', dp:'TDSP' }; } return TX; }
+const txList = ty => db.journals.filter(j => ty === 'dep' ? (j.tx === 'tdsdep' || j.tx === 'tcsdep') : j.tx === ty);
+function txParty(j){ const k = j.tx === 'tds' ? j.dr : j.tx === 'tcs' ? j.dr : j.tx === 'tdsr' ? j.cr : ''; return k ? accName(k) : ''; }
+function txPan(j){ const k = j.tx === 'tdsr' ? j.cr : j.dr, [ty, id] = String(k).split(':'); const p = ty === 's' ? db.suppliers.find(x => x.id === id) : ty === 'c' ? db.customers.find(x => x.id === id) : null; return p ? panOf(p.gstin) : ''; }
+function renderTds(){
+  const S = txState(), secs = S.ty === 'tcs' ? TCS_SECS : TDS_SECS;
+  const tdsP = -upBal('TDSP'), tcsP = -upBal('TCSP'), tdsR = upBal('TDSR');
+  const rows = txList(S.ty).filter(j => inRange(j.date, S.R)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const bySec = {}; rows.forEach(j => { const k = j.tx === 'tdsdep' ? 'TDS' : j.tx === 'tcsdep' ? 'TCS' : (j.sec || 'OTHER'); bySec[k] = (bySec[k] || 0) + j.amt; });
+  const chip = (lbl, r) => `<button class="light sm${S.R.f === r.f && S.R.t === r.t ? ' on' : ''}" onclick="TX.R={f:'${r.f}',t:'${r.t}'};renderTds()">${lbl}</button>`;
+  const fy = rangeOf('fy'), lfy = rangeOf('lastfy');
+  const partyOpts = (S.ty === 'tds' ? db.suppliers.filter(x => x.id !== 'CASH') : db.customers.filter(x => x.id !== 'CASH')).map(x => `<option value="${x.id}" ${S.pid === x.id ? 'selected' : ''}>${esc(x.name)}${x.gstin ? ' · ' + esc(x.gstin) : ''}</option>`).join('');
+  const amt = r0(Math.round((Number(S.base) || 0) * (Number(S.pct) || 0) / 100));
+  let form;
+  if(S.ty === 'dep') form = `<div class="grid2">
+      <div><label>${L('कौन सा टैक्स', 'Which tax')}</label><select id="tx_dp" onchange="TX.dp=this.value;renderTds()"><option value="TDSP" ${S.dp === 'TDSP' ? 'selected' : ''}>TDS · ${L('बाक़ी', 'due')} ${money(tdsP)}</option><option value="TCSP" ${S.dp === 'TCSP' ? 'selected' : ''}>TCS · ${L('बाक़ी', 'due')} ${money(tcsP)}</option></select></div>
+      <div><label>${t('date')}</label>${dIn('tx_date', today())}</div>
+      <div><label>${L('रक़म', 'Amount')}</label><input id="tx_amt" type="text" inputmode="decimal" value="${Math.max(0, S.dp === 'TCSP' ? tcsP : tdsP).toFixed(2)}" oninput="numIn(this)"></div>
+      <div><label>${t('payMode')}</label><select id="tx_mode">${modeOpts(t('mBank'))}</select></div>
+      <div style="grid-column:1/-1"><label>${L('चालान नंबर / नोट', 'Challan no. / note')}</label><input id="tx_note" placeholder="${L('जैसे: चालान 12345, अक्टूबर', 'e.g. challan 12345, October')}"></div></div>
+    <button class="green" onclick="saveTx()">💾 ${L('जमा की एंट्री सेव करें', 'Save the deposit')}</button>`;
+  else form = `<div class="grid2">
+      <div style="grid-column:1/-1"><label>${S.ty === 'tds' ? L('सप्लायर (जिसका TDS काटा)', 'Supplier (whose TDS was deducted)') : L('ग्राहक', 'Customer')}</label><select id="tx_pid" onchange="TX.pid=this.value"><option value="">${L('चुनें…', 'Choose…')}</option>${partyOpts}</select></div>
+      ${S.ty === 'tdsr' ? '' : `<div><label>${L('धारा (Section)', 'Section')}</label><select id="tx_sec" onchange="TX.sec=this.value;const s=(TX.ty==='tcs'?TCS_SECS:TDS_SECS).find(x=>x[0]===this.value);if(s&&s[3])TX.pct=s[3];TX.base=parseNum(valOf('tx_base'))||'';TX.pid=valOf('tx_pid');renderTds()">${secs.map(s => `<option value="${s[0]}" ${S.sec === s[0] ? 'selected' : ''}>${s[0] === 'OTHER' ? '' : s[0] + ' · '}${esc(L(s[1], s[2]))}${s[3] ? ' · ' + s[3] + '%' : ''}</option>`).join('')}</select></div>`}
+      <div><label>${t('date')}</label>${dIn('tx_date', today())}</div>
+      <div><label>${S.ty === 'tdsr' ? L('बिल / रक़म जिस पर काटा', 'Bill amount it was cut on') : L('किस रक़म पर (बिल / भुगतान)', 'On what amount (bill / payment)')}</label><input id="tx_base" type="text" inputmode="decimal" value="${S.base === '' ? '' : fmtIn(S.base)}" oninput="TX.base=numIn(this);const a=document.getElementById('tx_amt');if(a&&!a.dataset.hand)a.value=(Math.round((Number(TX.base)||0)*(Number(TX.pct)||0)/100)).toFixed(2)"></div>
+      <div><label>${L('दर %', 'Rate %')}</label><input id="tx_pct" type="number" min="0" max="100" step="any" value="${S.pct}" oninput="TX.pct=this.value;const a=document.getElementById('tx_amt');if(a&&!a.dataset.hand)a.value=(Math.round((Number(TX.base)||0)*(Number(this.value)||0)/100)).toFixed(2)"></div>
+      <div><label>${S.ty === 'tds' ? L('काटा गया TDS', 'TDS deducted') : S.ty === 'tcs' ? L('लिया गया TCS', 'TCS collected') : L('कटा TDS', 'TDS cut')}</label><input id="tx_amt" type="text" inputmode="decimal" value="${amt.toFixed(2)}" oninput="numIn(this);this.dataset.hand=1"></div>
+      <div><label>${L('बिल नंबर / नोट', 'Bill no. / note')}</label><input id="tx_note" value="${esc(S.ref)}" oninput="TX.ref=this.value"></div></div>
+    <p class="hint2">${S.ty === 'tds' ? L('सप्लायर का बाक़ी इतना कम हो जाएगा, और "TDS देना है" खाते में जुड़ेगा। सरकार में जमा करने पर "सरकार में जमा किया" में एंट्री करें।', 'The supplier\'s due goes down by this, and it goes to "TDS Payable". When you deposit it, enter it under "Deposited with the government".')
+      : S.ty === 'tcs' ? L('ग्राहक से इतना ज़्यादा लेना है, और "TCS देना है" खाते में जुड़ेगा।', 'The customer owes this much more, and it goes to "TCS Payable".')
+      : L('ग्राहक का बाक़ी इतना कम होगा; यह रक़म आपके टैक्स में से घटती है (TDS Receivable)।', 'The customer\'s due goes down by this; the amount counts against your own tax (TDS Receivable).')}</p>
+    <button class="green" onclick="saveTx()">💾 ${L('सेव करें', 'Save')}</button>`;
+  document.getElementById('tdsView').innerHTML = viewHead('🧾', 'TDS / TCS', L('TDS काटना, TCS लेना, जमा करना और रजिस्टर (रिटर्न भरना सरकारी साइट पर होता है)', 'Deduct TDS, collect TCS, deposit, and the register (filing happens on the government site)')) +
+    tiles([[L('TDS देना बाक़ी', 'TDS to deposit'), money(tdsP), tdsP > 0.004 ? 'red' : 'green', '✂️'], [L('TCS देना बाक़ी', 'TCS to deposit'), money(tcsP), tcsP > 0.004 ? 'red' : 'green', '➕'], [L('ग्राहकों ने काटा TDS', 'TDS cut by customers'), money(tdsR), 'blue', '🧾']]) + `
+  <div class="card"><div class="segs">${Object.keys(TX_KIND).map(k => `<button class="${S.ty === k ? 'on' : 'light'}" onclick="TX.ty='${k}';TX.pid='';TX.sec='${k === 'tcs' ? '206C(1)' : '194C'}';TX.pct=${k === 'tdsr' ? 10 : 1};renderTds()">${TX_KIND[k][0]} ${L(TX_KIND[k][1], TX_KIND[k][2])}</button>`).join('')}</div>
+    ${form}
+    <p class="hint2">⚠️ ${L('दरें और सीमाएँ समय-समय पर बदलती हैं। हर एंट्री में दर बदल सकते हैं; सही दर अपने CA से पक्की करें।', 'Rates and limits change from time to time. You can change the rate in every entry; confirm the right rate with your CA.')}</p></div>
+  <div class="card"><h3>📒 ${L(TX_KIND[S.ty][1], TX_KIND[S.ty][2])} · ${L('रजिस्टर', 'register')}</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${chip(L('यह तिमाही', 'This quarter'), fyQuarter(0))}${chip(L('पिछली तिमाही', 'Last quarter'), fyQuarter(-1))}${chip(L('यह वित्त वर्ष', 'This FY'), { f:fy[0], t:fy[1] })}${chip(L('पिछला वित्त वर्ष', 'Last FY'), { f:lfy[0], t:lfy[1] })}
+      <input type="date" value="${S.R.f}" onchange="TX.R.f=this.value;renderTds()" style="width:auto"><input type="date" value="${S.R.t}" onchange="TX.R.t=this.value;renderTds()" style="width:auto"></div>
+    ${rows.length ? `<div style="overflow-x:auto;margin-top:8px"><table><tr><th>${t('date')}</th><th>${S.ty === 'dep' ? L('टैक्स', 'Tax') : L('पार्टी', 'Party')}</th>${S.ty === 'dep' ? '' : '<th>PAN</th><th>' + L('धारा', 'Section') + '</th><th class="num">' + L('रक़म पर', 'On amount') + '</th><th class="num">%</th>'}<th class="num">${L('टैक्स', 'Tax')}</th><th>${L('नोट', 'Note')}</th><th></th></tr>
+      ${rows.map(j => `<tr class="line"><td>${fmtDate(j.date)}</td><td>${S.ty === 'dep' ? (j.tx === 'tdsdep' ? 'TDS' : 'TCS') + ' · ' + esc(accName(j.cr)) : esc(txParty(j))}</td>${S.ty === 'dep' ? '' : `<td>${esc(txPan(j)) || '<span class="due">—</span>'}</td><td>${esc(j.sec || '')}</td><td class="num">${j.base ? money(j.base) : ''}</td><td class="num">${j.pct !== undefined ? j.pct : ''}</td>`}<td class="num"><b>${money(j.amt)}</b></td><td>${esc(j.note || '')}</td><td><button class="red sm" onclick="delTx('${j.id}')">✕</button></td></tr>`).join('')}
+      <tr><td colspan="${S.ty === 'dep' ? 2 : 6}"><b>${L('कुल', 'Total')}</b></td><td class="num"><b>${money(sumBy(rows, j => j.amt))}</b></td><td colspan="2"></td></tr></table></div>
+      <p class="hint2">${Object.keys(bySec).map(k => `${esc(k)}: ${money(bySec[k])}`).join(' · ')}</p>
+      ${S.ty !== 'dep' && rows.some(j => !txPan(j)) ? `<p class="hint2 due">${L('कुछ पार्टी का PAN नहीं मिला (GSTIN से निकलता है)। पार्टी की जानकारी में GSTIN भरें या नोट में PAN लिखें।', 'Some parties have no PAN (it is read from the GSTIN). Fill the GSTIN in the party details, or write the PAN in the note.')}</p>` : ''}`
+      : `<p class="hint2">${L('इस समय में कोई एंट्री नहीं।', 'No entries in this period.')}</p>`}
+    <button class="light sm" onclick="txExcel()">📗 Excel</button></div>`;
+}
+async function saveTx(){
+  const S = txState(), date = valOf('tx_date') || today(), amt = r0(parseNum(valOf('tx_amt'))), note = valOf('tx_note').trim();
+  if(!(amt > 0)){ alert(t('badAmt')); return; }
+  const j = { id:'J' + nowId(), date, amt, kind:'jv' };
+  if(S.ty === 'dep'){
+    const mode = valOf('tx_mode'); if(isCash(mode) && !(await cashWarnOk(amt))) return;
+    Object.assign(j, { dr:upAcc(S.dp), cr:isCash(mode) ? 'sys:cash' : 'sys:bank', kind:'pv', tx:S.dp === 'TDSP' ? 'tdsdep' : 'tcsdep', note:(note ? note + ' · ' : '') + mode });
+  } else {
+    const pid = valOf('tx_pid'); if(!pid){ alert(t('pickParty')); return; }
+    const base = Math.abs(parseNum(valOf('tx_base'))) || 0, pct = S.ty === 'tdsr' ? (base ? r0(amt / base * 100) : 0) : Math.abs(Number(valOf('tx_pct')) || 0);
+    if(S.ty === 'tds') Object.assign(j, { dr:'s:' + pid, cr:upAcc('TDSP') });
+    else if(S.ty === 'tcs') Object.assign(j, { dr:'c:' + pid, cr:upAcc('TCSP') });
+    else Object.assign(j, { dr:upAcc('TDSR'), cr:'c:' + pid });
+    Object.assign(j, { tx:S.ty, sec:S.ty === 'tdsr' ? undefined : (valOf('tx_sec') || S.sec), base:base || undefined, pct, note:note || ('TDS/TCS ' + (S.ty === 'tdsr' ? '' : (valOf('tx_sec') || S.sec))) });
+    S.base = ''; S.ref = '';
+  }
+  db.journals.push(j); save(); toast(L('सेव हो गया', 'Saved')); renderTds(); renderBar();
+}
+function delTx(id){ if(!confirm(t('confDel'))) return; db.journals = db.journals.filter(j => j.id !== id); save(); renderTds(); renderBar(); }
+function txExcel(){
+  if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
+  const S = txState(), wb = XLSX.utils.book_new();
+  ['tds', 'tcs', 'tdsr', 'dep'].forEach(k => {
+    const rows = txList(k).filter(j => inRange(j.date, S.R)).map(j => k === 'dep' ? { Date:fmtDate(j.date), Tax:j.tx === 'tdsdep' ? 'TDS' : 'TCS', 'Paid from':accName(j.cr), Amount:r0(j.amt), Note:j.note || '' }
+      : { Date:fmtDate(j.date), Party:txParty(j), PAN:txPan(j), Section:j.sec || '', 'On amount':r0(j.base || 0), 'Rate %':j.pct ?? '', Tax:r0(j.amt), Note:j.note || '' });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No entries' }]), { tds:'TDS deducted', tcs:'TCS collected', tdsr:'TDS by customers', dep:'Deposits' }[k]);
+  });
+  XLSX.writeFile(wb, `TDS TCS ${S.R.f} to ${S.R.t}.xlsx`); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+}
+
+/* ---------- Simple salary: staff, attendance, advance, salary paid (entries go to the books) ---------- */
+let SAL = null;
+function salState(){ if(!SAL) SAL = { ty:'sheet', m:upMonth(), rec:{}, mode:t('mCash') }; return SAL; }
+const empById = id => (db.emps || []).find(e => e.id === id);
+function advBal(emp){ return sumBy(db.journals.filter(j => j.emp === emp && j.tx === 'sadv'), j => j.amt) - sumBy(db.journals.filter(j => j.emp === emp && j.tx === 'srec'), j => j.amt); }
+function salRow(e, m){
+  const days = monthDays(m), att = (db.att[m] || {}), pres = att[e.id] !== undefined ? att[e.id] : (e.join && e.join.slice(0, 7) === m ? days - Number(e.join.slice(8, 10)) + 1 : days);
+  const earned = r0(Math.round(e.sal * pres / days)), paid = db.sals.find(s => s.emp === e.id && s.m === m), adv = advBal(e.id);
+  const S = salState(), rec = paid ? paid.rec : Math.min(Math.max(0, adv), earned, S.rec[e.id] !== undefined ? S.rec[e.id] : Infinity);
+  return { e, days, pres, earned, paid, adv, rec:r0(rec), net:r0(earned - rec) };
+}
+function salEmps(m){ const end = m + '-' + String(monthDays(m)).padStart(2, '0'); return (db.emps || []).filter(e => (e.on || db.sals.some(s => s.emp === e.id && s.m === m)) && (!e.join || e.join <= end)); }
+function renderSal(){
+  const S = salState(), v = document.getElementById('salView'); if(!v) return;
+  const segs = [['sheet', '🗓️', 'हाज़िरी और वेतन', 'Attendance & salary'], ['emp', '👷', 'कर्मचारी', 'Staff'], ['adv', '💸', 'एडवांस', 'Advance'], ['hist', '📒', 'दिया हुआ वेतन', 'Salary paid']];
+  const rows = salEmps(S.m).map(e => salRow(e, S.m)), unpaid = rows.filter(r => !r.paid);
+  let body = '';
+  if(S.ty === 'sheet') body = `<div class="card"><div class="grid2">
+      <div><label>${L('महीना', 'Month')}</label><input type="month" value="${S.m}" onchange="SAL.m=this.value||upMonth();SAL.rec={};renderSal()"></div>
+      <div><label>${L('वेतन देने का तरीका', 'Pay by')}</label><select onchange="SAL.mode=this.value">${modeOpts(S.mode)}</select></div>
+      <div><label>${L('देने की तारीख़', 'Date paid')}</label>${dIn('sal_date', today())}</div></div>
+    <p class="hint2">${monthName(S.m)} · ${monthDays(S.m)} ${L('दिन', 'days')} · ${L('कमाया वेतन = महीने का वेतन × हाज़िर दिन ÷ महीने के दिन', 'Earned = monthly salary × days present ÷ days in month')}</p>
+    ${rows.length ? `<div style="overflow-x:auto"><table><tr><th>${L('कर्मचारी', 'Staff')}</th><th class="num">${L('महीने का वेतन', 'Monthly')}</th><th>${L('हाज़िर दिन', 'Days present')}</th><th class="num">${L('कमाया', 'Earned')}</th><th class="num">${L('एडवांस बाक़ी', 'Advance due')}</th><th>${L('एडवांस काटें', 'Recover')}</th><th class="num">${L('देना है', 'To pay')}</th><th></th></tr>
+      ${rows.map(r => `<tr class="line"><td><b>${esc(r.e.name)}</b>${r.e.on ? '' : ` <small>(${L('छोड़ दिया', 'left')})</small>`}</td><td class="num">${money(r.e.sal)}</td>
+        <td>${r.paid ? r.paid.pres : `<input type="number" min="0" max="${r.days}" step="0.5" value="${r.pres}" style="width:70px" onchange="salAtt('${r.e.id}',this.value)">`}</td>
+        <td class="num">${money(r.paid ? r.paid.gross : r.earned)}</td><td class="num">${money(r.adv)}</td>
+        <td>${r.paid ? money(r.paid.rec) : `<input type="text" inputmode="decimal" value="${r.rec.toFixed(2)}" style="width:90px" onchange="SAL.rec['${r.e.id}']=Math.max(0,parseNum(this.value)||0);renderSal()">`}</td>
+        <td class="num"><b>${money(r.paid ? r.paid.net : r.net)}</b></td>
+        <td>${r.paid ? `<span class="badge b-done">✅ ${L('दिया', 'Paid')} ${fmtDate(r.paid.date)}</span> <button class="light sm" onclick="salSlip('${r.paid.id}')">🖨️ ${L('पर्ची', 'Slip')}</button>` : `<button class="green sm" onclick="paySal('${r.e.id}')">💰 ${L('वेतन दें', 'Pay')}</button>`}</td></tr>`).join('')}
+      <tr><td colspan="3"><b>${L('कुल', 'Total')}</b></td><td class="num"><b>${money(sumBy(rows, r => r.paid ? r.paid.gross : r.earned))}</b></td><td></td><td></td><td class="num"><b>${money(sumBy(rows, r => r.paid ? r.paid.net : r.net))}</b></td><td>${unpaid.length ? `${unpaid.length} ${L('को देना बाक़ी', 'unpaid')}` : '✅'}</td></tr></table></div>
+      <button class="light sm" onclick="salExcel()">📗 Excel</button>`
+    : `<p class="hint2">${L('पहले "कर्मचारी" में स्टाफ़ जोड़ें।', 'First add staff under "Staff".')}</p>`}</div>`;
+  else if(S.ty === 'emp') body = `<div class="card"><h3>➕ ${L('नया कर्मचारी', 'New staff member')}</h3><div class="grid2">
+      <div><label>${t('cname')}</label><input id="em_n" maxlength="60"></div><div><label>${L('फ़ोन', 'Phone')}</label><input id="em_p" inputmode="tel" maxlength="15"></div>
+      <div><label>${L('महीने का वेतन', 'Monthly salary')}</label><input id="em_s" type="text" inputmode="decimal" oninput="numIn(this)"></div><div><label>${L('काम शुरू किया', 'Joined on')}</label>${dIn('em_j', today())}</div></div>
+      <button class="green" onclick="addEmp()">💾 ${L('जोड़ें', 'Add')}</button></div>
+    <div class="card">${(db.emps || []).length ? `<table><tr><th>${t('cname')}</th><th>${L('फ़ोन', 'Phone')}</th><th class="num">${L('वेतन', 'Salary')}</th><th>${L('शुरू', 'Joined')}</th><th>${L('काम पर', 'Working')}</th><th></th></tr>
+      ${db.emps.map(e => `<tr class="line"><td><input value="${esc(e.name)}" maxlength="60" onchange="empSet('${e.id}','name',this.value)"></td><td><input value="${esc(e.phone)}" style="width:120px" onchange="empSet('${e.id}','phone',this.value)"></td>
+        <td><input type="text" inputmode="decimal" value="${e.sal}" style="width:100px" onchange="empSet('${e.id}','sal',this.value)"></td><td>${fmtDate(e.join)}</td>
+        <td><label class="sw" style="margin:0"><input type="checkbox" ${e.on ? 'checked' : ''} onchange="empSet('${e.id}','on',this.checked)"><span></span></label></td>
+        <td><button class="red sm" onclick="delEmp('${e.id}')">✕</button></td></tr>`).join('')}</table>
+      <p class="hint2">${L('जो काम छोड़ दे, उसका "काम पर" बंद करें; उसका पुराना हिसाब रहेगा।', 'Switch off "Working" for someone who left; their old records stay.')}</p>` : `<p class="hint2">${L('अभी कोई कर्मचारी नहीं।', 'No staff yet.')}</p>`}</div>`;
+  else if(S.ty === 'adv'){
+    const list = db.journals.filter(j => j.tx === 'sadv' || j.tx === 'srec').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    body = `<div class="card"><h3>💸 ${L('एडवांस दें', 'Give an advance')}</h3><div class="grid2">
+      <div><label>${L('कर्मचारी', 'Staff')}</label><select id="ad_e"><option value="">${L('चुनें…', 'Choose…')}</option>${(db.emps || []).filter(e => e.on).map(e => `<option value="${e.id}">${esc(e.name)} · ${L('बाक़ी', 'due')} ${money(advBal(e.id))}</option>`).join('')}</select></div>
+      <div><label>${t('date')}</label>${dIn('ad_d', today())}</div>
+      <div><label>${L('रक़म', 'Amount')}</label><input id="ad_a" type="text" inputmode="decimal" oninput="numIn(this)"></div>
+      <div><label>${t('payMode')}</label><select id="ad_m">${modeOpts(t('mCash'))}</select></div>
+      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="ad_n"></div></div>
+      <button class="green" onclick="giveAdv()">💾 ${L('सेव करें', 'Save')}</button>
+      <p class="hint2">${L('एडवांस वेतन देते समय उसी में से कट सकता है।', 'An advance can be recovered when salary is paid.')}</p></div>
+    <div class="card">${list.length ? `<table>${list.map(j => `<tr class="line"><td>${fmtDate(j.date)}</td><td>${esc((empById(j.emp) || {}).name || '?')}</td><td>${j.tx === 'sadv' ? '💸 ' + L('एडवांस दिया', 'Advance given') : '↩️ ' + L('वेतन से कटा', 'Recovered from salary')}</td><td class="num"><b>${money(j.amt)}</b></td>
+      <td>${j.tx === 'sadv' ? `<button class="red sm" onclick="delAdv('${j.id}')">✕</button>` : ''}</td></tr>`).join('')}</table>` : `<p class="hint2">${L('अभी कोई एडवांस नहीं।', 'No advances yet.')}</p>`}</div>`;
+  } else {
+    const list = [...db.sals].sort((a, b) => (b.m + b.date).localeCompare(a.m + a.date));
+    body = `<div class="card">${list.length ? `<table><tr><th>${L('महीना', 'Month')}</th><th>${L('कर्मचारी', 'Staff')}</th><th class="num">${L('कमाया', 'Earned')}</th><th class="num">${L('एडवांस कटा', 'Recovered')}</th><th class="num">${L('दिया', 'Paid')}</th><th>${t('date')}</th><th></th></tr>
+      ${list.map(s => `<tr class="line"><td>${esc(monthName(s.m))}</td><td>${esc((empById(s.emp) || {}).name || '?')}</td><td class="num">${money(s.gross)}</td><td class="num">${money(s.rec)}</td><td class="num"><b>${money(s.net)}</b></td><td>${fmtDate(s.date)} · ${esc(s.mode)}</td>
+        <td><button class="light sm" onclick="salSlip('${s.id}')">🖨️</button> <button class="red sm" onclick="delSal('${s.id}')">✕</button></td></tr>`).join('')}</table>` : `<p class="hint2">${L('अभी कोई वेतन नहीं दिया।', 'No salary paid yet.')}</p>`}</div>`;
+  }
+  v.innerHTML = viewHead('👷', L('वेतन (सरल)', 'Salary (simple)'), L('स्टाफ़, हाज़िरी, एडवांस और वेतन। हर भुगतान खाते में अपने-आप चढ़ता है।', 'Staff, attendance, advance and salary. Every payment goes to the books by itself.')) +
+    tiles([[L('इस महीने कुल वेतन', 'Salary this month'), money(sumBy(rows, r => r.paid ? r.paid.gross : r.earned)), 'blue', '👷'], [L('देना बाक़ी', 'Still to pay'), money(sumBy(unpaid, r => r.net)), unpaid.length ? 'red' : 'green', '⏳'],
+      [L('एडवांस बाक़ी', 'Advance outstanding'), money(sumBy(db.emps || [], e => Math.max(0, advBal(e.id)))), '', '💸']]) +
+    `<div class="card"><div class="segs">${segs.map(s => `<button class="${S.ty === s[0] ? 'on' : 'light'}" onclick="SAL.ty='${s[0]}';renderSal()">${s[1]} ${L(s[2], s[3])}</button>`).join('')}</div></div>` + body;
+}
+function salAtt(emp, val){ const S = salState(), d = monthDays(S.m), n = Math.min(d, Math.max(0, Math.round((Number(val) || 0) * 2) / 2)); (db.att[S.m] = db.att[S.m] || {})[emp] = n; delete S.rec[emp]; save(); renderSal(); }
+function addEmp(){
+  const name = valOf('em_n').trim(), sal = Math.abs(parseNum(valOf('em_s'))) || 0;
+  if(!name){ alert(L('नाम लिखें', 'Type the name')); return; }
+  if(!(sal > 0)){ alert(L('महीने का वेतन लिखें', 'Type the monthly salary')); return; }
+  db.emps.push({ id:newId('E'), name:name.slice(0, 60), phone:valOf('em_p').trim().slice(0, 30), sal:r0(sal), join:valOf('em_j') || today(), on:true });
+  save(); toast(L('कर्मचारी जुड़ गया', 'Staff member added')); renderSal();
+}
+function empSet(id, k, v){ const e = empById(id); if(!e) return; if(k === 'sal'){ const n = Math.abs(parseNum(v)) || 0; if(!(n > 0)){ alert(L('वेतन लिखें', 'Type the salary')); renderSal(); return; } e.sal = r0(n); } else if(k === 'on') e.on = !!v; else if(k === 'name'){ if(!String(v).trim()){ renderSal(); return; } e.name = String(v).trim().slice(0, 60); } else e[k] = String(v).trim().slice(0, 30); save(); renderSal(); }
+function delEmp(id){
+  if(db.sals.some(s => s.emp === id) || db.journals.some(j => j.emp === id)){ alert(L('इनका वेतन / एडवांस का हिसाब है, इसलिए हटा नहीं सकते। "काम पर" बंद कर दें।', 'They have salary / advance records, so they cannot be deleted. Switch off "Working" instead.')); return; }
+  if(!confirm(t('confDel'))) return; db.emps = db.emps.filter(e => e.id !== id); save(); renderSal();
+}
+async function paySal(emp){
+  const S = salState(), e = empById(emp); if(!e) return;
+  if(db.sals.some(s => s.emp === emp && s.m === S.m)){ alert(L('इस महीने का वेतन पहले ही दिया जा चुका है', 'This month\'s salary is already paid')); return; }
+  const r = salRow(e, S.m), date = valOf('sal_date') || today(), mode = S.mode;
+  if(!(r.earned > 0)){ alert(L('इस महीने कोई वेतन नहीं बनता (हाज़िर दिन 0)', 'No salary for this month (0 days present)')); return; }
+  if(r.rec > r.earned + 0.004 || r.rec > Math.max(0, r.adv) + 0.004){ alert(L('काटी जाने वाली रक़म, बाक़ी एडवांस या कमाए वेतन से ज़्यादा नहीं हो सकती', 'The recovery cannot be more than the advance due or the salary earned')); return; }
+  if(r.net > 0 && isCash(mode) && !(await cashWarnOk(r.net))) return;
+  if(!confirm(`${e.name} · ${monthName(S.m)}\n${L('कमाया', 'Earned')} ${money(r.earned)} − ${L('एडवांस', 'advance')} ${money(r.rec)} = ${money(r.net)}\n${L('देना है?', 'Pay now?')}`)) return;
+  const jids = [], base = { date, emp, m:S.m };
+  if(r.net > 0){ const j = Object.assign({ id:'J' + nowId(), dr:upAcc('SALX'), cr:isCash(mode) ? 'sys:cash' : 'sys:bank', amt:r.net, kind:'pv', tx:'sal', note:`${L('वेतन', 'Salary')} ${S.m} · ${e.name} · ${mode}` }, base); db.journals.push(j); jids.push(j.id); }
+  if(r.rec > 0){ const j = Object.assign({ id:'J' + nowId() + 'r', dr:upAcc('SALX'), cr:upAcc('SADV'), amt:r.rec, kind:'jv', tx:'srec', note:`${L('वेतन से एडवांस कटा', 'Advance recovered from salary')} ${S.m} · ${e.name}` }, base); db.journals.push(j); jids.push(j.id); }
+  db.sals.push({ id:newId('SL'), emp, m:S.m, days:r.days, pres:r.pres, gross:r.earned, rec:r.rec, net:r.net, date, mode, jids });
+  delete S.rec[emp]; save(); toast(L('वेतन दिया गया', 'Salary paid')); renderSal(); renderBar();
+}
+function delSal(id){
+  const s = db.sals.find(x => x.id === id); if(!s || !confirm(L('यह वेतन एंट्री और उसकी खाता-एंट्री हटाएँ?', 'Delete this salary entry and its book entries?'))) return;
+  db.journals = db.journals.filter(j => !(s.jids.includes(j.id) || (j.emp === s.emp && j.m === s.m && (j.tx === 'sal' || j.tx === 'srec')))); db.sals = db.sals.filter(x => x.id !== id); save(); renderSal(); renderBar();
+}
+async function giveAdv(){
+  const emp = valOf('ad_e'), amt = r0(Math.abs(parseNum(valOf('ad_a'))) || 0), mode = valOf('ad_m'), date = valOf('ad_d') || today();
+  if(!emp){ alert(L('कर्मचारी चुनें', 'Choose the staff member')); return; }
+  if(!(amt > 0)){ alert(t('badAmt')); return; }
+  if(isCash(mode) && !(await cashWarnOk(amt))) return;
+  const e = empById(emp), note = valOf('ad_n').trim();
+  db.journals.push({ id:'J' + nowId(), date, dr:upAcc('SADV'), cr:isCash(mode) ? 'sys:cash' : 'sys:bank', amt, kind:'pv', tx:'sadv', emp, note:`${L('एडवांस', 'Advance')} · ${e.name}${note ? ' · ' + note : ''} · ${mode}` });
+  save(); toast(L('एडवांस सेव हो गया', 'Advance saved')); renderSal(); renderBar();
+}
+function delAdv(id){
+  const j = db.journals.find(x => x.id === id); if(!j) return;
+  if(advBal(j.emp) - j.amt < -0.004){ alert(L('इस एडवांस में से वेतन में कटौती हो चुकी है। पहले वह वेतन एंट्री हटाएँ।', 'Part of this advance was already recovered from salary. Delete that salary entry first.')); return; }
+  if(!confirm(t('confDel'))) return; db.journals = db.journals.filter(x => x.id !== id); save(); renderSal(); renderBar();
+}
+function salSlip(id){
+  const s = db.sals.find(x => x.id === id); if(!s) return; const e = empById(s.emp) || { name:'?' }, st = db.settings;
+  const row = (a, b) => `<tr><td style="padding:6px;border:1px solid #999">${a}</td><td style="padding:6px;border:1px solid #999;text-align:right">${b}</td></tr>`;
+  printHTML(`<div class="bill" style="max-width:520px;margin:auto;font-size:13px"><h2 style="margin:0">${esc(st.name || 'TEJBILLING')}</h2><p style="margin:2px 0 10px">${esc(st.address || '')}</p>
+    <h3 style="margin:6px 0">${L('वेतन पर्ची', 'Salary slip')} · ${esc(monthName(s.m))}</h3><p><b>${esc(e.name)}</b>${e.phone ? ' · ' + esc(e.phone) : ''}</p>
+    <table style="width:100%;border-collapse:collapse">${row(L('महीने का वेतन', 'Monthly salary'), money(e.sal || 0))}${row(L('महीने के दिन / हाज़िर दिन', 'Days in month / present'), s.days + ' / ' + s.pres)}${row(L('कमाया वेतन', 'Salary earned'), money(s.gross))}${row(L('एडवांस कटा', 'Advance recovered'), money(s.rec))}${row('<b>' + L('दिया गया', 'Paid') + '</b>', '<b>' + money(s.net) + '</b>')}${row(L('तारीख़ / तरीका', 'Date / mode'), fmtDate(s.date) + ' · ' + esc(s.mode))}</table>
+    <p style="margin-top:40px;display:flex;justify-content:space-between"><span>${L('कर्मचारी के हस्ताक्षर', 'Staff signature')}</span><span>${L('मालिक के हस्ताक्षर', 'Owner signature')}</span></p></div>`, 'Salary slip ' + e.name + ' ' + s.m);
+}
+function salExcel(){
+  if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
+  const S = salState(), wb = XLSX.utils.book_new();
+  const rows = salEmps(S.m).map(e => salRow(e, S.m)).map(r => ({ Staff:r.e.name, Phone:r.e.phone, 'Monthly salary':r0(r.e.sal), 'Days in month':r.days, 'Days present':r.paid ? r.paid.pres : r.pres, Earned:r0(r.paid ? r.paid.gross : r.earned), 'Advance recovered':r0(r.paid ? r.paid.rec : r.rec), 'Net pay':r0(r.paid ? r.paid.net : r.net), Paid:r.paid ? fmtDate(r.paid.date) + ' ' + r.paid.mode : 'No' }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No staff' }]), 'Salary ' + S.m);
+  XLSX.writeFile(wb, `Salary sheet ${S.m}.xlsx`); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+}
+
+/* ---------- Backup reminder ---------- */
+function bkMark(){ try{ localStorage.setItem('bk-iso:' + DB_KEY, String(Date.now())); }catch(e){} }
+function bkLastMs(){ let a = 0, b = 0; try{ a = Number(localStorage.getItem('bk-iso:' + DB_KEY)) || 0; }catch(e){} try{ b = Number(localStorage.getItem(OBK_LAST)) || 0; }catch(e){} return Math.max(a, b); }
+function bkDaysSet(){ const v = db.settings.bkDays; return v === undefined ? 1 : v; }
+function bkDue(){ const n = bkDaysSet(); if(!n) return 0; const last = bkLastMs(); if(!last) return -1; const d = Math.floor((Date.now() - last) / 86400000); return d >= n ? d : 0; }
+function bkBanner(){
+  const d = bkDue(); if(!d) return '';
+  return `<div class="card" style="border-left:4px solid #dc2626;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">💾</span><div style="flex:1 1 220px"><b>${d < 0 ? L('अभी तक कोई बैकअप नहीं लिया', 'No backup taken yet') : L(`${d} दिन से बैकअप नहीं लिया`, `No backup for ${d} days`)}</b><br><small>${L('कंप्यूटर ख़राब या चोरी होने पर सारा हिसाब जा सकता है। अभी बैकअप लें।', 'If the computer breaks or is stolen, all the books can be lost. Take a backup now.')}</small></div>
+    <button class="green sm" onclick="showTab('data')">💾 ${L('अभी बैकअप लें', 'Back up now')}</button></div>`;
+}
+setTimeout(() => { try{ const d = bkDue(); if(d && sessionStorage.getItem('bk-told') !== today()){ sessionStorage.setItem('bk-told', today()); toast('💾 ' + (d < 0 ? L('अभी तक कोई बैकअप नहीं लिया — डेटा सँभाल में बैकअप लें', 'No backup yet — take one under Data') : L(`${d} दिन से बैकअप नहीं — डेटा सँभाल में बैकअप लें`, `No backup for ${d} days — take one under Data`))); } }catch(e){} }, 20000);
+
+/* ---------- Owner dashboard: the day, the month, money, stock, orders, staff and safety on one page ---------- */
+function renderDash(){
+  const v = document.getElementById('dashView'); if(!v) return;
+  const d0 = today(), m0 = d0.slice(0, 8) + '01', back = n => { const d = new Date(d0 + 'T12:00:00'); d.setDate(d.getDate() - n); return ymd(d); }, f30 = back(29);
+  let sT = 0, sM = 0, bT = 0, bM = 0; const day = {}, itemM = {}, custM = {};
+  db.invoices.forEach(i => { const d = i.cd || ''; if(d < f30 && d < m0) return; const tot = Number(i.total) || 0;
+    if(d >= f30 && d <= d0) day[d] = (day[d] || 0) + tot;
+    if(d === d0){ sT += tot; bT++; }
+    if(d >= m0 && d <= d0){ sM += tot; bM++; const k = i.cid || i.cn || 'Cash'; custM[k] = custM[k] || { n:i.cn || 'Cash', v:0 }; custM[k].v += tot;
+      i.lines.forEach(l => { if(!l.n) return; const k2 = l.iid || l.n; itemM[k2] = itemM[k2] || { n:l.n, q:0, v:0 }; itemM[k2].q += Number(l.q) || 0; itemM[k2].v += (Number(l.q) || 0) * (Number(l.r) || 0); }); } });
+  const osC = osList('c'), MS = partyBalMap('s'), recv = sumBy(osC, o => o.bal), pay = sumBy(db.suppliers, s => Math.max(0, MS.get(s.id) || 0));
+  const ov = osC.filter(o => o.oldest > 30 && o.oldest < 999).slice(0, 5);
+  const stockV = sumBy(db.items, i => Math.max(0, Number(i.stock) || 0) * (Number(i.buy) || 0));
+  const low = db.items.filter(i => i.minQty > 0 && i.stock <= i.minQty).length;
+  const oSo = db.quotes.filter(q => q.ty === 'so' && q.status === 'open'), oPo = db.quotes.filter(q => q.ty === 'po' && q.status === 'open');
+  const sRows = salEmps(upMonth()).map(e => salRow(e, upMonth())), sDue = sRows.filter(r => !r.paid);
+  const tdsP = -upBal('TDSP') - upBal('TCSP'), bk = bkDue(), bkLast = bkLastMs();
+  const days = [...Array(30)].map((_, i) => { const k = back(29 - i); return { k, v:day[k] || 0 }; }), mx = Math.max(1, ...days.map(x => x.v));
+  const top = (o, n) => Object.values(o).sort((a, b) => b.v - a.v).slice(0, n);
+  const go = tb => `onclick="showTab('${tb}')" style="cursor:pointer"`;
+  v.innerHTML = viewHead('👑', L('मालिक का डैशबोर्ड', 'Owner dashboard'), L('पूरी दुकान एक पन्ने पर', 'The whole shop on one page')) +
+    tiles([[L('आज की बिक्री', 'Sales today'), money(sT) + ` <small>(${bT})</small>`, 'green', '🧾'], [L('इस महीने बिक्री', 'Sales this month'), money(sM) + ` <small>(${bM})</small>`, 'blue', '📅'],
+      [L('इस महीने कुल मुनाफ़ा', 'Gross profit this month'), `<span id="dsGp">⏳</span>`, 'green', '📈'], [L('इस महीने शुद्ध मुनाफ़ा', 'Net profit this month'), `<span id="dsNp">⏳</span>`, '', '💹'],
+      [L('हाथ में कैश', 'Cash in hand'), money(accBal('sys:cash')), 'green', '💵'], [L('बैंक में', 'In bank'), money(accBal('sys:bank')), 'blue', '🏦'],
+      [L('लेना है', 'To receive'), money(recv), 'red', '📥'], [L('देना है', 'To pay'), money(pay), '', '📤'],
+      [L('स्टॉक की क़ीमत (ख़रीद रेट)', 'Stock value (cost)'), money(stockV), '', '📦'], [L('इस महीने GST (अंदाज़ा)', 'GST this month (estimate)'), `<span id="dsGst">⏳</span>`, '', '🧾']]) +
+    bkBanner() + `
+  <div class="card"><h3>📊 ${L('पिछले 30 दिन की बिक्री', 'Sales in the last 30 days')}</h3>
+    <div style="display:flex;align-items:flex-end;gap:3px;height:140px;padding-top:6px">${days.map(x => `<div title="${fmtDate(x.k)}: ${money(x.v)}" style="flex:1;min-width:4px;background:${x.k === d0 ? '#16a34a' : '#93c5fd'};height:${Math.max(2, Math.round(x.v / mx * 130))}px;border-radius:3px 3px 0 0"></div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between" class="hint2"><span>${fmtDate(days[0].k)}</span><span>${L('सबसे ज़्यादा', 'Highest')} ${money(mx === 1 && !days.some(x => x.v) ? 0 : mx)}</span><span>${fmtDate(d0)}</span></div></div>
+  <div class="grid2">
+    <div class="card" ${go('outs')}><h3>⏰ ${L('30 दिन से पुराना बाक़ी', 'Dues older than 30 days')}</h3>${ov.length ? `<table>${ov.map(o => `<tr class="line"><td>${esc(o.x.name)}</td><td>${o.oldest} ${L('दिन', 'days')}</td><td class="num due"><b>${money(o.bal)}</b></td></tr>`).join('')}</table>` : `<p class="hint2">✅ ${L('कोई पुराना बाक़ी नहीं', 'No old dues')}</p>`}</div>
+    <div class="card" ${go('ana')}><h3>🏆 ${L('इस महीने सबसे ज़्यादा बिका', 'Top items this month')}</h3>${Object.keys(itemM).length ? `<table>${top(itemM, 5).map(x => `<tr class="line"><td>${esc(x.n)}</td><td>${fmtQty(x.q)}</td><td class="num">${money(x.v)}</td></tr>`).join('')}</table>` : `<p class="hint2">${L('इस महीने अभी बिक्री नहीं', 'No sales this month yet')}</p>`}</div>
+    <div class="card" ${go('list')}><h3>👥 ${L('इस महीने बड़े ग्राहक', 'Top customers this month')}</h3>${Object.keys(custM).length ? `<table>${top(custM, 5).map(x => `<tr class="line"><td>${esc(x.n)}</td><td class="num">${money(x.v)}</td></tr>`).join('')}</table>` : `<p class="hint2">—</p>`}</div>
+    <div class="card"><h3>📌 ${L('ध्यान देने वाली बातें', 'Needs attention')}</h3><table>
+      <tr class="line" ${go('stocksum')}><td>⚠️ ${L('कम स्टॉक वाले सामान', 'Items low on stock')}</td><td class="num"><b class="${low ? 'due' : ''}">${low}</b></td></tr>
+      <tr class="line" ${go('stocksum')}><td>⏰ ${L('30 दिन में एक्सपायर होने वाले बैच', 'Batches expiring in 30 days')}</td><td class="num"><b id="dsExp">⏳</b></td></tr>
+      <tr class="line" onclick="QT_F='open';QT_T='so';LIST.qt=true;showTab('qt')" style="cursor:pointer"><td>📝 ${L('बाक़ी सेल ऑर्डर', 'Open sale orders')}</td><td class="num"><b>${oSo.length}</b> · ${money(sumBy(oSo, q => qTotal(q).total))}</td></tr>
+      <tr class="line" onclick="QT_F='open';QT_T='po';LIST.qt=true;showTab('qt')" style="cursor:pointer"><td>📮 ${L('बाक़ी ख़रीद ऑर्डर', 'Open purchase orders')}</td><td class="num"><b>${oPo.length}</b> · ${money(sumBy(oPo, q => qTotal(q).total))}</td></tr>
+      <tr class="line" ${go('sal')}><td>👷 ${L('इस महीने वेतन देना बाक़ी', 'Salary still to pay this month')}</td><td class="num"><b>${sDue.length}</b> · ${money(sumBy(sDue, r => r.net))}</td></tr>
+      <tr class="line" ${go('tds')}><td>🧾 ${L('TDS / TCS जमा करना बाक़ी', 'TDS / TCS to deposit')}</td><td class="num"><b class="${tdsP > 0.004 ? 'due' : ''}">${money(tdsP)}</b></td></tr>
+      <tr class="line" ${go('data')}><td>💾 ${L('पिछला बैकअप', 'Last backup')}</td><td class="num"><b class="${bk ? 'due' : ''}">${bkLast ? new Date(bkLast).toLocaleString('en-IN') : L('कभी नहीं', 'Never')}</b></td></tr></table>
+      <label style="margin-top:8px">💾 ${L('बैकअप की याद दिलाएँ', 'Remind me to back up')}</label><select onchange="db.settings.bkDays=Number(this.value);save();renderDash()">${[[1, L('हर दिन', 'Every day')], [3, L('3 दिन बाद', 'After 3 days')], [7, L('7 दिन बाद', 'After 7 days')], [0, L('बंद', 'Off')]].map(([n, l]) => `<option value="${n}" ${bkDaysSet() === n ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  </div>`;
+  /* the slower sums come a moment later so the page opens at once */
+  setTimeout(() => { try{
+    const pl = profitLoss(m0, d0), s = id => document.getElementById(id);
+    if(s('dsGp')) s('dsGp').textContent = money(pl.gross); if(s('dsNp')) s('dsNp').textContent = money(pl.net);
+    const g = gstData({ f:m0, t:d0 }); if(s('dsGst')) s('dsGst').textContent = money(g.pay.igst + g.pay.cgst + g.pay.sgst);
+    if(s('dsExp')) s('dsExp').textContent = String(expiryRows().filter(e => e.days <= 30).length);
+  }catch(e){ console.error(e); } }, 30);
+}
+function homeDashCard(){
+  return bkBanner() + `<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px">
+    <button class="green" style="margin:0" onclick="showTab('dash')">👑 ${L('मालिक का डैशबोर्ड', 'Owner dashboard')}</button>
+    <button class="light" style="margin:0" onclick="showTab('sal')">👷 ${L('वेतन', 'Salary')}</button>
+    <button class="light" style="margin:0" onclick="showTab('tds')">🧾 TDS / TCS</button></div>`;
+}
+
+/* ---------- pending orders: filter in the quotation / order list ---------- */
+let QT_F = 'all', QT_T = 'all';
+function qtFilterBar(){
+  const open = ty => db.quotes.filter(q => q.ty === ty && q.status === 'open'), oSo = open('so'), oPo = open('po'), old = db.quotes.filter(q => q.status === 'open' && (q.ty === 'so' || q.ty === 'po') && q.date && (Date.now() - new Date(q.date + 'T12:00:00')) / 86400000 > 7);
+  return tiles([[L('बाक़ी सेल ऑर्डर', 'Open sale orders'), oSo.length + ' · ' + money(sumBy(oSo, q => qTotal(q).total)), 'blue', '📝'], [L('बाक़ी ख़रीद ऑर्डर', 'Open purchase orders'), oPo.length + ' · ' + money(sumBy(oPo, q => qTotal(q).total)), '', '📮'], [L('7 दिन से ज़्यादा पुराने', 'Older than 7 days'), String(old.length), old.length ? 'red' : 'green', '⏰']]) +
+    `<div class="card"><div class="segs">${[['all', L('सभी', 'All')], ['open', '⏳ ' + L('बाक़ी', 'Open')], ['billed', '✅ ' + L('बिल बन गया', 'Billed')]].map(([k, l]) => `<button class="${QT_F === k ? 'on' : 'light'}" onclick="QT_F='${k}';renderQt()">${l}</button>`).join('')}</div>
+    <div class="segs" style="margin-top:6px">${[['all', L('हर तरह', 'Every type')], ...Object.keys(QT).map(k => [k, QT[k][0] + ' ' + QT[k][1]()])].map(([k, l]) => `<button class="${QT_T === k ? 'on' : 'light'} sm" onclick="QT_T='${k}';renderQt()">${l}</button>`).join('')}</div></div>`;
+}
+const qtShow = q => (QT_F === 'all' || q.status === QT_F) && (QT_T === 'all' || q.ty === QT_T);
+const qtAge = q => q.status === 'open' && q.date ? Math.max(0, Math.floor((Date.now() - new Date(q.date + 'T12:00:00')) / 86400000)) : -1;
+
+/* ---------- remind everyone who owes money, one WhatsApp at a time ---------- */
+let RA_OLD = 0;
+function openRemindAll(){
+  const list = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD)), withPh = list.filter(o => digits(o.x.phone).length >= 10), d0 = today();
+  const left = withPh.filter(o => o.x.rem !== d0);
+  openWin(`<h3>💬 ${L('सभी बाक़ीदारों को याद दिलाएँ', 'Remind everyone who owes')}</h3>
+    <p class="hint2">${L('हर नाम पर एक क्लिक से WhatsApp खुलेगा और संदेश तैयार रहेगा; वहाँ "भेजें" दबाएँ। आज भेजे गए पर ✅ लगेगा।', 'Each click opens WhatsApp with the message ready; press send there. The ones sent today get a ✅.')}</p>
+    <div class="segs">${[[0, L('सभी', 'All')], [30, L('30 दिन से पुराने', 'Older than 30 days')], [60, L('60 दिन से पुराने', 'Older than 60 days')]].map(([n, l]) => `<button class="${RA_OLD === n ? 'on' : 'light'} sm" onclick="RA_OLD=${n};openRemindAll()">${l}</button>`).join('')}</div>
+    <p><b>${list.length}</b> ${L('बाक़ीदार', 'with dues')} · ${money(sumBy(list, o => o.bal))} · ${L('आज बाक़ी', 'left today')} <b>${left.length}</b></p>
+    ${left.length ? `<button class="wa" onclick="remindNext()">💬 ${L('अगले को भेजें', 'Send to the next one')}: ${esc(left[0].x.name)}</button>` : ''}
+    <div style="max-height:52vh;overflow:auto;margin-top:8px"><table>${list.map(o => { const ph = digits(o.x.phone).length >= 10, sent = o.x.rem === d0;
+      return `<tr class="line"><td><b>${esc(o.x.name)}</b><br><small>${esc(o.x.phone || '')} · ${o.oldest >= 999 ? L('शुरुआती', 'opening') : o.oldest + L(' दिन', ' days')}${o.x.rem && !sent ? ' · ' + L('पिछली बार', 'last') + ' ' + fmtDate(o.x.rem) : ''}</small></td><td class="num due"><b>${money(o.bal)}</b></td>
+        <td>${!ph ? `<span class="hint2">📵 ${L('नंबर नहीं', 'No number')}</span>` : sent ? `✅ <button class="light sm" onclick="remindOne('${o.x.id}')">${L('फिर', 'Again')}</button>` : `<button class="wa sm" onclick="remindOne('${o.x.id}')">💬 ${L('भेजें', 'Send')}</button>`}</td></tr>`; }).join('')}</table></div>`);
+}
+function remindOne(id){ remindWA(id); const c = db.customers.find(x => x.id === id); if(c){ c.rem = today(); save(); } openRemindAll(); }
+function remindNext(){ const d0 = today(), o = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD) && digits(o.x.phone).length >= 10 && o.x.rem !== d0)[0]; if(o) remindOne(o.x.id); }
+
+/* ---------- one Excel file for the accountant: registers, ledgers, masters, trial balance and GST ---------- */
+function openAcctPack(){
+  const fy = rangeOf('fy'), lfy = rangeOf('lastfy'), m = rangeOf('month'), lm = rangeOf('last');
+  const b = (l, r) => `<button class="light" onclick="acctPack('${r[0]}','${r[1]}')">${l}</button>`;
+  openWin(`<h3>🧮 ${L('अकाउंटेंट के लिए पूरी फ़ाइल', 'Complete file for the accountant')}</h3>
+    <p class="hint2">${L('एक ही Excel में: बिक्री और ख़रीद रजिस्टर, सामान-वार बिक्री, वापसी, रसीद-पेमेंट, जर्नल, कैश बुक, पार्टी और सामान की सूची, ट्रायल बैलेंस, GST सारांश और TDS / TCS। यह फ़ाइल अकाउंटेंट अपने software में चढ़ा सकते हैं।', 'One Excel with: sale and purchase registers, item-wise sales, returns, receipts and payments, journals, cash book, party and item lists, trial balance, GST summary and TDS / TCS. The accountant can load it into their own software.')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${b(L('यह वित्त वर्ष', 'This FY'), fy)}${b(L('पिछला वित्त वर्ष', 'Last FY'), lfy)}${b(L('यह महीना', 'This month'), m)}${b(L('पिछला महीना', 'Last month'), lm)}</div>
+    <div class="grid2" style="margin-top:8px"><div><label>${L('से', 'From')}</label>${dIn('ap_f', fy[0])}</div><div><label>${L('तक', 'To')}</label>${dIn('ap_t', fy[1])}</div></div>
+    <button class="green" onclick="acctPack(valOf('ap_f'),valOf('ap_t'))">📗 ${L('Excel बनाएँ', 'Make Excel')}</button>`);
+}
+function acctPack(f, to){
+  if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
+  if(!f || !to || f > to){ alert(L('तारीख़ ठीक चुनें', 'Choose the dates correctly')); return; }
+  const R = { f, t:to }, wb = XLSX.utils.book_new(), sheet = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No entries' }]), name);
+  const st = p => p ? p + '-' + stName(p) : '';
+  const inv = db.invoices.filter(i => inRange(i.cd, R)).sort((a, b) => (a.cd || '').localeCompare(b.cd || ''));
+  sheet('Sales register', inv.map(i => { const x = totals(i); return { 'Bill no':i.no, Date:fmtDate(i.cd), Party:i.cn, GSTIN:i.cgstin || '', 'Place of supply':st(i.pos || db.settings.st), 'Taxable value':r0(x.sub), CGST:r0(x.cgst), SGST:r0(x.sgst), IGST:r0(x.igst), 'Round off':r0(x.round), 'Bill total':r0(x.total), 'Paid at sale':i.paid ? 'Yes' : 'No', Mode:i.pmode || '' }; }));
+  sheet('Sale items', inv.flatMap(i => totals(i).rows.map(r => ({ 'Bill no':i.no, Date:fmtDate(i.cd), Party:i.cn, Item:r.n || (r.l && r.l.n) || '', HSN:(r.l && r.l.hsn) || '', Qty:r0(r.q), Unit:(r.l && r.l.unit) || '', 'Taxable value':r0(r.pre), 'GST %':(r.l && r.l.gst) || 0, Tax:r0((r.cgst || 0) + (r.sgst || 0) + (r.igst || 0)) }))));
+  const pur = db.purchases.filter(p => inRange(p.date, R)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  sheet('Purchase register', pur.map(p => { const sup = db.suppliers.find(s => s.id === p.sid) || {}, tx = pTax(p), inter = isInter(p.sst || sup.st);
+    return { 'Supplier bill no':p.bill || '', Date:fmtDate(p.date), Supplier:p.supplier || sup.name || '', GSTIN:p.sgstin || sup.gstin || '', Item:p.n || ((itemById(p.iid) || {}).name) || '', HSN:p.hsn || ((itemById(p.iid) || {}).hsn) || '', Qty:r0(p.q), Rate:r0(p.r), 'Taxable value':r0(pVal(p)), 'GST %':p.gst || 0, CGST:inter ? 0 : r0(tx / 2), SGST:inter ? 0 : r0(tx / 2), IGST:inter ? r0(tx) : 0, Batch:p.batch || '', Expiry:p.exp ? fmtDate(p.exp) : '' }; }));
+  sheet('Returns', db.notes.filter(n => inRange(n.date, R)).map(n => ({ Type:n.ty === 'cn' ? 'Credit note (sale return)' : 'Debit note (purchase return)', 'Note no':n.no, Date:fmtDate(n.date), Party:n.pname, Item:n.n, Qty:r0(n.q), Rate:r0(n.r), 'Taxable value':r0(n.q * n.r), 'GST %':n.gst || 0, Reason:n.reason || '' })));
+  sheet('Receipts & payments', db.payments.filter(p => inRange(p.date, R)).sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(p => ({ Date:fmtDate(p.date), Type:p.ty === 'c' ? 'Received from customer' : 'Paid to supplier', Party:partyName(p.ty, p.pid), Amount:r0(p.amt), Mode:p.mode, 'Voucher / bill':p.rno || p.inv || '', Note:p.note || '' })));
+  sheet('Journals', db.journals.filter(j => inRange(j.date, R)).sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(j => ({ Date:fmtDate(j.date), 'Voucher no':j.vno || '', Type:{ jv:'Journal', pv:'Payment', ct:'Contra' }[j.kind] || j.kind, 'Debit account':accName(j.dr), 'Credit account':accName(j.cr), Amount:r0(j.amt), Note:j.note || '' })));
+  sheet('Cash book', cashRows().filter(r => r.date && inRange(r.date, R)).map(r => ({ Date:fmtDate(r.date), In:r.dir === 'in' ? r0(r.amt) : '', Out:r.dir === 'out' ? r0(r.amt) : '', Party:r.who || '', Note:r.note || '' })));
+  sheet('Parties', [...db.customers.filter(c => c.id !== 'CASH').map(c => ({ Type:'Customer', Name:c.name, Group:c.group || 'Sundry Debtors', GSTIN:c.gstin || '', PAN:panOf(c.gstin), State:st(c.st), Phone:c.phone || '', Address:c.address || '', 'Closing balance (Dr +)':r0(partyBalance('c', c.id)) })),
+    ...db.suppliers.filter(s => s.id !== 'CASH').map(s => ({ Type:'Supplier', Name:s.name, Group:'Sundry Creditors', GSTIN:s.gstin || '', PAN:panOf(s.gstin), State:st(s.st), Phone:s.phone || '', Address:s.address || '', 'Closing balance (Dr +)':r0(-partyBalance('s', s.id)) }))]);
+  sheet('Items', db.items.map(i => ({ Item:i.name, HSN:i.hsn || '', 'GST %':i.gst || 0, Unit:i.unit, 'Sale rate':r0(i.sale), 'Purchase rate':r0(i.buy), Stock:r0(i.stock), 'Stock value (cost)':r0(Math.max(0, i.stock) * (i.buy || 0)) })));
+  const tb = trialBalance(to);
+  sheet('Trial balance', [...tb.map(x => ({ Account:x.name, Group:x.group, Debit:x.v > 0 ? r0(x.v) : '', Credit:x.v < 0 ? r0(-x.v) : '' })),
+    { Account:'TOTAL', Group:'', Debit:r0(sumBy(tb, x => x.v > 0 ? x.v : 0)), Credit:r0(sumBy(tb, x => x.v < 0 ? -x.v : 0)) }]);
+  try{ const g = gstData(R); sheet('GST summary', [{ Section:'Outward supplies', Value:r0(g.out.val), IGST:r0(g.out.igst), CGST:r0(g.out.cgst), SGST:r0(g.out.sgst) }, { Section:'Less sale returns', Value:r0(g.cnT.val), IGST:r0(g.cnT.igst), CGST:r0(g.cnT.cgst), SGST:r0(g.cnT.sgst) },
+    { Section:'Input tax credit', Value:r0(g.inT.val), IGST:r0(g.inT.igst), CGST:r0(g.inT.cgst), SGST:r0(g.inT.sgst) }, { Section:'Net payable (estimate)', Value:'', IGST:r0(g.pay.igst), CGST:r0(g.pay.cgst), SGST:r0(g.pay.sgst) }]); }catch(e){}
+  sheet('TDS TCS', db.journals.filter(j => j.tx && ['tds', 'tcs', 'tdsr', 'tdsdep', 'tcsdep'].includes(j.tx) && inRange(j.date, R)).map(j => ({ Date:fmtDate(j.date), Kind:{ tds:'TDS deducted', tcs:'TCS collected', tdsr:'TDS by customer', tdsdep:'TDS deposited', tcsdep:'TCS deposited' }[j.tx], Party:txParty(j), PAN:txPan(j), Section:j.sec || '', 'On amount':r0(j.base || 0), Tax:r0(j.amt), Note:j.note || '' })));
+  sheet('About', [{ Business:db.settings.name || '', GSTIN:db.settings.gstin || '', State:st(db.settings.st), From:fmtDate(f), To:fmtDate(to), Made:new Date().toLocaleString('en-IN') }]);
+  XLSX.writeFile(wb, `Accounts ${db.settings.name || 'shop'} ${f} to ${to}.xlsx`.replace(/[\\/:*?"<>|]+/g, '-'));
+  logAct(L('अकाउंटेंट फ़ाइल', 'Accountant file'), f + ' – ' + to); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+}
+
+/* ---------- paper sizes: A4, A5, thermal 80 mm, thermal 58 mm, dot-matrix ---------- */
+const PAPERS = ['a4', 'a5', 'thermal', 'th58', 'dot'];
+const paperNarrow = () => db.settings.paper === 'thermal' || db.settings.paper === 'th58';
+const paperW = () => ({ thermal:268, th58:178, a5:484 })[db.settings.paper] || 716;
+function paperPage(){ let s = document.getElementById('pgSize'); if(!s){ s = document.createElement('style'); s.id = 'pgSize'; document.head.appendChild(s); } s.textContent = db.settings.paper === 'a5' ? '@page{size:A5;margin:0}' : ''; }
 
 /* ================= More business tools (all offline, data stays on the phone) ================= */
 const dIn = (id, v) => `<input type="date" id="${id}" value="${v || ''}">`;
@@ -8613,7 +9084,7 @@ function dupUndo(){
 
 /* ===== PC version: only the look changes here. Bills, GST, stock and accounts use the same code as the phone app. ===== */
 const $id = x => document.getElementById(x);
-const PC_RAIL = [['home', '🏠', 'आज', 'Today'], ['new', '🧾', 'बिक्री', 'Sale'], ['list', '📋', 'रजिस्टर', 'Register'], ['purch', '🛒', 'ख़रीद', 'Purchase'], ['@pdfimport', '📄', 'PDF import', 'PDF import'], null,
+const PC_RAIL = [['home', '🏠', 'आज', 'Today'], ['dash', '👑', 'डैशबोर्ड', 'Dashboard'], ['new', '🧾', 'बिक्री', 'Sale'], ['list', '📋', 'रजिस्टर', 'Register'], ['purch', '🛒', 'ख़रीद', 'Purchase'], ['@pdfimport', '📄', 'PDF import', 'PDF import'], null,
   ['#entry', '✍️', 'एंट्री', 'Entries'], ['#master', '📚', 'मास्टर', 'Masters'], ['#rep', '📊', 'रिपोर्ट', 'Reports'], ['#print', '🖨️', 'प्रिंट', 'Print'], ['#setup', '⚙️', 'सेटअप', 'Setup'], ['#datas', '🗂️', 'डेटा', 'Data'], ['#helps', '❓', 'मदद', 'Help']];
 let pcOpen = ['home'];
 try{ const s = JSON.parse(sessionStorage.getItem('bepctest_pc_tabs') || 'null'); if(s && s.co === CO && Array.isArray(s.t)) pcOpen = s.t.filter(k => MI[k] && $id(k + 'View')); }catch(e){}
@@ -8667,17 +9138,21 @@ renderSide = function(){ _renderSide(); if($id('rail')) pcShell(); };
 /* ---------- Today ---------- */
 renderHome = function(){
   const d0 = today(), m0 = d0.slice(0, 8) + '01', sales = (a, b) => sumBy(db.invoices.filter(i => (i.cd || '') >= a && (i.cd || '') <= b), i => i.total);
-  const recv = sumBy(db.customers, c => Math.max(0, partyBalance('c', c.id))), pay = sumBy(db.suppliers, s => Math.max(0, partyBalance('s', s.id)));
+  const MC = partyBalMap('c'), MS = partyBalMap('s'), recv = sumBy(db.customers, c => Math.max(0, MC.get(c.id) || 0)), pay = sumBy(db.suppliers, s => Math.max(0, MS.get(s.id) || 0));
   const susp = db.accounts.filter(a => a.group === 'Suspense Account').map(a => 'a:' + a.id);
   const todo = [
     [db.invoices.filter(i => !i.paid && i.due && i.due <= d0 && billDue(i) > .005).length, L('बिलों का भुगतान आज या पहले आना था', 'bills due today or earlier'), 'outs'],
     [db.items.filter(i => i.minQty > 0 && i.stock <= i.minQty).length, L('सामान का स्टॉक कम है', 'items low on stock'), 'low'],
     [expiryRows().filter(e => e.days <= 30).length, L('बैच 30 दिन में एक्सपायर', 'batches expire in 30 days'), 'exp'],
     [db.journals.filter(j => susp.includes(j.dr) || susp.includes(j.cr)).length, L('बैंक एंट्री सस्पेंस में हैं', 'bank entries are in suspense'), 'jv'],
-    [(db.pdfErrors || []).length, L('PDF import के एरर', 'PDF import errors'), 'pdferr']].filter(x => x[0]);
+    [(db.pdfErrors || []).length, L('PDF import के एरर', 'PDF import errors'), 'pdferr'],
+    [db.quotes.filter(q => (q.ty === 'so' || q.ty === 'po') && q.status === 'open').length, L('सेल / ख़रीद ऑर्डर बाक़ी हैं', 'sale / purchase orders open'), 'qtopen'],
+    [salEmps(upMonth()).filter(e => !db.sals.some(x => x.emp === e.id && x.m === upMonth())).length, L('कर्मचारियों का इस महीने का वेतन बाक़ी', 'staff not paid this month'), 'sal'],
+    [(-upBal('TDSP') - upBal('TCSP')) > 0.004 ? 1 : 0, L('TDS / TCS सरकार में जमा करना बाक़ी', 'TDS / TCS to deposit'), 'tds']].filter(x => x[0]);
   const k = (a, b, go) => `<button data-go="${go}">${a}<b>${money(b)}</b></button>`;
   $id('homeView').innerHTML = `<div class="pcBar"><h2>${L('आज का हाल', 'Today')}</h2><span style="color:var(--mut)">${new Date().toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</span>
-    <button class="light" data-go="purch">${L('ख़रीद', 'Purchase')}</button><button class="light" data-go="rcpt">${L('रसीद', 'Receipt')}</button><button class="light" data-go="pay">${L('पेमेंट', 'Payment')}</button><button class="green" data-go="new">+ ${L('नया बिल', 'New bill')}</button></div>
+    <button class="light" data-go="dash">👑 ${L('डैशबोर्ड', 'Dashboard')}</button><button class="light" data-go="purch">${L('ख़रीद', 'Purchase')}</button><button class="light" data-go="rcpt">${L('रसीद', 'Receipt')}</button><button class="light" data-go="pay">${L('पेमेंट', 'Payment')}</button><button class="green" data-go="new">+ ${L('नया बिल', 'New bill')}</button></div>
+  ${bkBanner()}
   <div class="pcK">${k(L('आज बिक्री', 'Sales today'), sales(d0, d0), 'list')}${k(L('इस महीने', 'This month'), sales(m0, d0), 'list')}${k(L('लेना है', 'To receive'), recv, 'outs')}${k(L('देना है', 'To pay'), pay, 'outs')}${k(L('हाथ में कैश', 'Cash in hand'), accBal('sys:cash'), 'cash')}${k(L('बैंक में', 'In bank'), accBal('sys:bank'), 'bank')}</div>
   <div class="pcHome"><div>${chartCard()}<div class="card"><h3>${L('ताज़ा बिल', 'Latest bills')}</h3>${pcRows([...db.invoices].reverse().slice(0, 6))}</div></div>
   <div class="card todo"><h3>${L('आज करने के काम', 'To do')}</h3>${todo.length ? todo.map(x => `<button data-go="${x[2]}"><span>${esc(x[1])}</span><b>${x[0]}</b></button>`).join('') : `<p class="pcEmpty">${L('कोई काम बाकी नहीं है', 'Nothing pending')}</p>`}</div></div>`;
@@ -8685,7 +9160,7 @@ renderHome = function(){
 $id('homeView').addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
   if(b){ const g = b.dataset.go;
-    if(g === 'low' || g === 'exp'){ SS_F = g; showTab('stocksum'); } else if(g === 'pdferr') openPdfErrors(); else showTab(g);
+    if(g === 'low' || g === 'exp'){ SS_F = g; showTab('stocksum'); } else if(g === 'pdferr') openPdfErrors(); else if(g === 'qtopen'){ QT_F = 'open'; QT_T = 'all'; LIST.qt = true; showTab('qt'); } else showTab(g);
     return; }
   const r = e.target.closest('tr.row'); if(r){ pcSel = r.dataset.no; showTab('list'); }
 });
@@ -9032,11 +9507,13 @@ function stHTML(k){
   </tbody></table></div><div class="pvFoot"><div class="pvSum"><span>${L('एंट्री', 'Entries')} <b>${R.filter(r => r.amt > 0).length}</b></span><span class="T">${t('total')} <b id="stTot">${money(sumBy(R, r => r.amt))}</b></span></div></div></div>`;
 }
 function stDraw(k){ const v = $id(k + 'View'); if(k === 'jv'){ const c = v.querySelector('.stBox') || v.querySelector('.card'); const d = document.createElement('div'); d.className = 'stBox'; d.innerHTML = stHTML(k); c.replaceWith(d); } else v.innerHTML = stHTML(k); enhanceDates(v); }
-function stSave(k){
+async function stSave(k){
   if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const R = ST[k].map((r, i) => Object.assign({ i }, r)).filter(r => r.amt || (r.a && k !== 'contra') || r.b), err = (r, m) => { toast((r.i + 1) + '. ' + m); const e = document.querySelector(`#${k}View [data-si="${r.i}"][data-sf="${m === t('badAmt') ? 'amt' : 'a'}"]`); if(e) e.focus(); };
   if(!R.length){ toast(L('कम से कम एक एंट्री लिखें', 'Type at least one entry')); return; }
   for(const r of R){ if(!(r.amt > 0)) return err(r, t('badAmt')); if(!safeDate(r.date)) return err(r, t('date')); if(k !== 'contra' && !r.a) return err(r, t('pickParty')); if(k === 'jv' && (!r.b || r.a === r.b)) return err(r, L('Dr और Cr दोनों अलग खाते चुनें', 'Choose different Dr and Cr accounts')); }
+  { const out = sumBy(R, r => k === 'pay' ? (isCash(r.mode) ? r.amt : 0) : k === 'contra' ? (r.a !== 'wd' ? r.amt : -r.amt) : k === 'jv' ? (r.b === 'sys:cash' ? r.amt : r.a === 'sys:cash' ? -r.amt : 0) : 0);
+    if(out > 0.004 && !(await cashWarnOk(out))) return; }
   R.forEach(r => { const id = nowId();
     if(k === 'rcpt'){ 
       db.payments.push({ id:'R' + id, ty:'c', pid:r.a.slice(2), amt:r.amt, date:r.date, mode:r.mode, note:r.note.trim(), rno:'RCPT-' + String(db.settings.nextRcpt).padStart(4, '0'), inv:r.bill || undefined }); cfFix(db.payments[db.payments.length - 1]); if(!cfSplit(r.bill)) syncPaid(r.bill); db.settings.nextRcpt++; }
