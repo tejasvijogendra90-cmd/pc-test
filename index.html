@@ -2245,6 +2245,8 @@ function renderHelp(){
     <a class="hubCard" style="--hc:#0284c7" href="mailto:billeasysupport@gmail.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>billeasysupport@gmail.com</small></a>
     <a class="hubCard" style="--hc:#475569" href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">🔐</span><b>${L('गोपनीयता नीति', 'Privacy Policy')}</b><small>Privacy</small></a>
     <a class="hubCard" style="--hc:#475569" href="terms.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📜</span><b>${L('उपयोग की शर्तें', 'Terms of Use')}</b><small>Terms</small></a>
+    <a class="hubCard" style="--hc:#475569" href="refund-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">💸</span><b>${L('पैसा वापसी नीति', 'Refund Policy')}</b><small>Refunds</small></a>
+    <a class="hubCard" style="--hc:#475569" href="contact.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📞</span><b>${L('संपर्क', 'Contact')}</b><small>Contact</small></a>
   </div>
   <div class="card"><h3>💡 ${L('छोटे सुझाव', 'Quick tips')}</h3><ul class="tips">
     <li>${L('नाम के कुछ अक्षर लिखें (जैसे S RAM P), सारे मिलते खाते आ जाएँगे', 'Type a few letters of a name (such as S RAM P) to see all matching accounts')}</li><li>${L('Alt + N नया बिल, Alt + R रजिस्टर, Alt + L कोई भी खाता', 'Alt + N new bill, Alt + R register, Alt + L any account')}</li><li>${L('वापसी के लिए मात्रा के आगे − लगाएँ', 'Type − before the qty for a return')}</li><li>${L('Ctrl + S सेव, Ctrl + K खोज', 'Ctrl + S save, Ctrl + K search')}</li><li>${L('रोज़ बैकअप लें: डेटा → बैकअप', 'Take a backup every day: Data → Backup')}</li></ul></div>`;
@@ -5636,7 +5638,9 @@ function renderSettings(){
 
   ${setSec('help', 'ℹ️', '#475569', L('मदद और नीतियाँ', 'Help and policies'), 'billeasysupport@gmail.com', `
     <p style="font-size:14px"><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">गोपनीयता नीति / Privacy Policy</a> ·
-    <a href="terms.html" target="_blank" rel="noopener noreferrer">उपयोग की शर्तें / Terms of Use</a><br>
+    <a href="terms.html" target="_blank" rel="noopener noreferrer">उपयोग की शर्तें / Terms of Use</a> ·
+    <a href="refund-policy.html" target="_blank" rel="noopener noreferrer">पैसा वापसी / Refunds</a> ·
+    <a href="contact.html" target="_blank" rel="noopener noreferrer">संपर्क / Contact</a><br>
     <span style="color:#666">सहायता / Support: billeasysupport@gmail.com</span></p>`)}
 
   <div class="saveBar"><button class="green" onclick="saveSettings()">💾 ${t('saveSet')}</button></div>`;
@@ -9703,63 +9707,526 @@ startZip();
 if(!db.users.length){ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreTab); else restoreTab(); }
 })();
 </script>
-<div id="licLock" style="display:none;position:fixed;inset:0;background:#1f5fbf;z-index:30;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:10px;padding:20px;text-align:center">
-  <h2 style="margin:0">TEJBILLING</h2>
-  <div id="licMsg"></div>
-  <input id="licIn" placeholder="BE-YYYYMMDD-XXXX" style="width:260px;text-align:center;font-size:18px;padding:8px;border-radius:8px;border:0">
-  <button class="green" onclick="activateLic()">सक्रिय करें / Activate</button>
-  <div id="licErr" style="color:#ffd3d3"></div>
+<style>#subWall button:disabled{opacity:.4;cursor:not-allowed}</style>
+<div id="subWall" style="display:none;position:fixed;inset:0;background:linear-gradient(160deg,#0f3d6e,#1f5fbf);z-index:57;overflow:auto;padding:24px 16px;color:#fff">
+  <div id="subCard" style="max-width:460px;margin:0 auto;background:#fff;color:#1b2333;border-radius:16px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.3)"></div>
 </div>
+<div id="subBar" style="display:none;position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(680px,94vw);box-sizing:border-box;z-index:45;padding:10px 40px 10px 14px;font-weight:700;text-align:center;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.25)"></div>
 <script>
-/* ---- License settings: change LIC_SECRET before publishing and keep it private ---- */
-const LIC_SECRET = 'BILLEASY-CHANGE-THIS-SECRET';
-const LIC_CONTACT = 'आपका UPI ID या फ़ोन नंबर यहाँ लिखें';
-const TRIAL_DAYS = 30;
-/* true = सबके लिए मुफ़्त (कोई ट्रायल या लॉक नहीं). बाद में पेड व्यवस्था चालू करने के लिए false करें. */
-const FREE_MODE = true;
+/* ---- TEJBILLING सदस्यता (subscription) ----
+   Server decides trial/plan; it returns a licence sealed with its private key. The app checks the seal with
+   the public key below, so a changed date or a fake "paid" is refused. With SUB.api empty the app runs as before. */
+const SUB = (() => {
+  const c = { api: '', jwk: null };
+  try{ if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ const t = JSON.parse(localStorage.getItem('tejbilling-sub-test') || 'null'); if(t && t.api && t.jwk) Object.assign(c, t); } }catch(e){}
+  return c;
+})();
+const SUB_KEY = 'tejbilling-sub', SUB_DEV = 'tejbilling-device';
+let SUBS = null, SUB_OK = true, SUB_POLL = 0, SUB_NET = false;
 
 function todayYMD(){ return ymd(new Date()); }
-function daysBetween(a, b){ return Math.floor((new Date(b) - new Date(a)) / 86400000); }
-function checkLicense(){
-  const today = todayYMD();
-  if(FREE_MODE){
-    const tg = document.getElementById('tagline');
-    tg.textContent = tg.textContent.split(' · ')[0];
+function subLoad(){ try{ return JSON.parse(localStorage.getItem(SUB_KEY) || 'null'); }catch(e){ return null; } }
+function subStore(v){ try{ v ? localStorage.setItem(SUB_KEY, JSON.stringify(v)) : localStorage.removeItem(SUB_KEY); }catch(e){} }
+function subDevice(){
+  let d = ''; try{ d = localStorage.getItem(SUB_DEV) || ''; }catch(e){}
+  if(!/^[A-Za-z0-9_-]{16,64}$/.test(d)){ d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); try{ localStorage.setItem(SUB_DEV, d); }catch(e){} }
+  return d;
+}
+const rs = p => '₹' + (p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const subDate = t => t ? new Date(t).toLocaleDateString(L('hi-IN', 'en-IN'), { day:'numeric', month:'short', year:'numeric' }) : '—';
+
+async function subApi(method, p, body){
+  const s = subLoad(), res = await fetch(SUB.api + p, { method, headers: { 'content-type': 'application/json', ...(s && s.token ? { authorization: 'Bearer ' + s.token } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  let j = {}; try{ j = await res.json(); }catch(e){}
+  if(!res.ok){ const e = new Error(j.message || ('HTTP ' + res.status)); e.status = res.status; e.code = j.error; throw e; }
+  return j;
+}
+
+/* Checks the server's seal. Returns the licence body, or null if missing, changed, for another PC or out of date. */
+async function subVerify(lic){
+  try{
+    if(!lic || !SUB.jwk) return null;
+    const [b, s] = String(lic).split('.'), dec = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((x.length + 3) % 4)), c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('jwk', SUB.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    if(!await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, dec(s), new TextEncoder().encode(b))) return null;
+    const p = JSON.parse(new TextDecoder().decode(dec(b)));
+    return p.d === subDevice() ? p : null;
+  }catch(e){ return null; }
+}
+
+/* Old PC whose session was ended: lock, and erase the books if the owner asked for it from the new PC. */
+async function subCheckOld(mobile){
+  try{
+    const r = await subApi('POST', '/api/devices/check', { mobile, deviceId: subDevice() });
+    if(r.wipe){
+      try{ if(indexedDB.databases){ for(const d of await indexedDB.databases()) if(d.name) indexedDB.deleteDatabase(d.name); } }catch(e){}
+      const dev = subDevice(); try{ localStorage.clear(); localStorage.setItem(SUB_DEV, dev); }catch(e){}
+      SAVE_OFF = true;
+      try{ await subApi('POST', '/api/devices/wiped', { deviceId: dev }); }catch(e){}
+      alert(L('इस खाते के मालिक के कहने पर इस PC का डेटा मिटा दिया गया है।', 'The account owner asked for this PC\'s data to be erased. It has been erased.'));
+      location.reload(); return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+async function subRefresh(){
+  if(!SUB.api) return;
+  const s = subLoad();
+  if(!s || !s.token){ subWall('login'); return; }
+  try{
+    const st = await subApi('GET', '/api/status');
+    s.status = st; s.licence = st.licence || ''; s.checked = Date.now(); subStore(s);
+  }catch(e){
+    if(e.status === 401){ const m = s.mobile; subStore(null); if(await subCheckOld(m)) return; subWall('login', L('यह खाता किसी दूसरे PC पर खोला गया है, या फिर से लॉगिन चाहिए।', 'This account was opened on another PC, or you need to log in again.')); return; }
+    /* offline: the sealed licence keeps working until its check-by date */
+  }
+  await subApply();
+}
+
+function subBarX(){ const b = document.getElementById('subBar'); if(b.style.display !== 'block') return; b.insertAdjacentHTML('beforeend', '<button onclick="this.parentNode.style.display=\'none\'" style="position:absolute;right:6px;top:6px;padding:2px 8px;background:transparent;color:inherit;border:0;font-size:16px;box-shadow:none" title="close">✕</button>'); }
+async function subApply(){ await subApply0(); subBarX(); }
+async function subApply0(){
+  const s = subLoad(), lic = await subVerify(s && s.licence), now = Date.now();
+  const tag = document.getElementById('tagline'), base = tag.textContent.split(' · ')[0], bar = document.getElementById('subBar');
+  SUBS = s && s.status || null;
+  if(lic && lic.u > now && lic.c > now){
+    SUB_OK = true;
+    const wl = document.getElementById('subWall'); if(wl.dataset.v === 'plans' && wl.style.display === 'block') subClose();
+    const left = Math.ceil((lic.u - now) / 86400000), trial = lic.p === 'trial';
+    tag.textContent = base + ' · ' + (trial ? L('ट्रायल: ', 'Trial: ') : L('सदस्यता: ', 'Plan: ')) + left + L(' दिन', ' days');
+    const warn = trial ? left <= 2 : left <= 5;
+    const net = Math.ceil((lic.c - now) / 86400000), netWarn = lic.u > lic.c && net <= 2;   /* offline for 5+ days */
+    bar.style.display = warn || netWarn ? 'block' : 'none';
+    if(warn || netWarn){ bar.style.background = '#fff4cc'; bar.style.color = '#7a4b00';
+      bar.innerHTML = (netWarn ? '🌐 ' + L(`इंटरनेट से जोड़ें: ${net} दिन में जाँच ज़रूरी है, नहीं तो नए बिल रुक जाएँगे (पुराना डेटा खुला रहेगा)। `, `Connect to the internet: a check is due in ${net} day(s), or new bills will stop (old data stays open). `) + `<button class="green" style="padding:4px 12px" onclick="subRefresh()">${L('अभी जाँचें', 'Check now')}</button> ` : '')
+        + (warn ? (trial ? L('ट्रायल ', 'Trial ') : L('सदस्यता ', 'Plan ')) + L(left + ' दिन में ख़त्म होगी। ', 'ends in ' + left + ' days. ') + `<button class="green" style="padding:4px 12px" onclick="subWall('plans')">${L('सदस्यता लें', 'Subscribe')}</button>` : ''); }
     return;
   }
-  if(!db.settings.trialStart){ db.settings.trialStart = today; save(); }
-  const trialLeft = TRIAL_DAYS - daysBetween(db.settings.trialStart, today);
-  const tag = document.getElementById('tagline');
-  const base = tag.textContent.split(' · ')[0];
-  if(db.settings.licUntil && db.settings.licUntil >= today){
-    tag.textContent = base + ' · सक्रिय / Active'; return;
+  SUB_OK = false;
+  tag.textContent = base;
+  SUB_NET = !!(lic && lic.u > now && lic.c <= now);
+  if(SUB_NET){   /* plan time left, but not checked online for 7 days */
+    bar.style.display = 'block'; bar.style.background = '#fde2e1'; bar.style.color = '#8a1c1c';
+    bar.innerHTML = L('🌐 7 दिन से इंटरनेट नहीं जुड़ा, इसलिए नए बिल रुके हैं। पुराना डेटा खुला है। इंटरनेट जोड़कर ', '🌐 No internet for 7 days, so new bills are paused. Old data stays open. Connect to the internet and ') + `<button class="green" style="padding:4px 12px" onclick="subRefresh()">${L('फिर जाँचें', 'check again')}</button>`;
+    return;
   }
-  if(trialLeft > 0){
-    tag.textContent = base + ' · ट्रायल: ' + trialLeft + ' दिन'; return;
+  if(SUBS && SUBS.state === 'new'){ subWall('plans'); return; }
+  bar.style.display = 'block'; bar.style.background = '#fde2e1'; bar.style.color = '#8a1c1c';
+  bar.innerHTML = L('सदस्यता ख़त्म हो गई है: नए बिल बंद हैं। आपका पुराना डेटा, रिपोर्ट और बैकअप खुले हैं। ', 'Your plan has ended: new bills are off. Your old data, reports and backups stay open. ') + `<button class="green" style="padding:4px 12px" onclick="subWall('plans')">${L('सदस्यता लें', 'Subscribe')}</button>`;
+}
+
+/* Saving a new entry needs a live plan; looking, reports, export and backup never do. */
+function subGuard(){
+  if(!SUB.api || SUB_OK) return false;
+  if(SUB_NET){ subRefresh().then(() => { if(!SUB_OK) alert(L('7 दिन से इंटरनेट नहीं जुड़ा। नया बिल बनाने के लिए इंटरनेट जोड़ें, फिर से कोशिश करें। आपका पुराना डेटा सुरक्षित और खुला है।', 'No internet for 7 days. Connect to the internet to make new bills, then try again. Your old data is safe and open.')); }); return true; }
+  subWall('plans'); return true;
+}
+['saveInv','savePurch','saveRcpt','saveCash','saveNote','saveJv','saveQt','savePv','saveContra','saveSadj','saveTrf','posSave','impSave'].forEach(n => {
+  const f = window[n]; if(typeof f !== 'function') return;
+  window[n] = function(){ if(subGuard()) return; return f.apply(this, arguments); };
+});
+
+function subWall(view, note){
+  if(!SUB.api) return;
+  if(view === 'recovery' && obkNorm(note)){ obkSetKey(note); try{ localStorage.removeItem('tejbilling-key-sealed'); }catch(e){} SUB_KEYMEM = obkNorm(note); }
+  const w = document.getElementById('subWall'), c = document.getElementById('subCard'), s = subLoad(), st = s && s.status;
+  w.dataset.v = view === 'register' || view === 'forgot' ? 'login' : (view || 'plans');
+  const closable = !!(s && s.token && st && st.state !== 'new');
+  const head = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="icon-192.png" width="40" height="40" style="border-radius:10px" alt=""><b style="font-size:20px;flex:1">TEJBILLING</b>${closable ? `<button onclick="subClose()" style="padding:4px 10px">✕</button>` : ''}</div>` + (note && view !== 'recovery' ? `<p style="background:#fff4cc;padding:8px;border-radius:8px">${esc(note)}</p>` : '');
+  const inp = (id, ph, type = 'text', extra = '') => `<input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra} style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">`;
+  const trust = `<p style="font-size:12px;color:#475569;margin-top:12px">🔒 ${L('आपके बिल और हिसाब सिर्फ़ आपके कंप्यूटर में रहते हैं। हम आपका डेटा नहीं देखते।', 'Your bills and books stay on your computer. We do not see your data.')}</p><p style="font-size:13px;margin:6px 0 0">📘 ${L('पहले गाइड पढ़ें', 'Read the guide first')}: <a href="#" onclick="subGuide('hi');return false">हिन्दी</a> · <a href="#" onclick="subGuide('en');return false">English</a></p><p style="font-size:12px;margin:6px 0 0">📜 <a href="terms.html" target="_blank" rel="noopener">${L('नियम-शर्तें', 'Terms')}</a> · <a href="privacy-policy.html" target="_blank" rel="noopener">${L('गोपनीयता', 'Privacy')}</a> · <a href="refund-policy.html" target="_blank" rel="noopener">${L('पैसा वापसी', 'Refunds')}</a> · <a href="contact.html" target="_blank" rel="noopener">${L('संपर्क', 'Contact')}</a></p>`;
+  if(view === 'login' || view === 'register'){
+    const reg = view === 'register';
+    c.innerHTML = head + `<h3 style="margin:0 0 6px">${reg ? L('नया खाता बनाएँ', 'Create your account') : L('लॉगिन करें', 'Log in')}</h3>
+      ${inp('subMob', L('मोबाइल नंबर (10 अंक)', 'Mobile number (10 digits)'), 'tel', 'maxlength="10" inputmode="numeric" autocomplete="username"')}
+      ${reg ? inp('subName', L('दुकान / आपका नाम', 'Shop / your name')) : ''}
+      ${inp('subPass', L('password (कम से कम 8 अक्षर)', 'Password (at least 8 characters)'), 'password', `autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
+      ${reg ? inp('subPass2', L('password फिर से', 'Password again'), 'password', 'autocomplete="new-password"') : ''}
+      ${reg ? `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" style="margin-top:3px"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>` : ''}
+      <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
+      <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subAuth(${reg})">${reg ? L('खाता बनाएँ', 'Create account') : L('लॉगिन', 'Log in')}</button>
+      <p style="text-align:center;margin:10px 0 0">${reg ? `<a href="#" onclick="subWall('login');return false">${L('खाता है? लॉगिन करें', 'Have an account? Log in')}</a>` : `<a href="#" onclick="subWall('register');return false">${L('नया खाता बनाएँ', 'Create a new account')}</a> · <a href="#" onclick="subWall('forgot');return false">${L('password भूल गए', 'Forgot password')}</a>`}</p>` + trust;
+  } else if(view === 'forgot'){
+    c.innerHTML = head + `<h3 style="margin:0 0 6px">${L('नया password', 'New password')}</h3><p style="font-size:14px">${L('खाता बनाते समय मिला वापसी कोड लिखें।', 'Enter the recovery code you got when you made the account.')}</p>
+      ${inp('subMob', L('मोबाइल नंबर', 'Mobile number'), 'tel', 'maxlength="10" inputmode="numeric"')}${inp('subRec', L('वापसी कोड (जैसे AB12-CD34-EF56)', 'Recovery code (like AB12-CD34-EF56)'))}${inp('subPass', L('नया password (8+ अक्षर)', 'New password (8+ characters)'), 'password', 'autocomplete="new-password"')}
+      <div id="subErr" style="color:#b91c1c;min-height:20px"></div><button class="green" style="width:100%;padding:11px" onclick="subReset()">${L('password बदलें', 'Change password')}</button>
+      <p style="text-align:center"><a href="#" onclick="subWall('login');return false">${L('वापस', 'Back')}</a></p>`;
+  } else if(view === 'recovery'){
+    const code = String(note || ''), tail = code.replace(/-/g, '').slice(-4);
+    c.innerHTML = head + `<h3 style="margin:0 0 6px">✅ ${SUB_NEWKEY || (st && st.state !== 'new') ? L('नई मुख्य चाबी बन गई', 'New master key made') : L('खाता बन गया', 'Account created')}</h3>
+      <p style="background:#fde2e1;color:#8a1c1c;padding:10px;border-radius:10px;margin:6px 0;font-weight:700">🔑 ${L('यह आपकी मुख्य चाबी (वापसी कोड) है। इसे बहुत सँभालकर रखें।', 'This is your master key (recovery code). Keep it very safe.')}</p>
+      <p style="font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;background:#eef2ff;padding:12px;border-radius:10px;margin:8px 0;user-select:all">${esc(code)}</p>
+      <ul style="font-size:14px;padding-left:18px;margin:6px 0">
+        <li>${L('password भूल जाएँ या नया PC लें, तो इसी कोड से आपका खाता वापस खुलेगा।', 'If you forget your password or get a new PC, this code opens your account again.')}</li>
+        <li><b>${L('password और यह कोड, दोनों खो गए, तो खाता सिर्फ़ भुगतान का सबूत (रसीद का order नंबर और UPI/बैंक नंबर) देकर ही वापस खुलेगा। बिना सबूत के नहीं।', 'If both the password and this code are lost, the account opens again only with proof of payment (receipt order number and UPI/bank reference). Not without proof.')}</b></li>
+        <li>${L('यह कोड दोबारा नहीं दिखेगा। कागज़ पर लिखें या फ़ाइल सहेजकर pendrive/फ़ोन में रखें।', 'It will not be shown again. Write it on paper, or save the file to a pendrive or phone.')}</li>
+        <li>${L('किसी को न बताएँ। TEJBILLING कभी भी फ़ोन या संदेश पर यह कोड नहीं माँगेगा।', 'Never share it. TEJBILLING will never ask for this code by phone or message.')}</li>
+      </ul>
+      <button style="width:100%;padding:9px;margin:4px 0" onclick="subSaveCode('${esc(code)}')">💾 ${L('कोड फ़ाइल में सहेजें', 'Save the code as a file')}</button>
+      <p style="font-size:14px;margin:8px 0 2px">${L('पक्का करने के लिए कोड के आख़िरी 4 अक्षर लिखें:', 'To confirm, type the last 4 characters of the code:')}</p>
+      <input id="subTail" maxlength="4" autocomplete="off" oninput="document.getElementById('subGo').disabled = this.value.trim().toUpperCase() !== '${tail}'" style="width:100%;box-sizing:border-box;font-size:20px;letter-spacing:4px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+      <button id="subGo" class="green" disabled style="width:100%;padding:11px;margin-top:10px" onclick="SUB_OK ? subClose() : subWall('plans')">${L('मैंने कोड सँभाल लिया, आगे बढ़ें', 'I have kept the code safe, continue')}</button>`;
+    w.style.display = 'block'; setTimeout(() => { const t = document.getElementById('subTail'); if(t) t.focus(); }, 50); return;
+  } else {
+    const pr = (st && st.prices) || { trial:{ paise:100, days:7 }, month:{ paise:44900, days:30 }, year:{ paise:399900, days:365 } };
+    const opt = (k, title, sub, best) => `<button onclick="subPay('${k}')" style="display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border-radius:12px;border:2px solid ${best ? '#15803d' : '#cbd5e1'};background:${best ? '#f0fdf4' : '#fff'};color:#1b2333;cursor:pointer">
+      <b style="font-size:17px">${title}</b>${best ? ` <span style="background:#15803d;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px">${L('सबसे फ़ायदेमंद', 'Best value')}</span>` : ''}<br><span style="font-size:14px;color:#475569">${sub}</span></button>`;
+    const left = st && st.until && st.until > Date.now() ? `<p>${L('अभी', 'Now')}: <b>${st.plan === 'trial' ? L('ट्रायल', 'Trial') : L('सदस्यता', 'Plan')}</b> ${L('तक', 'until')} <b>${subDate(st.until)}</b></p>` : '';
+    c.innerHTML = head + `<h3 style="margin:0 0 4px">${st && st.trialAllowed ? L('शुरू करें', 'Get started') : L('सदस्यता चुनें', 'Choose a plan')}</h3>${left}
+      ${st && st.trialAllowed ? opt('trial', rs(pr.trial.paise) + ' ' + L('में ' + pr.trial.days + ' दिन का ट्रायल', 'for a ' + pr.trial.days + '-day trial'), L('पूरा ऐप, हर सुविधा। ₹1 वापस नहीं होता।', 'The whole app, every feature. The ₹1 is not refunded.'), false) : ''}
+      ${opt('month', rs(pr.month.paise) + L(' / महीना', ' / month'), L(pr.month.days + ' दिन के लिए', 'for ' + pr.month.days + ' days'), false)}
+      ${opt('year', rs(pr.year.paise) + L(' / साल', ' / year'), L('करीब ' + rs(Math.round(pr.year.paise / 12)) + ' महीना पड़ता है', 'about ' + rs(Math.round(pr.year.paise / 12)) + ' a month'), true)}
+      <ul style="font-size:13px;color:#334155;padding-left:18px;margin:10px 0">
+        <li>${L('अपने-आप पैसा नहीं कटेगा। हर बार आप खुद भुगतान करेंगे।', 'Nothing is charged automatically. You pay each time yourself.')}</li>
+        <li>${L('पहले से चल रहे दिन नहीं कटते, नए दिन उनके बाद जुड़ते हैं।', 'Days you already have are kept; new days are added after them.')}</li>
+        <li>${L('सदस्यता ख़त्म होने पर भी पुराना डेटा, रिपोर्ट और बैकअप खुले रहते हैं।', 'Even after a plan ends, your old data, reports and backups stay open.')}</li>
+        <li><b>${L('ऐप बिना इंटरनेट 7 दिन तक चलता है। हर 7 दिन में कम से कम एक बार इंटरनेट से जोड़ें, नहीं तो नए बिल रुक जाएँगे।', 'The app works without internet for up to 7 days. Connect to the internet at least once every 7 days, or new bills will stop.')}</b></li>
+      </ul>
+      <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
+      ${s && s.status ? `<p style="font-size:13px;margin:0">${L('खाता', 'Account')}: ${esc(s.status.name)} · ${esc(s.status.mobile)} · <a href="#" onclick="subAccount();return false">${L('रसीदें और खाता', 'Receipts and account')}</a></p>` : ''}` + trust;
   }
-  document.getElementById('licMsg').innerHTML =
-    'ट्रायल समाप्त हो गया है।<br>पूरे ऐप के लिए ₹999 प्रति 3 महीने।<br>भुगतान के बाद सक्रियण कोड लें: ' + LIC_CONTACT;
-  document.getElementById('licLock').style.display = 'flex';
+  show();
+  function show(){ w.style.display = 'block'; const f = c.querySelector('input'); if(f) setTimeout(() => f.focus(), 50); }
 }
-async function activateLic(){
-  const code = document.getElementById('licIn').value.trim().toUpperCase();
-  const err = document.getElementById('licErr');
-  const wait = guardWait('lic');
-  if(wait){ err.textContent = 'बहुत बार गलत कोड। ' + wait + ' सेकंड बाद फिर कोशिश करें'; return; }
-  const m = code.match(/^BE-(\d{8})-([0-9A-F]{4})$/);
-  if(!m){ err.textContent = 'कोड सही फ़ॉर्मेट में नहीं है'; return; }
-  const ymd = m[1].slice(0,4) + '-' + m[1].slice(4,6) + '-' + m[1].slice(6,8);
-  const h = await sha(LIC_SECRET + ymd);
-  if(h.slice(0,4).toUpperCase() !== m[2]){ guardFail('lic'); err.textContent = 'कोड गलत है'; return; }
-  guardOk('lic');
-  if(ymd < todayYMD()){ err.textContent = 'यह कोड समाप्त हो चुका है'; return; }
-  db.settings.licUntil = ymd; save();
-  err.textContent = '';
-  document.getElementById('licLock').style.display = 'none';
-  checkLicense();
+function subSaveCode(code){
+  const s = subLoad(), txt = ['TEJBILLING — ' + L('मुख्य चाबी (वापसी कोड)', 'Master key (recovery code)'), '', code, '', L('मोबाइल', 'Mobile') + ': ' + (s && s.mobile || ''), L('बना', 'Made') + ': ' + new Date().toLocaleString('en-IN'), '',
+    L('password भूलने पर या नए PC पर खाता वापस खोलने के लिए। किसी को न बताएँ।', 'To open your account again if you forget the password or move to a new PC. Never share it.')].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain' })); a.download = 'TEJBILLING-recovery-code.txt';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
+function subClose(){ document.getElementById('subWall').style.display = 'none'; clearInterval(SUB_POLL); }
+
+const SUB_TERMS = '2026-12-10';   /* the date of the terms the person accepts at sign-up */
+async function subAuth(reg){
+  const v = id => (document.getElementById(id) || {}).value || '', err = document.getElementById('subErr');
+  const mobile = v('subMob').replace(/\D/g, ''), password = v('subPass');
+  if(!/^[6-9]\d{9}$/.test(mobile)){ err.textContent = L('10 अंकों का सही मोबाइल नंबर लिखें', 'Enter a correct 10-digit mobile number'); return; }
+  if(password.length < 8){ err.textContent = L('password कम से कम 8 अक्षर का हो', 'Password must be at least 8 characters'); return; }
+  if(reg && password !== v('subPass2')){ err.textContent = L('दोनों password एक जैसे नहीं हैं', 'The two passwords do not match'); return; }
+  if(reg && v('subName').trim().length < 2){ err.textContent = L('नाम लिखें', 'Enter a name'); return; }
+  if(reg && !(document.getElementById('subTerms') || {}).checked){ err.textContent = L('खाता बनाने के लिए नियम-शर्तें मानने का टिक लगाएँ', 'Tick to accept the terms to create the account'); return; }
+  err.textContent = '⏳';
+  try{
+    const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined });
+    subStore({ token: r.token, mobile, status: r.status, licence: r.status.licence || '', checked: Date.now() });
+    await subApply();
+    if(reg) subWall('recovery', r.recoveryCode);
+    else if(SUB_OK) subClose(); else subWall('plans');
+  }catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
+}
+async function subReset(){
+  const v = id => (document.getElementById(id) || {}).value || '', err = document.getElementById('subErr');
+  err.textContent = '⏳';
+  try{ await subApi('POST', '/api/reset-password', { mobile: v('subMob').replace(/\D/g, ''), recoveryCode: v('subRec'), newPassword: v('subPass') }); await obkSetKey(v('subRec')); subWall('login', L('password बदल गया। अब लॉगिन करें।', 'Password changed. Now log in.')); }
+  catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए।', 'Could not reach the server.'); }
+}
+async function subPay(kind){
+  const err = document.getElementById('subErr');
+  err.textContent = '⏳';
+  let o; try{ o = await subApi('POST', '/api/pay/start', { kind }); }
+  catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए।', 'Could not reach the server.'); return; }
+  const win = window.open(o.checkoutUrl, '_blank');
+  err.style.color = '#1d4ed8';
+  err.innerHTML = `${L('भुगतान की खिड़की खुली है', 'The payment window is open')} (${rs(o.paise)})… ${win ? '' : `<a href="${esc(o.checkoutUrl)}" target="_blank" rel="noopener">${L('यहाँ खोलें', 'open it here')}</a>`}`;
+  clearInterval(SUB_POLL);
+  const t0 = Date.now();
+  SUB_POLL = setInterval(async () => {
+    if(Date.now() - t0 > 15 * 60000){ clearInterval(SUB_POLL); err.style.color = '#b91c1c'; err.textContent = L('भुगतान की पुष्टि नहीं आई। पैसा कटा हो तो थोड़ी देर में अपने-आप जुड़ जाएगा।', 'No payment confirmation yet. If money was taken, it will be added by itself shortly.'); return; }
+    try{
+      const p = await subApi('GET', '/api/pay/order?id=' + encodeURIComponent(o.orderId));
+      if(p.status === 'pending') return;
+      clearInterval(SUB_POLL);
+      if(p.status === 'paid' || p.status === 'extra'){ await subRefresh(); subClose(); toast('✅ ' + L('भुगतान हो गया। धन्यवाद!', 'Payment received. Thank you!')); }
+      else { err.style.color = '#b91c1c'; err.textContent = L('भुगतान नहीं हुआ। फिर कोशिश करें।', 'The payment did not go through. Please try again.'); }
+    }catch(e){}
+  }, 3000);
+}
+async function subAccount(){
+  const c = document.getElementById('subCard'), s = subLoad(), st = s && s.status;
+  let list = []; try{ list = (await subApi('GET', '/api/payments')).payments; }catch(e){}
+  const name = { trial: L('ट्रायल', 'Trial'), month: L('1 महीना', '1 month'), year: L('1 साल', '1 year') };
+  const lic = await subVerify(s && s.licence);
+  const netLine = lic && lic.u > Date.now() ? `<p style="background:#eef2ff;padding:8px;border-radius:8px;font-size:14px">🌐 ${L('अगली इंटरनेट जाँच इस तारीख़ से पहले ज़रूरी', 'Next internet check needed before')}: <b>${subDate(Math.min(lic.c, lic.u))}</b><br>${L('ऐप बिना इंटरनेट 7 दिन तक चलता है। इंटरनेट जुड़ते ही जाँच अपने-आप हो जाती है।', 'The app works offline for up to 7 days. The check happens by itself when the internet is on.')}</p>` : '';
+  c.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="font-size:19px;flex:1">${L('मेरा खाता', 'My account')}</b><button onclick="subClose()" style="padding:4px 10px">✕</button></div>
+    <p>${esc(st ? st.name : '')}<br>${esc(st ? st.mobile : '')}<br>${st && st.until ? (st.plan === 'trial' ? L('ट्रायल', 'Trial') : L('सदस्यता', 'Plan')) + ' ' + L('तक', 'until') + ': <b>' + subDate(st.until) + '</b>' : ''}</p>${netLine}
+    <h4 style="margin:8px 0">${L('रसीदें', 'Receipts')}</h4>
+    ${list.length ? `<table style="width:100%;font-size:13px">${list.map(p => `<tr><td>${subDate(p.paid_at)}</td><td>${esc(name[p.kind] || p.kind)}</td><td style="text-align:right">${rs(p.paise)}</td><td style="font-size:11px;color:#64748b">${esc(p.order_id)}</td></tr>`).join('')}</table>` : `<p>${L('अभी कोई भुगतान नहीं।', 'No payments yet.')}</p>`}
+    <button class="green" style="width:100%;margin-top:10px" onclick="subWall('plans')">${L('सदस्यता लें / बढ़ाएँ', 'Subscribe / extend')}</button>
+    ${keyLine()}
+    ${SUB_MULTI ? '<div id="devBox"></div>' : ''}
+    <div id="obkBox"></div>
+    <details style="margin-top:12px"><summary>${L('PC चोरी या खो गया?', 'PC stolen or lost?')}</summary><p style="font-size:13px">${L('इस नए PC पर लॉगिन करते ही पुराना PC बंद हो चुका है। चाहें तो पुराना PC इंटरनेट से जुड़ते ही अपना डेटा मिटा देगा।', 'Logging in on this new PC has already switched the old PC off. If you want, the old PC will erase its data as soon as it goes online.')}</p>
+      <button class="red" onclick="subKeyForm('wipe')">${L('पुराने PC का डेटा मिटाएँ', 'Erase the old PC\'s data')}</button></details>
+    <details style="margin-top:8px"><summary>${L('password और मुख्य चाबी दोनों भूल गए?', 'Forgot both password and master key?')}</summary><p style="font-size:13px">${L('यह PC अभी आपके खाते पर चालू है, इसलिए यहीं से नया password और नई मुख्य चाबी बना सकते हैं। पुरानी चाबी बंद हो जाएगी।', 'This PC is logged in to your account, so you can make a new password and a new master key here. The old key stops working.')}</p>
+      <button class="green" onclick="subRekeyForm()">${L('नया password और नई चाबी बनाएँ', 'Make a new password and key')}</button></details>
+    <button style="width:100%;margin-top:12px" onclick="subKeyForm('logout')">🔑 ${L('लॉगआउट', 'Log out')}</button>
+    <button class="red" style="width:100%;margin-top:8px" onclick="subKeyForm('delete')">🔑 ${L('खाता हमेशा के लिए बंद करें', 'Close the account for good')}</button>
+    ${db.settings.pinOn && db.settings.pinHash ? '' : `<p style="font-size:12px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px;margin-top:8px">💡 ${L('सलाह: सेटअप → PIN लॉक में PIN लगाएँ, ताकि कोई और आपके PC से आपका खाता न ले सके।', 'Tip: set a PIN in Setup → PIN Lock so nobody else can take your account from your PC.')}</p>`}
+    <p style="font-size:12px;color:#475569;margin-top:8px">🔑 ${L('लॉगआउट, खाता बंद करना और पुराने PC का डेटा मिटाना: इन तीनों के लिए मुख्य चाबी (वापसी कोड) ज़रूरी है, ताकि कोई और यह न कर सके।', 'Logging out, closing the account and erasing an old PC all need the master key (recovery code), so nobody else can do them.')}</p>`;
+  document.getElementById('subWall').dataset.v = 'account'; document.getElementById('subWall').style.display = 'block';
+  obkBox();
+  if(SUB_MULTI) devBox();
+}
+const SUB_KEYACT = {
+  logout: { t: ['लॉगआउट', 'Log out'], w: ['आपका डेटा इसी PC में रहेगा। नए बिल के लिए फिर लॉगिन करना होगा।', 'Your data stays on this PC. You will need to log in again to make new bills.'], b: ['लॉगआउट करें', 'Log out'] },
+  wipe: { t: ['पुराने PC का डेटा मिटाएँ', 'Erase the old PC\'s data'], w: ['पुराने PC का सारा TEJBILLING डेटा मिट जाएगा, जैसे ही वह इंटरनेट से जुड़ेगा। यह वापस नहीं होगा।', 'All TEJBILLING data on the old PC will be erased as soon as it goes online. This cannot be undone.'], b: ['डेटा मिटाएँ', 'Erase data'] },
+  delete: { t: ['खाता हमेशा के लिए बंद करें', 'Close the account for good'], w: ['खाता बंद होते ही बचे हुए सदस्यता के दिन ख़त्म हो जाएँगे और पैसा वापस नहीं होगा। यह वापस नहीं होगा। इस PC का डेटा नहीं मिटेगा।', 'Closing the account ends any days left on your plan, with no refund. This cannot be undone. Data on this PC is not erased.'], b: ['खाता बंद करें', 'Close account'], mob: true },
+};
+function subKeyForm(kind){
+  const a = SUB_KEYACT[kind], c = document.getElementById('subCard');
+  c.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="font-size:19px;flex:1">🔑 ${L(a.t[0], a.t[1])}</b><button onclick="subAccount()" style="padding:4px 10px">✕</button></div>
+    <p style="background:#fde2e1;color:#8a1c1c;padding:10px;border-radius:10px">${L(a.w[0], a.w[1])}</p>
+    <p style="font-size:14px;margin:6px 0">${L('अपनी मुख्य चाबी (वापसी कोड) लिखें:', 'Type your master key (recovery code):')}</p>
+    <input id="subKeyIn" autocomplete="off" placeholder="AB12-CD34-EF56" style="width:100%;box-sizing:border-box;font-size:18px;letter-spacing:2px;text-align:center;padding:9px;border:1px solid #cbd5e1;border-radius:8px">
+    ${a.mob ? `<p style="font-size:14px;margin:8px 0 2px">${L('पक्का करने के लिए अपना मोबाइल नंबर लिखें:', 'To confirm, type your mobile number:')}</p><input id="subKeyMob" maxlength="10" inputmode="numeric" style="width:100%;box-sizing:border-box;font-size:16px;padding:9px;border:1px solid #cbd5e1;border-radius:8px">` : ''}
+    <div id="subErr" style="color:#b91c1c;min-height:20px;margin-top:6px"></div>
+    <button class="${kind === 'logout' ? 'green' : 'red'}" style="width:100%;padding:11px" onclick="subKeyDo('${kind}')">${L(a.b[0], a.b[1])}</button>
+    <p style="font-size:12px;color:#475569">${L('चाबी भूल गए? पीछे जाकर "password और मुख्य चाबी दोनों भूल गए?" से नई बनाएँ।', 'Forgot the key? Go back and use "Forgot both password and master key?" to make a new one.')}</p>`;
+  setTimeout(() => document.getElementById('subKeyIn').focus(), 50);
+}
+async function subKeyDo(kind){
+  const err = document.getElementById('subErr'), code = document.getElementById('subKeyIn').value.trim(), mobEl = document.getElementById('subKeyMob');
+  if(!/^[0-9A-Fa-f]{4}-?[0-9A-Fa-f]{4}-?[0-9A-Fa-f]{4}$/.test(code)){ err.textContent = L('चाबी पूरी लिखें (12 अक्षर)', 'Type the whole key (12 characters)'); return; }
+  const key = code.toUpperCase().replace(/-/g, '').match(/.{4}/g).join('-');
+  err.textContent = '⏳';
+  try{
+    if(kind === 'logout'){ await subApi('POST', '/api/logout', { recoveryCode: key }); obkForget(); subStore(null); SUB_OK = false; subWall('login'); return; }
+    if(kind === 'wipe'){ const r = await subApi('POST', '/api/devices/wipe-old', { recoveryCode: key }); err.style.color = '#15803d'; err.textContent = r.devices ? L('ठीक है। पुराना PC इंटरनेट पर आते ही डेटा मिटा देगा।', 'Done. The old PC will erase its data when it goes online.') : L('कोई पुराना PC नहीं मिला।', 'No old PC found.'); return; }
+    if(kind === 'delete'){ await subApi('POST', '/api/account/delete', { recoveryCode: key, mobile: (mobEl && mobEl.value || '').trim() }); obkForget(); subStore(null); SUB_OK = false; subWall('login', L('खाता बंद हो गया। आपका डेटा इस PC में है।', 'The account is closed. Your data is on this PC.')); return; }
+  }catch(e){ err.style.color = '#b91c1c'; err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
+}
+function subRekeyForm(){
+  const c = document.getElementById('subCard');
+  c.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="font-size:19px;flex:1">${L('नया password और नई चाबी', 'New password and key')}</b><button onclick="subAccount()" style="padding:4px 10px">✕</button></div>
+    <p style="font-size:14px">${L('पुराना password और पुरानी चाबी बंद हो जाएँगे। सदस्यता के दिन और डेटा वैसे ही रहेंगे।', 'The old password and key stop working. Your plan days and data stay as they are.')}</p>
+    <input id="subMob" maxlength="10" inputmode="numeric" placeholder="${esc(L('अपना मोबाइल नंबर', 'Your mobile number'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+    <input id="subPass" type="password" autocomplete="new-password" placeholder="${esc(L('नया password (8+ अक्षर)', 'New password (8+ characters)'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+    <input id="subPass2" type="password" autocomplete="new-password" placeholder="${esc(L('नया password फिर से', 'New password again'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">
+    ${db.settings.pinOn && db.settings.pinHash
+      ? `<input id="subPin" type="password" inputmode="numeric" autocomplete="off" placeholder="${esc(L('इस ऐप का PIN', 'This app\'s PIN'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">`
+      : `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:8px;border-radius:8px">💡 ${L('सलाह: सेटअप → PIN लॉक में PIN लगाएँ। तब नई चाबी बनाने से पहले PIN भी माँगा जाएगा, और कोई दूसरा आपके PC से आपका खाता नहीं ले पाएगा।', 'Tip: set a PIN in Setup → PIN Lock. Then the PIN is asked before a new key is made, and nobody else can take your account from your PC.')}</p>`}
+    <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
+    <button class="green" style="width:100%;padding:11px" onclick="subRekey()">${L('नई चाबी बनाएँ', 'Make the new key')}</button>`;
+}
+let SUB_NEWKEY = false;
+async function subRekey(){
+  const v = id => document.getElementById(id).value, err = document.getElementById('subErr');
+  if(v('subPass').length < 8){ err.textContent = L('password कम से कम 8 अक्षर का हो', 'Password must be at least 8 characters'); return; }
+  if(v('subPass') !== v('subPass2')){ err.textContent = L('दोनों password एक जैसे नहीं हैं', 'The two passwords do not match'); return; }
+  try{ if(!await subPinOk((document.getElementById('subPin') || {}).value)){ err.textContent = L('PIN गलत है', 'Wrong PIN'); return; } }catch(e){ err.textContent = e.message; return; }
+  err.textContent = '⏳';
+  try{ const r = await subApi('POST', '/api/account/rekey', { mobile: v('subMob').replace(/\D/g, ''), newPassword: v('subPass') }); SUB_NEWKEY = true; subWall('recovery', r.recoveryCode); SUB_NEWKEY = false; try{ localStorage.setItem(OBK_DIRTY, '1'); localStorage.removeItem(OBK_LAST); }catch(x){} setTimeout(() => obkUpload(false).catch(() => {}), 3000); }
+  catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
+}
+document.getElementById('tagline').addEventListener('click', () => { if(SUB.api && subLoad()) subAccount(); });
+/* ---------- Online backup: the usual .bebk backup file, locked with a password made from the master key,
+   sent to the TEJBILLING server. The server keeps the last 3 and cannot open them; only the master key opens them.
+   This PC keeps only the derived password (not the key itself). Original PDFs and photos stay on the PC. ---------- */
+const OBK_PASS = 'tejbilling-obk-pass', OBK_LAST = 'tejbilling-obk-last', OBK_DIRTY = 'tejbilling-obk-dirty', OBK_EVERY = 6 * 3600000;
+let OBK_RUN = false;
+const obkNorm = c => { const x = String(c || '').toUpperCase().replace(/[^0-9A-F]/g, ''); return x.length === 12 ? x.match(/.{4}/g).join('-') : ''; };
+async function obkSetKey(code){ const k = obkNorm(code); if(!k) return false; try{ localStorage.setItem(OBK_PASS, bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('TEJBILLING online backup|' + k))))); return true; }catch(e){ return false; } }
+async function obkPassOf(code){ const k = obkNorm(code); return k ? bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('TEJBILLING online backup|' + k)))) : ''; }
+const obkPass = () => { try{ return localStorage.getItem(OBK_PASS) || ''; }catch(e){ return ''; } };
+function obkForget(){ try{ [OBK_PASS, OBK_LAST, OBK_DIRTY, 'tejbilling-key-sealed'].forEach(k => localStorage.removeItem(k)); }catch(e){} SUB_KEYMEM = ''; }
+/* ---------- Seeing the master key again in "My account", with the app's PIN ----------
+   The key is kept on this PC only locked with the PIN (never in plain). It is shown for 30 seconds, then hidden again. */
+const KEY_SEALED = 'tejbilling-key-sealed';
+let SUB_KEYMEM = '';   /* the key while this window is open, right after it was shown or typed */
+const keyForget = () => { SUB_KEYMEM = ''; try{ localStorage.removeItem(KEY_SEALED); }catch(e){} };
+async function keySeal(code, pin){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await deriveAes('tejbilling-key|' + pin, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, k, new TextEncoder().encode(code)));
+  localStorage.setItem(KEY_SEALED, JSON.stringify({ s:bytesToHex(salt), i:bytesToHex(iv), c:bytesToHex(ct) }));
+}
+async function keyOpen(pin){
+  const raw = localStorage.getItem(KEY_SEALED); if(!raw) return '';
+  try{ const o = JSON.parse(raw), k = await deriveAes('tejbilling-key|' + pin, hexToBytes(o.s)); return new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:hexToBytes(o.i) }, k, hexToBytes(o.c))); }catch(e){ return null; }
+}
+const keyHasPin = () => !!(db.settings.pinOn && db.settings.pinHash);
+function keyLine(){
+  return `<div id="keyBox" style="background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:8px 0">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>🔑 ${L('मुख्य चाबी', 'Master key')}:</span><b id="keyTxt" style="font-size:18px;letter-spacing:2px;font-family:monospace">****-****-****</b>
+    <button class="light sm" id="keyBtn" onclick="keyForm()">👁️ ${L('PIN से देखें', 'Show with PIN')}</button></div><div id="keyForm"></div></div>`;
+}
+function keyForm(){
+  const el = document.getElementById('keyForm'); if(!el) return;
+  if(!keyHasPin()){ el.innerHTML = `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px;margin:6px 0 0">${L('चाबी देखने के लिए पहले सेटअप → PIN लॉक में PIN लगाएँ। 6 अंक का PIN ज़्यादा सुरक्षित है।', 'To see the key, first set a PIN in Setup → PIN Lock. A 6-digit PIN is safer.')}</p>`; return; }
+  const need = !localStorage.getItem(KEY_SEALED) && !SUB_KEYMEM;
+  el.innerHTML = `<input id="keyPin" type="password" inputmode="numeric" autocomplete="off" placeholder="${esc(L('ऐप का PIN', 'App PIN'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;margin:6px 0 0;border:1px solid #cbd5e1;border-radius:8px">
+    ${need ? `<p style="font-size:12px;margin:6px 0 0">${L('इस PC में चाबी अभी रखी नहीं है। एक बार अपनी चाबी लिखें; आगे सिर्फ़ PIN से देख सकेंगे।', 'The key is not kept on this PC yet. Type your key once; after that the PIN alone shows it.')}</p><input id="keyIn" autocomplete="off" placeholder="AB12-CD34-EF56" style="width:100%;box-sizing:border-box;font-size:16px;letter-spacing:2px;text-align:center;padding:8px;margin:4px 0 0;border:1px solid #cbd5e1;border-radius:8px">` : ''}
+    <div id="keyErr" style="color:#b91c1c;font-size:13px;min-height:18px"></div>
+    <button class="green" style="width:100%" onclick="keyShow()">${L('चाबी दिखाएँ', 'Show the key')}</button>`;
+  setTimeout(() => { const p = document.getElementById('keyPin'); if(p) p.focus(); }, 50);
+}
+let KEY_HIDE = 0;
+async function keyShow(){
+  const err = document.getElementById('keyErr'), pin = (document.getElementById('keyPin') || {}).value || '';
+  try{ if(!await subPinOk(pin)){ err.textContent = L('PIN गलत है', 'Wrong PIN'); return; } }catch(e){ err.textContent = e.message; return; }
+  let code = await keyOpen(pin);
+  if(code === null){ keyForget(); keyForm(); document.getElementById('keyPin').value = pin; document.getElementById('keyErr').textContent = L('PIN बदला गया है, इसलिए चाबी एक बार फिर लिखें', 'The PIN was changed, so type the key once more'); return; }
+  if(!code){
+    code = SUB_KEYMEM || obkNorm((document.getElementById('keyIn') || {}).value);
+    if(!code){ err.textContent = L('चाबी पूरी लिखें (12 अक्षर)', 'Type the whole key (12 characters)'); return; }
+    err.style.color = '#334155'; err.textContent = '⏳';
+    try{ await subApi('POST', '/api/key/check', { recoveryCode:code }); }catch(e){ err.style.color = '#b91c1c'; err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); return; }
+    await keySeal(code, pin); SUB_KEYMEM = code;
+  }
+  document.getElementById('keyTxt').textContent = code; document.getElementById('keyForm').innerHTML = `<p style="font-size:12px;color:#475569;margin:6px 0 0">${L('30 सेकंड में फिर छिप जाएगी। किसी को न दिखाएँ।', 'It hides again in 30 seconds. Do not show it to anyone.')}</p>`;
+  clearTimeout(KEY_HIDE); KEY_HIDE = setTimeout(() => { const t = document.getElementById('keyTxt'); if(t) t.textContent = '****-****-****'; const f = document.getElementById('keyForm'); if(f) f.innerHTML = ''; }, 30000);
+}
+
+/* ---------- Devices: one computer and one phone on the same account. Hidden until the phone app is ready. ---------- */
+const SUB_MULTI = false;
+async function devBox(){
+  const el = document.getElementById('devBox'); if(!el) return;
+  let d = { devices:[] }; try{ d = await subApi('GET', '/api/devices'); }catch(e){}
+  el.innerHTML = `<h4 style="margin:12px 0 4px">💻📱 ${L('मेरे डिवाइस', 'My devices')}</h4><p style="font-size:13px;margin:0 0 4px">${L('एक खाता एक कंप्यूटर और एक फ़ोन पर साथ चल सकता है। नया कंप्यूटर पुराने कंप्यूटर को, नया फ़ोन पुराने फ़ोन को बंद करता है।', 'One account can run on one computer and one phone together. A new computer switches the old computer off, a new phone the old phone.')}</p>
+    <table style="width:100%;font-size:13px">${(d.devices || []).map(x => `<tr><td>${x.kind === 'phone' ? '📱 ' + L('फ़ोन', 'Phone') : '💻 ' + L('कंप्यूटर', 'Computer')}${x.me ? ' <b>(' + L('यह', 'this one') + ')</b>' : ''}</td><td>${x.active ? '✅ ' + L('चालू', 'On') : L('बंद', 'Off')}</td><td style="text-align:right">${new Date(x.last_seen).toLocaleDateString('en-IN')}</td></tr>`).join('')}</table>`;
+}
+
+
+/* every save marks the shop as changed since the last online backup */
+const OBK_SAVE0 = save;
+save = function(){ try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){} return OBK_SAVE0.apply(this, arguments); };
+/* makes the file in the app's own space (not the folder used by the normal backup), then sends it */
+async function obkUpload(manual){
+  if(OBK_RUN) return { skip:'busy' }; const pass = obkPass(); if(!SUB.api || !pass) return { skip:'nokey' };
+  const s = subLoad(); if(!s || !s.token) return { skip:'login' };
+  OBK_RUN = true;
+  try{
+    await bigInit(); const P = await bkPlan('all', '', false), root = await navigator.storage.getDirectory(), dir = await root.getDirectoryHandle('be-online', { create:true });
+    const fh = await dir.getFileHandle('online.bebk', { create:true }), R = await bkWrite(P, pass, null, fh), file = await fh.getFile();
+    await bkVerify(file, pass, P.man);
+    const res = await fetch(SUB.api + '/api/backup', { method:'POST', headers:{ 'content-type':'application/octet-stream', authorization:'Bearer ' + s.token }, body:file, cache:'no-store' });
+    let j = {}; try{ j = await res.json(); }catch(e){}
+    try{ await dir.removeEntry('online.bebk'); }catch(e){}
+    if(!res.ok){ const e = new Error(j.message || ('HTTP ' + res.status)); e.status = res.status; throw e; }
+    try{ localStorage.setItem(OBK_LAST, String(Date.now())); localStorage.removeItem(OBK_DIRTY); }catch(e){}
+    logAct(L('ऑनलाइन बैकअप', 'Online backup'), (R.size / 1048576).toFixed(1) + ' MB');
+    return { ok:true, size:R.size, items:j.items };
+  }finally{ OBK_RUN = false; }
+}
+/* runs by itself: when the shop changed, the plan is on, the internet is on and 6 hours have passed */
+async function obkTick(){
+  try{
+    if(!SUB.api || !SUB_OK || !navigator.onLine || !obkPass() || BK_RUN || RS_RUN) return;
+    if(!localStorage.getItem(OBK_DIRTY)) return;
+    if(Date.now() - Number(localStorage.getItem(OBK_LAST) || 0) < OBK_EVERY) return;
+    await obkUpload(false);
+  }catch(e){ /* tried again on the next tick */ }
+}
+setTimeout(obkTick, 90000); setInterval(obkTick, 10 * 60000);
+/* the section inside "My account" */
+async function obkBox(){
+  const el = document.getElementById('obkBox'); if(!el) return;
+  let items = []; try{ items = (await subApi('GET', '/api/backup')).items || []; }catch(e){}
+  const last = Number(localStorage.getItem(OBK_LAST) || 0), has = !!obkPass();
+  el.innerHTML = `<h4 style="margin:12px 0 4px">☁️ ${L('ऑनलाइन बैकअप', 'Online backup')}</h4>
+    <p style="font-size:13px;margin:0 0 6px">${L('आपका डेटा आपकी मुख्य चाबी से ताला लगकर ही इंटरनेट पर जाता है। हम भी इसे नहीं खोल सकते। चाबी के बिना यह किसी काम का नहीं। आख़िरी 3 बैकअप रखे जाते हैं। मूल PDF और फ़ोटो इसमें नहीं जाते, उनके लिए फ़ाइल वाला बैकअप लें।', 'Your data goes online only after being locked with your master key. Even we cannot open it. Without the key it is of no use. The last 3 backups are kept. Original PDFs and photos are not included; use the file backup for them.')}</p>
+    ${has ? `<p style="font-size:13px;background:#e8f7ee;padding:6px 8px;border-radius:8px">✅ ${L('चालू है। दुकान में बदलाव होने पर हर 6 घंटे में अपने-आप।', 'On. Runs by itself every 6 hours when the shop has changed.')}${last ? '<br>' + L('पिछला बैकअप इस PC से: ', 'Last backup from this PC: ') + new Date(last).toLocaleString('en-IN') : ''}</p>
+      <button class="green" style="width:100%" onclick="obkNow()">☁️ ${L('अभी बैकअप लें', 'Back up now')}</button>`
+      : `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px">${L('इस PC पर ऑनलाइन बैकअप चालू करने या वापस लाने के लिए एक बार मुख्य चाबी लिखें।', 'Type the master key once to switch online backup on for this PC or to bring a backup back.')}</p>
+      <input id="obkKey" autocomplete="off" placeholder="AB12-CD34-EF56" style="width:100%;box-sizing:border-box;font-size:17px;letter-spacing:2px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
+      <button class="green" style="width:100%;margin-top:6px" onclick="obkTurnOn()">🔑 ${L('ऑनलाइन बैकअप चालू करें', 'Switch online backup on')}</button>`}
+    <div id="obkMsg" style="font-size:13px;min-height:18px;margin-top:4px"></div>
+    ${items.length ? `<table style="width:100%;font-size:13px;margin-top:4px">${items.map(b => `<tr><td>${new Date(b.at).toLocaleString('en-IN')}</td><td style="text-align:right">${(b.size / 1048576).toFixed(1)} MB</td><td style="text-align:right"><button class="light sm" onclick="obkGet(${Number(b.id)})">♻️ ${L('वापस लाएँ', 'Bring back')}</button></td></tr>`).join('')}</table>` : `<p style="font-size:13px;color:#64748b">${L('अभी कोई ऑनलाइन बैकअप नहीं।', 'No online backup yet.')}</p>`}`;
+}
+function obkSay(t, bad){ const m = document.getElementById('obkMsg'); if(m){ m.style.color = bad ? '#b91c1c' : '#15803d'; m.textContent = t; } }
+async function obkTurnOn(){
+  const k = obkNorm((document.getElementById('obkKey') || {}).value); if(!k){ obkSay(L('चाबी पूरी लिखें (12 अक्षर)', 'Type the whole key (12 characters)'), true); return; }
+  /* the server checks the key first (wrong tries count toward the lock) */
+  obkSay('⏳'); try{ await subApi('POST', '/api/key/check', { recoveryCode:k }); }catch(e){ obkSay(e.status ? e.message : L('सर्वर से जुड़ नहीं पाए।', 'Could not reach the server.'), true); return; }
+  let items = [], old = false; try{ items = (await subApi('GET', '/api/backup')).items || []; }catch(e){}
+  if(items.length){ try{ const f = await obkFetch(items[0].id), { head, it } = await bkHead(f), key = await deriveAes(await obkPassOf(k), hexToBytes(head.salt)); await bkOpenRec(key, (await it.next()).value); }catch(e){ old = true; } }
+  await obkSetKey(k); try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){} await obkBox();
+  obkSay(old ? L('चालू हो गया। पुराने ऑनलाइन बैकअप पिछली चाबी से बने थे, वे इस चाबी से नहीं खुलेंगे।', 'Switched on. The older online backups were made with an earlier key and will not open with this one.') : '✅ ' + L('चालू हो गया', 'Switched on'), old);
+}
+async function obkNow(){
+  obkSay('⏳ ' + L('बैकअप बन रहा है और जा रहा है…', 'Making and sending the backup…'));
+  try{ const r = await obkUpload(true); if(r.skip){ obkSay(r.skip === 'busy' ? L('बैकअप पहले से चल रहा है', 'A backup is already running') : L('पहले मुख्य चाबी लिखें', 'Type the master key first'), true); return; }
+    await obkBox(); obkSay('✅ ' + L('ऑनलाइन बैकअप हो गया', 'Online backup done') + ' · ' + (r.size / 1048576).toFixed(1) + ' MB');
+  }catch(e){ obkSay('❌ ' + (e.status ? e.message : bkErr(e) || L('इंटरनेट देखें', 'Check the internet')), true); }
+}
+async function obkFetch(id){
+  const s = subLoad(), res = await fetch(SUB.api + '/api/backup/file?id=' + Number(id), { headers:{ authorization:'Bearer ' + (s && s.token) }, cache:'no-store' });
+  if(!res.ok){ let j = {}; try{ j = await res.json(); }catch(e){} throw Error(j.message || ('HTTP ' + res.status)); }
+  return new File([await res.blob()], 'TEJBILLING-online.bebk', { type:'application/octet-stream' });
+}
+/* bringing back uses the normal restore screen: shown first, checked, and only then used */
+async function obkGet(id){
+  let pass = obkPass();
+  if(!pass){ const k = obkNorm((document.getElementById('obkKey') || {}).value); if(!k){ obkSay(L('वापस लाने के लिए ऊपर मुख्य चाबी लिखें', 'Type the master key above to bring a backup back'), true); return; } pass = await obkPassOf(k); }
+  obkSay('⏳ ' + L('बैकअप आ रहा है…', 'Downloading the backup…'));
+  let f; try{ f = await obkFetch(id); }catch(e){ obkSay('❌ ' + e.message, true); return; }
+  try{ const { head, it } = await bkHead(f), key = await deriveAes(pass, hexToBytes(head.salt)); await bkOpenRec(key, (await it.next()).value); }catch(e){ obkSay(L('यह चाबी इस बैकअप को नहीं खोलती', 'This key does not open this backup'), true); return; }
+  document.getElementById('subWall').style.display = 'none';
+  bkRestoreOpen(); await bkPick({ files:[f], value:'' });
+  const pick = document.querySelector('#modalBody label.btn'); if(pick) pick.style.display = 'none';
+  const p = document.getElementById('rsP'); if(p){ p.value = pass; p.style.display = 'none'; if(p.previousElementSibling && p.previousElementSibling.tagName === 'LABEL') p.previousElementSibling.style.display = 'none'; }
+  await bkShow();
+}
+
+
+/* PIN check used before making a new master key: someone at an unlocked PC must not be able to take the account. */
+async function subPinOk(v){
+  const s = db.settings;
+  if(!(s.pinOn && s.pinHash)) return true;
+  const wait = guardWait('pin'); if(wait) throw new Error(L('बहुत बार गलत PIN। ' + wait + ' सेकंड बाद कोशिश करें', 'Too many wrong PINs. Wait ' + wait + ' seconds'));
+  const calc = s.pinVer === 2 ? await pbkdf2hex(String(v || '').trim(), s.pinSalt) : await sha(s.pinSalt + String(v || '').trim());
+  if(calc !== s.pinHash){ guardFail('pin'); return false; }
+  guardOk('pin'); return true;
+}
+
+/* Guide opened from a subscription screen: hide that screen while reading, bring it back after. */
+function subGuide(l){
+  const w = document.getElementById('subWall'), was = w.style.display === 'block';
+  if(was) w.style.display = 'none';
+  openGuide(l);
+  if(!was) return;
+  const t = setInterval(() => { if(document.getElementById('modal').style.display !== 'block'){ clearInterval(t); if(!SUB_OK || w.dataset.v === 'login' || w.dataset.v === 'recovery') w.style.display = 'block'; } }, 400);
+}
+
+/* First open on this PC: ask to read the help guide first, in both languages. Shown on each open until a guide is opened. */
+const GUIDE_SEEN = 'tejbilling-guide-seen';
+function welcomeGuide(){
+  try{ if(localStorage.getItem(GUIDE_SEEN)) return; }catch(e){ return; }
+  if(document.getElementById('welcomeBox')) return;
+  const d = document.createElement('div');
+  d.id = 'welcomeBox';
+  d.style.cssText = 'position:fixed;inset:0;z-index:58;background:rgba(15,30,60,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  d.innerHTML = `<div style="max-width:520px;width:100%;background:#fff;color:#1b2333;border-radius:16px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.35)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><img src="icon-192.png" width="44" height="44" style="border-radius:11px" alt=""><b style="font-size:21px">TEJBILLING</b></div>
+    <h3 style="margin:4px 0 6px">🙏 स्वागत है! इस्तेमाल से पहले मदद गाइड ज़रूर पढ़ें</h3>
+    <p style="margin:0 0 6px">गाइड की शुरुआत में ही सदस्यता, ₹1 ट्रायल, मुख्य चाबी, 7 दिन इंटरनेट वाला नियम और PC चोरी होने पर क्या करें, सब लिखा है। इससे ऐप चलाना और समझना आसान होगा।</p>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <h3 style="margin:4px 0 6px">🙏 Welcome! Please read the help guide before you start</h3>
+    <p style="margin:0 0 6px">The start of the guide explains the plans, the ₹1 trial, the master key, the 7-day internet rule and what to do if your PC is stolen. It makes the app easy to use and understand.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="green" style="flex:1;min-width:150px;padding:11px;font-size:16px" onclick="welcomeOpen('hi')">📘 हिन्दी गाइड पढ़ें</button>
+      <button class="green" style="flex:1;min-width:150px;padding:11px;font-size:16px" onclick="welcomeOpen('en')">📘 Read the English guide</button>
+    </div>
+    <p style="font-size:13px;color:#475569;margin:10px 0 0">गाइड कभी भी: मदद → गाइड। / The guide is always in Help → Guide.</p>
+    <button style="width:100%;margin-top:8px;padding:8px" onclick="document.getElementById('welcomeBox').remove()">बाद में / Later</button>
+  </div>`;
+  document.body.appendChild(d);
+}
+function welcomeOpen(l){
+  try{ localStorage.setItem(GUIDE_SEEN, String(Date.now())); }catch(e){}
+  const b = document.getElementById('welcomeBox'); if(b) b.remove();
+  subGuide(l);
+}
+
 applyDesign();
-checkLicense();
+setTimeout(welcomeGuide, 1200);
+if(SUB.api){
+  SUB_OK = false;
+  subApply().then(subRefresh);
+  setInterval(subRefresh, 6 * 3600000);
+} else {
+  const tg = document.getElementById('tagline'); tg.textContent = tg.textContent.split(' · ')[0];
+}
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
 </script>
 </body>
