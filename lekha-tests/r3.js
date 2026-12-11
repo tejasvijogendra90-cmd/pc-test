@@ -20,7 +20,7 @@ const H = String.raw`
   window.csvFile = (txt, name) => new File([txt], name || 'statement.csv', { type:'text/csv' });
   window.csv = rows => rows.join(String.fromCharCode(10));
   window.bankImport = async f => { closePreview(); openPdfImport(); await sleep(300); document.getElementById('pdfEntryType').value = 'bank'; const inp = document.getElementById('pdfFileInput'), dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; await handlePdfFile(inp); await sleep(200); return window._pdfBank; };
-  window.dn = async (d, pick) => { window._pc = 0; window.prompt = (m, v) => { _pc++; return pick === undefined ? v : String(pick); }; noteDraft.dn = Object.assign({ pid:'S1', gst:0, reason:'test', date:'2026-12-09', q:1 }, d); const n = db.notes.length; saveNote('dn'); await sleep(200); return db.notes.length > n ? lastOf(db.notes) : null; };
+  window.dn = async (d, pick) => { window._pc = 0; window.prompt = (m, v) => { _pc++; return pick === undefined ? v : String(pick); }; noteDraft.dn = Object.assign({ pid:'S1', gst:0, reason:'test', date:'2026-12-09', q:1 }, d); const n = db.notes.length; await saveNote('dn'); await sleep(100); return db.notes.length > n ? lastOf(db.notes) : null; };
   0`;
 (async () => {
   const T = await two(1), [W] = T.W, url = 'http://127.0.0.1:' + (process.env.PORT || 8781) + '/app/index.html';
@@ -35,7 +35,7 @@ const H = String.raw`
     ok('B1a line tied to receipt RCPT-0001 and ticked', B.entries[0]._st === 'link' && B.entries[0]._m.key === 'R1' && B.entries[0]._t, { st:B.entries[0]._st });
     await pdfSaveBankEntries(); await sleep(300); let S = await stored(); const j0 = S.journals.length, p0 = S.payments.length;
     B = await bankImport(csvFile(csv(['Date,Narration,Withdrawal,Deposit,Balance', '03/12/2026,UPI CR MOHAN KIRANA 9000000301,,300.00,300.00'])));
-    ok('B1b same line again, bank changed the words: "brought before", not ticked', B.entries[0]._st === 'have' && !B.entries[0]._t, { st:B.entries[0]._st, t:B.entries[0]._t });
+    ok('B1b same line again, bank changed the words and a reference appeared in them: sent to review, not ticked', B.entries[0]._st === 'may' && B.entries[0]._rv && !B.entries[0]._t, { st:B.entries[0]._st, t:B.entries[0]._t });
     await pdfSaveBankEntries(); await sleep(300); S = await stored();
     ok('B1c saved: 0 new entries, 0 new receipts', S.journals.length === j0 && S.payments.length === p0, { j:S.journals.length - j0, p:S.payments.length - p0 });
     B = await bankImport(csvFile(csv(['Date,Narration,Withdrawal,Deposit', '03/12/2026,MOHAN UPI 300,,300.00'])));

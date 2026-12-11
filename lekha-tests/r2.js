@@ -17,7 +17,7 @@ const H = String.raw`
   window.csvFile = (txt, name) => new File([txt], name || 'statement.csv', { type:'text/csv' });
   window.csv = rows => rows.join(String.fromCharCode(10));
   window.bankImport = async f => { closePreview(); openPdfImport(); await sleep(300); document.getElementById('pdfEntryType').value = 'bank'; const inp = document.getElementById('pdfFileInput'), dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; await handlePdfFile(inp); await sleep(200); return window._pdfBank; };
-  window.cn = async (d, pick) => { window._pc = 0; window.prompt = (m, v) => { _pc++; return pick === undefined ? v : String(pick); }; noteDraft.cn = Object.assign({ pid:'C1', gst:0, reason:'test', date:'2026-12-07' }, d); const n = db.notes.length; saveNote('cn'); await sleep(200); return db.notes.length > n ? lastOf(db.notes) : null; };
+  window.cn = async (d, pick) => { window._pc = 0; window.prompt = (m, v) => { _pc++; return pick === undefined ? v : String(pick); }; noteDraft.cn = Object.assign({ pid:'C1', gst:0, reason:'test', date:'2026-12-07' }, d); const n = db.notes.length; await saveNote('cn'); await sleep(100); return db.notes.length > n ? lastOf(db.notes) : null; };
   0`;
 (async () => {
   const T = await two(2), [W, W2] = T.W, url = 'http://127.0.0.1:' + (process.env.PORT || 8771) + '/app/index.html';
