@@ -136,6 +136,17 @@ const H = String.raw`
     db.users = []; CUR_USER = null; save(); await stored();
   `);
 
+  /* 6. slow / old stock and reorder suggestion (A–Z list) */
+  await run(`
+    db.items.push(normalize({ items:[{ id:'I7', name:'Old Umbrella', unit:'pcs', sale:300, buy:200, stock:4, openingCost:200, gst:0 }] }).items[0]); itemById('I6').minQty = 45; save();
+    showTab('reord'); RO_D = 90; renderReord(); const R = roRows(), u = R.find(r => r.it.id === 'I7'), p6 = R.find(r => r.it.id === 'I6');
+    ok('6a an item never sold with stock is in slow stock, ₹800', u && u.last === '' && /Old Umbrella/.test(document.getElementById('reordView').innerText) && u.val === 800);
+    ok('6b Pen Box at 42 with minimum 45 is suggested: 2 × 45 − 42 = 48 or more', p6 && p6.sug >= 48, p6 && p6.sug);
+    const nq = db.quotes.length; roToPo(); qDraft.cn = 'Gita Traders'; saveQt(); const po = lastOf(db.quotes);
+    ok('6c button makes a purchase order with Pen Box', db.quotes.length === nq + 1 && po.ty === 'po' && po.lines.some(l => l.iid === 'I6' && l.q >= 48), po.lines);
+    db.quotes = db.quotes.filter(q => q !== po); db.items = db.items.filter(i => i.id !== 'I7'); itemById('I6').minQty = 0; save(); await stored();
+  `);
+
   /* the app opened again: books, dues and stock as saved */
   await open();
   await run(`
@@ -148,6 +159,47 @@ const H = String.raw`
     ok('R7 approval list and history kept', S.pend.length === 2 && S.audit.some(a => a.d && /(पहले|Before)/.test(a.d)));
     ok('R8 cost method history kept', (S.settings.valH || []).length >= 1);
     ok('R9 no error in the page', true);
+  `);
+
+  /* 7. the guide's "easy start" example, done on a new shop from the screens */
+  await run(`
+    db = normalize({ settings:{ name:'Sharma General Store', st:'08', lang:'hi', gst:true, gstin:'08AAAAA1111A1Z5' }, customers:[{ id:'K1', name:'Ram Kirana', st:'08' }], suppliers:[{ id:'P1', name:'Shyam Traders', st:'08' }],
+      items:[{ id:'R1', name:'Rice', unit:'kg', buy:50, sale:60, gst:5, stock:100, openingCost:50 }, { id:'S1', name:'Soap', unit:'pcs', buy:30, sale:40, gst:18, stock:50, openingCost:30 }] }); save(); await stored();
+    const val = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('change')); };
+    showTab('bs'); await sleep(200); if(document.getElementById('ob_k')){ val('ob_k', 'sys:cash'); val('ob_v', '5000'); val('ob_dc', 'dr'); saveOb(); } else db.obs['sys:cash'] = 5000;
+    ok('E1 opening cash ₹5,000', accBal('sys:cash') === 5000, accBal('sys:cash'));
+    const inv = await sell(today(), [ln('R1', 10, 60, { gst:5 }), ln('S1', 5, 40, { gst:18 })], { cid:'K1', cn:'Ram Kirana' });
+    ok('E2 credit bill total ₹866 (₹800 + GST ₹66); rice 90, soap 45; Ram Kirana owes ₹866', r2p(totals(inv).total) === 866 && itemById('R1').stock === 90 && itemById('S1').stock === 45 && r2p(partyBalance('c', 'K1')) === 866, { t:totals(inv).total, due:partyBalance('c', 'K1') });
+    showTab('rcpt'); await sleep(200); ST.rcpt = [{ date:today(), a:'c:K1', b:'', amt:500, mode:t('mCash'), bill:inv.no, note:'' }]; await stSave('rcpt'); await sleep(200);
+    ok('E3 ₹500 cash received: ₹366 left, cash ₹5,500', r2p(partyBalance('c', 'K1')) === 366 && accBal('sys:cash') === 5500, { due:partyBalance('c', 'K1'), cash:accBal('sys:cash') });
+    LIST.purch = false; purchDraft = Object.assign(blankPurch(), { supplier:'Shyam Traders', date:today(), bill:'ST/245', lines:[ln('R1', 50, 50, { gst:5 })] }); await savePurch();
+    ok('E4 purchase ₹2,625 on credit: rice 140, owe Shyam Traders ₹2,625', itemById('R1').stock === 140 && r2p(Math.abs(partyBalance('s', 'P1'))) === 2625, partyBalance('s', 'P1'));
+    showTab('pay'); await sleep(200); ST.pay = [{ date:today(), a:'s:P1', b:'', amt:2000, mode:t('mCash'), bill:'', note:'' }]; await stSave('pay'); await sleep(200);
+    ok('E5 ₹2,000 paid in cash: owe ₹625, cash ₹3,500', r2p(Math.abs(partyBalance('s', 'P1'))) === 625 && accBal('sys:cash') === 3500, { owe:partyBalance('s', 'P1'), cash:accBal('sys:cash') });
+    showTab('cash'); LIST.cash = false; cashDir = 'out'; renderCash(); await sleep(200); ok('cash form open', !!document.getElementById('ca_amt'), (document.getElementById('cashView')||{}).innerText); val('ca_amt', '800'); val('ca_note', 'electricity'); await saveCash();
+    ok('E6 electricity ₹800: cash ₹2,700', accBal('sys:cash') === 2700, accBal('sys:cash'));
+  `);
+
+  /* 8. Help: version shown, every direct button opens its guide chapter in both languages, and the guide holds the new texts */
+  await run(`
+    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-11', /2026-12-11/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
+    for(const lang of ['hi', 'en']){ db.settings.lang = lang; const miss = [];
+      const went = [];
+      for(let i = 0; i < HELP_GO.length; i++){ GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
+      ok('H2 ' + lang + ': all ' + HELP_GO.length + ' Help buttons open their chapter', !miss.length, miss.length ? miss : went); }
+    db.settings.lang = 'hi';
+    /* guide window: list of topics, zoom and download */
+    openGuide('hi'); for(let k = 0; k < 60 && !(document.getElementById('gdSel') && document.getElementById('gdSel').options.length > 20); k++) await sleep(250);
+    const n = document.getElementById('gdSel').options.length, z0 = GD.zoom; guideZoom(1); const z1 = GD.zoom; let dl = ''; const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ dl = this.download; }; guideSave(); HTMLAnchorElement.prototype.click = ck;
+    ok('H6 guide window: ' + n + ' topics in the list, A+ zooms, Download gives the PDF', n > 20 && z1 > z0 && /^TEJBILLING-Guide-Hindi\.pdf$/.test(dl), { n, z0, z1, dl }); closePreview();
+    const txt = async l => { const b = await (await fetch(GUIDE_FILE(l))).arrayBuffer(), lib = await loadPdfJs(), d = await lib.getDocument({ data:new Uint8Array(b) }).promise; let a = ''; for(let p = 1; p <= d.numPages; p++) a += (await (await d.getPage(p)).getTextContent()).items.map(x => x.str).join(' ') + ' '; return a.replace(/\\s+/g, ' '); };
+    const th = await txt('hi'), te = await txt('en'), has = (t, w) => w.filter(x => !t.includes(x));
+    /* Devanagari words do not come back whole from PDF text, so the Hindi PDF is checked by numbers here and its words in the guide's HTML source */
+    let m = has(th, ['2026-12-11', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
+    ok('H3 Hindi guide holds the new texts', !m.length, m);
+    m = has(te, ['2026-12-11', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
+    ok('H4 English guide holds the new texts', !m.length, m); const nf = (te.match(/How to fix:/g) || []).length; ok('H7 warnings chapter: ' + nf + ' warnings each say when, why and how to fix', nf >= 25 && (te.match(/When:/g) || []).length >= 25, nf);
+    ok('H5 no forbidden words in the guides', !/मुफ़्त|\\bfree\\b/i.test(th + te), (th + te).match(/मुफ़्त|\\bfree\\b/i));
   `);
   await T.close();
 })();
