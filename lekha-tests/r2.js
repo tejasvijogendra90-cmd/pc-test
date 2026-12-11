@@ -44,7 +44,7 @@ const H = String.raw`
     /* the same line brought again with the words changed by the bank */
     B = await bankImport(csvFile(csv(['Date,Narration,Withdrawal,Deposit,Balance', '04/12/2026,ATM CASH WDL,300.00,,700.00']))); await pdfSaveBankEntries(); await sleep(300);
     B = await bankImport(csvFile(csv(['Date,Narration,Withdrawal,Deposit,Balance', '04/12/2026,ATM WITHDRAWAL CASH,300.00,,700.00'])));
-    ok('B6 same line with changed words: "may be there already", not ticked', B.entries[0]._st === 'may' && !B.entries[0]._t, { st:B.entries[0]._st, t:B.entries[0]._t });
+    ok('B6 same line with changed words (same balance): "brought before", not ticked', B.entries[0]._st === 'have' && !B.entries[0]._t, { st:B.entries[0]._st, t:B.entries[0]._t });
     closePreview();
     B = await bankImport(csvFile(csv(['Date,Description,Amount,Type,Balance', '05/12/2026,CHARGES,100,DR,', '05/12/2026,INTEREST,200,CR,', '05/12/2026,ADJUSTMENT,50,XX,', '05/12/2026,BAD LINE,12a0,DR,', '05/12/2026,DASH LINE,-,DR,'])));
     const st = document.getElementById('pdfStatus').innerText;
