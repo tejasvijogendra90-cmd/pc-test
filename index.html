@@ -9706,7 +9706,7 @@ document.addEventListener('keydown', e => {
 /* ===== PC: rate by quantity / offer, rate per box, MRP ===== */
 function rateRule(it, q, d){ if(!it) return 0; if(it.off && it.off.r > 0 && (!it.off.f || d >= it.off.f) && (!it.off.t || d <= it.off.t)) return it.off.r;
   const z = (it.qr || []).filter(x => Math.abs(Number(q) || 0) >= x.q).sort((a, b) => b.q - a.q)[0]; return z ? z.r : 0; }
-{ const _ir11 = itemRate; itemRate = function(it, q){ const base = _ir11(it); if(!it || partyRate(cur.cid, it.id) || cur.rl === 'w') return base; return rateRule(it, q === undefined ? 1 : q, cur.cd || today()) || base; }; }
+{ const _ir11 = itemRate; itemRate = function(it, q){ const base = _ir11(it); if(!it || (!(it.qr && it.qr.length) && !it.off) || cur.rl === 'w' || partyRate(cur.cid, it.id)) return base; return rateRule(it, q === undefined ? 1 : q, cur.cd || today()) || base; }; }
 /* a line keeps a rate typed by hand; a rate the app filled follows the quantity */
 { const _sf11 = schemeFq; schemeFq = function(i){ _sf11(i); const l = cur.lines[i], it = l && l.iid && itemById(l.iid); if(!it || (!it.qr && !it.off) || l.rh) return;
     const auto = [Number(it.sale), it.off && it.off.r, ...(it.qr || []).map(x => x.r)].filter(x => x > 0); if(!auto.some(x => Math.abs(x - Number(l.r)) < 0.0001)) return;
