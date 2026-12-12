@@ -9737,13 +9737,27 @@ function stdRead(wb){
 /* links that point at nothing: shown before anything is brought in */
 function stdLinks(d){
   const no = new Set((d.invoices || []).map(i => i.no)), ob = new Set((d.openBills || []).map(o => o.no)), pno = new Set((d.purchases || []).map(p => p.pno || p.id)), out = [];
-  (d.payments || []).forEach(p => { if(p.inv && !p.cfy && !no.has(p.inv) && !pno.has(p.inv) && !ob.has(p.inv)) out.push((p.rno || p.id) + ' → ' + p.inv); });
+  (d.payments || []).forEach(p => { if(p.inv && !p.cfy && !no.has(p.inv) && !pno.has(p.inv) && !ob.has(p.inv)) out.push((p.rno || p.id) + ' → ' + p.inv);
+    if(p.inv && p.cfy && !(d.openBills || []).some(o => o.no === p.inv && (!o.fy || o.fy === p.cfy))) out.push((p.rno || p.id) + ' → ' + L('पुराना बिल ', 'old bill ') + p.inv + ' (' + p.cfy + ') ' + L('फ़ाइल में नहीं', 'not in the file')); });
+  const cu = new Set((d.customers || []).map(c => c.id)), su = new Set((d.suppliers || []).map(c => c.id)), ac = new Set((d.accounts || []).map(a => a.id)), bad = (ty, id) => id && id !== 'CASH' && !(ty === 's' ? su : cu).has(id);
+  const who = L('पार्टी नहीं मिली: ', 'party not found: ');
+  (d.invoices || []).forEach(i => { if(bad('c', i.cid)) out.push(i.no + ' → ' + who + i.cid); });
+  (d.payments || []).forEach(p => { if(bad(p.ty, p.pid)) out.push((p.rno || p.id) + ' → ' + who + p.pid); });
+  (d.purchases || []).forEach(p => { if(bad('s', p.sid)) out.push((p.pno || p.id) + ' → ' + who + p.sid); });
+  (d.notes || []).forEach(n => { if(bad(n.ty === 'dn' ? 's' : 'c', n.pid)) out.push(n.no + ' → ' + who + n.pid); });
+  (d.openBills || []).forEach(o => { if(bad(o.ty, o.pid)) out.push(o.no + ' → ' + who + o.pid); });
+  (d.chqs || []).forEach(c => { if(bad(c.ty, c.pid)) out.push((c.no || c.id) + ' → ' + who + c.pid); });
+  (d.journals || []).forEach(j => [j.dr, j.cr].forEach(k => { const m = /^([csa]):(.+)$/.exec(k || ''); if(m && (m[1] === 'a' ? !ac.has(m[2]) : bad(m[1], m[2]))) out.push((j.vno || j.id) + ' → ' + L('खाता नहीं मिला: ', 'account not found: ') + k); }));
   (d.notes || []).forEach(n => { if(n.ty === 'cn' && n.inv && !no.has(n.inv) && !ob.has(n.inv)) out.push(n.no + ' → ' + n.inv); });
   const it = new Set((d.items || []).map(i => i.id)); ['transfers', 'stockadj'].forEach(k => (d[k] || []).forEach(x => { if(x.iid && !it.has(x.iid)) out.push(k + ' ' + x.id + ' → ' + x.iid); }));
   return out;
 }
 /* bringing it in is allowed only into a shop with no entries: nothing is doubled or mixed */
-function stdBusy(){ return ['invoices', 'purchases', 'payments', 'notes', 'journals', 'quotes', 'transfers', 'stockadj'].reduce((a, k) => a + (db[k] || []).length, 0); }
+function stdBusy(){ return ['invoices', 'purchases', 'payments', 'notes', 'journals', 'quotes', 'transfers', 'stockadj', 'cashbook', 'chqs', 'openBills', 'items', 'accounts'].reduce((a, k) => a + (db[k] || []).length, 0)
+  + (db.customers || []).filter(c => c.id !== 'CASH').length + (db.suppliers || []).filter(c => c.id !== 'CASH').length + Object.keys(db.obs || {}).length; }
+/* the figures the file must give after it is brought in */
+function stdSum(x){ return withDbStd(x, () => { const tb = trialBalance('9999-12-31'), dr = r2p(sumBy(tb, r => r.v > 0 ? r.v : 0)), cr = r2p(sumBy(tb, r => r.v < 0 ? -r.v : 0));
+  return JSON.stringify({ bills:r2p(x.invoices.reduce((a, i) => a + (Number(i.total) || 0), 0)), due:r2p(x.customers.reduce((a, c) => a + partyBalance('c', c.id), 0)), pay:r2p(x.suppliers.reduce((a, c) => a + partyBalance('s', c.id), 0)), dr, cr }); }); }
 let STD = null;
 async function stdPick(inp){
   const f = inp.files && inp.files[0]; inp.value = ''; if(!f) return; if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
@@ -9757,17 +9771,18 @@ function stdShow(){
     '<table class="tbl"><tr><th>' + L('सूची', 'List') + '</th><th>' + L('पंक्तियाँ', 'Rows') + '</th></tr>' + Object.keys(r.counts).filter(k => r.counts[k]).map(k => '<tr><td>' + esc(k) + '</td><td>' + r.counts[k] + '</td></tr>').join('') + '</table>' +
     '<p>' + L('बिलों का जोड़ ', 'Bills total ') + money(tot.bills) + ' · ' + L('ग्राहकों से लेना ', 'To receive ') + money(tot.due) + ' · ' + L('सप्लायर को देना ', 'To pay ') + money(-tot.pay) + '</p>' +
     (bad ? '<div id="stdBad"><b>⛔ ' + L('ख़राब पंक्तियाँ ', 'Bad rows ') + bad + '</b><ul>' + r.bad.slice(0, 200).map(b => '<li>' + esc(b[0]) + ': ' + esc(b[1]) + '</li>').join('') + '</ul></div>' : '<p>✅ ' + L('कोई ख़राब पंक्ति नहीं', 'No bad rows') + '</p>') +
-    (r.links.length ? '<div id="stdLinks"><b>⚠️ ' + L('टूटे जुड़ाव ', 'Broken links ') + r.links.length + '</b><ul>' + r.links.slice(0, 100).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
-    (busy ? '<p id="stdBusy">⛔ ' + L('इस दुकान में पहले से ' + busy + ' एंट्री हैं। दोहराव से बचने के लिए मानक फ़ाइल सिर्फ़ नई (ख़ाली) दुकान में लाई जाती है।', 'This shop already has ' + busy + ' entries. To avoid doubles, a standard file is brought only into a new (empty) shop.') + '</p>' : '') +
-    '<div style="margin-top:10px"><button class="green" id="stdGo" ' + (bad || busy ? 'disabled' : '') + ' onclick="stdApply()">✅ ' + L('इन्हें लाएँ', 'Bring these in') + '</button> <button class="gray" onclick="closePreview()">' + t('close') + '</button></div>');
+    (r.links.length ? '<div id="stdLinks"><b>⛔ ' + L('टूटे जुड़ाव (इन्हें ठीक किए बिना नहीं ला सकते) ', 'Broken links (cannot bring in until fixed) ') + r.links.length + '</b><ul>' + r.links.slice(0, 100).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
+    (busy ? '<p id="stdBusy">⛔ ' + L('इस दुकान में पहले से ' + busy + ' एंट्री या शुरुआती चीज़ें (पार्टी, सामान, शुरुआती बकाया, पुराने बिल) हैं। दोहराव से बचने के लिए मानक फ़ाइल सिर्फ़ नई (ख़ाली) दुकान में लाई जाती है।', 'This shop already has ' + busy + ' entries or opening items (parties, items, opening balances, old bills). To avoid doubles, a standard file is brought only into a new (empty) shop.') + '</p>' : '') +
+    '<div style="margin-top:10px"><button class="green" id="stdGo" ' + (bad || busy || r.links.length ? 'disabled' : '') + ' onclick="stdApply()">✅ ' + L('इन्हें लाएँ', 'Bring these in') + '</button> <button class="gray" onclick="closePreview()">' + t('close') + '</button></div>');
 }
 function withDbStd(x, f){ const o = db; db = x; try{ return f(); } finally { db = o; } }
 async function stdApply(){
-  const r = STD; if(!r || r.bad.length || stdBusy()){ alert(L('ख़राब पंक्तियाँ या पहले की एंट्री हैं, कुछ नहीं लाया गया', 'There are bad rows or earlier entries; nothing was brought in')); return; }
+  const r = STD; if(!r || r.bad.length || stdBusy() || stdLinks(r.d).length){ alert(L('ख़राब पंक्तियाँ, टूटे जुड़ाव या पहले का डेटा है, कुछ नहीं लाया गया', 'There are bad rows, broken links or earlier data; nothing was brought in')); return; }
   if(!mayChange()) return; const snap = JSON.stringify(db), users = db.users;
-  try{ const nd = normalize(JSON.parse(JSON.stringify(r.d))); nd.users = users; db = nd; save();
+  try{ const nd = normalize(JSON.parse(JSON.stringify(r.d))), want = stdSum(normalize(JSON.parse(JSON.stringify(r.d)))); nd.users = users; db = nd; save();
     const n = { i:db.invoices.length, p:db.payments.length, j:db.journals.length, q:db.notes.length };
     if(!await lkConfirm(S => S.invoices.length === n.i && S.payments.length === n.p && S.journals.length === n.j && S.notes.length === n.q)) throw Error('@w');
+    const got = stdSum(normalize(JSON.parse(JSON.stringify(await storedBook())))); if(got !== want) throw Error(L('लाने के बाद हिसाब फ़ाइल से नहीं मिला', 'after bringing in, the figures did not match the file') + ' ' + got + ' / ' + want);
   }catch(e){ db = normalize(JSON.parse(snap)); markSave(); alert(L('सेव नहीं हुआ, कुछ नहीं बदला: ', 'Not saved, nothing changed: ') + (e.message === '@w' ? L('कंप्यूटर में लिखा नहीं जा सका', 'could not be written on this computer') : e.message)); return; }
   STD = null; closePreview(); logAct(L('मानक फ़ाइल से दुकान भरी', 'Shop filled from a standard file'), r.file); toast('✅ ' + L('दुकान भर गई', 'Shop filled')); try{ showTab(tab); }catch(e){}
 }

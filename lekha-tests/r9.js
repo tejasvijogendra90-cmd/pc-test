@@ -71,7 +71,20 @@ const SHOP = String.raw`
     const r = stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })); STD = Object.assign(r, { file:'a.xlsx', links:[] });
     const real = bookStoredNow; bookStoredNow = async () => null; _al = []; await stdApply(); bookStoredNow = real; await sleep(300); const S = await stored();
     ok('B2 the write fails: told in one language, the new shop stays empty (screen and stored copy)', _al.length === 1 && /^Not saved, nothing changed: could not/.test(_al[0]) && db.invoices.length === 0 && (!S || S.invoices.length === 0), _al);
-    STD = Object.assign(stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })), { file:'a.xlsx', links:[] }); stdShow(); await sleep(50); $id('stdGo').click(); await sleep(1500);
+    { const mk = f => { const r2 = stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })); f(r2.d); return Object.assign(r2, { file:'x.xlsx', links:stdLinks(r2.d) }); };
+      const tryIt = async (r2) => { STD = r2; stdShow(); await sleep(50); const off = $id('stdGo').disabled, box = { busy:!!$id('stdBusy'), links:$id('stdLinks') ? $id('stdLinks').innerText : '' }; _al = []; await stdApply(); const S3 = await stored(); closePreview(); return { off, box, al:_al.slice(), empty:db.invoices.length === 0 && (!S3 || S3.invoices.length === 0) }; };
+      const keep = JSON.stringify(db); db.customers.push({ id:'CZ', name:'Opening Party' }); db.obs['c:CZ'] = 500;
+      const o1 = await tryIt(mk(() => {})); db = normalize(JSON.parse(keep));
+      ok('B1b a shop with only opening data (1 party, opening due ₹500) is not empty: "Bring these in" off, refused, nothing brought in', o1.off && o1.box.busy && o1.al.length === 1 && o1.empty, o1);
+      const o2 = await tryIt(mk(d => { d.invoices[0].cid = 'CZZ'; }));
+      ok('B1c a bill of a party not in the file: shown as a broken link, refused, nothing brought in', o2.off && /CZZ/.test(o2.box.links) && o2.al.length === 1 && o2.empty, o2);
+      const o3 = await tryIt(mk(d => { d.payments.push({ id:'PX1', ty:'c', pid:d.invoices[0].cid, amt:100, date:'2026-05-01', mode:'Cash', rno:'RCPT-0777', inv:'OLD-77', cfy:'2024-25' }); }));
+      ok('B1d a receipt for an old-year bill missing from the file: shown, refused, nothing brought in', o3.off && /OLD-77/.test(o3.box.links) && o3.al.length === 1 && o3.empty, o3);
+      const o4 = await tryIt(mk(d => { d.payments[0].inv = 'INV-9999'; }));
+      ok('B1e a receipt tied to a bill that is not in the file: refused, nothing brought in', o4.off && /INV-9999/.test(o4.box.links) && o4.al.length === 1 && o4.empty, o4);
+      const o5 = await tryIt(mk(d => { d.journals[0].dr = 'a:NOPE'; }));
+      ok('B1f a journal on an account not in the file: refused, nothing brought in', o5.off && /NOPE/.test(o5.box.links) && o5.al.length === 1 && o5.empty, o5); }
+    STD = Object.assign(stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })), { file:'a.xlsx', links:[] }); stdShow(); await sleep(50); _al = []; $id('stdGo').click(); await sleep(1500); ok('B3a after bringing in, the stored copy was checked again (bills, dues, trial balance) and no warning came', _al.length === 0 && (window._toasts || []).some(t => /दुकान भर गई|Shop filled/.test(t)), _al);
     const S2 = await stored(); ok('B3 the good file brought in: 4 bills, 3 payments, 2 notes, 2 journals in the stored copy', S2.invoices.length === 4 && S2.payments.length === 3 && S2.notes.length === 2 && S2.journals.length === 2, [S2.invoices.length, S2.payments.length]);`);
   await open(B);
   const fpB = JSON.parse(await W.ev('JSON.stringify(fp())'));
