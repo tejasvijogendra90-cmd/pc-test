@@ -2276,6 +2276,7 @@ function renderHelp(){
     <a class="hubCard" style="--hc:#475569" href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">🔐</span><b>${L('गोपनीयता नीति', 'Privacy Policy')}</b><small>Privacy</small></a>
     <a class="hubCard" style="--hc:#475569" href="terms.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📜</span><b>${L('उपयोग की शर्तें', 'Terms of Use')}</b><small>Terms</small></a>
   </div>
+  <div class="card" id="helpDaily"><h3>📋 ${L('रोज़ के काम — एक पन्ने पर', 'Daily tasks — on one page')}</h3>${HELP_DAY.map(([ic, h, e, sh, se, go]) => '<div class="kv" style="align-items:flex-start;gap:10px"><span><b>' + ic + ' ' + L(h, e) + '</b><br><small>' + L(sh, se) + '</small></span><button class="light sm" data-hd="' + esc(go) + '" onclick="' + go + '">' + L('खोलें', 'Open') + '</button></div>').join('')}<p class="hint2">${L('पूरे उदाहरण नीचे गाइड के अध्यायों में हैं।', 'Full examples are in the guide chapters below.')}</p></div>
   <div class="card"><h3>📍 ${L('सीधे गाइड का सही पन्ना खोलें', 'Open the guide at the right page')}</h3><div class="segs" style="flex-wrap:wrap">${HELP_GO.map(([ic, h, e], i) => `<button class="light sm" onclick="helpGo(${i})">${ic} ${L(h, e)}</button>`).join('')}</div>
     <p class="hint2" style="margin-top:8px">${L('ऐप संस्करण', 'App version')}: <b>${esc(typeof PC_VER === 'string' ? PC_VER : '')}</b> · ${L('गाइड', 'Guide')}: <b>${GUIDE_VER}</b></p></div>
   <div class="card"><h3>💡 ${L('छोटे सुझाव', 'Quick tips')}</h3><ul class="tips">
@@ -2290,6 +2291,17 @@ const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the fi
   ['📋', 'ऑर्डर → माल → बिल', 'Order → goods → bill', 'कोटेशन / चालान', 'Quotation'], ['🏷️', 'बैच और सीरियल', 'Batches & serials', 'बैच और सीरियल', 'Batches & Serials'],
   ['📊', 'स्टॉक की लागत (FIFO / औसत)', 'Stock cost (FIFO / average)', 'स्टॉक रिपोर्ट', 'Stock Summary'], ['✅', 'मालिक की मंज़ूरी', 'Owner approval', 'मालिक की मंज़ूरी', 'Owner Approval'],
   ['🔁', 'धीमा माल और दोबारा मँगाना', 'Slow stock & reorder', 'धीमा माल', 'Slow Stock']];
+const HELP_DAY = [
+  ['🧾', 'बिक्री बिल', 'Sale bill', 'ग्राहक चुनें → सामान और मात्रा → Ctrl + S। उधार हो तो भुगतान ख़ाली छोड़ें।', 'Pick the customer → items and quantity → Ctrl + S. Leave payment empty for credit.', "showTab('new')"],
+  ['📦', 'ख़रीद', 'Purchase', 'सप्लायर, उसका बिल नंबर, सामान, रेट → Ctrl + S। स्टॉक अपने-आप बढ़ेगा।', 'Supplier, their bill number, items, rate → Ctrl + S. Stock goes up by itself.', "showTab('purch')"],
+  ['💰', 'पैसा मिला (रसीद)', 'Money received (receipt)', 'ग्राहक, रकम, नकद/बैंक, किस बिल का → Ctrl + S।', 'Customer, amount, cash/bank, which bill → Ctrl + S.', "showTab('rcpt')"],
+  ['💸', 'पैसा दिया (भुगतान)', 'Money paid (payment)', 'सप्लायर, रकम, नकद/बैंक → Ctrl + S।', 'Supplier, amount, cash/bank → Ctrl + S.', "showTab('pay')"],
+  ['📒', 'किससे कितना लेना है', 'Who owes how much', 'बकाया सूची में नाम दबाएँ → पूरा खाता, छापें या भेजें।', 'Press a name in the dues list → full account, print or send.', "showTab('outs')"],
+  ['🔎', 'पुराना बिल खोजें और दोबारा छापें', 'Find an old bill and print again', 'Ctrl + K में बिल नंबर या नाम लिखें → खोलें → छापें।', 'Type the bill number or name in Ctrl + K → open → print.', "showTab('list')"],
+  ['📊', 'स्टॉक देखें', 'See stock', 'सामान की सूची में हर सामान का स्टॉक और कम स्टॉक।', 'The item list shows the stock of each item and low stock.', "showTab('items')"],
+  ['🧮', 'जर्नल (ख़र्च, समायोजन)', 'Journal (expense, adjustment)', 'Dr खाता, Cr खाता, रकम, नोट → Ctrl + S।', 'Dr account, Cr account, amount, note → Ctrl + S.', "showTab('jv')"],
+  ['⚖️', 'ट्रायल बैलेंस', 'Trial Balance', 'तारीख़ चुनें; Dr और Cr का जोड़ बराबर होना चाहिए।', 'Pick the date; Dr and Cr totals should match.', "showTab('tb')"],
+  ['💾', 'बैकअप', 'Backup', 'पासवर्ड रखें → बैकअप बनाएँ → फ़ाइल पेन-ड्राइव या दूसरी जगह भी रखें।', 'Set a password → make the backup → keep the file on a pen drive or another place too.', 'bkOpen()']];
 function helpGo(i){ const g = HELP_GO[i], hi = (db.settings.lang || 'hi') !== 'en'; if(g) openGuide(hi ? 'hi' : 'en', hi ? g[3] : g[4]); }
 let GD_RUN = 0, GD = null;
 async function openGuide(l, want){
@@ -2851,9 +2863,19 @@ async function encryptBackup(json, pass){
 }
 async function decryptBackup(obj, pass){
   const key = await deriveAes(pass, hexToBytes(obj.salt));
+  if(obj.enc === 2){ const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:hexToBytes(obj.iv) }, key, bkFromB64(obj.data));
+    return await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
   const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv:hexToBytes(obj.iv) }, key, hexToBytes(obj.data));
   return new TextDecoder().decode(pt);
 }
+/* big shops: the backup is packed before it is locked (enc 2); small ones keep the old form (enc 1) that every older app reads */
+const BK_PACK = 8e6;
+function bkToB64(u){ let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function bkFromB64(t){ const s = atob(t), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+{ const _eb = encryptBackup; encryptBackup = async function(json, pass){ if(!(json.length > BK_PACK) || typeof CompressionStream === 'undefined') return _eb(json, pass);
+    const gz = new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await deriveAes(pass, salt), ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, gz);
+    return JSON.stringify({ enc:2, z:'gzip', salt:bytesToHex(salt), iv:bytesToHex(iv), data:bkToB64(new Uint8Array(ct)) }); }; }
 let idleTimer = null;
 function resetIdle(){
   clearTimeout(idleTimer);
@@ -9952,6 +9974,25 @@ async function stdApply(){
   }catch(e){ db = normalize(JSON.parse(snap)); markSave(); alert(L('सेव नहीं हुआ, कुछ नहीं बदला: ', 'Not saved, nothing changed: ') + (e.message === '@w' ? L('कंप्यूटर में लिखा नहीं जा सका', 'could not be written on this computer') : e.message)); return; }
   STD = null; closePreview(); logAct(L('मानक फ़ाइल से दुकान भरी', 'Shop filled from a standard file'), r.file); toast('✅ ' + L('दुकान भर गई', 'Shop filled')); try{ showTab(tab); }catch(e){}
 }
+/* ===== big shop: one index of each party's entries while the trial balance runs ===== */
+let PE_IX = null;
+function peBuild(){ const M = () => new Map(), X = { db, inv:M(), pay:M(), note:M(), pur:M(), jr:M() }, put = (m, k, v) => { let a = m.get(k); if(!a) m.set(k, a = []); a.push(v); };
+  db.invoices.forEach(i => put(X.inv, i.cid, i)); db.payments.forEach(x => put(X.pay, x.ty + ':' + x.pid, x)); db.notes.forEach(n => put(X.note, n.ty + ':' + n.pid, n));
+  db.purchases.forEach(x => put(X.pur, x.sid, x)); (db.journals || []).forEach(j => { put(X.jr, j.dr, j); if(j.cr !== j.dr) put(X.jr, j.cr, j); }); return X; }
+{ const _pe = partyEntries; partyEntries = function(p){ const X = PE_IX; if(!X || X.db !== db || !p || window.IX_OFF) return _pe.apply(this, arguments); const o = db, g = (m, k) => m.get(k) || [];
+    db = Object.assign({}, o, { invoices:p.c ? g(X.inv, p.c) : [], purchases:p.s ? g(X.pur, p.s) : [],
+      payments:(p.c ? g(X.pay, 'c:' + p.c) : []).concat(p.s ? g(X.pay, 's:' + p.s) : []), notes:(p.c ? g(X.note, 'cn:' + p.c) : []).concat(p.s ? g(X.note, 'dn:' + p.s) : []),
+      journals:[...new Set((p.c ? g(X.jr, 'c:' + p.c) : []).concat(p.s ? g(X.jr, 's:' + p.s) : []))] });
+    try{ return _pe.apply(this, arguments); } finally { db = o; } }; }
+{ const _tb = trialBalance; window._tbSlow = _tb; trialBalance = function(){ if(window.IX_OFF) return _tb.apply(this, arguments); const was = PE_IX; PE_IX = peBuild(); try{ return _tb.apply(this, arguments); } finally { PE_IX = was; } }; }
+/* stock on a date for every item: each item's movements read once (it read every bill once per item); same order of adding, so the same figures */
+let ST_IX = null;
+function stBuild(){ const X = { db, m:new Map() }, put = (id, d, dq) => { let a = X.m.get(id); if(!a) X.m.set(id, a = []); a.push([d || '', dq]); };
+  db.purchases.forEach(p => { if(p.iid) put(p.iid, p.date, -(p.q + (p.fq || 0))); }); db.invoices.forEach(i => i.lines.forEach(l => { if(l.iid) put(l.iid, i.cd, outQ(l)); }));
+  (db.prods || []).forEach(p => { put(p.iid, p.date, -p.q); p.parts.forEach(x => put(x.iid, p.date, x.q)); }); db.notes.forEach(n => { if(n.iid) put(n.iid, n.date, n.ty === 'cn' ? -noteQ(n) : noteQ(n)); });
+  (db.stockadj || []).forEach(a => { if(a.iid) put(a.iid, a.date, -a.q); }); return X; }
+{ const _sa = stockAt; stockAt = function(it, upto, initial){ const X = ST_IX; if(!X || X.db !== db) return _sa.apply(this, arguments); let q = Number(it.stock) || 0; const L0 = X.m.get(it.id); if(L0) for(const [d, dq] of L0) if(initial || d > upto) q += dq; return q; }; }
+[['stockValue'], ['stockEst']].forEach(([n]) => { const f = window[n]; window[n] = function(){ if(window.IX_OFF || (ST_IX && ST_IX.db === db)) return f.apply(this, arguments); ST_IX = stBuild(); try{ return f.apply(this, arguments); } finally { ST_IX = null; } }; });
 /* ===== PC: PDF reader beside the original page ===== */
 { const _op10 = openPreview; openPreview = function(inv){ _op10(inv); const b = inv && !inv._kind && inv.no && db.invoices.find(i => i.no === inv.no); if(!b || !b.cid || b.cid === 'CASH') return;
     const bx = [...$id('modalBody').querySelectorAll('div')].reverse().find(x => x.querySelector('button.gray')); if(!bx || bx.querySelector('[data-inst]')) return;
