@@ -1040,7 +1040,7 @@ function normalize(d){
   /* bill of materials: which raw items make one finished item; production entries */
   d.boms = arr(d.boms).map(b => ({ id:safeId(b.id) || ('B' + randHex()), iid:safeId(b.iid), q:Math.max(0, safeNum(b.q)) || 1,
     parts:arr(b.parts).map(p => ({ iid:safeId(p.iid), q:Math.abs(safeNum(p.q)) })).filter(p => p.iid && p.q) })).filter(b => b.iid && b.parts.length);
-  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:safeDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), note:safeStr(p.note, 200),
+  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:safeDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), uc:typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0 ? p.uc : undefined, note:safeStr(p.note, 200),
     parts:arr(p.parts).map(x => ({ iid:safeId(x.iid), q:Math.abs(safeNum(x.q)) })).filter(x => x.iid && x.q) })).filter(p => p.iid && p.q);
   /* cost centres with a yearly budget */
   d.ccs = arr(d.ccs).map(c => ({ id:safeId(c.id) || ('CC' + randHex()), name:safeStr(c.name, 60), budget:Math.abs(safeNum(c.budget)) })).filter(c => c.name);
@@ -1744,7 +1744,7 @@ function fyPlan(t){
   const C = withDb(D, () => {
     const acc = {}; allAccKeys().forEach(k => { if(PL_GROUPS.includes(accGroup(k))) return; const v = r2p(accBal(k, t)); if(Math.abs(v) > 0.004) acc[k] = v; });
     ['sys:cash', 'sys:bank'].forEach(k => { const v = r2p(accBal(k, t)); if(Math.abs(v) > 0.004) acc[k] = v; else delete acc[k]; });
-    const lastP = new Map(); db.purchases.forEach(p => { if(p.iid && p.q > 0 && le(p.date)){ const o = lastP.get(p.iid); if(!o || (o.date || '') <= (p.date || '')) lastP.set(p.iid, p); } });
+    const lastP = new Map(); db.purchases.forEach(p => { if(p.iid && p.q > 0 && le(p.date)){ const o = lastP.get(p.iid); if(!o || (o.date || '') <= (p.date || '')) lastP.set(p.iid, p); } }); (db.prods || []).forEach(p => { if(!prodUc(p) || !le(p.date)) return; const o = lastP.get(p.iid); if(!o || (o.date || '') < p.date || (o.made && o.date === p.date)) lastP.set(p.iid, { date:p.date, r:p.uc, made:true }); });
     const VM = valMethodAt(t), VE = VM !== 'last' ? valEvents(t) : null, items = db.items.map(it => { const lp = lastP.get(it.id); return { id:it.id, q:stockAt(it, t), cost:VE ? Math.round(valRun(it, VE.get(it.id), VM).u * 1e4) / 1e4 : lp ? lp.r : (it.openingCost ?? it.buy ?? 0), est:!lp && !!it.ocEst }; });
     const GL = payIdx(db.payments, p => le(p.date)), GA = payIdx(db.payments), sumK = (M, ty, nos, cfy) => [...new Set(nos)].reduce((a, no) => a + (M.get(ty + '|' + no + '|' + (cfy || '')) || 0), 0);
     const gotT = (ty, nos, cfy) => r2p(sumK(GL, ty, nos, cfy)), gotAll = (ty, nos) => sumK(GA, ty, nos, '');
@@ -6331,6 +6331,9 @@ function stockAt(it, upto, initial){
   return q;
 }
 /* stock on a date is valued at the last purchase rate up to that date, else at the opening cost; a later purchase never changes an older report */
+/* cost of one unit of goods made here, saved with the entry from the raw material it used */
+const prodUc = p => p.q > 0 && typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0;
+function prodCost(p){ const used = {}; let c = 0; for(const x of p.parts){ const it = itemById(x.iid); if(!it) return undefined; c += x.q * valUnitOut(it, p.date, x.q, 0, used[x.iid] || 0); used[x.iid] = (used[x.iid] || 0) + x.q; } return p.q > 0 ? r2p(c / p.q * 1e4) / 1e4 : undefined; }
 function stockValue(upto, initial){
   const vm = initial ? 'last' : valMethodAt(upto); if(vm !== 'last'){ const E = valEvents(upto); return db.items.reduce((a, it) => a + stockAt(it, upto, initial) * valRun(it, E.get(it.id), vm).u, 0); }
   const costs = new Map();
@@ -6339,6 +6342,7 @@ function stockValue(upto, initial){
     const old = costs.get(p.iid);
     if(!old || old.date <= p.date) costs.set(p.iid, p);
   }
+  if(!initial) (db.prods || []).forEach(p => { if(!prodUc(p) || !p.date || p.date > upto) return; const old = costs.get(p.iid); if(!old || old.date < p.date || (old.made && old.date === p.date)) costs.set(p.iid, { date:p.date, r:p.uc, made:true }); });
   return db.items.reduce((a,it) => a + stockAt(it, upto, initial) * (costs.get(it.id)?.r ?? it.openingCost ?? it.buy ?? 0), 0);
 }
 /* true when the opening cost of some stock is not known and was taken from the item's rate */
@@ -8573,7 +8577,7 @@ function saveProd(){
   const parts = b.parts.map(p => ({ iid:p.iid, q:p.q * n })), short = parts.filter(p => (Number((itemById(p.iid) || {}).stock) || 0) < p.q);
   if(short.length && !confirm(L('कुछ कच्चे माल का स्टॉक कम है: ', 'Some raw stock is short: ') + short.map(p => (itemById(p.iid) || {}).name).join(', ') + L('\nफिर भी सेव करें?', '\nSave anyway?'))) return;
   const p = { id:newId('M'), date:valOf('pr_d') || today(), bom:b.id, iid:b.iid, q:b.q * n, parts };
-  db.prods.push(p); const fin = itemById(b.iid); if(fin) fin.stock = (Number(fin.stock) || 0) + p.q;
+  p.uc = prodCost(p); db.prods.push(p); const fin = itemById(b.iid); if(fin) fin.stock = (Number(fin.stock) || 0) + p.q;
   parts.forEach(x => { const it = itemById(x.iid); if(it) it.stock = (Number(it.stock) || 0) - x.q; });
   save(); toast(L('उत्पादन सेव हो गया, स्टॉक बदल गया', 'Production saved, stock updated')); renderBom();
 }
@@ -9137,7 +9141,7 @@ function entSave(k, id){
     db.payments = db.payments.filter(p => p.note2 !== id); if(valOf('en_rf') && nAmt(o) > 0) db.payments.push({ id:'Y' + nowId(), ty:o.ty === 'cn' ? 'c' : 's', pid:o.pid, amt:-nAmt(o), date:d, mode:valOf('en_rf'), note:o.no, note2:id }); }
   else if(k === 'sadj'){ const it = itemById(valOf('en_i')); if(!it || !q){ alert(t('badAmt')); return; } mv(o.iid, -o.q); Object.assign(o, { iid:it.id, q, date:d, reason:n }); mv(it.id, q); }
   else if(k === 'trf'){ const it = itemById(valOf('en_i')), f = valOf('en_f'), to = valOf('en_t'); if(!it || !(q > 0) || f === to){ alert(f === to ? L('दोनों गोदाम अलग होने चाहिए', 'Pick two different godowns') : t('badAmt')); return; } Object.assign(o, { iid:it.id, q, from:f, to, date:d, note:n }); }
-  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; }
+  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; if(prodUc(o)){ /* worked out again without this entry */ db.prods = db.prods.filter(x => x !== o); mv(o.iid, -o.q); o.parts.forEach(x => mv(x.iid, x.q)); o.uc = prodCost(o); mv(o.iid, o.q); o.parts.forEach(x => mv(x.iid, -x.q)); db.prods.push(o); } }
   logAct(L('एंट्री बदली', 'Entry edited'), (o.rno || o.vno || o.no || DUP_N[k]()) + ' · ' + fmtDate(d) + auditAmt(wasA, entAmt(k, o))); entDone(L('बदलाव सेव हो गया', 'Change saved'));
 }
 
@@ -9328,7 +9332,7 @@ function dupOne(k, id, date, opt){
   else if(k === 'sadj'){ c.id = 'X' + nowId(); db.stockadj.push(c); mv(c.iid, c.q); }
   else if(k === 'trf'){ c.id = 'T' + nowId(); db.transfers.push(c); db.settings.nextTr++; }
   else if(k === 'qt'){ c.id = 'Q' + nowId(); c.no = vno(QT[c.ty][2], QT[c.ty][3]); db.settings[QT[c.ty][3]]++; c.status = 'open'; delete c.billNo; db.quotes.push(c); }
-  else if(k === 'prod'){ c.id = newId('M'); db.prods.push(c); mv(c.iid, c.q); c.parts.forEach(p => mv(p.iid, -p.q)); }
+  else if(k === 'prod'){ c.id = newId('M'); c.uc = prodCost(c); db.prods.push(c); mv(c.iid, c.q); c.parts.forEach(p => mv(p.iid, -p.q)); }
   return [k, c.id];
 }
 function dupGo(){
@@ -11025,7 +11029,7 @@ function valEvents(upto){
   db.notes.forEach(n => { if(!n.iid || !U(n.date)) return; if(n.ty === 'cn') add(n.iid, n.date, noteQ(n), noteCostOf(n).sc, 0, 2); else add(n.iid, n.date, -noteQ(n), null, 1, 3); });
   db.invoices.forEach(i => { if(U(i.cd)) i.lines.forEach(l => { if(l.iid) add(l.iid, i.cd, -outQ(l), null, 1, 4); }); });
   db.stockadj.forEach(a => { if(U(a.date)) add(a.iid, a.date, a.q, null, a.q > 0 ? 0 : 1, 5); });
-  (db.prods || []).forEach(p => { if(!U(p.date)) return; add(p.iid, p.date, p.q, null, 0, 2); p.parts.forEach(x => add(x.iid, p.date, -x.q, null, 1, 4)); });
+  (db.prods || []).forEach(p => { if(!U(p.date)) return; add(p.iid, p.date, p.q, prodUc(p) ? p.uc : null, 0, prodUc(p) ? 2.5 : 2); p.parts.forEach(x => add(x.iid, p.date, -x.q, null, 1, 4)); });
   E.forEach(a => a.sort((x, y) => x.d.localeCompare(y.d) || x.o - y.o || x.k - y.k)); return E;
 }
 /* quantity and value of one item's stock after all its movements, by a method */
@@ -11037,14 +11041,15 @@ function valRun(it, ev, m, extra, ocv){
   const out = q => { if(m === 'fifo'){ while(q > 1e-9 && lay.length && lay[0].q > 0){ const t2 = Math.min(q, lay[0].q); lay[0].q -= t2; q -= t2; if(lay[0].q < 1e-9) lay.shift(); } if(q > 1e-9) lay.unshift({ q:-q, c:last }); }
     else { const c = Q > 0 ? V / Q : last; Q -= q; V -= q * c; if(Math.abs(Q) < 1e-9){ Q = 0; V = 0; } } };
   if(q0 > 1e-9) inn(q0, oc); else if(q0 < -1e-9) out(-q0);
-  (ev || []).forEach(e => { if(e.q > 0){ inn(e.q, e.c); if(e.k === 1 && e.c > 0) last = e.c; } else out(-e.q); });
+  (ev || []).forEach(e => { if(e.q > 0){ inn(e.q, e.c); if((e.k === 1 || e.k === 2.5) && e.c > 0) last = e.c; } else out(-e.q); });
   if(m === 'fifo'){ const q = lay.reduce((a, l) => a + l.q, 0), v = lay.reduce((a, l) => a + l.q * l.c, 0); return { q, v, u:Math.abs(q) > 1e-9 ? v / q : last }; }
   return { q:Q, v:Q > 0 ? V : Q * last, u:Q > 1e-9 ? V / Q : last };
 }
 /* cost of one unit going out now, by the method in use on that date (saved on the bill line, never worked out again) */
 /* extra: what the bill being saved has already taken off the item's stock (it is not yet among the bills) */
 /* the last purchase rate on or before a date: a back-dated sale never takes a later rate */
-function lastBuyAt(it, d){ let b = null; db.purchases.forEach(p => { if(p.iid === it.id && Number(p.r) > 0 && (p.date || '') <= (d || '9999-12-31') && (!b || (p.date || '') >= (b.date || ''))) b = p; }); if(b) return Number(b.r);
+function lastBuyAt(it, d){ let b = null; db.purchases.forEach(p => { if(p.iid === it.id && Number(p.r) > 0 && (p.date || '') <= (d || '9999-12-31') && (!b || (p.date || '') >= (b.date || ''))) b = p; });
+  (db.prods || []).forEach(p => { if(p.iid === it.id && prodUc(p) && (p.date || '') <= (d || '9999-12-31') && (!b || (p.date || '') > (b.date || '') || (b.made && p.date === b.date))) b = { date:p.date, r:p.uc, made:true }; }); if(b) return Number(b.r);
   return ocOf(it); }
 /* cost of the stock there was before any purchase: the opening cost kept at the first purchase, never a later purchase rate */
 function ocOf(it){ const v = it.openingCost; if(v !== undefined && v !== null && v !== '' && isFinite(Number(v))) return Number(v); return db.purchases.some(p => p.iid === it.id) ? 0 : Number(it.buy) || 0; }
@@ -11058,7 +11063,7 @@ function valUnitOut(it, d, q, extra, skip){
   const inn = (qq, c) => { while(qq > 1e-9 && lay.length && lay[0].q < 0){ const t2 = Math.min(qq, -lay[0].q); lay[0].q += t2; qq -= t2; if(lay[0].q > -1e-9) lay.shift(); } if(qq > 1e-9) lay.push({ q:qq, c }); };
   const out = qq => { while(qq > 1e-9 && lay.length && lay[0].q > 0){ const t2 = Math.min(qq, lay[0].q); lay[0].q -= t2; qq -= t2; if(lay[0].q < 1e-9) lay.shift(); } if(qq > 1e-9) lay.unshift({ q:-qq, c:last }); };
   if(q0 > 1e-9) inn(q0, oc); else if(q0 < -1e-9) out(-q0);
-  ev.forEach(e => { if(e.q > 0){ inn(e.q, e.c === null || e.c === undefined ? (lay.length ? lay[lay.length - 1].c : last) : e.c); if(e.k === 1 && e.c > 0) last = e.c; } else out(-e.q); });
+  ev.forEach(e => { if(e.q > 0){ inn(e.q, e.c === null || e.c === undefined ? (lay.length ? lay[lay.length - 1].c : last) : e.c); if((e.k === 1 || e.k === 2.5) && e.c > 0) last = e.c; } else out(-e.q); });
   let need = Math.max(0, q), cost = 0, got = 0, sk = Math.max(0, Number(skip) || 0); for(const l of lay){ if(need <= 1e-9) break; if(l.q <= 0) continue; let av = l.q; if(sk > 1e-9){ const s2 = Math.min(sk, av); av -= s2; sk -= s2; } if(av <= 1e-9) continue; const t2 = Math.min(need, av); cost += t2 * l.c; got += t2; need -= t2; }
   if(need > 1e-9){ cost += need * last; got += need; }
   return got > 0 ? r2p(cost / got * 1e4) / 1e4 : Number(it.buy) || 0;
