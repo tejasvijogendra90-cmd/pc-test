@@ -2269,7 +2269,7 @@ function renderHelp(){
   <div class="card"><h3>📍 ${L('सीधे गाइड का सही पन्ना खोलें', 'Open the guide at the right page')}</h3><div class="segs" style="flex-wrap:wrap">${HELP_GO.map(([ic, h, e], i) => `<button class="light sm" onclick="helpGo(${i})">${ic} ${L(h, e)}</button>`).join('')}</div>
     <p class="hint2" style="margin-top:8px">${L('ऐप संस्करण', 'App version')}: <b>${esc(typeof PC_VER === 'string' ? PC_VER : '')}</b> · ${L('गाइड', 'Guide')}: <b>${GUIDE_VER}</b></p></div>
   <div class="card"><h3>💡 ${L('छोटे सुझाव', 'Quick tips')}</h3><ul class="tips">
-    <li>${L('नाम के कुछ अक्षर लिखें (जैसे S RAM P), सारे मिलते खाते आ जाएँगे', 'Type a few letters of a name (such as S RAM P) to see all matching accounts')}</li><li>${L('F1 सेव · F2 बिक्री · F3 ख़रीद · F4 रसीद · F5 जर्नल · F6 भुगतान · F7 बकाया · F8 स्टॉक · F9 पुराना बिल खोजें · F10 प्रिंट पूर्वावलोकन · F11 बैंक स्टेटमेंट · F12 नीचे की पट्टी, फिर अक्षर: C कैलकुलेटर, Q कोटेशन, O ऑर्डर, D चालान, R रिपोर्ट, Y वित्त वर्ष, B बैकअप, G Help · Alt + = कैलकुलेटर', 'F1 save · F2 sale · F3 purchase · F4 receipt · F5 journal · F6 payment · F7 dues · F8 stock · F9 find old bill · F10 print preview · F11 bank statement · F12 bottom bar, then a letter: C calculator, Q quotation, O order, D challan, R reports, Y financial year, B backup, G Help · Alt + = calculator')}</li><li>${L('Alt + N नया बिल, Alt + R रजिस्टर, Alt + L कोई भी खाता', 'Alt + N new bill, Alt + R register, Alt + L any account')}</li><li>${L('वापसी के लिए मात्रा के आगे − लगाएँ', 'Type − before the qty for a return')}</li><li>${L('Ctrl + S सेव, Ctrl + K खोज', 'Ctrl + S save, Ctrl + K search')}</li><li>${L('रोज़ बैकअप लें: डेटा → बैकअप', 'Take a backup every day: Data → Backup')}</li></ul></div>`;
+    <li>${L('नाम के कुछ अक्षर लिखें (जैसे S RAM P), सारे मिलते खाते आ जाएँगे', 'Type a few letters of a name (such as S RAM P) to see all matching accounts')}</li><li>${L('F1 सेव · F2 बिक्री · F3 ख़रीद · F4 रसीद · F5 जर्नल · F6 भुगतान · F7 बकाया · F8 स्टॉक · F9 पुराना बिल खोजें · F10 प्रिंट पूर्वावलोकन · F11 बैंक स्टेटमेंट · F12 नीचे की पट्टी, फिर अक्षर: C कैलकुलेटर, Q कोटेशन, O ऑर्डर की सूची, D चालान की सूची, R रिपोर्ट, Y वित्त वर्ष, B बैकअप, G Help · Alt + = कैलकुलेटर', 'F1 save · F2 sale · F3 purchase · F4 receipt · F5 journal · F6 payment · F7 dues · F8 stock · F9 find old bill · F10 print preview · F11 bank statement · F12 bottom bar, then a letter: C calculator, Q quotation, O order list, D challan list, R reports, Y financial year, B backup, G Help · Alt + = calculator')}</li><li>${L('Alt + N नया बिल, Alt + R रजिस्टर, Alt + L कोई भी खाता', 'Alt + N new bill, Alt + R register, Alt + L any account')}</li><li>${L('वापसी के लिए मात्रा के आगे − लगाएँ', 'Type − before the qty for a return')}</li><li>${L('Ctrl + S सेव, Ctrl + K खोज', 'Ctrl + S save, Ctrl + K search')}</li><li>${L('रोज़ बैकअप लें: डेटा → बैकअप', 'Take a backup every day: Data → Backup')}</li></ul></div>`;
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
@@ -9704,7 +9704,7 @@ document.addEventListener('keydown', e => {
 const FK_TAB = { F2:'new', F3:'purch', F4:'rcpt', F5:'jv', F6:'pay', F7:'outs', F8:'stocksum' };
 const FK = { F1:['सेव', 'Save'], F2:['नई बिक्री', 'New sale'], F3:['नई ख़रीद', 'New purchase'], F4:['रसीद', 'Receipt'], F5:['नया जर्नल', 'New journal'], F6:['भुगतान', 'Payment'], F7:['पार्टी खाता / बकाया', 'Party account / dues'],
   F8:['स्टॉक', 'Stock'], F9:['पुराना बिल खोजें', 'Find old bill'], F10:['प्रिंट पूर्वावलोकन', 'Print preview'], F11:['बैंक स्टेटमेंट आयात', 'Bank statement import'], F12:['पट्टी दिखाएँ / छिपाएँ', 'Show / hide bar'], 'Alt+=':['कैलकुलेटर', 'Calculator'] };
-const FL = { c:['कैलकुलेटर', 'Calculator'], q:['नया कोटेशन', 'New quotation'], o:['नया ऑर्डर', 'New order'], d:['नया चालान', 'New challan'], r:['रिपोर्ट', 'Reports'], y:['वित्त वर्ष', 'Financial year'], b:['बैकअप / बहाली', 'Backup / restore'], g:['Help', 'Help'] };
+const FL = { c:['कैलकुलेटर', 'Calculator'], q:['नया कोटेशन', 'New quotation'], o:['ऑर्डर की सूची', 'Order list'], d:['चालान की सूची', 'Challan list'], r:['रिपोर्ट', 'Reports'], y:['वित्त वर्ष', 'Financial year'], b:['बैकअप / बहाली', 'Backup / restore'], g:['Help', 'Help'] };
 let FK_BUSY = false, KSEQ = 0, CALC = null, CALC_H = [];
 const fkModal = () => $id('modal').style.display === 'block', fkVch = () => tab === 'new' || (tab === 'purch' && !LIST.purch);
 /* the save button of an open master window (item, party ...): F1 presses that same button */
@@ -9712,22 +9712,59 @@ const fkModalSave = () => fkModal() ? [...$id('modalBody').querySelectorAll('but
 function fkPrevDoc(){ if(tab === 'new' && editingNo) return ['inv', editingNo]; if(tab === 'list' && typeof pcSel !== 'undefined' && pcSel) return ['inv', pcSel]; if(tab === 'purch' && purchDraft && purchDraft.edit) return ['pur', purchDraft.edit]; return null; }
 function fkOk(k){
   if(k === 'F1') return !!fkModalSave() || (!fkModal() && (fkVch() || (stKey() && !LIST[stKey()])));
-  if(FK_TAB[k]) return allowedTab(FK_TAB[k]); if(k === 'F9') return allowedTab('list'); if(k === 'F10') return !!fkPrevDoc(); if(k === 'F11') return allowedTab('bank');
+  if(FK_TAB[k]) return allowedTab(FK_TAB[k]); if(k === 'F9') return allowedTab('list'); if(k === 'F10') return !!fkPrevDoc() || !!fkVou() || !!fkRepBtn(); if(k === 'F11') return allowedTab('bank');
   if(k === 'q' || k === 'o' || k === 'd') return allowedTab('qt'); if(k === 'r') return allowedTab('dash'); if(k === 'y' || k === 'b') return can('setup'); return true; }
 function fkGo(x){ pkClose(); if(fkModal()) closePreview(); if(LIST[x]) LIST[x] = false; showTab(x);
   setTimeout(() => { if(x === 'new' || x === 'purch') pvFocus(pvKind(), 'party'); else if(['rcpt', 'pay', 'contra', 'jv'].includes(x)){ const f = document.querySelector('#' + x + 'View [data-sf="a"]'); if(f) f.focus(); } }, 30); }
 async function fkRun(k){
   if(!fkOk(k)){ toast(L('यह विकल्प इस स्क्रीन पर या आपके लिए उपलब्ध नहीं', 'This is not available on this screen or for you')); return; }
   if(k === 'F1'){ if(FK_BUSY) return; FK_BUSY = true; try{ const b = fkModalSave(); if(b) b.click(); else if(fkVch()) await pvSave(pvKind()); else await stSave(stKey()); } finally { setTimeout(() => { FK_BUSY = false; }, 350); } }
+  else if(k === 'F7') fkParty();
   else if(FK_TAB[k]) fkGo(FK_TAB[k]);
-  else if(k === 'F9'){ if(fkModal()) closePreview(); $id('gsq').focus(); $id('gsq').select(); }
-  else if(k === 'F10'){ const d = fkPrevDoc(); if(d[0] === 'inv') openPreviewNo(d[1]); else openPreview(purchAsInv(d[1])); }
+  else if(k === 'F9') fkFind();
+  else if(k === 'F10'){ const d = fkPrevDoc(); if(d){ if(d[0] === 'inv') openPreviewNo(d[1]); else openPreview(purchAsInv(d[1])); }
+    else { const v = fkVou(); if(v){ const h = v[0] === 'pay' ? rcptHTML(v[1]) : fkJvHTML(v[1]); window._fkHtml = h; if(fkModal()) closePreview();
+        openWin('<div id="fkVouPrev">' + h + '</div><div style="text-align:center;margin-top:10px"><button class="green" onclick="printHTML(window._fkHtml, \'voucher\')">🖨️ ' + L('प्रिंट', 'Print') + '</button> <button class="light" onclick="closePreview()">' + L('बंद करें', 'Close') + '</button></div>'); }
+      else { const b = fkRepBtn(); if(b) b.click(); } } }
   else if(k === 'F11'){ if(fkModal()) closePreview(); openPdfImport(); const t2 = $id('pdfEntryType'); if(t2){ t2.value = 'bank'; pdfTypeChanged(1); } }
   else if(k === 'F12') kbToggle();
   else if(k === 'Alt+=' || k === 'c') calcOpen();
-  else if(k === 'q' || k === 'o' || k === 'd'){ if(fkModal()) closePreview(); qDraft = blankQ({ q:'qt', o:'so', d:'dc' }[k]); LIST.qt = false; showTab('qt'); renderQt(); }
+  else if(k === 'q'){ if(fkModal()) closePreview(); const busy = qDraft && ((qDraft.lines || []).length || (qDraft.cn || '').trim());
+    if(busy) toast(L('अधूरा मसौदा खुला है; नया बनाने के लिए पहले उसे सेव करें या साफ़ करें', 'The unfinished draft is open; save or clear it to start a new one')); else qDraft = blankQ('qt'); LIST.qt = false; showTab('qt'); renderQt(); }
+  else if(k === 'o' || k === 'd'){ if(fkModal()) closePreview(); QT_F = 'all'; QT_T = k === 'o' ? 'so' : 'dc'; LIST.qt = true; showTab('qt'); }
   else if(k === 'r') fkGo('dash'); else if(k === 'y'){ if(fkModal()) closePreview(); openNewYear(); } else if(k === 'b'){ if(fkModal()) closePreview(); bkOpen(); } else if(k === 'g') fkGo('help');
   kbDraw(); }
+/* the party of the bill or voucher in hand */
+function fkPartyKey(){
+  if(tab === 'new' && typeof cur !== 'undefined' && cur && cur.cid && cur.cid !== 'CASH') return 'c:' + cur.cid;
+  if(tab === 'purch' && !LIST.purch && purchDraft && purchDraft.supplier){ const x = db.suppliers.find(y => sameTxt(y.name, purchDraft.supplier)); if(x) return 's:' + x.id; }
+  if(ST[tab] && !LIST[tab]){ const a = document.activeElement, i = a && a.dataset && a.dataset.si !== undefined ? Number(a.dataset.si) : -1, ok = r => r && /^[cs]:/.test(r.a || '') && !/:CASH$/.test(r.a);
+    const r = ok(ST[tab][i]) ? ST[tab][i] : ST[tab].find(ok); if(r) return r.a; }
+  if(tab === 'aled' && /^[cs]:/.test(ALED.key || '')) return ALED.key;
+  return null; }
+function fkParty(){ const key = fkPartyKey(); if(fkModal()) closePreview(); pkClose(); if(key){ acBack = document.activeElement; acSheet(key); } else fkGo('outs'); }
+/* old sale and purchase bills in one search */
+function fkFind(){
+  if(fkModal()) closePreview(); pkClose();
+  openWin('<h3>🔎 ' + L('पुराना बिल खोजें — बिक्री और ख़रीद', 'Find an old bill — sale and purchase') + '</h3><input id="fkfQ" autocomplete="off" style="width:100%" placeholder="' + L('बिल नंबर, ग्राहक, सप्लायर या सप्लायर का बिल नंबर', 'Bill no., customer, supplier or supplier bill no.') + '"><div id="fkfR" style="margin-top:8px;max-height:60vh;overflow:auto"></div><p class="hint2">↑ ↓ ' + L('चुनें', 'choose') + ' · Enter ' + L('खोलें', 'open') + ' · Esc ' + L('बंद', 'close') + '</p>');
+  const q = $id('fkfQ'); let list = [], i = 0;
+  const all = () => { const pm = {}; db.purchases.forEach(p => { const k = p.pno || p.id; if(!pm[k]) pm[k] = { k:'pur', id:k, t:'📦 ' + L('ख़रीद', 'Purchase'), no:(p.pno || '') + (p.bill ? ' / ' + p.bill : ''), who:p.supplier || '', d:p.date, a:0 }; pm[k].a += pAmt(p); });
+    return db.invoices.map(v => ({ k:'inv', id:v.no, t:'🧾 ' + L('बिक्री', 'Sale'), no:v.no, who:v.cn || '', d:v.cd, a:Number(v.total) || 0 })).concat(Object.values(pm)); };
+  const draw = () => { const w = q.value.trim().toLowerCase();
+    list = all().filter(x => !w || (x.no + ' ' + x.who).toLowerCase().includes(w)).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 60); i = Math.min(i, Math.max(0, list.length - 1));
+    $id('fkfR').innerHTML = list.length ? '<table>' + list.map((x, j) => '<tr class="line" data-j="' + j + '" style="cursor:pointer' + (j === i ? ';background:var(--acc2,#fbe9d8)' : '') + '"><td>' + x.t + '</td><td>' + esc(x.no) + '</td><td>' + esc(x.who) + '</td><td>' + fmtDate(x.d) + '</td><td class="num">' + money(r2p(x.a)) + '</td></tr>').join('') + '</table>' : '<p class="hint2">' + L('कोई बिल नहीं मिला', 'No bill found') + '</p>'; };
+  const go = x => { if(!x) return; closePreview(); if(x.k === 'inv'){ LIST.new = false; editInv(x.id); } else editPurch(x.id); };
+  q.oninput = () => { i = 0; draw(); };
+  q.onkeydown = e => { if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(list.length){ i = (i + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length; draw(); } } else if(e.key === 'Enter'){ e.preventDefault(); go(list[i]); } };
+  $id('fkfR').onclick = e => { const r = e.target.closest('[data-j]'); if(r) go(list[Number(r.dataset.j)]); };
+  draw(); q.focus(); }
+/* F10 beyond bills: the last saved voucher of this screen, or the report's own PDF / print button */
+function fkVou(){ const ty = { rcpt:'c', pay:'s' }[tab]; if(ty){ const p = [...db.payments].reverse().find(x => x.ty === ty && !x.auto); return p ? ['pay', p] : null; }
+  if(tab === 'jv'){ const j = [...db.journals].reverse().find(x => !x.kind || x.kind === 'jv'); return j ? ['jv', j] : null; } return null; }
+function fkRepBtn(){ if(fkVch() || ST[tab]) return null; const v = $id(tab + 'View'); if(!v) return null;
+  return [...v.querySelectorAll('button')].find(b => /[Pp]df[A-Za-z]*\(|printHTML|window\.print/.test(b.getAttribute('onclick') || '') && !/sharePdf|downloadPdf|openPdfImport/.test(b.getAttribute('onclick') || '') && b.offsetParent !== null) || null; }
+function fkJvHTML(j){ return '<div class="bill" style="max-width:520px;margin:auto;border:2px solid #333;border-radius:12px;padding:16px"><h2 style="margin:0">' + esc(db.settings.name || '') + '</h2><h3>' + L('जर्नल वाउचर', 'Journal voucher') + ' ' + esc(j.vno || '') + '</h3><p>' + t('date') + ': ' + fmtDate(j.date) + '</p>' +
+  '<table style="width:100%"><tr><th style="text-align:left">' + L('खाता', 'Account') + '</th><th>Dr</th><th>Cr</th></tr><tr><td>' + esc(accName(j.dr)) + '</td><td class="num">' + money(j.amt) + '</td><td></td></tr><tr><td>' + esc(accName(j.cr)) + '</td><td></td><td class="num">' + money(j.amt) + '</td></tr></table>' + (j.note ? '<p>' + esc(j.note) + '</p>' : '') + '</div>'; }
 /* ---------- the bar at the bottom ---------- */
 function kbDraw(){
   let b = $id('kbBar'); if(!b){ b = document.createElement('div'); b.id = 'kbBar'; document.body.appendChild(b); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', e => { const x = e.target.closest('[data-kb]'); if(x && !x.classList.contains('off')) fkRun(x.dataset.kb); }); }
@@ -9778,10 +9815,10 @@ function calcOpen(){
   const el = document.activeElement, origin = calcNumField(el) ? el : null; let b = $id('calcBox');
   if(!b){ b = document.createElement('div'); b.id = 'calcBox'; document.body.appendChild(b);
     b.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Escape'){ e.preventDefault(); calcClose(false); } else if(e.key === 'Enter'){ e.preventDefault(); if(!e.repeat) calcEnter(); } }); }
-  CALC = { origin, was:origin ? origin.value : null, res:null };
+  CALC = { origin, was:origin ? origin.value : null, res:null, tax:null };
   b.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>🧮 ' + L('कैलकुलेटर', 'Calculator') + '</b><button class="light sm" onclick="calcClose(false)">✕</button></div>' +
     '<p class="hint2" id="calcFor">' + (origin ? L('Enter से नतीजा इसी खाने में जाएगा', 'Enter puts the result in the field') + ': <b>' + esc(origin.value || '') + '</b>' : L('किसी खाने से नहीं खोला: Enter सिर्फ़ नतीजा दिखाएगा', 'Not opened from a field: Enter only shows the result')) + '</p>' +
-    '<input id="calcIn" autocomplete="off" value="' + esc(origin && origin.value ? origin.value.replace(/,/g, '') : '') + '" placeholder="7900 + 2.75"><div id="calcOut"></div><div id="calcErr"></div>' +
+    '<input id="calcIn" autocomplete="off" oninput="calcLive()" value="' + esc(origin && origin.value ? origin.value.replace(/,/g, '') : '') + '" placeholder="7900 + 2.75"><div id="calcOut"></div><div id="calcErr"></div>' +
     '<div style="display:flex;gap:4px;flex-wrap:wrap"><button class="light sm" onclick="calcIns(\' - \')">− ₹ ' + L('छूट', 'off') + '</button><button class="light sm" onclick="calcIns(\' - %\',1)">− % ' + L('छूट', 'off') + '</button><button class="light sm" onclick="calcIns(\'(\')">(</button><button class="light sm" onclick="calcIns(\')\')">)</button>' +
     '<select id="calcG">' + [0, 3, 5, 12, 18, 28].map(g => '<option value="' + g + '"' + (g === 18 ? ' selected' : '') + '>GST ' + g + '%</option>').join('') + '</select><label style="display:flex;gap:4px;align-items:center;margin:0"><input type="checkbox" id="calcI">IGST</label>' +
     '<button class="light sm" id="calcTaxAdd" onclick="calcTaxGo(\'add\')">+ ' + L('कर जोड़ें', 'Add tax') + '</button><button class="light sm" id="calcTaxOut" onclick="calcTaxGo(\'out\')">' + L('कुल से कर निकालें', 'Take tax out of total') + '</button></div><div id="calcTax"></div>' +
@@ -9789,10 +9826,12 @@ function calcOpen(){
   b.classList.add('on'); calcHist(); const i = $id('calcIn'); i.focus(); i.select();
 }
 function calcIns(s2, pct){ const i = $id('calcIn'); i.value = i.value + (pct ? s2.replace('%', '') : s2); i.focus(); if(pct) { const p = i.value.length; i.value += '%'; i.setSelectionRange(p, p); } }
-function calcShow(){ const i = $id('calcIn'), o = $id('calcOut'), er = $id('calcErr'); try{ const v = calcEval(i.value); CALC.res = v; o.textContent = '= ' + fmtIn(v); er.textContent = ''; $id('calcCopy').disabled = false; return v; }catch(e){ CALC.res = null; o.textContent = ''; er.textContent = '⚠️ ' + e.message; $id('calcCopy').disabled = true; return null; } }
+function calcShow(quiet){ const i = $id('calcIn'), o = $id('calcOut'), er = $id('calcErr'); try{ const v = calcEval(i.value); CALC.res = v; o.textContent = '= ' + fmtIn(v); er.textContent = ''; $id('calcCopy').disabled = false; return v; }catch(e){ CALC.res = null; o.textContent = ''; er.textContent = quiet ? '' : '⚠️ ' + e.message; $id('calcCopy').disabled = true; return null; } }
+/* typing a new sum clears the old tax result, so the screen never shows a stale amount */
+function calcLive(){ if(!CALC) return; CALC.tax = null; $id('calcTax').innerHTML = ''; calcShow(true); }
 function calcEnter(){
-  const v = calcShow(); if(v === null) return; const ex = $id('calcIn').value;
-  CALC_H.unshift({ ex, res:v, steps:[ex + ' = ' + fmtIn(v)] }); CALC_H = CALC_H.slice(0, 20); calcHist();
+  const tx = !!CALC.tax, v = tx ? CALC.res : calcShow(); if(v === null || v === undefined) return; const ex = $id('calcIn').value;
+  if(!tx){ CALC_H.unshift({ ex, res:v, steps:[ex + ' = ' + fmtIn(v)] }); CALC_H = CALC_H.slice(0, 20); calcHist(); }
   const o = CALC.origin; if(!o) return;
   if(!document.contains(o) || o.disabled || o.readOnly){ $id('calcErr').textContent = '⚠️ ' + L('जिस खाने से खोला था वह अब नहीं है; कुछ नहीं बदला', 'The field it was opened from is gone; nothing changed'); return; }
   const f = o.dataset.f || o.dataset.sf || '', put = f === 'q' || f === 'fq' ? Math.round(v * 1000) / 1000 : f === 'r' || f === 'rate' ? v : r2p(v);
@@ -9802,7 +9841,7 @@ function calcClose(done){ const b = $id('calcBox'), o = CALC && CALC.origin; if(
 function calcTaxGo(mode){ const v = calcShow(); if(v === null) return; const g = Number($id('calcG').value), it = $id('calcI').checked, x = calcTax(v, g, mode, it);
   const row = (a, b2) => '<tr><td>' + a + '</td><td class="n">' + money(b2) + '</td></tr>';
   $id('calcTax').innerHTML = '<table>' + row(L('कर योग्य रकम', 'Taxable amount'), x.base) + (it ? row('IGST ' + g + '%', x.igst) : row('CGST ' + g / 2 + '%', x.cgst) + row('SGST ' + g / 2 + '%', x.sgst)) + row(L('कुल कर', 'Total tax'), x.tax) + row(L('राउंड ऑफ़', 'Round off'), x.ro) + row('<b>' + L('अंतिम रकम', 'Final amount') + '</b>', x.fin) + '</table>';
-  CALC.res = mode === 'add' ? x.fin : x.base; $id('calcOut').textContent = '= ' + fmtIn(CALC.res);
+  CALC.res = mode === 'add' ? x.fin : x.base; CALC.tax = mode; $id('calcOut').textContent = '= ' + fmtIn(CALC.res);
   CALC_H.unshift({ ex:$id('calcIn').value + (mode === 'add' ? ' + GST ' : ' − GST ') + g + '%', res:CALC.res, steps:[L('कर योग्य ', 'Taxable ') + x.base, (it ? 'IGST ' + x.igst : 'CGST ' + x.cgst + ' + SGST ' + x.sgst), L('कुल कर ', 'Tax ') + x.tax, L('राउंड ऑफ़ ', 'Round off ') + x.ro, L('अंतिम ', 'Final ') + x.fin] }); calcHist(); }
 function calcHist(){ const h = $id('calcHist'); if(!h) return; h.innerHTML = CALC_H.length ? '<b>' + L('पिछली गणना', 'Earlier sums') + '</b>' + CALC_H.slice(0, 10).map((x, j) => '<div>' + esc(x.ex) + ' = <b>' + esc(fmtIn(x.res)) + '</b> <small>' + esc(x.steps.join(' · ')) + '</small> <button class="light sm" onclick="calcCopy(' + j + ')">⧉</button></div>').join('') : ''; }
 function calcCopy(j){ const x = j === undefined ? (CALC && CALC.res) : CALC_H[j] && (CALC_H[j].steps.join('\n')); if(x === null || x === undefined) return; const t2 = String(j === undefined ? x : x);

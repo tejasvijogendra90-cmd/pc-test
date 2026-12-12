@@ -50,18 +50,44 @@ const KEY = { F1:112, F2:113, F3:114, F4:115, F5:116, F6:117, F7:118, F8:119, F9
     const want = { F2:'new', F3:'purch', F4:'rcpt', F5:'jv', F6:'pay', F7:'outs', F8:'stocksum' }, got = {};
     for(const k of Object.keys(want)){ await ev(`showTab('home'); return 1;`); await key(k); got[k] = await tab(); }
     say(P + 'F2 sale, F3 purchase, F4 receipt, F5 journal, F6 payment, F7 dues, F8 stock open their screens', Object.keys(want).every(k => got[k] === want[k]), got);
-    await ev(`showTab('home'); return 1;`); await key('F9');
-    say(P + 'F9 puts the cursor in the search box for old bills', JSON.parse(await ev(`return JSON.stringify(act() === $id('gsq'))`)));
-    await ev(`$id('gsq').blur(); showTab('home'); return 1;`); await key('F11', { wait:600 });
+    await ev(`showTab('home'); return 1;`); await key('F11', { wait:600 });
     say(P + 'F11 opens the statement import with "bank statement" chosen', JSON.parse(await ev(`const s = $id('pdfEntryType'); const r = $id('modal').style.display === 'block' && s && s.value === 'bank'; closePreview(); return JSON.stringify(r)`)));
     const lt = {};
-    for(const [c, w] of [['q', 'qt:qt'], ['o', 'qt:so'], ['d', 'qt:dc'], ['r', 'dash'], ['g', 'help']]){ await ev(`showTab('home'); return 1;`); await key('F12'); await key(c); lt[c] = JSON.parse(await ev(`return JSON.stringify(tab === 'qt' ? 'qt:' + qDraft.ty : tab)`)) === w; }
+    await ev(`qDraft = Object.assign(blankQ('qt'), { cn:'Draft Party', lines:[ln('I2', 4, 100)] }); return 1;`);
+    for(const [c, w] of [['o', 'list:so'], ['d', 'list:dc'], ['q', 'qt:qt:Draft Party'], ['r', 'dash'], ['g', 'help']]){ await ev(`showTab('home'); return 1;`); await key('F12'); await key(c); lt[c] = JSON.parse(await ev(`return JSON.stringify(tab === 'qt' ? (LIST.qt ? 'list:' + QT_T : 'qt:' + qDraft.ty + ':' + qDraft.cn) : tab)`)) === w; }
+    lt.draft = JSON.parse(await ev(`const r = qDraft.cn === 'Draft Party' && qDraft.lines.length === 1 && qDraft.lines[0].q === 4; qDraft = blankQ('qt'); return JSON.stringify(r)`));
     for(const [c, sel] of [['y', null], ['b', '#bkP1']]){ await ev(`closePreview(); showTab('home'); return 1;`); await key('F12'); await key(c, { wait:500 }); lt[c] = JSON.parse(await ev(`return JSON.stringify($id('modal').style.display === 'block'${sel ? ` && !!document.querySelector('#modalBody ${sel}')` : ''})`)); await ev(`closePreview(); return 1;`); }
     await key('F12'); await key('c'); lt.c = JSON.parse(await ev(`const r = calcOn(); calcClose(false); return JSON.stringify(r)`));
-    say(P + 'F12 then Q quotation, O order, D challan, R reports, Y year, B backup, G Help, C calculator', Object.values(lt).length === 8 && Object.values(lt).every(Boolean), lt);
+    say(P + 'F12 then O order list, D challan list, Q quotation (the unfinished draft kept), R reports, Y year, B backup, G Help, C calculator', Object.values(lt).length === 9 && Object.values(lt).every(Boolean), lt);
     await key('F12'); await T.wait(5300); await key('q');
     say(P + 'F12 waits 5 seconds for a letter, then a letter is just a letter again', JSON.parse(await ev(`return JSON.stringify(tab !== 'qt')`)));
     await ev(`kbToggle(false); return 1;`);
+
+    /* 2b. F7 the party in hand, F9 sale and purchase bills, F10 bill / voucher / report */
+    await ev(`editingNo = null; LIST.new = false; cur = Object.assign(blankInv(), { cid:'C1', cn:'Mohan Kirana', lines:[ln('I2', 2, 100)] }); await saveInv();
+      LIST.purch = false; purchDraft = Object.assign(blankPurch(), { supplier:'Gita Traders', bill:'GT-77', date:today(), lines:[ln('I2', 5, 80)] }); await savePurch();
+      db.payments.push({ id:'PKB1', ty:'c', pid:'C1', amt:250, date:today(), mode:'Cash', rno:'RCPT-0909' }); db.journals.push({ id:'JKB1', date:today(), dr:'c:C1', cr:'sys:cash', amt:75, note:'kb test jv', kind:'jv' }); save(); await stored(); return 1;`);
+    await newBill(`[ln('I2', 1, 100)]`); await key('F7', { wait:400 });
+    const f7 = JSON.parse(await ev(`const o = $id('acBox'), r = { on:o.classList.contains('on'), name:(o.querySelector('h2') || {}).textContent, tab }; acClose(); return JSON.stringify(r)`));
+    await ev(`LIST.purch = false; showTab('purch'); purchDraft = Object.assign(blankPurch(), { supplier:'Gita Traders' }); pvDraw('purch'); return 1;`); await key('F7', { wait:400 });
+    const f7b = JSON.parse(await ev(`const o = $id('acBox'), r = { on:o.classList.contains('on'), name:(o.querySelector('h2') || {}).textContent, tab }; acClose(); purchDraft = blankPurch(); return JSON.stringify(r)`));
+    say(P + 'F7 on a bill for Mohan Kirana opens his account; on a purchase from Gita Traders opens hers; with no party, the dues list', f7.on && f7.name === 'Mohan Kirana' && f7.tab === 'new' && f7b.on && f7b.name === 'Gita Traders' && got.F7 === 'outs', [f7, f7b, got.F7]);
+    await ev(`showTab('home'); return 1;`); await key('F9', { wait:400 });
+    const f9a = JSON.parse(await ev(`const t2 = $id('fkfR').innerText; return JSON.stringify({ sale:/🧾/.test(t2), pur:/📦/.test(t2), focus:act() === $id('fkfQ') })`));
+    await type('GT-77'); await key('Enter', { wait:700 });
+    const f9b = JSON.parse(await ev(`return JSON.stringify({ tab, ed:purchDraft.edit || '', sup:purchDraft.supplier, bill:purchDraft.bill })`));
+    await key('F10', { wait:600 }); const f10p = (await ev(`const r = $id('modal').style.display === 'block' ? $id('modalBody').innerText : ''; closePreview(); return r`)).replace(/[,\s₹]/g, '');
+    await ev(`showTab('home'); return 1;`); await key('F9', { wait:400 }); await type('Mohan'); await key('Enter', { wait:700 });
+    const f9c = JSON.parse(await ev(`return JSON.stringify({ tab, ed:editingNo, cn:cur.cn })`));
+    say(P + 'F9 lists sale and purchase bills; supplier bill GT-77 opens that purchase, "Mohan" opens his sale bill', f9a.sale && f9a.pur && f9a.focus && f9b.tab === 'purch' && !!f9b.ed && f9b.bill === 'GT-77' && f9c.tab === 'new' && !!f9c.ed && f9c.cn === 'Mohan Kirana', [f9a, f9b, f9c]);
+    say(P + 'F10 on the purchase found with F9 shows its print preview (5 × 80 = 400)', f10p.includes('400.00'), f10p.slice(0, 200));
+    await ev(`editingNo = null; cur = blankInv(); LIST.rcpt = false; showTab('rcpt'); return 1;`); await key('F10', { wait:500 });
+    const v1 = (await ev(`const r = $id('fkVouPrev') ? $id('fkVouPrev').innerText : ''; closePreview(); return r`)).replace(/[,\s₹]/g, '');
+    await ev(`LIST.jv = false; showTab('jv'); return 1;`); await key('F10', { wait:500 });
+    const v2 = (await ev(`const r = $id('fkVouPrev') ? $id('fkVouPrev').innerText : ''; closePreview(); return r`)).replace(/[,\s₹]/g, '');
+    await ev(`lastPdf = null; showTab('tb'); return 1;`); await T.wait(500); await key('F10', { wait:2500 });
+    const v3 = JSON.parse(await ev(`return JSON.stringify({ pdf:!!lastPdf && /Trial/i.test(lastPdf.name) })`));
+    say(P + 'F10: last saved receipt (₹250), journal voucher (₹75, Dr Mohan Kirana) and the trial balance report preview', v1.includes('250.00') && v2.includes('75.00') && v2.includes('MohanKirana') && v3.pdf, [v1.slice(0, 120), v2.slice(0, 120), v3]);
 
     /* 3. F1 = the screen's own save; a held F1 saves once */
     await newBill(`[ln('I2', 3, 100)]`); await ev(`pvFocus('sale', 0, 'q'); window._pvs = 0; const o = pvSave; window._pvo = o; pvSave = function(){ _pvs++; return o.apply(this, arguments); }; window._n0 = db.invoices.length; return 1;`);
@@ -113,6 +139,21 @@ const KEY = { F1:112, F2:113, F3:114, F4:115, F5:116, F6:117, F7:118, F8:119, F9
     say(P + 'typed 999 then Esc: the rate stays 50', JSON.parse(await ev(`return JSON.stringify(cur.lines[0].r === 50 && !calcOn())`)));
     await ev(`act().blur(); showTab('home'); return 1;`); await key('=', { alt:true }); await type('12*3'); await key('Enter');
     say(P + 'opened from no field: Enter only shows = 36 and changes nothing', JSON.parse(await ev(`const r = calcOn() && /36/.test($id('calcOut').textContent) && $id('calcPut').style.display === 'none'; calcClose(false); return JSON.stringify(r)`)));
+
+    /* 5b. a tax result goes into the field as shown; nothing is saved by itself; a changed sum clears the old tax result */
+    const taxRun = async (sum, mode, g, extra) => { await ev(`cur.lines[0].r = 50; pvDraw('sale'); pvFocus('sale', 0, 'r'); return 1;`); await key('=', { alt:true }); await ev(`$id('calcIn').select(); return 1;`); await type(sum);
+      await ev(`$id('calcG').value = '${g}'; $id('calcI').checked = false; return 1;`); await click(mode === 'add' ? '#calcTaxAdd' : '#calcTaxOut');
+      const shown = await ev(`return $id('calcOut').textContent`); if(extra) await extra(); return shown; };
+    await newBill(`[ln('I2', 1, 50)]`); await ev(`window._n5 = db.invoices.length; return 1;`);
+    const k1 = await taxRun('100', 'add', 18); await key('Enter', { wait:700 }); const k1r = JSON.parse(await ev(`return JSON.stringify({ r:cur.lines[0].r, on:calcOn(), n:db.invoices.length - _n5, f:act().dataset.f })`));
+    say(P + '100 + 18% GST shows "' + k1 + '"; Enter puts 118 in the rate box, the bill is not saved', /118/.test(k1) && k1r.r === 118 && !k1r.on && k1r.n === 0 && k1r.f === 'r', k1r);
+    const k2 = await taxRun('100', 'add', 18); await click('#calcPut'); const k2r = JSON.parse(await ev(`return JSON.stringify({ r:cur.lines[0].r, on:calcOn(), n:db.invoices.length - _n5 })`));
+    say(P + '100 + 18% GST, "Put the amount" button: 118 in the rate box, not saved', /118/.test(k2) && k2r.r === 118 && !k2r.on && k2r.n === 0, k2r);
+    const k3 = await taxRun('118', 'out', 18); await key('Enter', { wait:700 }); const k3r = JSON.parse(await ev(`return JSON.stringify({ r:cur.lines[0].r, n:db.invoices.length - _n5 })`));
+    say(P + '118 with 18% GST taken out shows "' + k3 + '"; Enter puts 100', /100/.test(k3) && k3r.r === 100 && k3r.n === 0, k3r);
+    let k4t = ''; await taxRun('100', 'add', 18, async () => { await ev(`const i = $id('calcIn'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return 1;`); await type('+1'); k4t = await ev(`return JSON.stringify({ out:$id('calcOut').textContent, tax:$id('calcTax').innerHTML })`); });
+    await key('Enter', { wait:700 }); const k4 = JSON.parse(k4t), k4r = JSON.parse(await ev(`return JSON.stringify({ r:cur.lines[0].r, n:db.invoices.length - _n5 })`));
+    say(P + 'after the tax result, the sum changed to 100+1: the old tax lines are cleared, the screen shows "' + k4.out + '", Enter puts 101', !k4.tax && /101/.test(k4.out) && k4r.r === 101 && k4r.n === 0, [k4, k4r]);
 
     /* 6. the bar keeps the bill, the scroll and the cursor */
     await newBill(`Array.from({ length:40 }, (_, i) => ln('I2', i + 1, 100))`); await ev(`pvFocus('sale', 25, 'r'); act().setSelectionRange(1, 1); window.scrollTo(0, 400); const b = scBox(); b.scrollTop = Math.min(300, b.scrollHeight - b.clientHeight); act().setSelectionRange(1, 1); return 1;`);
