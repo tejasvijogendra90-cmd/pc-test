@@ -65,7 +65,7 @@ const H = String.raw`
     const n0 = db.invoices.length; cur = blankInv(); ordToBill(dc.id); ok('2h the same challan cannot be billed again', db.invoices.length === n0 && !cur.lines.length);
     ordToDc(so.id); ok('2i next challan offers the 40 left', qDraft.lines[0].q === 40); saveQt(); const dc2 = lastOf(db.quotes); ordToBill(dc2.id); await saveInv(); ordSync();
     s = ordState(so)[0]; ok('2j 40 more billed: order left 0 and done, stock 0', s.left === 0 && so.status === 'billed' && itemById('I1').stock === 0, { left:s.left, st:so.status, stock:itemById('I1').stock });
-    noteDraft.cn = { pid:'C1', iid:'I1', q:1, r:120, date:today(), reason:'damaged', refund:false, mode:'', inv:b1.no }; saveNote('cn'); ordSync();
+    noteDraft.cn = { pid:'C1', iid:'I1', q:1, r:120, date:today(), reason:'damaged', refund:false, mode:'', inv:b1.no }; await saveNote('cn'); ordSync();
     s = ordState(so)[0]; ok('2k a return of 1 shows 1 left in the order again', s.ret === 1 && s.left === 1 && so.status === 'open', s);
     ordCancel(so.id); ordSync(); s = ordState(so)[0]; ok('2l cancel the rest: 0 left, 1 cancelled, order done', s.left === 0 && s.cx === 1 && so.status === 'billed', { s, st:so.status });
     LIST.qt = true; showTab('qt'); renderQt(); const txt = document.getElementById('qtView').innerText; ok('2m order list shows ordered / sent / billed / left columns', /ऑर्डर|Ordered/.test(txt) && /बाक़ी|Left/.test(txt));
@@ -76,7 +76,7 @@ const H = String.raw`
     await buy('2026-12-02', [ln('I3', 10, 60, { batch:'B1', exp:'2027-06-30' }), ln('I3', 10, 60, { batch:'B2', exp:'2027-09-30' })]);
     const inv = await sell('2026-12-03', [ln('I3', 3, 90, { bt:'B2' })]); const row = (b, g) => (btRows('I3').find(r => r.bt === b && r.gd === (g || 'main')) || {}).left;
     ok('3a sold 3 from batch B2: B1 10, B2 7', row('B1') === 10 && row('B2') === 7 && inv.lines[0].bt === 'B2', { B1:row('B1'), B2:row('B2') });
-    noteDraft.cn = { pid:'C1', iid:'I3', q:1, r:90, date:'2026-12-04', reason:'return', refund:false, mode:'', inv:inv.no }; saveNote('cn');
+    noteDraft.cn = { pid:'C1', iid:'I3', q:1, r:90, date:'2026-12-04', reason:'return', refund:false, mode:'', inv:inv.no }; await saveNote('cn');
     ok('3b a return of 1 piece goes back to batch B2', row('B2') === 8 && lastOf(db.notes).bt === 'B2', row('B2'));
     _warns = []; const n0 = db.invoices.length, wa = warnAsk; warnAsk = async l => { _warns.push(l.map(w => w.t)); return false; }; await sell('2026-12-04', [ln('I3', 9, 90, { bt:'B2' })]); warnAsk = wa;
     ok('3c more than a batch holds is warned (and "No" keeps it unsaved)', _warns.some(w => w.some(x => /बैच|batch/i.test(x))) && db.invoices.length === n0, _warns);
@@ -86,7 +86,7 @@ const H = String.raw`
     cur = Object.assign(blankInv(), { cid:'C2', cn:'Sita General', cd:'2026-12-06', lines:[ln('I2', 1, 9000, { sn:'IMEI1111' })] }); await saveInv();
     ok('3e the same serial on a second live sale is stopped', db.invoices.length === k0 && _warns.some(w => w.some(x => /^STOP .*(सीरियल|Serial)/.test(x))), _warns);
     ok('3f serial history: bought, sold to Mohan Kirana', snMoves('IMEI1111').map(m => m.k).join() === 'in,out' && snActiveSale('IMEI1111').no === s1.no);
-    noteDraft.cn = { pid:'C1', iid:'I2', q:1, r:9000, date:'2026-12-06', reason:'return', refund:false, mode:'', inv:s1.no }; saveNote('cn');
+    noteDraft.cn = { pid:'C1', iid:'I2', q:1, r:9000, date:'2026-12-06', reason:'return', refund:false, mode:'', inv:s1.no }; await saveNote('cn');
     ok('3g after its return the serial is free again', !snActiveSale('IMEI1111') && lastOf(db.notes).sn === 'IMEI1111', lastOf(db.notes).sn);
     showTab('trf'); document.getElementById('tr_i').value = 'I3'; document.getElementById('tr_f').value = 'main'; document.getElementById('tr_t').value = 'G2'; document.getElementById('tr_q').value = '2'; document.getElementById('tr_b').value = 'B1'; saveTrf();
     ok('3h transfer of 2 from batch B1 to Back Store', row('B1') === 8 && row('B1', 'G2') === 2 && gdQty(itemById('I3'), 'G2') === 2, { main:row('B1'), g2:row('B1', 'G2') });
