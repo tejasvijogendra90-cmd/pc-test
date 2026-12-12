@@ -1,0 +1,77 @@
+{
+ "v": "2026-12-13",
+ "date": "2026-12-13",
+ "data": 1,
+ "hi": [
+  "नया वर्शन अब सिर्फ़ आपके दबाने पर लगता है",
+  "पिछले दो वर्शन इसी कंप्यूटर पर रहते हैं, उन पर लौट सकते हैं",
+  "समस्या ईमेल करने का बटन"
+ ],
+ "en": [
+  "A new version is put on only when you press the button",
+  "The last two versions stay on this computer and you can go back to them",
+  "A button to email a problem"
+ ],
+ "files": [
+  {
+   "p": "index.html",
+   "size": 1452125,
+   "sha": "aa70f10603368fc4f7d0f2f4b7bac2c68d90759409092f88c6211a4dcba33c1a"
+  },
+  {
+   "p": "manifest.json",
+   "size": 473,
+   "sha": "377e1716e625bcac246260215aa8b6b0129787159259ecd0346c213824e92809"
+  },
+  {
+   "p": "icon-192.png",
+   "size": 15342,
+   "sha": "6318259739acd56f06a6646a610b232de16876891b8f9085ab4a54f76ee7de70"
+  },
+  {
+   "p": "icon-512.png",
+   "size": 74688,
+   "sha": "919f8bf8279cf44545a7f0e15b4c5e7b5ffb7e36cedd5614ed86eecb97270cab"
+  },
+  {
+   "p": "qrcode.js",
+   "size": 56694,
+   "sha": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+  },
+  {
+   "p": "xlsx.full.min.js",
+   "size": 951904,
+   "sha": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
+  },
+  {
+   "p": "pdf.min.js",
+   "size": 327044,
+   "sha": "895c72c332dbd608a07ae54003e5e42741c566ade52ddbd2a00c8e57ffa35d9d"
+  },
+  {
+   "p": "pdf.worker.min.js",
+   "size": 1360964,
+   "sha": "a7cf858ab0bbe21a00ef438c24a4ef5833c3d05935a294382c8d0773a8958f50"
+  },
+  {
+   "p": "guide-pc-hi.pdf",
+   "size": 1798806,
+   "sha": "ee98856ee52ac6b68dccd794be9f5d8de3bfdb5b0fd1e49021c0c22286ada12f"
+  },
+  {
+   "p": "guide-pc-en.pdf",
+   "size": 1704112,
+   "sha": "20a3a1b8bf13b76afd99ff4a62a691e097819fa459ea17d39dfd54aa2bb59c1c"
+  },
+  {
+   "p": "privacy-policy.html",
+   "size": 3625,
+   "sha": "278724d76cc65b30163b5bea9cb597f6013f16de13912bd3c5417bfe67d8c03a"
+  },
+  {
+   "p": "terms.html",
+   "size": 2299,
+   "sha": "59f09d3237cc5a7174a2147adbfaf72ab6507ca38c93d736e42d76953c5fd69f"
+  }
+ ]
+}

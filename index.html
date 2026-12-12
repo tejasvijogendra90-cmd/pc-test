@@ -5785,6 +5785,8 @@ function renderSettings(){
     <label>${t('restore')}</label>
     <input type="file" accept=".json" onchange="importData(this)">`)}
 
+  ${setSec('ver', '🔄', '#0891b2', L('ऐप का वर्शन', 'App version'), L('अपडेट करें या पिछले वर्शन पर लौटें', 'Update or go back to an earlier version'), '<div id="verBox"></div>')}
+
   ${setSec('help', 'ℹ️', '#475569', L('मदद और नीतियाँ', 'Help and policies'), L('ईमेल से मदद, नीतियाँ', 'Email support, policies'), `
     <p style="font-size:14px"><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">गोपनीयता नीति / Privacy Policy</a> ·
     <a href="terms.html" target="_blank" rel="noopener noreferrer">उपयोग की शर्तें / Terms of Use</a><br>
@@ -10672,7 +10674,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-12';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-13';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11346,7 +11348,90 @@ async function activateLic(){
 }
 applyDesign();
 checkLicense();
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(() => {}); }
+/* ===== App version: a new release is put on only when the user says so; the running one and the two before it stay on this device ===== */
+const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
+const VR = { CTL:'bepctest-ctl', REL:'bepctest-rel-', HI:'bepctest_data_v', LATER:'bepctest_ver_later', net:null, busy:'', msg:'', ch:null, id:Math.random().toString(36).slice(2) };
+const verUrl = p => new URL(p, location.href.split(/[?#]/)[0]).href, verOn = () => 'serviceWorker' in navigator && 'caches' in window && !!(crypto && crypto.subtle);
+async function verCtl(c){ const s = await caches.open(VR.CTL), k = verUrl('./__ctl'); if(c){ await s.put(k, new Response(JSON.stringify(c), { headers:{ 'Content-Type':'application/json' } })); return c; } const r = await s.match(k); return r ? await r.json() : null; }
+async function verRel(v){ try{ if(!await caches.has(VR.REL + v)) return null; const r = await (await caches.open(VR.REL + v)).match(verUrl('./release.json')); return r ? await r.json() : null; }catch(e){ return null; } }
+async function verNet(){ const a = new AbortController(), t2 = setTimeout(() => a.abort(), 15000); try{ const r = await fetch('release.json?net=' + Date.now(), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('' + r.status); const j = await r.json(); if(!j.v || !Array.isArray(j.files) || !j.files.some(f => f.p === 'index.html')) throw Error('release.json'); return VR.net = j; } finally{ clearTimeout(t2); } }
+/* every file is fetched again and compared with its size and SHA-256; release.json goes in last and marks the store as complete */
+async function verGet(rel, step){
+  const name = VR.REL + rel.v, need = rel.files.reduce((a, f) => a + f.size, 0); if(await verRel(rel.v)) return;
+  try{ const e = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if(e && e.quota && e.quota - e.usage < need * 1.5) throw Error('SPACE'); }catch(e){ if(e.message === 'SPACE') throw e; }
+  await caches.delete(name); const s = await caches.open(name);
+  try{
+    for(let i = 0; i < rel.files.length; i++){ const f = rel.files[i]; if(step) step(i + 1, rel.files.length); const a = new AbortController(), t2 = setTimeout(() => a.abort(), 120000); let b, ty;
+      try{ const r = await fetch(f.p + '?net=' + encodeURIComponent(rel.v), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('NET'); ty = r.headers.get('Content-Type') || ''; b = await r.arrayBuffer(); }catch(e){ throw Error('NET'); } finally{ clearTimeout(t2); }
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join(''); if(b.byteLength !== f.size || h !== f.sha) throw Error('BAD ' + f.p);
+      try{ await s.put(verUrl('./' + f.p), new Response(b, { headers:{ 'Content-Type':ty } })); }catch(e){ throw Error('SPACE'); } }
+    try{ await s.put(verUrl('./release.json'), new Response(JSON.stringify(rel), { headers:{ 'Content-Type':'application/json' } })); }catch(e){ throw Error('SPACE'); }
+  }catch(e){ await caches.delete(name); throw e; }
+}
+const verWhy = e => /SPACE/.test(e.message) ? L('जगह कम है। कुछ जगह ख़ाली करके फिर दबाएँ।', 'There is not enough space. Free some space and press again.') : /BAD/.test(e.message) ? L('डाउनलोड हुई फ़ाइल सही नहीं निकली, इसलिए नहीं लगाई। थोड़ी देर बाद फिर दबाएँ।', 'A downloaded file was not correct, so it was not used. Press again after some time.') : L('इंटरनेट से पूरी फ़ाइलें नहीं आईं। इंटरनेट देखकर फिर दबाएँ।', 'The files did not arrive fully. Check the internet and press again.');
+/* work that is not saved yet in this window ('' = none) */
+function verOpenWork(){
+  if(RESTORING || saveDirty) return L('सेव चल रहा है', 'saving is going on');
+  try{ if(purchDraft && Array.isArray(purchDraft.lines) && purchDraft.lines.some(l => l && (l.n || l.iid))) return L('अधूरी ख़रीद', 'an unfinished purchase'); }catch(e){}
+  const m = $id('modal'); if(m && m.style.display === 'block' && [...m.querySelectorAll('input,textarea')].some(x => x.type !== 'checkbox' && x.type !== 'file' && x.type !== 'hidden' && x.value !== x.defaultValue && x.getClientRects().length)) return L('खुली खिड़की में भरी जानकारी', 'details typed in an open box'); return '';
+}
+/* the other windows answer: what is unfinished there. The sale form is kept as a draft by each window itself */
+function verAsk(){ return new Promise(res => { if(!VR.ch){ res([]); return; } const got = [], f = e => { if(e.data && e.data.k === 'ans' && e.data.to === VR.id) got.push(e.data.w); }; VR.ch.addEventListener('message', f); VR.ch.postMessage({ k:'ask', from:VR.id }); setTimeout(() => { VR.ch.removeEventListener('message', f); res(got); }, 900); }); }
+async function verSwitch(v, back){
+  const own = verOpenWork(); if(own && own !== L('सेव चल रहा है', 'saving is going on')) throw Error('WORK ' + own); const oth = (await verAsk()).filter(Boolean); if(oth.length) throw Error('OTHER ' + oth[0]);
+  if(tab === 'new') saveDraft(); flushSave(); for(let i = 0; i < 60 && (saveDirty || verOpenWork()); i++) await new Promise(r => setTimeout(r, 100)); if(saveDirty) throw Error('SAVE');
+  const str = JSON.stringify(db); await idbOp('readwrite', st => { st.put(JSON.stringify({ at:Date.now(), from:PC_VER, to:v }), 'before-version-info:' + DB_KEY); return st.put(str, 'before-version:' + DB_KEY); });
+  if(await idbOp('readonly', st => st.get('before-version:' + DB_KEY)) !== str) throw Error('SPACE');
+  const c = await verCtl() || { cur:PC_VER, prev:[] }; if(!await verRel(v)) throw Error('GONE');
+  await verCtl({ cur:v, prev:[c.cur].concat(c.prev || []).filter((x, i, a) => x && x !== v && a.indexOf(x) === i), ok:false, from:c.cur, tries:0, at:0 });
+  if(VR.ch) VR.ch.postMessage({ k:'go', v }); location.reload();
+}
+const verErr = e => { const m = e.message || ''; return /^WORK|^OTHER/.test(m) ? (m[0] === 'O' ? L('दूसरी खिड़की में काम बाक़ी है: ', 'There is unfinished work in another window: ') : L('पहले यह काम पूरा करें: ', 'Finish this first: ')) + m.replace(/^\w+ /, '') : /^SAVE/.test(m) ? L('डेटा अभी सेव नहीं हुआ, इसलिए वर्शन नहीं बदला।', 'The data is not saved yet, so the version was not changed.') : /^GONE/.test(m) ? L('यह वर्शन इस कंप्यूटर पर पूरा नहीं है।', 'This version is not complete on this computer.') : verWhy(e); };
+async function verUpdate(){
+  if(VR.busy) return; VR.busy = L('देख रहे हैं…', 'Checking…'); VR.msg = ''; verDraw();
+  try{ const rel = await verNet(); if(rel.v === PC_VER){ VR.msg = L('आपके पास सबसे नया वर्शन है।', 'You have the newest version.'); return; }
+    if(rel.data < Number(localStorage.getItem(VR.HI) || 0)) throw Error('BAD data'); await verGet(rel, (i, n) => { VR.busy = L('डाउनलोड और जाँच: ', 'Downloading and checking: ') + i + ' / ' + n; verDraw(); }); await verSwitch(rel.v); }
+  catch(e){ VR.msg = '⚠️ ' + verErr(e).replace(/[।.]?$/, L('।', '.')) + ' ' + L('पुराना वर्शन वैसे ही चल रहा है।', 'The present version keeps running.'); } finally{ VR.busy = ''; verDraw(); }
+}
+function verLater(){ if(VR.net) try{ localStorage.setItem(VR.LATER, VR.net.v); }catch(e){} VR.msg = L('ठीक है। जब चाहें यहीं से लगाएँ।', 'All right. Put it on from here whenever you like.'); verDraw(); }
+async function verBack(v){
+  if(VR.busy) return; const rel = await verRel(v); if(!rel){ VR.msg = '⚠️ ' + verErr(Error('GONE')); verDraw(); return; }
+  if(Number(rel.data) < Number(localStorage.getItem(VR.HI) || DATA_V)){ /* the older release cannot read what was written since: nothing is switched, a separate copy is kept */
+    let kept = false; try{ const s = JSON.stringify(db); await idbOp('readwrite', st => st.put(s, 'before-version:' + DB_KEY)); kept = await idbOp('readonly', st => st.get('before-version:' + DB_KEY)) === s; }catch(e){}
+    VR.msg = '⛔ ' + L('वर्शन ', 'Version ') + v + L(' आपका अभी का डेटा सही नहीं पढ़ सकता, इसलिए नहीं बदला।', ' cannot read your present data correctly, so nothing was changed.') + (kept ? ' ' + L('डेटा की अलग प्रति रख दी गई है।', 'A separate copy of the data was kept.') : ''); verDraw(); return; }
+  if(!confirm(L('वर्शन ', 'Go back to version ') + v + L(' पर लौटें? आपके सारे बिल और हिसाब वैसे ही रहेंगे।', '? All your bills and accounts stay as they are.'))) return;
+  VR.busy = L('बदल रहे हैं…', 'Switching…'); VR.msg = ''; verDraw(); try{ await verSwitch(v, true); }catch(e){ VR.msg = '⚠️ ' + verErr(e); } finally{ VR.busy = ''; verDraw(); }
+}
+function verMail(){ const s = L('TEJBILLING में समस्या', 'A problem in TEJBILLING') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
+async function verDraw(){
+  const el = $id('verBox'); if(!el) return; let c = null, me = null; const old = []; if(verOn()) try{ c = await verCtl(); me = await verRel(PC_VER); for(const v of (c && c.prev || [])){ const r = await verRel(v); if(r) old.push(r); } }catch(e){}
+  const n = VR.net && VR.net.v !== PC_VER && !(c && c.prev || []).includes(VR.net.v) ? VR.net : null, d = x => x ? String(x).split('-').reverse().join('/') : '', notes = r => { const a = (db.settings.lang || 'hi') !== 'en' ? r.hi : r.en; return Array.isArray(a) && a.length ? '<ul class="tips">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''; };
+  el.innerHTML = `<div class="kv"><span>${L('चालू वर्शन', 'Running version')}</span><b id="verCur">${esc(PC_VER)}</b></div>${me ? `<p class="hint2">${L('तारीख़', 'Date')}: ${esc(d(me.date))}</p>${n ? '' : notes(me)}` : ''}
+    ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.v)}</b></div><p class="hint2">${L('तारीख़', 'Date')}: ${esc(d(n.date))} · ${L('क्या बदला', 'What changed')}:</p>${notes(n)}` : ''}
+    ${VR.busy ? `<p id="verBusy">⏳ ${esc(VR.busy)}</p>` : n ? `<button class="green" onclick="verUpdate()">⬆️ ${L('अभी अपडेट करें', 'Update now')}</button> <button class="light" onclick="verLater()">${L('बाद में', 'Later')}</button>` : `<button class="light" onclick="verLook()">🔄 ${L('नया वर्शन देखें', 'Look for a new version')}</button>`}
+    ${VR.busy ? '' : old.map(r => `<button class="light" data-ver="${esc(r.v)}" onclick="verBack(this.dataset.ver)">↩️ ${L('वर्शन ', 'Go back to version ')}${esc(r.v)}${L(' पर लौटें', '')}</button>`).join(' ')}
+    <button class="light" onclick="verMail()">✉️ ${L('समस्या ईमेल करें', 'Email a problem')}</button>${VR.msg ? `<p id="verMsg">${esc(VR.msg)}</p>` : ''}${verOn() ? '' : `<p class="hint2">${L('इस ब्राउज़र में वर्शन चुनने की सुविधा नहीं चलती।', 'Choosing a version does not work in this browser.')}</p>`}`;
+}
+async function verLook(){ VR.msg = ''; try{ await verNet(); if(VR.net.v === PC_VER) VR.msg = L('आपके पास सबसे नया वर्शन है।', 'You have the newest version.'); }catch(e){ VR.msg = L('अभी देख नहीं पाए। इंटरनेट चालू करके फिर दबाएँ।', 'Could not look now. Turn the internet on and press again.'); } verDraw(); }
+{ const o = renderSettings; renderSettings = function(){ const r = o.apply(this, arguments); verDraw(); return r; }; }
+async function verBoot(){
+  if(!verOn()) return; try{ await navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }); }catch(e){ return; }
+  if('BroadcastChannel' in window){ VR.ch = new BroadcastChannel('bepctest-ver'); VR.ch.addEventListener('message', e => { const m = e.data || {}; if(m.k === 'ask' && m.from !== VR.id){ if(tab === 'new') saveDraft(); flushSave(); const w = verOpenWork(); setTimeout(() => VR.ch.postMessage({ k:'ans', to:m.from, w:verOpenWork() && w }), 400); } else if(m.k === 'go') location.reload(); }); }
+  try{
+    let c = await verCtl();
+    if(c && c.cur !== PC_VER && await verRel(c.cur)){ /* a forced refresh brought another release than the chosen one */
+      if(sessionStorage.getItem('bepctest_ver_re') !== c.cur){ sessionStorage.setItem('bepctest_ver_re', c.cur); location.reload(); return; } } else try{ sessionStorage.removeItem('bepctest_ver_re'); }catch(e){}
+    const hi = Number(localStorage.getItem(VR.HI) || 0); if(DATA_V > hi) localStorage.setItem(VR.HI, DATA_V);
+    if(c && c.cur === PC_VER){ if(c.back){ VR.msg = '⚠️ ' + L('नया वर्शन ठीक से नहीं खुला, इसलिए यह वर्शन अपने-आप वापस आ गया: ', 'The new version did not open properly, so this version came back by itself: ') + c.back; delete c.back; await verCtl(c); } if(c.ok === false){ c.ok = true; c.from = ''; c.tries = 0; await verCtl(c); toast('✅ ' + L('वर्शन ', 'Version ') + PC_VER); } await verClean(c); }
+    let rel = null; try{ rel = await verNet(); }catch(e){}
+    if(rel && (!c || !await verRel(c.cur)) && rel.v === PC_VER){ await verGet(rel); c = await verCtl({ cur:PC_VER, prev:(c && c.prev) || [], ok:true, from:'', tries:0 }); await verClean(c); }
+    if(rel && c && rel.v !== PC_VER && !(c.prev || []).includes(rel.v) && localStorage.getItem(VR.LATER) !== rel.v) toast('🆕 ' + L('नया वर्शन मिल रहा है: सेटिंग्स → ऐप का वर्शन', 'A new version is available: Settings → App version'));
+    verDraw();
+  }catch(e){ console.warn('version:', e); }
+}
+/* only after a good start: the running release and the two before it stay. The shop's records and backups are kept elsewhere and are not touched */
+async function verClean(c){ const prev = []; for(const v of c.prev || []) if(prev.length < 2 && v !== c.cur && await verRel(v)) prev.push(v); if(prev.join() !== (c.prev || []).join()){ c.prev = prev; await verCtl(c); } const keep = [VR.CTL, VR.REL + c.cur].concat(prev.map(v => VR.REL + v)); for(const k of await caches.keys()) if(k.startsWith('bepctest-') && !keep.includes(k) && !(VR.busy && VR.net && k === VR.REL + VR.net.v)) await caches.delete(k); }
+setTimeout(verBoot, 1200);
 </script>
 </body>
 </html>

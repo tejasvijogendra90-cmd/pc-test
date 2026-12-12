@@ -1,0 +1,6 @@
+// node tools/release.js : writes release.json (every file of this release with its size and SHA-256). Run it last, after every other change. The version comes from PC_VER in index.html, the notes from tools/notes.json.
+const fs=require('fs'),p=require('path'),c=require('crypto'),R=process.argv[2]||p.join(__dirname,'..'),F=['index.html','manifest.json','icon-192.png','icon-512.png','qrcode.js','xlsx.full.min.js','pdf.min.js','pdf.worker.min.js','guide-pc-hi.pdf','guide-pc-en.pdf','privacy-policy.html','terms.html'];
+const h=fs.readFileSync(p.join(R,'index.html'),'utf8'),v=/const PC_VER = '([^']+)'/.exec(h)[1],data=+/const DATA_V = (\d+)/.exec(h)[1],n=JSON.parse(fs.readFileSync(p.join(R,'tools/notes.json'),'utf8'));
+if(n.v!==v)throw Error('tools/notes.json is for '+n.v+', the app is '+v);
+const files=F.map(f=>{const b=fs.readFileSync(p.join(R,f));if(/\.(html|js|json)$/.test(f)&&b.includes('\r\n'))throw Error(f+' has CRLF line ends; the published file has LF');return{p:f,size:b.length,sha:c.createHash('sha256').update(b).digest('hex')}});
+fs.writeFileSync(p.join(R,'release.json'),JSON.stringify({v,date:n.date,data,hi:n.hi,en:n.en,files},null,1)+'\n');console.log(v,files.length,'files',files.reduce((a,f)=>a+f.size,0),'bytes');
