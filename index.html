@@ -5180,25 +5180,25 @@ function saveRcpt(){
   save(); toast(L('रसीद सेव हो गई', 'Receipt saved')); renderRcpt(); openRcpt(p.id);
 }
 function rcptHTML(p){
-  const s = db.settings, c = db.customers.find(x => x.id === p.pid) || {};
+  const s = db.settings, SP = p.ty === 's', c = (SP ? db.suppliers : db.customers).find(x => x.id === p.pid) || {};
   return `<div class="bill" style="max-width:420px;margin:auto;border:2px solid ${s.design.color};border-radius:12px;padding:16px">
     <div style="text-align:center">${s.logo ? `<img src="${s.logo}" style="width:54px;height:54px;object-fit:contain">` : ''}
       <h2 style="margin:4px 0;text-align:center">${esc(s.name || 'TEJBILLING')}</h2><div style="font-size:12px;color:#555">${esc([s.addr, s.city, s.phone].filter(Boolean).join(' · '))}</div>
-      <div style="margin:10px 0;font-weight:800;letter-spacing:1px;color:${s.design.color}">${L('पेमेंट रसीद', 'PAYMENT RECEIPT')}</div></div>
+      <div style="margin:10px 0;font-weight:800;letter-spacing:1px;color:${s.design.color}">${SP ? L('भुगतान वाउचर', 'PAYMENT VOUCHER') : L('पेमेंट रसीद', 'PAYMENT RECEIPT')}</div></div>
     <table style="font-size:14px">
-      <tr><td>${L('रसीद नं.', 'Receipt no.')}</td><td><b>${esc(p.rno || '—')}</b></td></tr>
+      <tr><td>${SP ? L('वाउचर नं.', 'Voucher no.') : L('रसीद नं.', 'Receipt no.')}</td><td><b>${esc(p.rno || '—')}</b></td></tr>
       <tr><td>${t('date')}</td><td>${fmtDate(p.date)}</td></tr>
-      <tr><td>${L('किससे मिला', 'Received from')}</td><td><b>${esc(c.name || '')}</b>${c.phone ? '<br>' + esc(c.phone) : ''}</td></tr>
+      <tr><td>${SP ? L('किसे दिया', 'Paid to') : L('किससे मिला', 'Received from')}</td><td><b>${esc(c.name || '')}</b>${c.phone ? '<br>' + esc(c.phone) : ''}</td></tr>
       <tr><td>${t('payMode')}</td><td>${esc(p.mode)}${p.note ? ' · ' + esc(p.note) : ''}</td></tr>
       <tr><td>${L('रक़म', 'Amount')}</td><td style="font-size:20px;font-weight:800;color:#15803d">${money(p.amt)}</td></tr>
-      <tr><td>${L('अब बाक़ी', 'Balance now')}</td><td>${money(partyBalance('c', p.pid))}</td></tr>
+      <tr><td>${SP ? L('अब देना बाक़ी', 'Payable now') : L('अब बाक़ी', 'Balance now')}</td><td>${money(partyBalance(SP ? 's' : 'c', p.pid))}</td></tr>
     </table>
     <p style="text-align:right;margin-top:${s.sign ? 12 : 26}px;font-size:12px">${s.sign ? `<img src="${s.sign}" style="height:48px;max-width:160px;object-fit:contain"><br>` : ''}${t('authSign')}</p></div>`;
 }
 function openRcpt(id){
   const p = db.payments.find(x => x.id === id); if(!p) return;
-  const c = db.customers.find(x => x.id === p.pid) || {};
-  const txt = `*${db.settings.name || 'TEJBILLING'}*\n${L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
+  const SP = p.ty === 's', c = (SP ? db.suppliers : db.customers).find(x => x.id === p.pid) || {};
+  const txt = `*${db.settings.name || 'TEJBILLING'}*\n${SP ? L('भुगतान वाउचर', 'Payment Voucher') : L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${SP ? L('किसे दिया', 'Paid to') : L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
   let num = digits(c.phone); if(num.length === 10) num = '91' + num;
   document.getElementById('modalBody').innerHTML = rcptHTML(p) + `<div style="margin-top:12px">
     <button onclick="printHTML(rcptHTML(db.payments.find(x=>x.id==='${p.id}')),'${esc(p.rno || 'receipt')}')">${t('print')}</button>
@@ -5525,7 +5525,8 @@ function invoiceHTML(inv){
   const D = db.settings.design;
   const PU = inv._kind === 'purch', docNo = billDocNo(inv);
   if(PU){ S.qr = false; S.bank = false; S.paidStamp = false; S.thanks = false; }
-  const qr = S.qr ? qrUrl(x.total) : '';
+  const svd = !PU && inv.no && db.invoices.find(i => i.no === inv.no && i.id === inv.id), qdue = svd ? billDue(svd) : x.total;
+  const qr = S.qr && qdue > 0.005 ? qrUrl(qdue) : '';
   const extra = Object.keys(inv.cextra||{}).filter(k => inv.cextra[k]).map(k => `<br>${esc(k)}: ${esc(inv.cextra[k])}`).join('');
   /* column order: Description, HSN, Unit, Qty, Rate, (Discount), GST %, Amount before GST, GST amount, CGST + SGST or IGST, Total with GST */
   const thermal = paperNarrow(), thHsn = thermal && S.hsn;
@@ -9806,13 +9807,22 @@ function qFind(list, get, q, extra){
 const qParty = (c, l) => { const d = digits(l); return (d.length >= 3 && digits(c.phone).includes(d)) || (l.length >= 4 && (c.gstin || '').toLowerCase().includes(l.replace(/\s/g, ''))); };
 const qItem = (i, l) => (l.length >= 2 && (i.hsn || '').toLowerCase().startsWith(l)) || (i.bc && i.bc.toLowerCase() === l);
 custMatches = function(q){ return q.trim() ? qFind(db.customers, c => c.name, q, qParty).slice(0, 8) : []; };
+/* extra words that open a screen from the search box (Hindi, Hinglish and English) */
+const GS_WORDS = { outs:['बकाया', 'बाक़ी', 'बाकी', 'उधार', 'udhar', 'baki', 'bakaya', 'due', 'dues', 'pending'], list:['पुराना बिल', 'पुराने बिल', 'बिल सूची', 'old bill', 'old bills', 'bill list', 'purana bill'],
+  new:['नया बिल', 'naya bill', 'new bill', 'invoice'], purch:['खरीद', 'kharid', 'kharidi'], rcpt:['रसीद', 'पैसा मिला', 'rasid', 'jama'], pay:['भुगतान', 'पैसा दिया', 'bhugtan', 'paid out'] };
+function gsOpenPur(k){ const inv = purchAsInv(k); if(inv) openPreview(inv); }
 globalSearch = function(q){
   const box = $id('gsr'); q = (q || '').trim(); if(!q){ box.innerHTML = ''; return; } const l = q.toLowerCase(), out = [];
-  qFind(Object.keys(MI).filter(k => allowedTab(k) || k[0] === '@'), k => MI[k][1], q, k => qHit(MI[k][2], q)).slice(0, 4).forEach(k => out.push(['🧭', L(MI[k][1], MI[k][2]), L('विकल्प खोलें', 'Open option'), k[0] === '@' ? `menuAct('${k}')` : `showTab('${k}')`]));
+  qFind(Object.keys(MI).filter(k => allowedTab(k) || k[0] === '@'), k => MI[k][1], q, k => qHit(MI[k][2], q) || (GS_WORDS[k] || []).some(w => w === l || (l.length > 2 && w.startsWith(l)))).slice(0, 4).forEach(k => out.push(['🧭', L(MI[k][1], MI[k][2]), L('विकल्प खोलें', 'Open option'), k[0] === '@' ? `menuAct('${k}')` : `showTab('${k}')`]));
   qFind(db.customers, c => c.name, q, qParty).slice(0, 8).forEach(c => out.push(['👤', c.name, L('बाक़ी ', 'Balance ') + money(partyBalance('c', c.id)) + (c.gstin ? ' · ' + c.gstin : ''), `showTab('cust');openCust('${c.id}')`]));
   qFind(db.suppliers, s => s.name, q, qParty).slice(0, 5).forEach(s => out.push(['🏭', s.name, L('देना ', 'Payable ') + money(partyBalance('s', s.id)) + (s.gstin ? ' · ' + s.gstin : ''), `openStatement('s','${s.id}')`]));
   qFind(db.items, i => i.name, q, qItem).slice(0, 8).forEach(i => out.push(['📦', i.name, L('स्टॉक ', 'Stock ') + fmtQty(i.stock) + ' · ' + money(i.sale), `showTab('items');openItemEd('${i.id}')`]));
-  db.invoices.filter(i => i.no.toLowerCase().includes(l)).slice(-5).reverse().forEach(i => out.push(['🧾', i.no + ' · ' + i.cn, fmtDate(i.cd) + ' · ' + money(i.total), `openPreviewNo('${esc(i.no)}')`]));
+  const d = digits(l), ih = i => i.no.toLowerCase().includes(l) || (l.length > 1 && d.length < 3 && qHit(i.cn, q));
+  db.invoices.filter(ih).slice(-5).reverse().forEach(i => { const due = billDue(i); out.push(['🧾', i.no + ' · ' + i.cn, fmtDate(i.cd) + ' · ' + money(i.total) + (due > 0.005 ? ' · ' + L('बाक़ी ', 'Due ') + money(due) : ''), "openPreviewNo('" + esc(i.no) + "')"]); });
+  const pseen = new Set(); db.purchases.slice().reverse().forEach(p => { const k = p.pno || p.id; if(pseen.has(k) || pseen.size >= 5) return;
+    if(String(k).toLowerCase().includes(l) || String(p.bill || '').toLowerCase().includes(l) || (l.length > 1 && d.length < 3 && qHit(p.supplier, q))){ pseen.add(k); out.push(['🛒', (p.bill || k) + ' · ' + (p.supplier || ''), fmtDate(p.date) + ' · ' + L('ख़रीद ', 'Purchase ') + k, "gsOpenPur('" + esc(String(k)) + "')"]); } });
+  db.payments.filter(p => p.rno && String(p.rno).toLowerCase().includes(l)).slice(-5).reverse().forEach(p => { const c = (p.ty === 's' ? db.suppliers : db.customers).find(x => x.id === p.pid) || {};
+    out.push([p.ty === 's' ? '💸' : '💰', p.rno + ' · ' + (c.name || ''), fmtDate(p.date) + ' · ' + money(p.amt), "openRcpt('" + p.id + "')"]); });
   box.innerHTML = out.length ? out.map(([ic, a, b, go]) => `<div class="gsRow" onclick="${go.replace(/"/g, '&quot;')}"><span>${ic}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('') : `<div class="gsRow"><span>🤷</span><div><b>${L('कुछ नहीं मिला', 'Nothing found')}</b></div></div>`;
 };
 /* boxes that had the browser's own name list, and long drop-down lists: the same search there */
