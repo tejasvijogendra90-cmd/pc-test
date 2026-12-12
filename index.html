@@ -5749,6 +5749,8 @@ function renderSettings(){
 
   ${setSec('backup', '💾', '#16a34a', t('backup'), L('डेटा सुरक्षित रखें और वापस लाएँ', 'Keep your data safe and restore it'), `
     <button onclick="exportData()">${t('backupDo')}</button>
+    <div class="secT">📊 ${L('पूरी दुकान की मानक Excel फ़ाइल', 'Standard Excel file of the whole shop')}</div><p class="hint2">${L('हर बिल, ख़रीद, रसीद, नोट, जर्नल, चालान, स्टॉक बदलाव और शुरुआती शेष — आपस के जुड़ाव के साथ। नई दुकान में वापस लाई जा सकती है। पासवर्ड और कर्मचारी इसमें नहीं जाते।', 'Every bill, purchase, receipt, note, journal, challan, stock change and opening balance, with their links. It can be brought back into a new shop. Passwords and staff logins are not in it.')}</p>
+    <button class="light" onclick="stdExport()">📤 ${L('मानक फ़ाइल बनाएँ', 'Make the standard file')}</button> <label class="btn light" style="cursor:pointer">📥 ${L('मानक फ़ाइल से नई दुकान भरें', 'Fill a new shop from a standard file')}<input type="file" accept=".xlsx" style="display:none" onchange="stdPick(this)"></label>
     <div class="secT">📁 ${t('backupFolderTitle')}</div>
     <p class="hint2">${t('backupHelp')}</p>
     <p>${backupFailed ? '<b class="due">⚠️ ' + esc(backupFailed) + '</b><br>' : ''}${backupDir ? t('backupOk').replace('{f}', esc(backupDir.name)) + (lastBackup ? ' · ' + L('पिछला सही बैकअप ', 'last good backup ') + esc(lastBackup) : '') : t('backupNone')}</p>
@@ -9861,6 +9863,95 @@ document.addEventListener('input', e => { const x = e.target; if(!x || !x.datase
 /* the item window: a retail or wholesale rate above MRP is not saved */
 { const _ie11 = saveItemEd; saveItemEd = function(copy){ const d = IED, m = Number(d && d.mrp) || 0; if(m > 0){ const g = r => (Number(r) || 0) * (db.settings.incl ? 1 : 1 + (Number(d.gst) || 0) / 100), bad = [['sale', L('खुदरा', 'Retail')], ['sale2', L('थोक', 'Wholesale')], ['off', L('ऑफ़र', 'Offer')]].filter(([k]) => g(k === 'off' ? (d.off || {}).r : d[k]) > m + 0.005);
     if(bad.length){ alert(L('रेट MRP से ज़्यादा है: ', 'Rate is above MRP: ') + bad.map(x => x[1]).join(', ') + ' (MRP ' + money(m) + ')'); return; } } return _ie11.apply(this, arguments); }; }
+/* ===== standard Excel file of the whole shop (point 12) ===== */
+const STD_SKIP = ['users', 'audit', 'pend', 'pdfErrors'], STD_CELL = 30000;
+function stdBook(d){
+  const wb = XLSX.utils.book_new(), longs = [['id', 'part', 'text']], arrays = [], objects = [], scal = {}, counts = [];
+  const cell = v => { if(v === undefined || v === null) return ''; if(typeof v === 'object') v = JSON.stringify(v); if(typeof v === 'string' && v.length > STD_CELL){ const id = '@L' + (longs.length); for(let i = 0; i * STD_CELL < v.length; i++) longs.push([id, i, v.slice(i * STD_CELL, (i + 1) * STD_CELL)]); return id; } return v; };
+  Object.keys(d).filter(k => !STD_SKIP.includes(k)).forEach(k => { const v = d[k];
+    if(Array.isArray(v)){ arrays.push(k); const keys = [], js = {}; v.forEach(o => Object.keys(o || {}).forEach(f => { if(!keys.includes(f)) keys.push(f); if(o[f] !== null && typeof o[f] === 'object') js[f] = 1; }));
+      const head = keys.map(f => js[f] ? f + '{}' : f); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head].concat(v.map(o => keys.map(f => cell(o[f]))))), k.slice(0, 31)); counts.push([k, v.length]); }
+    else if(v && typeof v === 'object'){ objects.push(k); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['key', 'value{}']].concat(Object.keys(v).map(f => [f, cell(JSON.stringify(v[f] === undefined ? null : v[f]))]))), ('~' + k).slice(0, 31)); }
+    else scal[k] = v; });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['format', 'TEJBILLING-STD'], ['version', 1], ['shop', d.settings && d.settings.name || ''], ['made', new Date().toISOString()], ['arrays', JSON.stringify(arrays)], ['objects', JSON.stringify(objects)], ['scalars', JSON.stringify(scal)]].concat(counts.map(c => ['rows:' + c[0], c[1]]))), '_info');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(longs), '_long');
+  return wb;
+}
+function stdExport(){
+  if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
+  const d = JSON.parse(JSON.stringify(db)), wb = stdBook(d), nm = String(db.settings.name || 'shop').replace(/[^\wऀ-ॿ]+/g, '-').slice(0, 40);
+  XLSX.writeFile(wb, 'TEJBILLING-standard-' + nm + '-' + today() + '.xlsx'); logAct(L('मानक फ़ाइल बनी', 'Standard file made'), nm);
+}
+/* read a standard file back: every bad row is listed, nothing is guessed */
+function stdRead(wb){
+  const bad = [], rows = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:true, defval:'' }) : null, info = {};
+  (rows('_info') || []).forEach(r => { info[r[0]] = r[1]; }); if(info.format !== 'TEJBILLING-STD') return { err:L('यह मानक फ़ाइल नहीं है (_info शीट नहीं मिली)', 'This is not a standard file (no _info sheet)') };
+  const long = {}; (rows('_long') || []).slice(1).forEach(r => { (long[r[0]] = long[r[0]] || [])[Number(r[1])] = String(r[2]); });
+  const val = (v, js, at) => { if(typeof v === 'string' && /^@L\d+$/.test(v)){ if(!long[v]){ bad.push([at, L('लंबा खाना नहीं मिला', 'long cell missing') + ' ' + v]); return undefined; } v = long[v].join(''); } if(!js) return v === '' ? undefined : v; if(v === '') return undefined; try{ return JSON.parse(v); }catch(e){ bad.push([at, L('खाना पढ़ा नहीं गया', 'cell could not be read')]); return undefined; } };
+  let arrays = [], objects = [], scal = {}; try{ arrays = JSON.parse(info.arrays || '[]'); objects = JSON.parse(info.objects || '[]'); scal = JSON.parse(info.scalars || '{}'); }catch(e){ return { err:L('_info शीट ख़राब है', '_info sheet is damaged') }; }
+  const d = Object.assign({}, scal), counts = {};
+  arrays.forEach(k => { const R0 = rows(k.slice(0, 31)); if(!R0){ bad.push([k, L('शीट नहीं मिली', 'sheet missing')]); return; } const head = (R0[0] || []).map(String), ids = new Set(); d[k] = []; counts[k] = 0;
+    R0.slice(1).forEach((r, i) => { if(r.every(x => x === '')) return; const o = {}, at = k + ' ' + L('लाइन ', 'row ') + (i + 2), n0 = bad.length;
+      head.forEach((h, j) => { const js = /\{\}$/.test(h), f = js ? h.slice(0, -2) : h, v = val(r[j], js, at + ' · ' + f); if(v !== undefined) o[f] = v; });
+      const key = o.id !== undefined ? 'id:' + o.id : o.no !== undefined ? 'no:' + o.no : null;
+      if(key && ids.has(key)){ bad.push([at, L('दोहरी पंक्ति ', 'duplicate row ') + key]); return; } if(key) ids.add(key);
+      if(bad.length === n0){ d[k].push(o); counts[k]++; } }); });
+  objects.forEach(k => { const R0 = rows(('~' + k).slice(0, 31)); if(!R0){ bad.push([k, L('शीट नहीं मिली', 'sheet missing')]); return; } d[k] = {}; R0.slice(1).forEach((r, i) => { if(r[0] === '') return; const v = val(r[1], true, k + ' ' + L('लाइन ', 'row ') + (i + 2)); if(v !== undefined) d[k][r[0]] = v; }); });
+  (rows('_info') || []).forEach(r => { const m = /^rows:(.+)$/.exec(r[0]); if(m && counts[m[1]] !== undefined && counts[m[1]] !== Number(r[1]) && !bad.some(b => b[0].startsWith(m[1] + ' '))) bad.push([m[1], L('पंक्तियाँ कम या ज़्यादा: ', 'row count differs: ') + counts[m[1]] + ' / ' + r[1]]); });
+  return { d, bad, counts, info };
+}
+/* links that point at nothing: shown before anything is brought in */
+function stdLinks(d){
+  const no = new Set((d.invoices || []).map(i => i.no)), ob = new Set((d.openBills || []).map(o => o.no)), pno = new Set((d.purchases || []).map(p => p.pno || p.id)), out = [];
+  (d.payments || []).forEach(p => { if(p.inv && !p.cfy && !no.has(p.inv) && !pno.has(p.inv) && !ob.has(p.inv)) out.push((p.rno || p.id) + ' → ' + p.inv);
+    if(p.inv && p.cfy && !(d.openBills || []).some(o => o.no === p.inv && (!o.fy || o.fy === p.cfy))) out.push((p.rno || p.id) + ' → ' + L('पुराना बिल ', 'old bill ') + p.inv + ' (' + p.cfy + ') ' + L('फ़ाइल में नहीं', 'not in the file')); });
+  const cu = new Set((d.customers || []).map(c => c.id)), su = new Set((d.suppliers || []).map(c => c.id)), ac = new Set((d.accounts || []).map(a => a.id)), bad = (ty, id) => id && id !== 'CASH' && !(ty === 's' ? su : cu).has(id);
+  const who = L('पार्टी नहीं मिली: ', 'party not found: ');
+  (d.invoices || []).forEach(i => { if(bad('c', i.cid)) out.push(i.no + ' → ' + who + i.cid); });
+  (d.payments || []).forEach(p => { if(bad(p.ty, p.pid)) out.push((p.rno || p.id) + ' → ' + who + p.pid); });
+  (d.purchases || []).forEach(p => { if(bad('s', p.sid)) out.push((p.pno || p.id) + ' → ' + who + p.sid); });
+  (d.notes || []).forEach(n => { if(bad(n.ty === 'dn' ? 's' : 'c', n.pid)) out.push(n.no + ' → ' + who + n.pid); });
+  (d.openBills || []).forEach(o => { if(bad(o.ty, o.pid)) out.push(o.no + ' → ' + who + o.pid); });
+  (d.chqs || []).forEach(c => { if(bad(c.ty, c.pid)) out.push((c.no || c.id) + ' → ' + who + c.pid); });
+  (d.journals || []).forEach(j => [j.dr, j.cr].forEach(k => { const m = /^([csa]):(.+)$/.exec(k || ''); if(m && (m[1] === 'a' ? !ac.has(m[2]) : bad(m[1], m[2]))) out.push((j.vno || j.id) + ' → ' + L('खाता नहीं मिला: ', 'account not found: ') + k); }));
+  (d.notes || []).forEach(n => { if(n.ty === 'cn' && n.inv && !no.has(n.inv) && !ob.has(n.inv)) out.push(n.no + ' → ' + n.inv); });
+  const it = new Set((d.items || []).map(i => i.id)); ['transfers', 'stockadj'].forEach(k => (d[k] || []).forEach(x => { if(x.iid && !it.has(x.iid)) out.push(k + ' ' + x.id + ' → ' + x.iid); }));
+  return out;
+}
+/* bringing it in is allowed only into a shop with no entries: nothing is doubled or mixed */
+function stdBusy(){ return ['invoices', 'purchases', 'payments', 'notes', 'journals', 'quotes', 'transfers', 'stockadj', 'cashbook', 'chqs', 'openBills', 'items', 'accounts'].reduce((a, k) => a + (db[k] || []).length, 0)
+  + (db.customers || []).filter(c => c.id !== 'CASH').length + (db.suppliers || []).filter(c => c.id !== 'CASH').length + Object.keys(db.obs || {}).length; }
+/* the figures the file must give after it is brought in */
+function stdSum(x){ return withDbStd(x, () => { const tb = trialBalance('9999-12-31'), dr = r2p(sumBy(tb, r => r.v > 0 ? r.v : 0)), cr = r2p(sumBy(tb, r => r.v < 0 ? -r.v : 0));
+  return JSON.stringify({ bills:r2p(x.invoices.reduce((a, i) => a + (Number(i.total) || 0), 0)), due:r2p(x.customers.reduce((a, c) => a + partyBalance('c', c.id), 0)), pay:r2p(x.suppliers.reduce((a, c) => a + partyBalance('s', c.id), 0)), dr, cr }); }); }
+let STD = null;
+async function stdPick(inp){
+  const f = inp.files && inp.files[0]; inp.value = ''; if(!f) return; if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
+  let r; try{ r = stdRead(XLSX.read(await f.arrayBuffer(), { type:'array' })); }catch(e){ r = { err:e.message }; }
+  if(r.err){ alert(r.err); return; } STD = Object.assign(r, { file:f.name, links:stdLinks(r.d) }); stdShow();
+}
+function stdShow(){
+  const r = STD, busy = stdBusy(), bad = r.bad.length, nd = normalize(JSON.parse(JSON.stringify(r.d)));
+  const tot = withDbStd(nd, () => ({ bills:r2p(nd.invoices.reduce((a, i) => a + (Number(i.total) || 0), 0)), due:r2p(nd.customers.reduce((a, c) => a + partyBalance('c', c.id), 0)), pay:r2p(nd.suppliers.reduce((a, x) => a + partyBalance('s', x.id), 0)) }));
+  openWin('<h3>📥 ' + L('मानक फ़ाइल: पहले देखें', 'Standard file: check first') + '</h3><p class="hint2">' + esc(r.file) + ' · ' + esc(r.info.shop || '') + '</p>' +
+    '<table class="tbl"><tr><th>' + L('सूची', 'List') + '</th><th>' + L('पंक्तियाँ', 'Rows') + '</th></tr>' + Object.keys(r.counts).filter(k => r.counts[k]).map(k => '<tr><td>' + esc(k) + '</td><td>' + r.counts[k] + '</td></tr>').join('') + '</table>' +
+    '<p>' + L('बिलों का जोड़ ', 'Bills total ') + money(tot.bills) + ' · ' + L('ग्राहकों से लेना ', 'To receive ') + money(tot.due) + ' · ' + L('सप्लायर को देना ', 'To pay ') + money(-tot.pay) + '</p>' +
+    (bad ? '<div id="stdBad"><b>⛔ ' + L('ख़राब पंक्तियाँ ', 'Bad rows ') + bad + '</b><ul>' + r.bad.slice(0, 200).map(b => '<li>' + esc(b[0]) + ': ' + esc(b[1]) + '</li>').join('') + '</ul></div>' : '<p>✅ ' + L('कोई ख़राब पंक्ति नहीं', 'No bad rows') + '</p>') +
+    (r.links.length ? '<div id="stdLinks"><b>⛔ ' + L('टूटे जुड़ाव (इन्हें ठीक किए बिना नहीं ला सकते) ', 'Broken links (cannot bring in until fixed) ') + r.links.length + '</b><ul>' + r.links.slice(0, 100).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '') +
+    (busy ? '<p id="stdBusy">⛔ ' + L('इस दुकान में पहले से ' + busy + ' एंट्री या शुरुआती चीज़ें (पार्टी, सामान, शुरुआती बकाया, पुराने बिल) हैं। दोहराव से बचने के लिए मानक फ़ाइल सिर्फ़ नई (ख़ाली) दुकान में लाई जाती है।', 'This shop already has ' + busy + ' entries or opening items (parties, items, opening balances, old bills). To avoid doubles, a standard file is brought only into a new (empty) shop.') + '</p>' : '') +
+    '<div style="margin-top:10px"><button class="green" id="stdGo" ' + (bad || busy || r.links.length ? 'disabled' : '') + ' onclick="stdApply()">✅ ' + L('इन्हें लाएँ', 'Bring these in') + '</button> <button class="gray" onclick="closePreview()">' + t('close') + '</button></div>');
+}
+function withDbStd(x, f){ const o = db; db = x; try{ return f(); } finally { db = o; } }
+async function stdApply(){
+  const r = STD; if(!r || r.bad.length || stdBusy() || stdLinks(r.d).length){ alert(L('ख़राब पंक्तियाँ, टूटे जुड़ाव या पहले का डेटा है, कुछ नहीं लाया गया', 'There are bad rows, broken links or earlier data; nothing was brought in')); return; }
+  if(!mayChange()) return; const snap = JSON.stringify(db), users = db.users;
+  try{ const nd = normalize(JSON.parse(JSON.stringify(r.d))), want = stdSum(normalize(JSON.parse(JSON.stringify(r.d)))); nd.users = users; db = nd; save();
+    const n = { i:db.invoices.length, p:db.payments.length, j:db.journals.length, q:db.notes.length };
+    if(!await lkConfirm(S => S.invoices.length === n.i && S.payments.length === n.p && S.journals.length === n.j && S.notes.length === n.q)) throw Error('@w');
+    const got = stdSum(normalize(JSON.parse(JSON.stringify(await storedBook())))); if(got !== want) throw Error(L('लाने के बाद हिसाब फ़ाइल से नहीं मिला', 'after bringing in, the figures did not match the file') + ' ' + got + ' / ' + want);
+  }catch(e){ db = normalize(JSON.parse(snap)); markSave(); alert(L('सेव नहीं हुआ, कुछ नहीं बदला: ', 'Not saved, nothing changed: ') + (e.message === '@w' ? L('कंप्यूटर में लिखा नहीं जा सका', 'could not be written on this computer') : e.message)); return; }
+  STD = null; closePreview(); logAct(L('मानक फ़ाइल से दुकान भरी', 'Shop filled from a standard file'), r.file); toast('✅ ' + L('दुकान भर गई', 'Shop filled')); try{ showTab(tab); }catch(e){}
+}
 /* ===== PC: PDF reader beside the original page ===== */
 { const _op10 = openPreview; openPreview = function(inv){ _op10(inv); const b = inv && !inv._kind && inv.no && db.invoices.find(i => i.no === inv.no); if(!b || !b.cid || b.cid === 'CASH') return;
     const bx = [...$id('modalBody').querySelectorAll('div')].reverse().find(x => x.querySelector('button.gray')); if(!bx || bx.querySelector('[data-inst]')) return;
