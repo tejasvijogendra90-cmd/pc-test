@@ -1,6 +1,6 @@
-// node run.js <base address of the app, ending with /> [chrome|edge]  : opens every sample through the app's own import window and compares with expected.json
+// BROWSER=<full path of the browser program> node run.js <base address of the app, ending with />  : opens every sample through the app's own import window and compares with expected.json
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process'),http=require('http'),wait=ms=>new Promise(r=>setTimeout(r,ms));const D=path.join(__dirname,'samples'),EX=JSON.parse(fs.readFileSync(path.join(D,'expected.json')));
-const BR=process.argv[3]==='edge'?'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe':'C:/Program Files/Google/Chrome/Application/chrome.exe',URL0=process.argv[2];
+const BR=process.env.BROWSER||(console.log('set BROWSER to the full path of the browser program'),process.exit(1)),URL0=process.argv[2];
 const LIB=String.raw`window.alert=m=>{(window._al=window._al||[]).push(m)};window.confirm=m=>{(window._cf=window._cf||[]).push(m);return window._yes!==false};
 window.b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 window.imp=async(s,type,nw)=>{openPdfImport();document.getElementById('pdfEntryType').value=type;pdfTypeChanged(1);document.getElementById('pdfFillMode').value='item';const dt=new DataTransfer();dt.items.add(new File([b64(s)],'t.pdf',{type:'application/pdf'}));document.getElementById('pdfFileInput').files=dt.files;const p=handlePdfFile(document.getElementById('pdfFileInput'));if(nw)return 0;await p;return window._pdfBills};
@@ -50,4 +50,4 @@ window.view=b=>{const x=totals(b);return{no:b.no,date:b.cd,sup:b._sup&&b._sup.na
  z=await ev(`await (async()=>{reset();return (await imp(${J(B('p_date'))},'purch')).map(view)[0].note.join()})()`);ok('chosen meaning of 03/04/2026 shown',/3 अप्रैल/.test(z),z);
  // HSN settings on the bill
  z=await ev(`await (async()=>{reset();await imp(${J(B('p_hsn_discount'))},'purch');await pdfSaveBills();const r=[];for(const m of [4,8]){db.settings.hsnDigits=m;openPurchPreview(db.purchases.find(p=>p.bill==='H-1').pno);const t=document.getElementById('modalBody').innerText;r.push(/85414300/.test(t),/\\b8541\\b/.test(t),/01012100/.test(t),/\\b0101\\b/.test(t),/PUR-/.test(t),/H-1/.test(t));closePreview()}return r})()`);ok('4 digit and full HSN, no PUR number',J(z)===J([false,true,false,true,false,true,true,false,true,false,false,true]),z);
- console.log(URL0,process.argv[3]||'chrome','pass',pass,'fail',fail,J(stat),err.length?'page errors '+J(err):'no page errors');await send('Browser.close');p.kill();process.exit(fail?1:0)})();
+ console.log(URL0,path.basename(BR),'pass',pass,'fail',fail,J(stat),err.length?'page errors '+J(err):'no page errors');await send('Browser.close');p.kill();process.exit(fail?1:0)})();

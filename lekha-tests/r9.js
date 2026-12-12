@@ -48,7 +48,7 @@ const SHOP = String.raw`
   await run(`
     const wb = stdBook(JSON.parse(JSON.stringify(db))), names = wb.SheetNames; window._b64 = XLSX.write(wb, { type:'base64', bookType:'xlsx' });
     ok('A1 the standard file has a sheet for every list, no staff logins', ['invoices', 'purchases', 'payments', 'notes', 'journals', 'quotes', 'transfers', 'stockadj', 'customers', 'suppliers', 'items', 'godowns', 'accounts', '~settings', '~obs', '_info', '_long'].every(n => names.includes(n)) && !names.includes('users'), names);
-    const lg = XLSX.utils.sheet_to_json(wb.Sheets._long, { header:1 }); ok('A2 long cells (300-line bill, photo) are kept in parts under the Excel cell limit', lg.length > 3 && lg.every(r => String(r[2] || '').length <= 30000), lg.length);
+    const lg = XLSX.utils.sheet_to_json(wb.Sheets._long, { header:1 }); ok('A2 long cells (300-line bill, photo) are kept in parts under the sheet cell limit', lg.length > 3 && lg.every(r => String(r[2] || '').length <= 30000), lg.length);
     const r = stdRead(XLSX.read(_b64, { type:'base64' }));
     ok('A3 read back here: no bad rows, no broken links, every count matches', r.bad.length === 0 && stdLinks(r.d).length === 0 && r.counts.invoices === 4 && r.counts.payments === 3 && r.counts.quotes === 2, { bad:r.bad, links:stdLinks(r.d), c:r.counts });
     STD = Object.assign(r, { file:'a.xlsx', links:[] }); stdShow(); await sleep(50); const go = $id('stdGo'), busy = $id('stdBusy');

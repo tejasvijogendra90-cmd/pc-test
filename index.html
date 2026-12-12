@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#fffdf9">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script src="qrcode.js"></script>
 <script src="xlsx.full.min.js"></script>
@@ -725,7 +725,7 @@ const LANGS = {
     cust1:'ग्राहक की जानकारी', cname:'ग्राहक का नाम', phone:'फ़ोन नंबर', date:'तारीख', gstin:'GSTIN', email:'ईमेल', address:'पता',
     lines:'सामान / सेवाएँ', desc:'विवरण', qty:'मात्रा', rate:'दर', amount:'राशि', gst:'GST %', hsn:'HSN कोड', unit:'इकाई',
     add:'+ सामान जोड़ें', freeLine:'+ बिना सूची के सामान', total:'कुल देय', sub:'उप-योग', save:'बिल सेव करें', prev:'पूर्वावलोकन',
-    print:'प्रिंट / PDF', wa:'WhatsApp पर भेजें', share:'शेयर करें', reset:'नया फ़ॉर्म', recv:'मिला हुआ पैसा', due:'बाकी पैसा',
+    print:'प्रिंट / PDF', wa:'संदेश भेजें', share:'शेयर करें', reset:'नया फ़ॉर्म', recv:'मिला हुआ पैसा', due:'बाकी पैसा',
     count:'कुल बिल', paid:'पेड (भुगतान हो गया)', unpaid:'पेंडिंग', markPaid:'पेड करें', markDue:'बाकी करें', del:'हटाएँ', empty:'अभी कोई बिल नहीं है।',
     biz:'आपका व्यवसाय / नाम', saveSet:'सेटिंग्स सेव करें', saveDone:'सेटिंग्स सेव हो गईं', backup:'बैकअप',
     backupDo:'बैकअप डाउनलोड करें', restore:'बैकअप फ़ाइल से वापस लाएँ', billTo:'ग्राहक', billNo:'बिल नंबर', thanks:'धन्यवाद!',
@@ -753,16 +753,16 @@ const LANGS = {
     paperSec:'प्रिंट का आकार', paper:'कागज़', paperA4:'A4 (सामान्य प्रिंटर)', paperThermal:'थर्मल 80mm (छोटा बिल प्रिंटर)',
     logoUp:'दुकान का लोगो चुनें', termsTxt:'शर्तें / नोट्स (बिल पर छपेंगी)', footerTxt:'नीचे का संदेश', authSign:'अधिकृत हस्ताक्षर',
     preGst:'राशि (GST से पहले)', gstAmt:'GST राशि', lineTotal:'कुल (GST सहित)',
-    importTitle:'Excel, PDF या दूसरे सॉफ़्टवेयर से सूची जोड़ें', importBtn:'सूची जोड़ें',
+    importTitle:'शीट फ़ाइल, PDF या दूसरे सॉफ़्टवेयर से सूची जोड़ें', importBtn:'सूची जोड़ें',
     importHelp:'सूची कॉपी करके नीचे पेस्ट करें, या CSV/TXT फ़ाइल चुनें। क्रम: नाम, HSN, GST %, इकाई (kg, pcs, liter...), बिक्री दर, खरीद दर, स्टॉक। कॉमा, टैब या दो-तीन स्पेस से अलग हों।',
     importDone:'{a} नए सामान जुड़े, {u} सामान अपडेट हुए',
-    xlsxLoaded:'Excel फ़ाइल पढ़ ली गई: {n} पंक्तियाँ। जाँचकर "सूची जोड़ें" दबाएँ।',
-    xlsxNoLib:'Excel पढ़ने के लिए इंटरनेट चालू करें और पेज दोबारा खोलें। CSV फ़ाइल बिना इंटरनेट भी चलती है।',
-    badXlsx:'यह Excel फ़ाइल नहीं पढ़ी जा सकी',
+    xlsxLoaded:'शीट फ़ाइल पढ़ ली गई: {n} पंक्तियाँ। जाँचकर "सूची जोड़ें" दबाएँ।',
+    xlsxNoLib:'शीट फ़ाइल पढ़ने के लिए इंटरनेट चालू करें और पेज दोबारा खोलें। CSV फ़ाइल बिना इंटरनेट भी चलती है।',
+    badXlsx:'यह शीट फ़ाइल नहीं पढ़ी जा सकी',
     backupFolderTitle:'ऑटो बैकअप फ़ोल्डर', backupHelp:'फ़ोल्डर चुनने के बाद हर बदलाव पर ऐप वहाँ billeasy-backup.json अपने आप सेव करता रहेगा। ऐप बंद करते समय अलग से कुछ करने की ज़रूरत नहीं।',
     backupFolder:'फ़ोल्डर चुनें', backupNone:'अभी कोई बैकअप फ़ोल्डर नहीं चुना गया', backupOk:'सुरक्षित फ़ोल्डर: {f}',
     backupGrant:'बैकअप की अनुमति दें', backupAuto:'हर बदलाव पर अपने आप बैकअप', backupSet:'बैकअप फ़ोल्डर सेट हो गया',
-    backupNotSupported:'यह ब्राउज़र फ़ोल्डर बैकअप सपोर्ट नहीं करता। Chrome या Edge (कंप्यूटर) में खोलें।',
+    backupNotSupported:'फ़ोल्डर बैकअप समर्थित नहीं है। फ़ाइल डाउनलोड करें।',
     backupModeTitle:'बैकअप का तरीका चुनें', backupManual:'मैन्युअल: मैं खुद "बैकअप डाउनलोड करें" दबाऊँगा',
     billNoSec:'बिल नंबर', billNoMode:'बिल नंबर कैसे लिखा जाए', billNoAuto:'अपने आप (सीरीज़ से)', billNoManual:'मैन्युअल (हर बिल पर खुद लिखें)',
     billPrefix:'प्रीफ़िक्स (जैसे INV- या 2026/)', billNext:'अगला बिल नंबर', needBillNo:'बिल नंबर लिखें', dupBillNo:'यह बिल नंबर पहले से मौजूद है',
@@ -785,12 +785,12 @@ const LANGS = {
     cancel:'रद्द करें', updateBill:'बदलाव सेव करें', billEdit:'बिल बदलें', editBtn:'बदलें', newAmt:'नई राशि लिखें',
     billLabel:'बिल', purchLabel:'खरीद',
     pinBad:'PIN 4 से 6 अंकों का होना चाहिए', pinNeed:'PIN चालू करने के लिए नया PIN लिखें', pinWrong:'गलत PIN',
-    exportItems:'सामान की सूची Excel में डाउनलोड करें', exportBills:'सभी बिल Excel में डाउनलोड करें' },
+    exportItems:'सामान की सूची शीट फ़ाइल में डाउनलोड करें', exportBills:'सभी बिल शीट फ़ाइल में डाउनलोड करें' },
   en:{ name:'English', tag:'Billing made easy', new:'Sale', list:'All Bills', items:'Item List', purch:'Purchase', cust:'Customers', set:'Settings',
     cust1:'Customer Details', cname:'Customer name', phone:'Phone number', date:'Date', gstin:'GSTIN', email:'Email', address:'Address',
     lines:'Items / Services', desc:'Description', qty:'Qty', rate:'Rate', amount:'Amount', gst:'GST %', hsn:'HSN code', unit:'Unit',
     add:'+ Add item', freeLine:'+ Item not in list', total:'Total due', sub:'Subtotal', save:'Save bill', prev:'Preview',
-    print:'Print / PDF', wa:'Send on WhatsApp', share:'Share', reset:'New form', recv:'Received', due:'Pending', count:'Total bills',
+    print:'Print / PDF', wa:'Send message', share:'Share', reset:'New form', recv:'Received', due:'Pending', count:'Total bills',
     paid:'Paid', unpaid:'Pending', markPaid:'Mark paid', markDue:'Mark unpaid', del:'Delete', empty:'No bills yet.',
     biz:'Your business / name', saveSet:'Save settings', saveDone:'Settings saved', backup:'Backup', backupDo:'Download backup',
     restore:'Restore from backup file', billTo:'Bill to', billNo:'Bill no.', thanks:'Thank you!', close:'Close',
@@ -818,16 +818,16 @@ const LANGS = {
     paperSec:'Print size', paper:'Paper', paperA4:'A4 (normal printer)', paperThermal:'Thermal 80mm (small bill printer)',
     logoUp:'Choose shop logo', termsTxt:'Terms / notes (printed on bill)', footerTxt:'Footer message', authSign:'Authorised signatory',
     preGst:'Amount (before GST)', gstAmt:'GST amount', lineTotal:'Total (with GST)',
-    importTitle:'Add list from Excel, PDF or other software', importBtn:'Add list',
+    importTitle:'Add list from a sheet file, PDF or other software', importBtn:'Add list',
     importHelp:'Copy the list and paste below, or choose a CSV/TXT file. Order: name, HSN, GST %, unit (kg, pcs, liter...), sale rate, purchase rate, stock. Separate by comma, tab or 2+ spaces.',
     importDone:'{a} items added, {u} items updated',
-    xlsxLoaded:'Excel file read: {n} rows. Check them, then press "Add list".',
-    xlsxNoLib:'To read Excel, turn on internet and reload the page. CSV files work without internet.',
-    badXlsx:'This Excel file could not be read',
+    xlsxLoaded:'Sheet file read: {n} rows. Check them, then press "Add list".',
+    xlsxNoLib:'To read a sheet file, turn on internet and reload the page. CSV files work without internet.',
+    badXlsx:'This sheet file could not be read',
     backupFolderTitle:'Auto backup folder', backupHelp:'After you choose a folder, the app keeps saving billeasy-backup.json there after every change. Nothing extra is needed when you close the app.',
     backupFolder:'Choose folder', backupNone:'No backup folder chosen yet', backupOk:'Saving to: {f}',
     backupGrant:'Allow backup access', backupAuto:'Auto backup after every change', backupSet:'Backup folder set',
-    backupNotSupported:'This browser does not support folder backup. Open in Chrome or Edge on a computer.',
+    backupNotSupported:'Folder backup is not supported. Download the file.',
     backupModeTitle:'Choose backup method', backupManual:'Manual: I press "Download backup" myself',
     billNoSec:'Bill numbering', billNoMode:'How bill numbers are written', billNoAuto:'Automatic (series)', billNoManual:'Manual (type each time)',
     billPrefix:'Prefix (e.g. INV- or 2026/)', billNext:'Next bill number', needBillNo:'Enter bill number', dupBillNo:'This bill number already exists',
@@ -850,7 +850,7 @@ const LANGS = {
     cancel:'Cancel', updateBill:'Update bill', billEdit:'Edit bill', editBtn:'Edit', newAmt:'Enter new amount',
     billLabel:'Bill', purchLabel:'Purchase',
     pinBad:'PIN must be 4 to 6 digits', pinNeed:'Enter a new PIN to turn PIN on', pinWrong:'Wrong PIN',
-    exportItems:'Download item list as Excel', exportBills:'Download all bills as Excel' }
+    exportItems:'Download item list as a sheet file', exportBills:'Download all bills as a sheet file' }
 };
 
 /* ---------- Data ---------- */
@@ -1075,7 +1075,7 @@ let editingNo = null;
 function t(k){ return (LANGS[db.settings.lang] || LANGS.hi)[k] || LANGS.en[k] || k; }
 function L(hi, en){ return db.settings.lang === 'hi' ? hi : en; }
 
-/* ---------- Video tutorials (Tejo Labs YouTube). Kept hidden until the videos are public: set SHOW_VIDEOS = true ---------- */
+/* ---------- Video tutorials (our own channel). Kept hidden until the videos are public: set SHOW_VIDEOS = true ---------- */
 const SHOW_VIDEOS = false || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /videos/.test(location.search)); /* preview on own computer only: ?videos */
 const VIDEOS = [
   { id:'JM4VShOyWBU', t:0, hi:'TEJBILLING परिचय (हिन्दी आवाज़)', en:'TEJBILLING introduction (Hindi voice)' },
@@ -1359,7 +1359,7 @@ const MI = {
   '@acct':['🧮', 'अकाउंटेंट फ़ाइल', 'Accountant File'], '@remind':['💬', 'सभी को याद दिलाएँ', 'Remind All'],
   barcode:['🏷️', 'बारकोड लेबल', 'Barcode Labels'], bom:['🏭', 'उत्पादन (BOM)', 'Production (BOM)'], ccb:['🎯', 'Cost Centre / बजट', 'Cost Centre / Budget'],
   pcount:['🔍', 'स्टॉक गिनती मिलान', 'Physical Stock Check'], apr:['✅', 'मालिक की मंज़ूरी', 'Owner Approval'], btsn:['🏷️', 'बैच और सीरियल', 'Batches & Serials'], reord:['🔁', 'धीमा माल और दोबारा मँगाना', 'Slow Stock & Reorder'], fx:['💱', 'दूसरी करेंसी', 'Other Currencies'],
-  data:['🗂️', 'बैकअप और Excel', 'Backup & Excel'], help:['❓', 'मदद', 'Help'], videos:['🎬', 'वीडियो', 'Videos'],
+  data:['🗂️', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], help:['❓', 'मदद', 'Help'], videos:['🎬', 'वीडियो', 'Videos'],
   '@pdfimport':['📄', 'PDF से बिल भरें', 'Import bills from PDF'],
   '@bulkdel':['☑️', 'एक साथ चुनकर हटाएँ', 'Choose many and delete'],
   '@pdferrors':['⚠️', 'PDF इम्पोर्ट एरर', 'PDF Import Errors']
@@ -1436,7 +1436,7 @@ function saveFavs(){
 /* ---------- Print & Share hub: every PDF in one place ---------- */
 function renderShare(){
   const card = (ic, title, sub, act, color) => `<button class="hubCard" style="--hc:${color}" onclick="${act}"><span class="hubIc">${ic}</span><b>${title}</b><small>${sub}</small></button>`;
-  document.getElementById('shareView').innerHTML = viewHead('📤', L('PDF और शेयर', 'PDF & Share'), L('कोई भी रिपोर्ट PDF बनाकर WhatsApp या किसी भी ऐप पर भेजें', 'Make any report as a PDF and send it to WhatsApp or any app')) + `
+  document.getElementById('shareView').innerHTML = viewHead('📤', L('PDF और शेयर', 'PDF & Share'), L('कोई भी रिपोर्ट PDF बनाकर साझा करें', 'Make any report as a PDF and share it')) + `
   <div class="hub">
     ${card('🧾', L('बिक्री सूची', 'Sales list'), L('महीना / साल चुनें', 'Pick month / year'), "openListPdf('sale')", '#16a34a')}
     ${card('🛒', L('ख़रीद सूची', 'Purchase list'), L('महीना / साल चुनें', 'Pick month / year'), "openListPdf('purch')", '#ea580c')}
@@ -1451,7 +1451,7 @@ function renderShare(){
   </div>`;
 }
 
-/* ---------- Data hub: backup, restore, Excel ---------- */
+/* ---------- Data hub: backup, restore, sheet file ---------- */
 async function storageMeter(){
   const el = document.getElementById('stMeter'); if(!el) return;
   const mine = new Blob([JSON.stringify(db)]).size;
@@ -1538,7 +1538,7 @@ async function bigSweep(){ try{ if(!indexedDB.databases) return 0; const keep = 
   for(const x of await indexedDB.databases()){ if(!x.name || !x.name.startsWith(pre)) continue; const g = x.name.slice(pre.length), ts = Number(g.slice(1)); if(keep.has(g) || (ts && Date.now() - ts < 3600000)) continue; await bigDropGen(g); n++; } return n; }catch(e){ return 0; } }
 async function bigUsage(){ let files = 0, n = 0, years = 0; try{ const d = await bigDb(); (await bigAll(d, 'files')).forEach(f => { files += f.size; n++; }); (await bigAll(d, 'years')).forEach(y => { years += y.size || 0; }); }catch(e){} return { files, n, years }; }
 
-/* ---------- Bring the shop's own Excel / CSV: the app finds the columns, the person checks, nothing is typed again ---------- */
+/* ---------- Bring the shop's own sheet file / CSV: the app finds the columns, the person checks, nothing is typed again ---------- */
 const IMP_KINDS = () => [
   ['cust', L('ग्राहक', 'Customers'), 1], ['sup', L('सप्लायर', 'Suppliers'), 1], ['item', L('सामान (स्टॉक के साथ)', 'Items (with stock)'), 1],
   ['obc', L('ग्राहकों के खुले बिल (लेना बाक़ी)', 'Open bills of customers (to receive)'), 1], ['obs', L('सप्लायर के खुले बिल (देना बाक़ी)', 'Open bills of suppliers (to pay)'), 1], ['acc', L('खातों का शुरुआती शेष', 'Opening balances of accounts'), 1],
@@ -1566,7 +1566,7 @@ function impNum(v){ if(typeof v === 'number') return v; let s = String(v ?? '').
 function impDate(v){ if(typeof v === 'number' && v > 20000 && v < 80000){ const d = new Date(Math.round((v - 25569) * 86400000)); return d.toISOString().slice(0, 10); } if(v instanceof Date) return ymd(v); return pdfParseDate(String(v ?? '').trim()); }
 function impOpen(kind){
   IMP = { kind:kind || 'cust', rows:null, head:-1, map:{}, file:'', sheet:0, sheets:[], dup:'fill', obMode:'set', taxIn:false, stock:false, addRev:false };
-  openWin(`<h3>📥 ${L('Excel / CSV से डेटा लाएँ', 'Bring data from Excel / CSV')}</h3><p class="hint2">${L('अपनी ही फ़ाइल चुनें, जैसी आपके पास है। ऐप कॉलम ख़ुद पहचानता है; आप देखकर बदल सकते हैं। सेव करने से पहले कुछ नहीं बदलता।', 'Choose your own file as it is. The app finds the columns itself; you can check and change them. Nothing changes before you save.')}</p>
+  openWin(`<h3>📥 ${L('शीट फ़ाइल / CSV से डेटा लाएँ', 'Bring data from sheet file / CSV')}</h3><p class="hint2">${L('अपनी ही फ़ाइल चुनें, जैसी आपके पास है। ऐप कॉलम ख़ुद पहचानता है; आप देखकर बदल सकते हैं। सेव करने से पहले कुछ नहीं बदलता।', 'Choose your own file as it is. The app finds the columns itself; you can check and change them. Nothing changes before you save.')}</p>
     <label><b>${L('फ़ाइल में क्या है', 'What is in the file')}</b></label><select id="impKind" onchange="IMP.kind=this.value;impShow()">${IMP_KINDS().map(k => `<option value="${k[0]}" ${k[0] === IMP.kind ? 'selected' : ''}>${k[2] === 2 ? L('अगला चरण · ', 'Next step · ') : ''}${esc(k[1])}</option>`).join('')}</select>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="btn" style="cursor:pointer;background:#7c3aed;color:#fff;border-radius:8px;padding:10px 16px">📂 ${L('फ़ाइल चुनें', 'Choose file')}<input type="file" id="impFile" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="impRead(this)"></label><button class="light sm" onclick="impTemplate()">❔ ${L('नमूना फ़ाइल (मदद के लिए)', 'Sample file (for help)')}</button></div>
     <div id="impBody" style="margin-top:10px"></div>`);
@@ -1703,12 +1703,12 @@ async function impSave(){
       else { const s = db.suppliers.find(z => z.id === pid) || {}, x = totals({ tv:1, lines, pos:s.st || db.settings.st }), pno = purNo(), common = { date:b.cd, supplier:s.name, sid:pid, pno, bill:safeTxt(b.no, 40), sgstin:s.gstin || '', sst:s.st || '' };
         let pt = 0; x.rows.forEach(row => { const it = itemById(row.l.iid); if(IMP.stock) it.stock = (Number(it.stock) || 0) + row.q + row.fq; const rec = Object.assign({ id:'P' + nowId(), iid:it.id, n:it.name, hsn:row.l.hsn || undefined, unit:it.unit, q:row.q, r:row.r, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), batch:'', exp:'' }, common); db.purchases.push(rec); pt += pAmt(rec); });
         db.settings.nextPur++; ids.push(pno); } });
-    else if(k === 'pay') P.ops.filter(o => !o.skip).forEach((o, j) => { const pid = party(o.ty, o.pn, o.pid), p = { id:'Y' + nowId() + j, ty:o.ty, pid, amt:o.amt, date:o.cd, mode:o.mode || t('mCash'), note:safeStr(o.note || L('Excel से', 'from Excel'), 300), src:safeStr(o.src, 160) };
+    else if(k === 'pay') P.ops.filter(o => !o.skip).forEach((o, j) => { const pid = party(o.ty, o.pn, o.pid), p = { id:'Y' + nowId() + j, ty:o.ty, pid, amt:o.amt, date:o.cd, mode:o.mode || t('mCash'), note:safeStr(o.note || L('शीट फ़ाइल से', 'from a sheet file'), 300), src:safeStr(o.src, 160) };
       if(o.inv){ p.inv = o.inv; if(o.cfy) p.cfy = o.cfy; } db.payments.push(p); if(p.inv && !p.cfy && o.ty === 'c') syncPaid(p.inv); ids.push(p.id); });
     save();
     if(!await bookConfirmIds2(ids)) throw Error(L('फ़ोन / कंप्यूटर में लिखा नहीं जा सका', 'could not be written on this device'));
   }catch(e){ db = normalize(JSON.parse(snap)); SAVING = false; save(); try{ await bookConfirmIds2([]); }catch(x){} alert(L('सेव नहीं हुआ, कुछ नहीं बदला: ', 'Not saved, nothing changed: ') + e.message); impShow(); return; }
-  SAVING = false; logAct(L('Excel से लाए', 'Brought from Excel'), IMP_KINDS().find(x => x[0] === IMP.kind)[1] + ' · ' + P.n + ' · ' + IMP.file);
+  SAVING = false; logAct(L('शीट फ़ाइल से लाए', 'Brought from a sheet file'), IMP_KINDS().find(x => x[0] === IMP.kind)[1] + ' · ' + P.n + ' · ' + IMP.file);
   closePreview(); alert('✅ ' + L(P.n + ' पंक्तियाँ सेव हो गईं।', P.n + ' rows saved.') + (made.c || made.s || made.i ? '\n' + L('नए बने: ', 'Made new: ') + [made.c && made.c + L(' ग्राहक', ' customers'), made.s && made.s + L(' सप्लायर', ' suppliers'), made.i && made.i + L(' सामान', ' items')].filter(Boolean).join(', ') : ''));
   if(typeof reDraw === 'function') reDraw();
 }
@@ -1720,7 +1720,7 @@ async function bookConfirmIds2(ids){
 /* a sample file for help only: the person's own file works without it */
 function impTemplate(){
   const k = (document.getElementById('impKind') || {}).value || IMP.kind, cols = IMP_COLS[k].map(c => IMP_F[c.replace('*', '')][0]), ex = { cust:[['Ram Traders', '9800000000', '', 'Main Road', 'Rajasthan', '', '', 1500, 'Dr']], sup:[['Shyam Supply', '9811111111', '', 'Mandi', 'Rajasthan', '', 2000, 'Cr']], item:[['Sample item', '8541', 'pcs', 120, 100, 18, 25, '', '', '']], obc:[['Ram Traders', 'INV-101', '31/03/2026', 1000, 600]], obs:[['Shyam Supply', 'B-55', '30/03/2026', 2000, 2000]], acc:[['Cash', 'Cash-in-hand', 5000, 'Dr'], ['Bank', 'Bank Accounts', 20000, 'Dr'], ['Capital', 'Capital Account', 25000, 'Cr']], sale:[['INV-1', '01/04/2026', 'Ram Traders', 'Sample item', 2, 120, '', 18, '8541', 'pcs', '']], pur:[['B-1', '01/04/2026', 'Shyam Supply', 'Sample item', 10, 100, '', 18, '8541', 'pcs', '']], pay:[['05/04/2026', 'Ram Traders', 400, L('मिला', 'Received'), 'Cash', 'INV-101', '']] }[k] || [];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cols].concat(ex)), 'Sheet1'); XLSX.writeFile(wb, 'billeasy-' + k + '-sample.xlsx');
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cols].concat(ex)), 'Sheet1'); XLSX.writeFile(wb, 'tejbilling-' + k + '-sample.xlsx');
 }
 
 /* ---------- Financial year: see another year, close a year ----------
@@ -1836,7 +1836,7 @@ function fyPreview(){
 }
 /* ---- while a year is being closed no other write reaches this shop ----
    From the "yes" until the new book is written and checked (or the earlier book is put back and checked), every save
-   of this shop stops: sale, purchase, receipt, payment, PDF / Excel import, and saves from another window. The person
+   of this shop stops: sale, purchase, receipt, payment, PDF / sheet file import, and saves from another window. The person
    is told, and nothing on the form is lost. Before writes are allowed again, the new book, the year file and the
    search list are matched with one another. A close that the app could not finish (it was shut) is put right at the
    next start: the stored book decides whether the year stays closed. */
@@ -2247,18 +2247,18 @@ function fyHeldBack(mine){ if(FY_RUN || fyOtherLock()) return false;
   return true; }
 
 function renderData(){
-  document.getElementById('dataView').innerHTML = viewHead('🗂️', L('डेटा सँभाल', 'Data'), L('बैकअप लें, वापस लाएँ और Excel में निकालें', 'Back up, restore and export to Excel')) + `
+  document.getElementById('dataView').innerHTML = viewHead('🗂️', L('डेटा सँभाल', 'Data'), L('बैकअप लें, वापस लाएँ और शीट फ़ाइल में निकालें', 'Back up, restore and export to a sheet file')) + `
   <div class="hub">
     <div class="hubCard" style="--hc:#0891b2;grid-column:1/-1;cursor:default"><span class="hubIc">📦</span><b>${L('फ़ोन में जगह', 'Storage on this phone')}</b><small id="stMeter">${L('जाँच रहे हैं…', 'Checking…')}</small><span class="stBar"><span id="stFill"></span></span></div>
     <button class="hubCard" style="--hc:#16a34a" onclick="exportData()"><span class="hubIc">💾</span><b>${t('backupDo')}</b><small>${L('पासवर्ड से सुरक्षित फ़ाइल', 'Password-protected file')}</small></button>
     <button class="hubCard" style="--hc:#2563eb" onclick="bkRestoreOpen()"><span class="hubIc">♻️</span><b>${L('बैकअप वापस लाएँ', 'Bring a backup back')}</b><small>${L('पहले दिखाकर, जाँचकर', 'Shown and checked first')}</small></button>
     <button class="hubCard" style="--hc:#0d9488" onclick="openSet('backup')"><span class="hubIc">📁</span><b>${t('backupFolderTitle')}</b><small>${L('अपने-आप बैकअप', 'Automatic backup')}</small></button>
-    <button class="hubCard" style="--hc:#ea580c" onclick="exportBillsXlsx()"><span class="hubIc">📗</span><b>${t('exportBills')}</b><small>Excel</small></button>
-    <button class="hubCard" style="--hc:#9333ea" onclick="exportItemsXlsx()"><span class="hubIc">📦</span><b>${t('exportItems')}</b><small>Excel</small></button>
-    <button class="hubCard" style="--hc:#0f766e" onclick="openAcctPack()"><span class="hubIc">🧮</span><b>${L('अकाउंटेंट के लिए पूरी फ़ाइल', 'Complete file for the accountant')}</b><small>Excel</small></button>
-    <button class="hubCard" style="--hc:#7c3aed" onclick="showTab('items')"><span class="hubIc">📥</span><b>${L('Excel से सामान लाएँ', 'Import items from Excel')}</b><small>${L('सामान वाले पेज पर', 'On the items page')}</small></button>
+    <button class="hubCard" style="--hc:#ea580c" onclick="exportBillsXlsx()"><span class="hubIc">📗</span><b>${t('exportBills')}</b><small>${L('शीट फ़ाइल', 'Sheet file')}</small></button>
+    <button class="hubCard" style="--hc:#9333ea" onclick="exportItemsXlsx()"><span class="hubIc">📦</span><b>${t('exportItems')}</b><small>${L('शीट फ़ाइल', 'Sheet file')}</small></button>
+    <button class="hubCard" style="--hc:#0f766e" onclick="openAcctPack()"><span class="hubIc">🧮</span><b>${L('अकाउंटेंट के लिए पूरी फ़ाइल', 'Complete file for the accountant')}</b><small>${L('शीट फ़ाइल', 'Sheet file')}</small></button>
+    <button class="hubCard" style="--hc:#7c3aed" onclick="showTab('items')"><span class="hubIc">📥</span><b>${L('शीट फ़ाइल से सामान लाएँ', 'Import items from a sheet file')}</b><small>${L('सामान वाले पेज पर', 'On the items page')}</small></button>
     <button class="hubCard" style="--hc:#be185d" onclick="bkOpen()"><span class="hubIc">🗄️</span><b>${L('बैकअप बनाएँ', 'Make a backup')}</b><small>${L('पूरी दुकान या एक वर्ष, PDF सहित', 'Whole shop or one year, with PDFs')}</small></button>
-    <button class="hubCard" style="--hc:#15803d" onclick="impOpen()"><span class="hubIc">📥</span><b>${L('Excel / CSV से डेटा लाएँ', 'Bring data from Excel / CSV')}</b><small>${L('ग्राहक, सप्लायर, सामान, बाक़ी, बिल', 'Customers, suppliers, items, dues, bills')}</small></button>
+    <button class="hubCard" style="--hc:#15803d" onclick="impOpen()"><span class="hubIc">📥</span><b>${L('शीट फ़ाइल / CSV से डेटा लाएँ', 'Bring data from sheet file / CSV')}</b><small>${L('ग्राहक, सप्लायर, सामान, बाक़ी, बिल', 'Customers, suppliers, items, dues, bills')}</small></button>
     <button class="hubCard" style="--hc:#b45309" onclick="fyOpen()"><span class="hubIc">🗓️</span><b>${L('वित्त वर्ष', 'Financial year')}</b><small>${L('बदलें, खोजें, बंद करें', 'Change, find, close')}</small></button>
     <button class="hubCard" style="--hc:#475569" onclick="dbOpen()"><span class="hubIc">🩺</span><b>${L('डेटाबेस जाँचें', 'Check database')}</b><small>${L('और इंडेक्स फिर बनाएँ', 'and rebuild the index')}</small></button>
   </div>`;
@@ -2271,8 +2271,8 @@ function renderHelp(){
   <div class="hub">
     <button class="hubCard" style="--hc:#b45309" onclick="openGuide('hi')"><span class="hubIc">📘</span><b>हिन्दी गाइड</b><small>${L('हर विकल्प का पूरा तरीका', 'Every option in Hindi')}</small></button>
     <button class="hubCard" style="--hc:#1d4ed8" onclick="openGuide('en')"><span class="hubIc">📗</span><b>English guide</b><small>${L('English में पूरा तरीका', 'Every option explained')}</small></button>
-    ${SHOW_VIDEOS ? `<button class="hubCard" style="--hc:#e11d48" onclick="showTab('videos')"><span class="hubIc">🎬</span><b>${L('वीडियो ट्यूटोरियल', 'Video tutorials')}</b><small>YouTube</small></button>` : ''}
-    <a class="hubCard" style="--hc:#0284c7" href="mailto:billeasysupport@gmail.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>billeasysupport@gmail.com</small></a>
+    ${SHOW_VIDEOS ? `<button class="hubCard" style="--hc:#e11d48" onclick="showTab('videos')"><span class="hubIc">🎬</span><b>${L('वीडियो ट्यूटोरियल', 'Video tutorials')}</b><small>${L('देखें', 'Watch')}</small></button>` : ''}
+    <a class="hubCard" style="--hc:#0284c7" href="mailto:billeasysupport@gmail.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>${L('ईमेल लिखें', 'Write an email')}</small></a>
     <a class="hubCard" style="--hc:#475569" href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">🔐</span><b>${L('गोपनीयता नीति', 'Privacy Policy')}</b><small>Privacy</small></a>
     <a class="hubCard" style="--hc:#475569" href="terms.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📜</span><b>${L('उपयोग की शर्तें', 'Terms of Use')}</b><small>Terms</small></a>
   </div>
@@ -2284,10 +2284,10 @@ function renderHelp(){
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
-const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-11';
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-12';
 /* Help buttons: [icon, Hindi, English, words of the guide chapter in Hindi, in English] */
 const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the first bill', '=बिक्री', '=Sale'], ['🌱', 'आसान शुरुआत (पहला दिन)', 'Easy start (first day)', 'आसान शुरुआत', 'Easy start'], ['📄', 'ख़रीद PDF लाएँ', 'Bring a purchase PDF', 'PDF से बिल भरें', 'Import bills from PDF'],
-  ['🏦', 'बैंक स्टेटमेंट (Excel / CSV / PDF)', 'Bank statement (Excel / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और Excel', 'Backup & Excel'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
+  ['🏦', 'बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)', 'Bank statement (Sheet file / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
   ['📋', 'ऑर्डर → माल → बिल', 'Order → goods → bill', 'कोटेशन / चालान', 'Quotation'], ['🏷️', 'बैच और सीरियल', 'Batches & serials', 'बैच और सीरियल', 'Batches & Serials'],
   ['📊', 'स्टॉक की लागत (FIFO / औसत)', 'Stock cost (FIFO / average)', 'स्टॉक रिपोर्ट', 'Stock Summary'], ['✅', 'मालिक की मंज़ूरी', 'Owner approval', 'मालिक की मंज़ूरी', 'Owner Approval'],
   ['🔁', 'धीमा माल और दोबारा मँगाना', 'Slow stock & reorder', 'धीमा माल', 'Slow Stock']];
@@ -3339,9 +3339,8 @@ async function loadPdfJs(){
   if(_pdfjsLib) return _pdfjsLib;
   const st = document.getElementById('pdfStatus');
   if(st) st.textContent = L('PDF पढ़ने वाला खुल रहा है…', 'Opening the PDF reader…');
-  /* the reader is kept inside the app (works offline); the internet copy is only a spare. A new address is used on every try because a failed load is remembered by the browser. */
-  const net = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/';
-  for(const [lib, wk] of [['./pdf.min.js', './pdf.worker.min.js'], [net + 'pdf.min.mjs', net + 'pdf.worker.min.mjs']]){
+  /* the reader is kept inside the app (works offline). A new address is used on every try because a failed load is remembered by the browser. */
+  for(const [lib, wk] of [['./pdf.min.js', './pdf.worker.min.js']]){
     try{ const m = await import(new URL(lib + (pdfTries ? '?r=' + pdfTries : ''), location.href).href), x = m.default || m; if(!x.getDocument) throw Error('lib');
       x.GlobalWorkerOptions.workerSrc = new URL(wk, location.href).href; return _pdfjsLib = x; }catch(e){ console.warn('pdf reader:', e.message); }
   }
@@ -4686,7 +4685,7 @@ function exportItemsXlsx(){
     purchase_rate:i.buy, stock:i.stock, barcode:i.bc||'', min_qty:i.minQty||0, stock_date:i.stockDate||'' }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Items');
-  XLSX.writeFile(wb, 'billeasy-items.xlsx');
+  XLSX.writeFile(wb, 'tejbilling-items.xlsx');
 }
 function exportBillsXlsx(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
@@ -4702,7 +4701,7 @@ function exportBillsXlsx(){
   });
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Bills');
-  XLSX.writeFile(wb, 'billeasy-bills.xlsx');
+  XLSX.writeFile(wb, 'tejbilling-bills.xlsx');
 }
 
 function buyItem(id){
@@ -5634,7 +5633,7 @@ function openPreview(inv){
   document.getElementById('modalBody').innerHTML = invoiceHTML(inv) + `
     <div style="margin-top:12px">
       <button onclick='printInv(${data})'>${t('print')}</button>
-      <button class="wa" onclick='sendWA(${data})'>${t('wa')}</button>
+      <button class="wa" onclick='sendMsg(${data})'>${t('wa')}</button>
       <button class="green" onclick='shareInv(${data})'>${t('share')}</button>
       ${inv._kind === 'purch' ? (db.purchases.some(p => (p.pno || p.id) === inv.no) ? rowBtns('pur', inv.no, 1) : '') : db.invoices.some(i => i.no === inv.no) ? rowBtns('inv', inv.no, 1) : ''}
       <button class="gray" onclick="closePreview()">${t('close')}</button>
@@ -5682,14 +5681,14 @@ function shareText(inv){
   return `*${s.name || 'TEJBILLING'}*\n${billDocNo(inv) ? (inv._kind === 'purch' ? L('सप्लायर बिल नंबर', 'Supplier bill no.') : t('billNo')) + ': ' + billDocNo(inv) + '\n' : ''}${t('date')}: ${fmtDate(inv.cd)}${inv.ts ? ' · ' + fmtTime(inv.ts) : ''}\n${inv._kind === 'purch' ? L('सप्लायर', 'Bill from') : t('billTo')}: ${inv.cn}\n\n${lines}\n\n${S0.totalQty ? L('कुल मात्रा', 'Total qty') + ': ' + qtyTxt(x) + '\n' : ''}${x.disc > 0.004 ? L('छूट', 'Discount') + ': ' + money(x.disc) + '\n' : ''}GST: ${money(x.gstAmt)}\n${Math.abs(x.round) > 0.0051 ? L('राउंड ऑफ़', 'Round off') + ': ' + money(x.round) + '\n' : ''}${t('total')}: *${money(x.total)}*` +
     (s.upi ? `\nUPI: ${s.upi}` : '') + `\n\n${t('thanks')}`;
 }
-function sendWA(inv){
+function sendMsg(inv){
   let num = digits(inv.cp);
   if(num.length === 10) num = '91' + num;
   window.open((num ? 'https://wa.me/' + num : 'https://wa.me/') + '?text=' + encodeURIComponent(shareText(inv)), '_blank', 'noopener,noreferrer');
 }
 function shareInv(inv){
   if(navigator.share) navigator.share({ title: billDocNo(inv) || inv.cn, text: shareText(inv) }).catch(()=>{});
-  else sendWA(inv);
+  else sendMsg(inv);
 }
 
 /* ---------- Settings, QR and backup ---------- */
@@ -5771,7 +5770,7 @@ function renderSettings(){
 
   ${setSec('backup', '💾', '#16a34a', t('backup'), L('डेटा सुरक्षित रखें और वापस लाएँ', 'Keep your data safe and restore it'), `
     <button onclick="exportData()">${t('backupDo')}</button>
-    <div class="secT">📊 ${L('पूरी दुकान की मानक Excel फ़ाइल', 'Standard Excel file of the whole shop')}</div><p class="hint2">${L('हर बिल, ख़रीद, रसीद, नोट, जर्नल, चालान, स्टॉक बदलाव और शुरुआती शेष — आपस के जुड़ाव के साथ। नई दुकान में वापस लाई जा सकती है। पासवर्ड और कर्मचारी इसमें नहीं जाते।', 'Every bill, purchase, receipt, note, journal, challan, stock change and opening balance, with their links. It can be brought back into a new shop. Passwords and staff logins are not in it.')}</p>
+    <div class="secT">📊 ${L('पूरी दुकान की मानक शीट फ़ाइल', 'Standard sheet file of the whole shop')}</div><p class="hint2">${L('हर बिल, ख़रीद, रसीद, नोट, जर्नल, चालान, स्टॉक बदलाव और शुरुआती शेष — आपस के जुड़ाव के साथ। नई दुकान में वापस लाई जा सकती है। पासवर्ड और कर्मचारी इसमें नहीं जाते।', 'Every bill, purchase, receipt, note, journal, challan, stock change and opening balance, with their links. It can be brought back into a new shop. Passwords and staff logins are not in it.')}</p>
     <button class="light" onclick="stdExport()">📤 ${L('मानक फ़ाइल बनाएँ', 'Make the standard file')}</button> <label class="btn light" style="cursor:pointer">📥 ${L('मानक फ़ाइल से नई दुकान भरें', 'Fill a new shop from a standard file')}<input type="file" accept=".xlsx" style="display:none" onchange="stdPick(this)"></label>
     <div class="secT">📁 ${t('backupFolderTitle')}</div>
     <p class="hint2">${t('backupHelp')}</p>
@@ -5786,10 +5785,10 @@ function renderSettings(){
     <label>${t('restore')}</label>
     <input type="file" accept=".json" onchange="importData(this)">`)}
 
-  ${setSec('help', 'ℹ️', '#475569', L('मदद और नीतियाँ', 'Help and policies'), 'billeasysupport@gmail.com', `
+  ${setSec('help', 'ℹ️', '#475569', L('मदद और नीतियाँ', 'Help and policies'), L('ईमेल से मदद, नीतियाँ', 'Email support, policies'), `
     <p style="font-size:14px"><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">गोपनीयता नीति / Privacy Policy</a> ·
     <a href="terms.html" target="_blank" rel="noopener noreferrer">उपयोग की शर्तें / Terms of Use</a><br>
-    <span style="color:#666">सहायता / Support: billeasysupport@gmail.com</span></p>`)}
+    <span style="color:#666"><a href="mailto:billeasysupport@gmail.com">${L('ईमेल से मदद', 'Email support')}</a></span></p>`)}
 
   <div class="saveBar"><button class="green" onclick="saveSettings()">💾 ${t('saveSet')}</button></div>`;
 }
@@ -5798,7 +5797,7 @@ function renderVideos(){
   document.getElementById('videosView').innerHTML = `
   <div class="card">
     <h3>🎬 ${L('वीडियो ट्यूटोरियल', 'Video tutorials')}</h3>
-    <p style="font-size:13px;color:#666;margin-top:0">${L('जिस काम का तरीका देखना है, उस पर दबाएँ। वीडियो YouTube पर उसी हिस्से से चलेगा।', 'Tap a topic. The video opens on YouTube at that part.')}</p>
+    <p style="font-size:13px;color:#666;margin-top:0">${L('जिस काम का तरीका देखना है, उस पर दबाएँ। वीडियो उसी हिस्से से चलेगा।', 'Tap a topic. The video opens at that part.')}</p>
     <div class="vids">${VIDEOS.map(v => `<a href="https://www.youtube.com/watch?v=${v.id}${v.t ? '&t=' + v.t + 's' : ''}" target="_blank" rel="noopener noreferrer">
       <span class="play">▶</span><span><b>${L(v.hi, v.en)}</b><small>${v.short ? 'Shorts' : L('पूरा वीडियो', 'Full video')}${v.t ? ' · ' + Math.floor(v.t / 60) + ':' + String(v.t % 60).padStart(2, '0') : ''}</small></span></a>`).join('')}</div>
   </div>`;
@@ -6864,7 +6863,7 @@ function bankPdf(){
     rows, summary:[[L('बैंक में बाक़ी', 'Bank balance'), money(bal), 'big']] }, `Bank Book ${today()}`);
 }
 
-/* ---------- Outstanding with ageing (how many days money is pending) + WhatsApp reminder ---------- */
+/* ---------- Outstanding with ageing (how many days money is pending) + message reminder ---------- */
 let OS_TY = 'c';
 function ageing(ty, id){
   const p = ty === 'c' ? { c:id, s:null } : { c:null, s:id }, sg = ty === 'c' ? 1 : -1;
@@ -6909,12 +6908,12 @@ function renderOuts(){
   <div class="card"><button class="pdfBtn sm" onclick="outsPdf()">📄 ${L('PDF बनाएँ / शेयर', 'Make PDF / share')}</button>${OS_TY === 'c' && list.length ? ` <button class="wa sm" onclick="openRemindAll()">💬 ${L('सभी को याद दिलाएँ', 'Remind everyone')} (${list.length})</button>` : ''}<div id="pdfOut"></div>
     ${list.length ? list.map(o => `<div class="osRow"><div class="osTop"><div><b>${esc(o.x.name)}</b><small>${esc(o.x.phone || '')}${o.oldest ? ' · ' + L('सबसे पुराना ', 'oldest ') + (o.oldest >= 999 ? L('शुरुआती', 'opening') : o.oldest + L(' दिन', ' days')) : ''}</small></div><b class="${OS_TY === 'c' ? 'due' : 'low'}">${money(o.bal)}</b></div>
       <div class="ageBar">${o.b.map((v, i) => v > 0.005 ? `<span class="ag${i}" style="flex:${v}" title="${lab[i]}: ${money(v)}"></span>` : '').join('')}</div>
-      <div class="osBtns">${OS_TY === 'c' && digits(o.x.phone) ? `<button class="wa sm" onclick="remindWA('${o.x.id}')">💬 ${L('WhatsApp पर याद दिलाएँ', 'Remind on WhatsApp')}</button>` : ''}
+      <div class="osBtns">${OS_TY === 'c' && digits(o.x.phone) ? `<button class="wa sm" onclick="remindMsg('${o.x.id}')">💬 ${L('संदेश से याद दिलाएँ', 'Remind by message')}</button>` : ''}
         <button class="pdfBtn sm" onclick="openStatement('${OS_TY}','${o.x.id}')">📄 ${L('स्टेटमेंट', 'Statement')}</button></div></div>`).join('')
       : `<p class="hint2" style="text-align:center">🎉 ${L('किसी का कुछ बाक़ी नहीं।', 'Nothing pending.')}</p>`}
   </div>`;
 }
-function remindWA(id){
+function remindMsg(id){
   const c = db.customers.find(x => x.id === id); if(!c) return;
   const s = db.settings, bal = partyBalance('c', id);
   const msg = L(`नमस्ते ${c.name} जी,\n${s.name || 'TEJBILLING'} में आपका ${money(bal)} बाक़ी है। कृपया सुविधा अनुसार भुगतान कर दें।`, `Hello ${c.name},\nYour pending amount at ${s.name || 'our shop'} is ${money(bal)}. Kindly pay at your convenience.`) +
@@ -7350,7 +7349,7 @@ Object.keys(AUDIT).concat(DEL_FNS.filter(k => !AUDIT[k])).forEach(name => {
 async function auditAll(){ let old = []; try{ old = JSON.parse(await idbOp('readonly', st => st.get('audit-old:' + DB_KEY)) || '[]'); }catch(e){} return old.concat(db.audit); }
 async function auditExport(){
   const all = await auditAll(), q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"', a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + ['Time,User,Action,Details'].concat(all.map(x => [q(new Date(x.ts).toLocaleString('en-IN')), q(x.u), q(x.act), q(x.txt)].join(','))).join('\r\n')], { type:'text/csv' })); a.download = 'billeasy-history-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + ['Time,User,Action,Details'].concat(all.map(x => [q(new Date(x.ts).toLocaleString('en-IN')), q(x.u), q(x.act), q(x.txt)].join(','))).join('\r\n')], { type:'text/csv' })); a.download = 'tejbilling-history-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 /* old and new amounts of what was changed or deleted */
 const entAmt = (k, o) => !o ? null : k === 'inv' ? o.total : k === 'pur' ? r2p(db.purchases.filter(p => (p.pno || p.id) === (o.pno || o.id)).reduce((a, p) => a + pAmt(p), 0)) : k === 'note' ? r2p(nAmt(o)) : o.amt !== undefined ? o.amt : null;
@@ -7572,11 +7571,11 @@ function renderGstr(){
   if(!GR_R){ const r = rangeOf('month'); GR_R = { f:r[0], t:r[1] }; }
   const g = gstData(GR_R), tx = o => money(o.igst + o.cgst + o.sgst), m = g.missing;
   const row3 = (lab, o, cls) => `<tr class="line ${cls || ''}"><td>${lab}</td><td>${money(o.val ?? 0)}</td><td>${money(o.igst)}</td><td>${money(o.cgst)}</td><td>${money(o.sgst)}</td></tr>`;
-  document.getElementById('gstrView').innerHTML = viewHead('🧾', L('GST रिपोर्ट (अकाउंटेंट के लिए)', 'GST report (for the accountant)'), L('रिटर्न भरने के लिए सारा डेटा — Excel में एक टैप में', 'All data needed for returns — Excel in one tap')) + `
+  document.getElementById('gstrView').innerHTML = viewHead('🧾', L('GST रिपोर्ट (अकाउंटेंट के लिए)', 'GST report (for the accountant)'), L('रिटर्न भरने के लिए सारा डेटा — शीट फ़ाइल में एक टैप में', 'All data needed for returns — one sheet file in one tap')) + `
   <div class="card"><div class="rchips">${[['month', L('यह महीना', 'This month')], ['last', L('पिछला महीना', 'Last month')], ['fy', L('यह साल', 'This year')], ['lastfy', L('पिछला साल', 'Last year')]].map(([k, txt]) =>
     `<button class="light sm" onclick="const r=rangeOf('${k}');GR_R={f:r[0],t:r[1]};renderGstr()">${txt}</button>`).join('')}</div>
     <div class="grid2"><div><label>${L('से', 'From')}</label><input type="date" value="${GR_R.f}" onchange="GR_R.f=this.value;renderGstr()"></div><div><label>${L('तक', 'To')}</label><input type="date" value="${GR_R.t}" onchange="GR_R.t=this.value;renderGstr()"></div></div>
-    <button class="green" onclick="gstExcel()">📗 ${L('Excel बनाएँ (अकाउंटेंट को भेजें)', 'Make Excel (send to accountant)')}</button>
+    <button class="green" onclick="gstSheet()">📗 ${L('शीट फ़ाइल बनाएँ (अकाउंटेंट को भेजें)', 'Make sheet file (send to accountant)')}</button>
     <button class="pdfBtn" onclick="gstPdf()">📄 PDF</button><div id="pdfOut"></div>
     ${m.st || m.gstin || m.noHsn || m.noSupGstin ? `<div class="bsBad" style="font-weight:600">⚠️ ${[m.gstin && L('कंपनी का GSTIN नहीं भरा', 'Company GSTIN missing'), m.st && L('कंपनी का राज्य नहीं चुना', 'Company state missing'),
       m.noHsn && m.noHsn + L(' बिल-लाइन में HSN नहीं', ' bill lines without HSN'), m.noSupGstin && m.noSupGstin + L(' ख़रीद में सप्लायर GSTIN नहीं', ' purchases without supplier GSTIN')].filter(Boolean).join(' · ')}
@@ -7597,7 +7596,7 @@ function renderGstr(){
   <div class="card"><h3>📥 ${L('ख़रीद (ITC)', 'Purchases (ITC)')} (${g.itc.length})</h3>${g.itc.length ? `<div style="overflow-x:auto"><table><tr><th>GSTIN</th><th>${L('बिल', 'Bill')}</th><th>${t('date')}</th><th>${L('मूल्य', 'Value')}</th><th>${L('टैक्स', 'Tax')}</th></tr>
     ${g.itc.map(x => `<tr class="line"><td>${esc(x.gstin || '—')}<br><small style="color:#6b7a90">${esc(x.name)}</small></td><td>${esc(x.bill)}</td><td>${fmtDate(x.date)}</td><td>${money(x.val)}</td><td>${money(x.igst + x.cgst + x.sgst)}</td></tr>`).join('')}</table></div>` : `<p class="hint2">—</p>`}</div>`;
 }
-function gstExcel(){
+function gstSheet(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
   const g = gstData(GR_R), r2 = v => Math.round((Number(v) || 0) * 100) / 100, wb = XLSX.utils.book_new();
   const sheet = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No entries' }]), name);
@@ -7614,7 +7613,7 @@ function gstExcel(){
     'Place of supply':x.pos ? x.pos + '-' + stName(x.pos) : '', Rate:x.rate, 'Taxable value':r2(x.val), IGST:r2(x.igst), CGST:r2(x.cgst), SGST:r2(x.sgst) })));
   sheet('Purchases ITC', g.itc.map(x => ({ 'Supplier GSTIN':x.gstin, Supplier:x.name, 'Bill number':x.bill, 'Bill date':fmtDate(x.date), Item:x.item, Rate:x.rate, 'Taxable value':r2(x.val), IGST:r2(x.igst), CGST:r2(x.cgst), SGST:r2(x.sgst) })));
   XLSX.writeFile(wb, `GST data ${GR_R.f} to ${GR_R.t}.xlsx`);
-  toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+  toast(L('शीट फ़ाइल बन गई', 'Sheet file made'));
 }
 function gstPdf(){
   const g = gstData(GR_R), r = (a, o) => ({ c:[a, money(o.val || 0), money(o.igst), money(o.cgst), money(o.sgst)] });
@@ -7937,7 +7936,7 @@ function renderTds(){
       <p class="hint2">${Object.keys(bySec).map(k => `${esc(k)}: ${money(bySec[k])}`).join(' · ')}</p>
       ${S.ty !== 'dep' && rows.some(j => !txPan(j)) ? `<p class="hint2 due">${L('कुछ पार्टी का PAN नहीं मिला (GSTIN से निकलता है)। पार्टी की जानकारी में GSTIN भरें या नोट में PAN लिखें।', 'Some parties have no PAN (it is read from the GSTIN). Fill the GSTIN in the party details, or write the PAN in the note.')}</p>` : ''}`
       : `<p class="hint2">${L('इस समय में कोई एंट्री नहीं।', 'No entries in this period.')}</p>`}
-    <button class="light sm" onclick="txExcel()">📗 Excel</button></div>`;
+    <button class="light sm" onclick="txSheet()">📗 ${L('शीट फ़ाइल', 'Sheet file')}</button></div>`;
 }
 async function saveTx(){
   const S = txState(), date = valOf('tx_date') || today(), amt = r0(parseNum(valOf('tx_amt'))), note = valOf('tx_note').trim();
@@ -7958,7 +7957,7 @@ async function saveTx(){
   db.journals.push(j); save(); toast(L('सेव हो गया', 'Saved')); renderTds(); renderBar();
 }
 function delTx(id){ if(!confirm(t('confDel'))) return; db.journals = db.journals.filter(j => j.id !== id); save(); renderTds(); renderBar(); }
-function txExcel(){
+function txSheet(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
   const S = txState(), wb = XLSX.utils.book_new();
   ['tds', 'tcs', 'tdsr', 'dep'].forEach(k => {
@@ -7966,7 +7965,7 @@ function txExcel(){
       : { Date:fmtDate(j.date), Party:txParty(j), PAN:txPan(j), Section:j.sec || '', 'On amount':r0(j.base || 0), 'Rate %':j.pct ?? '', Tax:r0(j.amt), Note:j.note || '' });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No entries' }]), { tds:'TDS deducted', tcs:'TCS collected', tdsr:'TDS by customers', dep:'Deposits' }[k]);
   });
-  XLSX.writeFile(wb, `TDS TCS ${S.R.f} to ${S.R.t}.xlsx`); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+  XLSX.writeFile(wb, `TDS TCS ${S.R.f} to ${S.R.t}.xlsx`); toast(L('शीट फ़ाइल बन गई', 'Sheet file made'));
 }
 
 /* ---------- Simple salary: staff, attendance, advance, salary paid (entries go to the books) ---------- */
@@ -7999,7 +7998,7 @@ function renderSal(){
         <td class="num"><b>${money(r.paid ? r.paid.net : r.net)}</b></td>
         <td>${r.paid ? `<span class="badge b-done">✅ ${L('दिया', 'Paid')} ${fmtDate(r.paid.date)}</span> <button class="light sm" onclick="salSlip('${r.paid.id}')">🖨️ ${L('पर्ची', 'Slip')}</button>` : `<button class="green sm" onclick="paySal('${r.e.id}')">💰 ${L('वेतन दें', 'Pay')}</button>`}</td></tr>`).join('')}
       <tr><td colspan="3"><b>${L('कुल', 'Total')}</b></td><td class="num"><b>${money(sumBy(rows, r => r.paid ? r.paid.gross : r.earned))}</b></td><td></td><td></td><td class="num"><b>${money(sumBy(rows, r => r.paid ? r.paid.net : r.net))}</b></td><td>${unpaid.length ? `${unpaid.length} ${L('को देना बाक़ी', 'unpaid')}` : '✅'}</td></tr></table></div>
-      <button class="light sm" onclick="salExcel()">📗 Excel</button>`
+      <button class="light sm" onclick="salSheet()">📗 ${L('शीट फ़ाइल', 'Sheet file')}</button>`
     : `<p class="hint2">${L('पहले "कर्मचारी" में स्टाफ़ जोड़ें।', 'First add staff under "Staff".')}</p>`}</div>`;
   else if(S.ty === 'emp') body = `<div class="card"><h3>➕ ${L('नया कर्मचारी', 'New staff member')}</h3><div class="grid2">
       <div><label>${t('cname')}</label><input id="em_n" maxlength="60"></div><div><label>${L('फ़ोन', 'Phone')}</label><input id="em_p" inputmode="tel" maxlength="15"></div>
@@ -8087,12 +8086,12 @@ function salSlip(id){
     <table style="width:100%;border-collapse:collapse">${row(L('महीने का वेतन', 'Monthly salary'), money(e.sal || 0))}${row(L('महीने के दिन / हाज़िर दिन', 'Days in month / present'), s.days + ' / ' + s.pres)}${row(L('कमाया वेतन', 'Salary earned'), money(s.gross))}${row(L('एडवांस कटा', 'Advance recovered'), money(s.rec))}${row('<b>' + L('दिया गया', 'Paid') + '</b>', '<b>' + money(s.net) + '</b>')}${row(L('तारीख़ / तरीका', 'Date / mode'), fmtDate(s.date) + ' · ' + esc(s.mode))}</table>
     <p style="margin-top:40px;display:flex;justify-content:space-between"><span>${L('कर्मचारी के हस्ताक्षर', 'Staff signature')}</span><span>${L('मालिक के हस्ताक्षर', 'Owner signature')}</span></p></div>`, 'Salary slip ' + e.name + ' ' + s.m);
 }
-function salExcel(){
+function salSheet(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
   const S = salState(), wb = XLSX.utils.book_new();
   const rows = salEmps(S.m).map(e => salRow(e, S.m)).map(r => ({ Staff:r.e.name, Phone:r.e.phone, 'Monthly salary':r0(r.e.sal), 'Days in month':r.days, 'Days present':r.paid ? r.paid.pres : r.pres, Earned:r0(r.paid ? r.paid.gross : r.earned), 'Advance recovered':r0(r.paid ? r.paid.rec : r.rec), 'Net pay':r0(r.paid ? r.paid.net : r.net), Paid:r.paid ? fmtDate(r.paid.date) + ' ' + r.paid.mode : 'No' }));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note:'No staff' }]), 'Salary ' + S.m);
-  XLSX.writeFile(wb, `Salary sheet ${S.m}.xlsx`); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+  XLSX.writeFile(wb, `Salary sheet ${S.m}.xlsx`); toast(L('शीट फ़ाइल बन गई', 'Sheet file made'));
 }
 
 /* ---------- Backup reminder ---------- */
@@ -8177,13 +8176,13 @@ function qtFilterBar(){
 const qtShow = q => (QT_F === 'all' || q.status === QT_F) && (QT_T === 'all' || q.ty === QT_T);
 const qtAge = q => q.status === 'open' && q.date ? Math.max(0, Math.floor((Date.now() - new Date(q.date + 'T12:00:00')) / 86400000)) : -1;
 
-/* ---------- remind everyone who owes money, one WhatsApp at a time ---------- */
+/* ---------- remind everyone who owes money, one message at a time ---------- */
 let RA_OLD = 0;
 function openRemindAll(){
   const list = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD)), withPh = list.filter(o => digits(o.x.phone).length >= 10), d0 = today();
   const left = withPh.filter(o => o.x.rem !== d0);
   openWin(`<h3>💬 ${L('सभी बाक़ीदारों को याद दिलाएँ', 'Remind everyone who owes')}</h3>
-    <p class="hint2">${L('हर नाम पर एक क्लिक से WhatsApp खुलेगा और संदेश तैयार रहेगा; वहाँ "भेजें" दबाएँ। आज भेजे गए पर ✅ लगेगा।', 'Each click opens WhatsApp with the message ready; press send there. The ones sent today get a ✅.')}</p>
+    <p class="hint2">${L('हर नाम पर एक क्लिक से संदेश वाला ऐप खुलेगा और संदेश तैयार रहेगा; वहाँ "भेजें" दबाएँ। आज भेजे गए पर ✅ लगेगा।', 'Each click opens the messaging app with the message ready; press send there. The ones sent today get a ✅.')}</p>
     <div class="segs">${[[0, L('सभी', 'All')], [30, L('30 दिन से पुराने', 'Older than 30 days')], [60, L('60 दिन से पुराने', 'Older than 60 days')]].map(([n, l]) => `<button class="${RA_OLD === n ? 'on' : 'light'} sm" onclick="RA_OLD=${n};openRemindAll()">${l}</button>`).join('')}</div>
     <p><b>${list.length}</b> ${L('बाक़ीदार', 'with dues')} · ${money(sumBy(list, o => o.bal))} · ${L('आज बाक़ी', 'left today')} <b>${left.length}</b></p>
     ${left.length ? `<button class="wa" onclick="remindNext()">💬 ${L('अगले को भेजें', 'Send to the next one')}: ${esc(left[0].x.name)}</button>` : ''}
@@ -8191,18 +8190,18 @@ function openRemindAll(){
       return `<tr class="line"><td><b>${esc(o.x.name)}</b><br><small>${esc(o.x.phone || '')} · ${o.oldest >= 999 ? L('शुरुआती', 'opening') : o.oldest + L(' दिन', ' days')}${o.x.rem && !sent ? ' · ' + L('पिछली बार', 'last') + ' ' + fmtDate(o.x.rem) : ''}</small></td><td class="num due"><b>${money(o.bal)}</b></td>
         <td>${!ph ? `<span class="hint2">📵 ${L('नंबर नहीं', 'No number')}</span>` : sent ? `✅ <button class="light sm" onclick="remindOne('${o.x.id}')">${L('फिर', 'Again')}</button>` : `<button class="wa sm" onclick="remindOne('${o.x.id}')">💬 ${L('भेजें', 'Send')}</button>`}</td></tr>`; }).join('')}</table></div>`);
 }
-function remindOne(id){ remindWA(id); const c = db.customers.find(x => x.id === id); if(c){ c.rem = today(); save(); } openRemindAll(); }
+function remindOne(id){ remindMsg(id); const c = db.customers.find(x => x.id === id); if(c){ c.rem = today(); save(); } openRemindAll(); }
 function remindNext(){ const d0 = today(), o = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD) && digits(o.x.phone).length >= 10 && o.x.rem !== d0)[0]; if(o) remindOne(o.x.id); }
 
-/* ---------- one Excel file for the accountant: registers, ledgers, masters, trial balance and GST ---------- */
+/* ---------- one sheet file for the accountant: registers, ledgers, masters, trial balance and GST ---------- */
 function openAcctPack(){
   const fy = rangeOf('fy'), lfy = rangeOf('lastfy'), m = rangeOf('month'), lm = rangeOf('last');
   const b = (l, r) => `<button class="light" onclick="acctPack('${r[0]}','${r[1]}')">${l}</button>`;
   openWin(`<h3>🧮 ${L('अकाउंटेंट के लिए पूरी फ़ाइल', 'Complete file for the accountant')}</h3>
-    <p class="hint2">${L('एक ही Excel में: बिक्री और ख़रीद रजिस्टर, सामान-वार बिक्री, वापसी, रसीद-पेमेंट, जर्नल, कैश बुक, पार्टी और सामान की सूची, ट्रायल बैलेंस, GST सारांश और TDS / TCS। यह फ़ाइल अकाउंटेंट अपने software में चढ़ा सकते हैं।', 'One Excel with: sale and purchase registers, item-wise sales, returns, receipts and payments, journals, cash book, party and item lists, trial balance, GST summary and TDS / TCS. The accountant can load it into their own software.')}</p>
+    <p class="hint2">${L('एक ही शीट फ़ाइल में: बिक्री और ख़रीद रजिस्टर, सामान-वार बिक्री, वापसी, रसीद-पेमेंट, जर्नल, कैश बुक, पार्टी और सामान की सूची, ट्रायल बैलेंस, GST सारांश और TDS / TCS। यह फ़ाइल अकाउंटेंट अपने software में चढ़ा सकते हैं।', 'One sheet file with: sale and purchase registers, item-wise sales, returns, receipts and payments, journals, cash book, party and item lists, trial balance, GST summary and TDS / TCS. The accountant can load it into their own software.')}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">${b(L('यह वित्त वर्ष', 'This FY'), fy)}${b(L('पिछला वित्त वर्ष', 'Last FY'), lfy)}${b(L('यह महीना', 'This month'), m)}${b(L('पिछला महीना', 'Last month'), lm)}</div>
     <div class="grid2" style="margin-top:8px"><div><label>${L('से', 'From')}</label>${dIn('ap_f', fy[0])}</div><div><label>${L('तक', 'To')}</label>${dIn('ap_t', fy[1])}</div></div>
-    <button class="green" onclick="acctPack(valOf('ap_f'),valOf('ap_t'))">📗 ${L('Excel बनाएँ', 'Make Excel')}</button>`);
+    <button class="green" onclick="acctPack(valOf('ap_f'),valOf('ap_t'))">📗 ${L('शीट फ़ाइल बनाएँ', 'Make sheet file')}</button>`);
 }
 function acctPack(f, to){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
@@ -8230,7 +8229,7 @@ function acctPack(f, to){
   sheet('TDS TCS', db.journals.filter(j => j.tx && ['tds', 'tcs', 'tdsr', 'tdsdep', 'tcsdep'].includes(j.tx) && inRange(j.date, R)).map(j => ({ Date:fmtDate(j.date), Kind:{ tds:'TDS deducted', tcs:'TCS collected', tdsr:'TDS by customer', tdsdep:'TDS deposited', tcsdep:'TCS deposited' }[j.tx], Party:txParty(j), PAN:txPan(j), Section:j.sec || '', 'On amount':r0(j.base || 0), Tax:r0(j.amt), Note:j.note || '' })));
   sheet('About', [{ Business:db.settings.name || '', GSTIN:db.settings.gstin || '', State:st(db.settings.st), From:fmtDate(f), To:fmtDate(to), Made:new Date().toLocaleString('en-IN') }]);
   XLSX.writeFile(wb, `Accounts ${db.settings.name || 'shop'} ${f} to ${to}.xlsx`.replace(/[\\/:*?"<>|]+/g, '-'));
-  logAct(L('अकाउंटेंट फ़ाइल', 'Accountant file'), f + ' – ' + to); toast(L('Excel फ़ाइल बन गई', 'Excel file made'));
+  logAct(L('अकाउंटेंट फ़ाइल', 'Accountant file'), f + ' – ' + to); toast(L('शीट फ़ाइल बन गई', 'Sheet file made'));
 }
 
 /* ---------- paper sizes: A4, A5, thermal 80 mm, thermal 58 mm, dot-matrix ---------- */
@@ -8652,7 +8651,7 @@ function addFx(){
 
 /* ================= PDF reports (work offline) =================
    Pages are drawn on a canvas with the phone's own fonts (so Hindi prints correctly),
-   then packed into a real PDF file that can be shared to WhatsApp, email or any app. */
+   then packed into a real PDF file that can be shared to any app. */
 const PG = { W:1240, H:1754, M:70 };          /* A4 page at 150 dpi */
 const PFONT = 'system-ui,"Noto Sans Devanagari","Noto Sans",Arial,sans-serif';
 function b64Bytes(dataUrl){ const s = atob(dataUrl.split(',')[1]); const u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
@@ -8812,7 +8811,7 @@ async function makePdf(doc, fileName){
   if(out) out.innerHTML = `<div class="pdfReady">
       <img src="${pages[0].toDataURL('image/jpeg', 0.6)}" alt="">
       <div><b>✅ ${L('PDF तैयार है', 'PDF is ready')}</b><small>${pages.length} ${L('पेज', pages.length > 1 ? 'pages' : 'page')} · ${(blob.size / 1024).toFixed(0)} KB</small>
-        <button class="green" onclick="sharePdf()">📤 ${L('शेयर करें (WhatsApp आदि)', 'Share (WhatsApp etc.)')}</button>
+        <button class="green" onclick="sharePdf()">📤 ${L('साझा करें', 'Share')}</button>
         <button class="light" onclick="downloadPdf()">⬇️ ${L('डाउनलोड', 'Download')}</button></div></div>`;
 }
 async function sharePdf(){
@@ -9446,7 +9445,7 @@ function pcRange(){
 }
 renderList = function(){
   const o = (v, x) => `<option value="${v}" ${pcF.p === v ? 'selected' : ''}>${x}</option>`;
-  $id('listView').innerHTML = `<div class="pcBar"><h2>${L('बिक्री रजिस्टर', 'Sales register')}</h2><button class="light" onclick="mdOpen('inv')">☑️ ${L('एक साथ हटाएँ', 'Delete many')}</button><button class="light" onclick="exportBillsXlsx()">Excel</button><button class="light" onclick="openListPdf('sale')">PDF</button><button class="green" onclick="showTab('new')">+ ${L('नया बिल', 'New bill')}</button></div>
+  $id('listView').innerHTML = `<div class="pcBar"><h2>${L('बिक्री रजिस्टर', 'Sales register')}</h2><button class="light" onclick="mdOpen('inv')">☑️ ${L('एक साथ हटाएँ', 'Delete many')}</button><button class="light" onclick="exportBillsXlsx()">${L('शीट फ़ाइल', 'Sheet file')}</button><button class="light" onclick="openListPdf('sale')">PDF</button><button class="green" onclick="showTab('new')">+ ${L('नया बिल', 'New bill')}</button></div>
   <div class="pcReg"><div class="card"><div class="pcFil"><input type="search" id="billSearch" placeholder="${L('बिल नंबर, नाम या फ़ोन', 'Bill no., name or phone')}" oninput="pcMax=200;renderBillRows()">
     <select id="pcPer">${o('day', L('आज', 'Today'))}${o('mon', L('इस महीने', 'This month'))}${o('fy', L('इस वित्त वर्ष', 'This year'))}${o('all', L('सब', 'All'))}${o('cus', L('तारीख़ चुनें', 'Choose dates'))}</select>
     ${pcF.p === 'cus' ? `<input type="date" id="pcD1" value="${pcF.f}"><input type="date" id="pcD2" value="${pcF.t}">` : ''}
@@ -9472,7 +9471,7 @@ renderBillRows = function(){
 };
 function pcPreview(){
   const inv = db.invoices.find(i => i.no === pcSel), el = $id('pcPv'); if(!el) return;
-  el.innerHTML = inv ? `<div class="pvBtns"><button class="green" data-a="edit">${L('बदलें', 'Edit')}</button><button class="light" data-a="dup">${L('नकल', 'Duplicate')} <kbd>Alt D</kbd></button><button class="light" data-a="print">${t('print')}</button><button class="light" data-a="wa">WhatsApp</button><button class="light" data-a="paid">${inv.paid ? t('markDue') : t('markPaid')}</button><button class="red" data-a="del">${t('del')}</button></div>${invoiceHTML(inv)}`
+  el.innerHTML = inv ? `<div class="pvBtns"><button class="green" data-a="edit">${L('बदलें', 'Edit')}</button><button class="light" data-a="dup">${L('नकल', 'Duplicate')} <kbd>Alt D</kbd></button><button class="light" data-a="print">${t('print')}</button><button class="light" data-a="wa">${t('wa')}</button><button class="light" data-a="paid">${inv.paid ? t('markDue') : t('markPaid')}</button><button class="red" data-a="del">${t('del')}</button></div>${invoiceHTML(inv)}`
     : `<p class="pcEmpty">${L('झलक देखने के लिए बिल चुनें', 'Choose a bill to see it here')}</p>`;
 }
 function pcPick(r){ pcSel = r.dataset.no; document.querySelectorAll('#billRows tr.row').forEach(x => x.classList.toggle('sel', x === r)); pcPreview(); }
@@ -9481,7 +9480,7 @@ $id('listView').addEventListener('click', e => {
   const r = e.target.closest('#billRows tr.row'); if(r) return pcPick(r);
   const b = e.target.closest('#pcPv [data-a]'); if(!b) return;
   const inv = db.invoices.find(i => i.no === pcSel); if(!inv) return;
-  ({ edit:() => editInv(inv.no), dup:() => dupOpen('inv', inv.no), print:() => printInv(inv), wa:() => sendWA(inv), paid:() => togglePaid(inv.no), del:() => delInv(inv.no) })[b.dataset.a]();
+  ({ edit:() => editInv(inv.no), dup:() => dupOpen('inv', inv.no), print:() => printInv(inv), wa:() => sendMsg(inv), paid:() => togglePaid(inv.no), del:() => delInv(inv.no) })[b.dataset.a]();
 });
 $id('listView').addEventListener('dblclick', e => { const r = e.target.closest('#billRows tr.row'); if(r) editInv(r.dataset.no); });
 $id('listView').addEventListener('keydown', e => {
@@ -9885,7 +9884,7 @@ document.addEventListener('input', e => { const x = e.target; if(!x || !x.datase
 /* the item window: a retail or wholesale rate above MRP is not saved */
 { const _ie11 = saveItemEd; saveItemEd = function(copy){ const d = IED, m = Number(d && d.mrp) || 0; if(m > 0){ const g = r => (Number(r) || 0) * (db.settings.incl ? 1 : 1 + (Number(d.gst) || 0) / 100), bad = [['sale', L('खुदरा', 'Retail')], ['sale2', L('थोक', 'Wholesale')], ['off', L('ऑफ़र', 'Offer')]].filter(([k]) => g(k === 'off' ? (d.off || {}).r : d[k]) > m + 0.005);
     if(bad.length){ alert(L('रेट MRP से ज़्यादा है: ', 'Rate is above MRP: ') + bad.map(x => x[1]).join(', ') + ' (MRP ' + money(m) + ')'); return; } } return _ie11.apply(this, arguments); }; }
-/* ===== standard Excel file of the whole shop (point 12) ===== */
+/* ===== standard sheet file of the whole shop (point 12) ===== */
 const STD_SKIP = ['users', 'audit', 'pend', 'pdfErrors'], STD_CELL = 30000;
 function stdBook(d){
   const wb = XLSX.utils.book_new(), longs = [['id', 'part', 'text']], arrays = [], objects = [], scal = {}, counts = [];
@@ -10673,7 +10672,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-11';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-12';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -10712,14 +10711,14 @@ const FQ = [['look', 'दिखने में कैसा लगा?', 'How d
 function pcFeed(){
   openWin(`<h3>${L('आपकी राय', 'Your feedback')}</h3><div class="fbG">${FQ.map(q => `<label>${esc(L(q[1], q[2]))}<select data-q="${q[0]}"><option value="">—</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} / 5</option>`).join('')}</select></label>`).join('')}</div>
     <label>${L('आपका नाम (चाहें तो)', 'Your name (optional)')}<input id="fbN"></label><label>${L('आपका काम (जैसे दवा, किराना, CA)', 'Your business')}<input id="fbB"></label><label>${L('क्या अच्छा लगा?', 'What did you like?')}<textarea id="fbG" rows="2"></textarea></label><label>${L('क्या बदलें? कहाँ अटके?', 'What to change? Where did you get stuck?')}<textarea id="fbC" rows="3"></textarea></label><label>${L('कौन-सा काम नहीं मिला जो रोज़ चाहिए?', 'What daily work is missing?')}<textarea id="fbM" rows="2"></textarea></label>
-    <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">WhatsApp</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
+    <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">${t('wa')}</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
   const v = x => $id(x).value.trim(), txt = () => 'TEJBILLING PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
   $id('fbW').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt()), '_blank', 'noopener,noreferrer');
   $id('fbE').onclick = () => { location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent('TEJBILLING PC') + '&body=' + encodeURIComponent(txt()); };
   $id('fbK').onclick = async () => { try{ await navigator.clipboard.writeText(txt()); toast(L('Copy हो गया', 'Copied')); }catch(e){ toast(L('Copy नहीं हो पाया', 'Could not copy')); } };
 }
 /* ================= Accounting upgrade (Dec 2026): bank statement matching, order → goods → bill, godown / batch / serial, stock cost method, owner approval ================= */
-/* ---------- 1. Bank statement from PDF, Excel or CSV, matched with the receipts and payments already in the books ---------- */
+/* ---------- 1. Bank statement from PDF, sheet file or CSV, matched with the receipts and payments already in the books ---------- */
 const bkNorm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 /* two references are the same when one holds the other (a bank may print a longer one) */
 function bkSameRef(a, b){ a = bkNorm(a); b = bkNorm(b); if(!a || !b) return false; if(a === b) return a.length >= 3; const sh = a.length < b.length ? a : b, lg = sh === a ? b : a; return sh.length >= 10 ? lg.includes(sh) : sh.length >= 8 && (lg.startsWith(sh) || lg.endsWith(sh)); }
@@ -10736,7 +10735,7 @@ function bkBook(nk){
     out.push({ key:j.id, date:j.date, dir, amt:r2p(j.amt), ref:j.ref || bkRefOf(j.note), txt:[j.vno, accName(dir === 'in' ? j.cr : j.dr), j.note].filter(Boolean).join(' · '), j, bk:j.bk }); });
   return out;
 }
-/* a bank statement from Excel / CSV: the columns are found by their names; newest-first files are turned round */
+/* a bank statement from sheet file / CSV: the columns are found by their names; newest-first files are turned round */
 function bkSheetParse(rows){
   const low = v => String(v ?? '').toLowerCase().replace(/\s+/g, ' ').trim(); let hi = -1, c = null;
   for(let i = 0; i < Math.min(rows.length, 40) && hi < 0; i++){
@@ -10773,7 +10772,7 @@ function bkSheetParse(rows){
 async function bkSheetFile(inp, file){
   const st = document.getElementById('pdfStatus'), type = (document.getElementById('pdfEntryType') || {}).value; PDF_RUN++;
   window._pdfBills = null; window._pdfBank = null; ['pdfInfo', 'pdfPreview'].forEach(i => { const e = document.getElementById(i); if(e) e.innerHTML = ''; });
-  if(type !== 'bank'){ st.innerHTML = '<span class="due">❌ ' + L('Excel / CSV यहाँ सिर्फ़ बैंक स्टेटमेंट के लिए है। बिलों के लिए "बैकअप और Excel → Excel / CSV से डेटा लाएँ" चुनें।', 'Excel / CSV is only for a bank statement here. For bills use "Backup & Excel → Bring data from Excel / CSV".') + '</span>'; inp.value = ''; return; }
+  if(type !== 'bank'){ st.innerHTML = '<span class="due">❌ ' + L('शीट फ़ाइल / CSV यहाँ सिर्फ़ बैंक स्टेटमेंट के लिए है। बिलों के लिए "बैकअप और शीट फ़ाइल → शीट फ़ाइल / CSV से डेटा लाएँ" चुनें।', 'Sheet file / CSV is only for a bank statement here. For bills use "Backup & Sheets → Bring data from sheet file / CSV".') + '</span>'; inp.value = ''; return; }
   try{ if(typeof XLSX === 'undefined') throw Error(t('xlsxNoLib')); const buf = await file.arrayBuffer(), csv = /\.(csv|txt)$/i.test(file.name);
     const wb = csv ? XLSX.read(new TextDecoder('utf-8').decode(buf).replace(/^﻿/, ''), { type:'string', raw:true }) : XLSX.read(buf, { type:'array', cellDates:false });
     let parsed = null; for(const n of wb.SheetNames){ parsed = bkSheetParse(XLSX.utils.sheet_to_json(wb.Sheets[n], { header:1, raw:true, defval:'', blankrows:false })); if(parsed && parsed.rows.length) break; }

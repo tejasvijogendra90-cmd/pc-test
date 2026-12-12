@@ -24,7 +24,7 @@ const H = String.raw`
   const open = async () => { await W.go(url); await T.wait(2500); await W.ev(LIB); await W.ev(H); };
   await open(); await run(`db = lkShop(); await writeBook(db); ok('shop written', true)`); await open();
 
-  /* 1. bank statement from Excel / CSV and matching */
+  /* 1. bank statement from sheet file / CSV and matching */
   await run(`
     db.payments.push({ id:'R101', ty:'c', pid:'C1', amt:10000, date:'2026-12-01', mode:'UPI', note:'UPI ref 512345678901', rno:'RCPT-0001' });
     db.payments.push({ id:'R102', ty:'c', pid:'C1', amt:10000, date:'2026-12-01', mode:'UPI', note:'UPI ref 777777777777', rno:'RCPT-0002' }); db.settings.nextRcpt = 3; save(); await stored();
@@ -38,10 +38,10 @@ const H = String.raw`
     ok('1f second ₹10,000 receipt stays, not tied', S.payments.some(p => p.id === 'R102') && !S.bstm.R102);
     B = await bankImport(csvFile(csv)); ok('1g same file again: all 3 lines brought before, nothing to save', B.entries.every(e => e._st === 'have') && document.getElementById('pdfBkGo').disabled, B.entries.map(e => e._st).join());
     closePreview();
-    /* an Excel file with one amount column and Dr / Cr */
+    /* a sheet file with one amount column and Dr / Cr */
     const ws = XLSX.utils.aoa_to_sheet([['Statement of account'], [], ['Txn Date', 'Description', 'Ref', 'Amount', 'Dr/Cr', 'Balance'], ['05-12-2026', 'NEFT GITA TRADERS UTR998877665544', 'UTR998877665544', 2500, 'DR', 17000], ['06-12-2026', 'CASH DEPOSIT', '', 3000, 'CR', 20000]]);
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'S1'); const buf = XLSX.write(wb, { type:'array', bookType:'xlsx' });
-    B = await bankImport(new File([buf], 'bank.xlsx')); ok('1h Excel with Amount + Dr/Cr read: withdrawal 2500, deposit 3000, balances chain', B && B.entries.length === 2 && B.entries[0]._dir === 'out' && B.entries[0].amt === 2500 && B.entries[1]._dir === 'in' && B.parsed.chain === 1 && !B.parsed.broken, B && B.entries.map(e => e._dir + e.amt).join());
+    B = await bankImport(new File([buf], 'bank.xlsx')); ok('1h sheet file with Amount + Dr/Cr read: withdrawal 2500, deposit 3000, balances chain', B && B.entries.length === 2 && B.entries[0]._dir === 'out' && B.entries[0].amt === 2500 && B.entries[1]._dir === 'in' && B.parsed.chain === 1 && !B.parsed.broken, B && B.entries.map(e => e._dir + e.amt).join());
     closePreview();
     /* a write that fails: no success message, nothing half saved; a retry saves once */
     B = await bankImport(new File([buf], 'bank.xlsx')); const real = bookStoredNow, jn = db.journals.length; bookStoredNow = async () => null; window._al = []; await pdfSaveBankEntries();
@@ -182,7 +182,7 @@ const H = String.raw`
 
   /* 8. Help: version shown, every direct button opens its guide chapter in both languages, and the guide holds the new texts */
   await run(`
-    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-11', /2026-12-11/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
+    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-12', /2026-12-12/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
     for(const lang of ['hi', 'en']){ db.settings.lang = lang; const miss = [];
       const went = [];
       for(let i = 0; i < HELP_GO.length; i++){ GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
@@ -195,9 +195,9 @@ const H = String.raw`
     const txt = async l => { const b = await (await fetch(GUIDE_FILE(l))).arrayBuffer(), lib = await loadPdfJs(), d = await lib.getDocument({ data:new Uint8Array(b) }).promise; let a = ''; for(let p = 1; p <= d.numPages; p++) a += (await (await d.getPage(p)).getTextContent()).items.map(x => x.str).join(' ') + ' '; return a.replace(/\\s+/g, ' '); };
     const th = await txt('hi'), te = await txt('en'), has = (t, w) => w.filter(x => !t.includes(x));
     /* Devanagari words do not come back whole from PDF text, so the Hindi PDF is checked by numbers here and its words in the guide's HTML source */
-    let m = has(th, ['2026-12-11', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
+    let m = has(th, ['2026-12-12', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
     ok('H3 Hindi guide holds the new texts', !m.length, m);
-    m = has(te, ['2026-12-11', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
+    m = has(te, ['2026-12-12', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
     ok('H4 English guide holds the new texts', !m.length, m); const nf = (te.match(/How to fix:/g) || []).length; ok('H7 warnings chapter: ' + nf + ' warnings each say when, why and how to fix', nf >= 25 && (te.match(/When:/g) || []).length >= 25, nf);
     ok('H5 no forbidden words in the guides', !/मुफ़्त|\\bfree\\b/i.test(th + te), (th + te).match(/मुफ़्त|\\bfree\\b/i));
   `);

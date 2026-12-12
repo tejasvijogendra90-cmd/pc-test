@@ -1,4 +1,4 @@
-// BROWSER=<path> PORT=<n> node lekha-tests/r2-extra.js : TDS / TCS, salary, bill print sizes and the accountant Excel, run on the same build. Invented data only.
+// BROWSER=<path> PORT=<n> node lekha-tests/r2-extra.js : TDS / TCS, salary, bill print sizes and the accountant sheet file, run on the same build. Invented data only.
 process.on('uncaughtException', e => { console.log('FAIL stopped: ' + e.message); process.exit(1); }); process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.message || e)); process.exit(1); });
 const two = require('../pr3-tests/two.js'), LIB = require('../pr3-tests/lib.js');
 const H = String.raw`
@@ -28,7 +28,7 @@ const H = String.raw`
     ok('X4 bill prints on A4, A5, 58mm and 80mm with bill no, total ₹378 and HSN', sizes.every(x => x.endsWith('true')) && tot.includes('378'), sizes.join() + ' ' + tot);
     db.settings.paper = 'a4'; let wb = null; const wf = XLSX.writeFile; XLSX.writeFile = (w, n) => { wb = w; window._wn = n; }; acctPack('2026-04-01', '2027-03-31'); XLSX.writeFile = wf;
     const rows = wb ? XLSX.utils.sheet_to_json(wb.Sheets['Sales register']) : [];
-    ok('X5 accountant Excel: 13 sheets, sales register has the bill with its total', wb && wb.SheetNames.length === 13 && rows.length === 1 && rows[0]['Bill no'] === inv.no, wb && { sheets:wb.SheetNames.length, names:wb.SheetNames, rows:rows.length });
+    ok('X5 accountant sheet file: 13 sheets, sales register has the bill with its total', wb && wb.SheetNames.length === 13 && rows.length === 1 && rows[0]['Bill no'] === inv.no, wb && { sheets:wb.SheetNames.length, names:wb.SheetNames, rows:rows.length });
   `);
   await T.close(); process.exit(0);
 })();

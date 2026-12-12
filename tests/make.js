@@ -1,6 +1,6 @@
-// Makes the sample PDFs (all names, GSTINs and numbers are invented) and expected.json. Usage: node make.js <chrome path>
+// Makes the sample PDFs (all names, GSTINs and numbers are invented) and expected.json. Usage: node make.js <browser path> (or BROWSER=<path>)
 const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process');const D=path.join(__dirname,'samples');fs.mkdirSync(D,{recursive:true});
-const CH=process.argv[2]||'C:/Program Files/Google/Chrome/Application/chrome.exe',wait=ms=>new Promise(r=>setTimeout(r,ms));
+const CH=process.argv[2]||process.env.BROWSER||(console.log('set BROWSER to the full path of the browser program'),process.exit(1)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const r2=v=>Math.round(v*100+1e-7)/100,f2=v=>v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),dmy=d=>d.split('-').reverse().join('-');
 const OWN={n:'MY DEMO SHOP',g:'08AAAAA1111A1Z5'},S=[{n:'SHAKTI DEMO TRADERS',g:'08BBBBB2222B1Z3'},{n:'GANESH SAMPLE ELECTRICALS',g:'08CCCCC3333C1Z1'},{n:'NEW TEST AGENCY & CO.',g:'27DDDDD4444D1Z9'}];
 const css='<style>@page{margin:10mm}body{text-rendering:geometricPrecision;font-kerning:none;font-family:"Courier New";font-size:10px;margin:0}table{border-collapse:collapse;width:100%}td,th{padding:3px 5px;vertical-align:top;text-align:left}.b td,.b th{border:1px solid #000}.r{text-align:right}.c{text-align:center}.pb{page-break-after:always}h2{font-size:20px;margin:2px}</style>';
