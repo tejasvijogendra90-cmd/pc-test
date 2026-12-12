@@ -102,7 +102,7 @@ const H = String.raw`
   await run(`const n = db.notes.find(x => x.sn === 'M-2'), a = db.stockadj.find(x => x.sn === 'M-6'), t = db.transfers.find(x => x.sn === 'M-5');
     ok('3x after opening again: return M-2, damage M-6, transfer M-5 and OP-1 sale kept; phone stock right', n && a && t && db.invoices.some(i => i.lines.some(l => l.sn === 'OP-1')) && itemById('I3').stock === 2, { n:!!n, a:!!a, t:!!t, stock:itemById('I3').stock });`);
 
-  /* 4. bank: CSV and Excel (PDF: tests/run.js bank.pdf / bank_again.pdf) */
+  /* 4. bank: CSV and sheet file (PDF: tests/run.js bank.pdf / bank_again.pdf) */
   await run(`
     window.bankImport = async f => { closePreview(); openPdfImport(); await sleep(300); document.getElementById('pdfEntryType').value = 'bank'; const inp = document.getElementById('pdfFileInput'), dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files; await handlePdfFile(inp); await sleep(250); return window._pdfBank; };
     window.xlsx = (rows, name) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Statement'); return new File([XLSX.write(wb, { bookType:'xlsx', type:'array' })], name || 'statement.xlsx'); };
@@ -113,20 +113,20 @@ const H = String.raw`
     const j0 = db.journals.length; await pdfSaveBankEntries(); await sleep(300); let S = await stored(); const J = S.journals.slice(j0), acc = k => S.accounts.find(a => 'a:' + a.id === k) || {};
     ok('4b saved as 2 entries; the deposit side goes to Suspense, never to an expense', J.length === 2 && J.every(j => acc(j.cr).group === 'Suspense Account' && (j.dr === 'sys:bank' || acc(j.dr).group === 'Bank Accounts')), J.map(j => [j.dr, j.cr, acc(j.dr).group, acc(j.cr).group]));
     B = await bankImport(xlsx([head, ['01/12/2026', 'Opening Balance', '', '', '', 1000], ['10/12/2026', 'CASH DEP BY SELF', '', '', 500, 1500], ['10/12/2026', 'CSH DEP SELF BR', '', '', 500, 2000]]));
-    ok('4c Excel: the same two lines with the words changed by the bank: both "brought before"', B.entries.length === 2 && B.entries.every(e => e._st === 'have' && !e._t), B.entries.map(e => e._st));
+    ok('4c sheet file: the same two lines with the words changed by the bank: both "brought before"', B.entries.length === 2 && B.entries.every(e => e._st === 'have' && !e._t), B.entries.map(e => e._st));
     await pdfSaveBankEntries(); await sleep(300); S = await stored(); ok('4d saved again: 0 new entries', S.journals.length === j0 + 2, S.journals.length - j0);
     B = await bankImport(xlsx([head, ['10/12/2026', 'CASH DEP BY SELF', 'UTR778899001122', '', 500, 1500]]));
-    ok('4e Excel: the old line had no reference, this one has UTR778899001122: kept for review, not ticked', B.entries[0]._st === 'may' && B.entries[0]._rv && !B.entries[0]._t && /रेफ़रेंस नहीं था/.test(document.getElementById('pdfPreview').innerText), { st:B.entries[0]._st, rv:B.entries[0]._rv });
+    ok('4e sheet file: the old line had no reference, this one has UTR778899001122: kept for review, not ticked', B.entries[0]._st === 'may' && B.entries[0]._rv && !B.entries[0]._t && /रेफ़रेंस नहीं था/.test(document.getElementById('pdfPreview').innerText), { st:B.entries[0]._st, rv:B.entries[0]._rv });
     await pdfSaveBankEntries(); await sleep(300); S = await stored(); ok('4f saved: still 0 new entries', S.journals.length === j0 + 2, S.journals.length - j0);
     B = await bankImport(xlsx([head, ['01/12/2026', 'Opening Balance', '', '', '', 1000], ['11/12/2026', 'CASH DEP', '', '', 100, 1150]]));
-    ok('4g Excel: opening 1000 + 100 ≠ 1150: line marked wrong, not ticked', B.parsed.opening === 1000 && B.entries[0]._r.bad && !B.entries[0]._t, { op:B.parsed.opening, bad:B.entries[0]._r.bad });
+    ok('4g sheet file: opening 1000 + 100 ≠ 1150: line marked wrong, not ticked', B.parsed.opening === 1000 && B.entries[0]._r.bad && !B.entries[0]._t, { op:B.parsed.opening, bad:B.entries[0]._r.bad });
     B = await bankImport(xlsx([['Date', 'Description', 'Amount', 'Type'], ['12/12/2026', 'ADJ ONE', 70, 'Dummy'], ['12/12/2026', 'ADJ TWO', 80, 'Cheque'], ['12/12/2026', 'BAD AMT', '12a0', 'DR'], ['12/12/2026', 'EMPTY AMT', '', 'CR'], ['12/12/2026', 'FEE', 10, 'Dr.']]));
     const st = document.getElementById('pdfStatus').innerText, pv = document.getElementById('pdfPreview').innerText;
-    ok('4h Excel: "Dummy" and "Cheque" shown with their word as Dr/Cr unknown, not ticked; Dr. ticked', B.entries.length === 3 && !B.entries[0]._t && !B.entries[1]._t && B.entries[2]._t && /Dummy/.test(pv) && /Cheque/.test(pv), { pv:pv.slice(0, 300) });
+    ok('4h sheet file: "Dummy" and "Cheque" shown with their word as Dr/Cr unknown, not ticked; Dr. ticked', B.entries.length === 3 && !B.entries[0]._t && !B.entries[1]._t && B.entries[2]._t && /Dummy/.test(pv) && /Cheque/.test(pv), { pv:pv.slice(0, 300) });
     ok('4i wrong amount 12a0 and an empty amount: each left out with its own reason on screen', /12a0/.test(st) && /ख़ाली/.test(st) && B.parsed.badAmt === 1 && B.parsed.emptyAmt === 1, st);
     db.payments.push({ id:'RX1', ty:'c', pid:'C1', amt:450, date:'2026-12-13', mode:'UPI', note:'UTR 556677889900', rno:'RCPT-0091' }, { id:'RX2', ty:'c', pid:'C2', amt:450, date:'2026-12-13', mode:'UPI', note:'UTR 556677889900', rno:'RCPT-0092' }); save(); await stored();
     B = await bankImport(xlsx([head, ['13/12/2026', 'UPI IN', 'UTR556677889900', '', 450, '']]));
-    ok('4j Excel: two receipts with the same reference: both offered, not ticked', B.entries[0]._many && !B.entries[0]._t && B.entries[0]._c.length === 2, { many:B.entries[0]._many, c:B.entries[0]._c.map(b => b.key) });
+    ok('4j sheet file: two receipts with the same reference: both offered, not ticked', B.entries[0]._many && !B.entries[0]._t && B.entries[0]._c.length === 2, { many:B.entries[0]._many, c:B.entries[0]._c.map(b => b.key) });
     closePreview();
   `);
   await open(W);
