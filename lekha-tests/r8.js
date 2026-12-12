@@ -52,6 +52,10 @@ const H = String.raw`
     cur.lines = [Object.assign(ln('I1', 1, itemRate(it, 1)))]; cur.lines[0].q = 12; schemeFq(0); const r12 = cur.lines[0].r; cur.lines[0].q = 3; schemeFq(0); const r3 = cur.lines[0].r;
     cur.lines[0].r = 29; cur.lines[0].q = 12; schemeFq(0); const hand = cur.lines[0].r;
     ok('B2 typing the quantity moves the filled rate (12 → 28, 3 → 30); a rate typed by hand (29) stays', r12 === 28 && r3 === 30 && hand === 29, [r12, r3, hand]);
+    { const put = (r, f, v) => { const e = document.querySelector('#newView [data-r="' + r + '"][data-f="' + f + '"]'); e.focus(); e.value = v; e.dispatchEvent(new Event('input', { bubbles:true })); e.dispatchEvent(new Event('change', { bubbles:true })); };
+      LIST.new = false; showTab('new'); cur.lines = [ln('I1', 1, itemRate(it, 1)), ln('I1', 1, itemRate(it, 1))]; pvDraw('sale');
+      put(0, 'r', '30'); put(0, 'q', '12'); put(1, 'q', '12'); const h30 = cur.lines[0].r, a28 = cur.lines[1].r;
+      ok('B2b on the bill screen: ₹30 typed by hand (same as the app rate 30), quantity 12 → stays ₹30; the line not typed → ₹28', h30 === 30 && a28 === 28, [h30, a28]); }
     it.off = { r:25, f:'2026-12-10', t:'2026-12-20' }; cur.cd = '2026-12-15'; const inO = itemRate(it, 1); cur.cd = '2026-12-25'; const outO = itemRate(it, 1); cur.cd = '2026-12-09'; const befO = itemRate(it, 1); delete it.off;
     ok('B3 offer 25 from 10 to 20 Dec: 25 on 15 Dec, 30 on 25 Dec and 9 Dec', inO === 25 && outO === 30 && befO === 30, [inO, outO, befO]);
     cur.rl = 'w'; const w = itemRate(it, 12); cur.rl = ''; cur.cid = 'C2'; const pr = itemRate(it, 12); cur.cid = 'C1';

@@ -9708,11 +9708,14 @@ function rateRule(it, q, d){ if(!it) return 0; if(it.off && it.off.r > 0 && (!it
   const z = (it.qr || []).filter(x => Math.abs(Number(q) || 0) >= x.q).sort((a, b) => b.q - a.q)[0]; return z ? z.r : 0; }
 { const _ir11 = itemRate; itemRate = function(it, q){ const base = _ir11(it); if(!it || partyRate(cur.cid, it.id) || cur.rl === 'w') return base; return rateRule(it, q === undefined ? 1 : q, cur.cd || today()) || base; }; }
 /* a line keeps a rate typed by hand; a rate the app filled follows the quantity */
-{ const _sf11 = schemeFq; schemeFq = function(i){ _sf11(i); const l = cur.lines[i], it = l && l.iid && itemById(l.iid); if(!it || (!it.qr && !it.off)) return;
+{ const _sf11 = schemeFq; schemeFq = function(i){ _sf11(i); const l = cur.lines[i], it = l && l.iid && itemById(l.iid); if(!it || (!it.qr && !it.off) || l.rh) return;
     const auto = [Number(it.sale), it.off && it.off.r, ...(it.qr || []).map(x => x.r)].filter(x => x > 0); if(!auto.some(x => Math.abs(x - Number(l.r)) < 0.0001)) return;
     const nr = itemRate(it, l.q); if(Math.abs(nr - Number(l.r)) < 0.0001) return; l.r = nr; const e = document.querySelector('#newView [data-r="' + i + '"][data-f="r"]'); if(e) e.value = pvNum(nr); }; }
 document.addEventListener('change', e => { const x = e.target && e.target.closest && e.target.closest('[data-altr]'); if(!x) return; const k = pvKind(), D = pvDoc(k), l = D.lines[Number(x.dataset.altr)], it = l && l.iid && itemById(l.iid);
-  if(!it || !(it.conv > 0)) return; const v = parseNum(x.value); if(!(v > 0)) return; l.r = Math.round(v / it.conv * 1e6) / 1e6; pvDraw(k); });
+  if(!it || !(it.conv > 0)) return; const v = parseNum(x.value); if(!(v > 0)) return; l.r = Math.round(v / it.conv * 1e6) / 1e6; l.rh = 1; pvDraw(k); });
+/* a rate typed in the rate box (or put there by the calculator) is the shop's own: the quantity rate leaves it alone */
+document.addEventListener('input', e => { const x = e.target; if(!x || !x.dataset || x.dataset.f !== 'r' || !x.closest('#newView')) return; const l = cur.lines[Number(x.dataset.r)]; if(l) l.rh = 1; }, true);
+{ const _ei11 = editInv; editInv = function(){ const r = _ei11.apply(this, arguments); try{ (cur.lines || []).forEach(l => { l.rh = 1; }); }catch(e){} return r; }; }
 { const _sw11 = saleWarnings; saleWarnings = function(){ const out = _sw11.apply(this, arguments), over = [];
     totals(cur).rows.forEach(r => { const it = r.l && r.l.iid && itemById(r.l.iid); if(!it || !it.mrp || !(r.q > 0)) return; const per = r.tot / r.q; /* what the customer pays for one, tax and discounts included */
       if(per > it.mrp + 0.005) over.push(esc(it.name) + ': ' + money(per) + ' > MRP ' + money(it.mrp)); });
