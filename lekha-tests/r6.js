@@ -7,6 +7,7 @@ const H = String.raw`
   window._al = []; window.alert = m => { _al.push(String(m)); }; window.confirm = () => true;
   window.toast = m => { (window._toasts = window._toasts || []).push(String(m)); };
   window._pq = []; window.prompt = (m, v) => _pq.length ? _pq.shift() : v;
+  window.setDay = d => { const RD = window._RD || (window._RD = Date), fake = new RD(d + 'T10:00:00').getTime(); window.Date = class extends RD { constructor(...a){ if(a.length) super(...a); else super(fake); } static now(){ return fake; } }; };
   window.ln = (id, q, r) => { const it = itemById(id); return { iid:id, n:it.name, unit:it.unit, hsn:'', q, r, gst:0 }; };
   window.sell = async (cid, date, lines) => { editingNo = null; const c = db.customers.find(x => x.id === cid); cur = Object.assign(blankInv(), { cid, cn:c.name, cd:date, lines }); const n = db.invoices.length; await saveInv(); return db.invoices.length > n ? db.invoices[db.invoices.length - 1] : null; };
   window.rcpt = async (cid, amt, mode, bill, date) => { showTab('rcpt'); ST.rcpt = [Object.assign(stBlank('rcpt', date || '2026-12-01'), { a:'c:' + cid, amt, mode, bill:bill || '' })]; await stSave('rcpt'); await stored(); return db.payments[db.payments.length - 1]; };
@@ -85,25 +86,29 @@ const H = String.raw`
     ok('D1 cheque of 5,000 dated 20 Dec added: waiting; bank, Ravi and the bill unchanged (stored copy)', q && q.st === 'wait' && q.inv === b8.no && bank() === bk && bal('c', 'C2') === c2 && billDue(byNo(b8.no)) === 5000, q);
     showTab('bank'); ok('D2 the bank book does not show it', !$id('bankView').innerText.includes('100201'));
     let s0 = money4(); _al = []; chqForm('c', 'C2', 5000, '100201', '2026-12-21'); await chqAdd(); ok('D3 the same cheque number again for Ravi: told, nothing added', s0 === money4() && _al.length === 1, _al);
-    s0 = money4(); _al = []; _pq = ['2026-12-15']; await chqClear(q.id); ok('D4 clearing before the date on the cheque: told, nothing changed', s0 === money4() && _al.length === 1, _al);
+    setDay('2026-12-12'); s0 = money4(); let bk0 = bank(); _al = []; _pq = ['2026-12-20']; await chqClear(q.id); S = await stored();
+    ok('D4a today 12 Dec, cheque dated 20 Dec, "cleared on 20 Dec": refused; cheque, bank and dues unchanged (screen and stored copy)', s0 === money4() && bank() === bk0 && _al.length === 1 && /अभी नहीं आई/.test(_al[0]) && S.chqs[0].st === 'wait' && !S.payments.some(x => x.mode === 'Cheque'), _al);
+    _al = []; _pq = ['2026-12-12']; await chqClear(q.id); ok('D4b today 12 Dec, typed 12 Dec: refused too', s0 === money4() && _al.length === 1, _al);
+    setDay('2026-12-20'); s0 = money4(); _al = []; _pq = ['2026-12-15']; await chqClear(q.id); ok('D4 clearing before the date on the cheque: told, nothing changed', s0 === money4() && _al.length === 1, _al);
     s0 = money4(); _pq = ['2026-12-20']; const real = bookStoredNow; bookStoredNow = async () => null; _al = []; await chqClear(q.id); bookStoredNow = real; S = await stored();
     ok('D5 clearing while the write fails: told, no receipt, cheque still waiting (screen and stored copy)', s0 === money4() && _al.length === 1 && S.chqs[0].st === 'wait' && S.payments.length === db.payments.length, _al);
     _pq = ['2026-12-20']; await chqClear(q.id); S = await stored(); const p = S.payments.find(x => x.id === S.chqs[0].pay);
+    { const n1 = S.payments.length, m1 = money4(); _pq = ['2026-12-20']; await chqClear(q.id); const S2 = await stored(); ok('D6b pressing Clear again on 20 Dec: nothing more (cleared once)', S2.payments.length === n1 && money4() === m1, [S2.payments.length, n1]); }
     ok('D6 cleared on 20 Dec: receipt in the bank, bank +5,000, bill paid, Ravi -5,000 (stored copy)', S.chqs[0].st === 'clear' && p && p.mode === 'Cheque' && p.date === '2026-12-20' && p.inv === b8.no && bank() === r2p(bk + 5000) && billDue(byNo(b8.no)) === 0 && bal('c', 'C2') === r2p(c2 - 5000), { p, bank:bank() - bk });
     window._q = q.id; window._b8 = b8.no; window._bk = bk; window._c2 = c2;`);
   await open(W);
   await run(`
     const q = db.chqs.find(x => x.no === '100201'), b8 = byNo(q.inv), bk0 = bank(), c0 = bal('c', 'C2');
     ok('D7 opened again: cheque cleared, bill paid', q.st === 'clear' && billDue(b8) === 0);
-    _pq = ['2026-12-22', '200']; await chqBounce(q.id); const S = await stored(), r = S.payments.find(x => x.id === S.chqs.find(c => c.id === q.id).back);
+    setDay('2026-12-22'); _pq = ['2026-12-22', '200']; await chqBounce(q.id); const S = await stored(), r = S.payments.find(x => x.id === S.chqs.find(c => c.id === q.id).back);
     ok('D8 bounced on 22 Dec with 200 charge: bank -5,000, bill due 5,000 again, Ravi +5,200 (stored copy)', r && r.amt === -5000 && r.inv === b8.no && bank() === r2p(bk0 - 5000) && billDue(byNo(b8.no)) === 5000 && !byNo(b8.no).paid && bal('c', 'C2') === r2p(c0 + 5200), { r, bank:bank() - bk0, c:bal('c', 'C2') - c0 });
     const br = bankRows().filter(r => /Cheque|चेक/.test(r.note + ' ' + r.who) || /RCPT-0005/.test(r.note)); ok('D9 the bank book has the cheque in and the bounce out (5,000 each way)', br.some(r => r.inflow && r.amt === 5000) && br.some(r => !r.inflow && r.amt === 5000), br.map(r => [r.inflow, r.amt, r.note]));
     chqForm('c', 'C1', 1000, '555001', '2027-01-15', ''); await chqAdd(); const w = db.chqs.find(x => x.no === '555001'); const nq = () => { const o = JSON.parse(money4()); delete o.q; return JSON.stringify(o); }, s0 = nq();
     _pq = ['2026-12-12']; await chqBounce(w.id); await stored(); ok('D10 a waiting cheque bounces: only noted, no money moves', db.chqs.find(x => x.id === w.id).st === 'bounce' && nq() === s0, [s0, nq(), _al]);
     const sb = bank(), sp = bal('s', 'S1'); db.purchases.push({ id:'PX1', pno:'PUR-0901', bill:'MS-9', date:'2026-12-01', supplier:'Mehta Supply', sid:'S1', iid:'I2', q:20, r:60, gst:0 }); itemById('I2').stock += 20; save(); await stored(); const sp1 = bal('s', 'S1');
     chqForm('s', 'S1', 1200, '700300', '2026-12-28', ''); await chqAdd(); ok('D11 cheque given to Mehta dated 28 Dec: bank and payable unchanged', bank() === sb && bal('s', 'S1') === sp1, [bank() - sb, bal('s', 'S1')]);
-    const g = db.chqs.find(x => x.no === '700300'); _pq = ['2026-12-28']; await chqClear(g.id); await stored(); ok('D12 cleared: bank -1,200, Mehta payable 0', bank() === r2p(sb - 1200) && bal('s', 'S1') === r2p(sp1 - 1200), [bank() - sb, bal('s', 'S1')]);
-    _pq = ['2026-12-29']; await chqBounce(g.id); await stored(); ok('D13 our cheque bounced: bank back, Mehta payable 1,200 again', bank() === sb && bal('s', 'S1') === sp1, [bank() - sb, bal('s', 'S1')]);
+    const g = db.chqs.find(x => x.no === '700300'); setDay('2026-12-28'); _pq = ['2026-12-28']; await chqClear(g.id); await stored(); ok('D12 cleared: bank -1,200, Mehta payable 0', bank() === r2p(sb - 1200) && bal('s', 'S1') === r2p(sp1 - 1200), [bank() - sb, bal('s', 'S1')]);
+    setDay('2026-12-29'); _pq = ['2026-12-29']; await chqBounce(g.id); await stored(); ok('D13 our cheque bounced: bank back, Mehta payable 1,200 again', bank() === sb && bal('s', 'S1') === sp1, [bank() - sb, bal('s', 'S1')]);
     chqForm('c', 'C3', 700, '880011', '2026-12-10', ''); await chqAdd(); window._q2 = db.chqs.find(x => x.no === '880011').id; await stored();`);
 
   /* E. two windows: window 1 has not caught up when window 2 clears the cheque; then window 1 presses Clear on its old screen */

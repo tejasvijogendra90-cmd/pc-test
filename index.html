@@ -8345,10 +8345,12 @@ async function chqAdd(){
 function chqAsk(m, d0){ const d = prompt(m, d0); if(d === null) return null; if(!safeDate(String(d).trim())){ alert(L('तारीख़ YYYY-MM-DD में लिखें', 'Type the date as YYYY-MM-DD')); return null; } return String(d).trim(); }
 async function chqClear(id){
   const c0 = (db.chqs || []).find(x => x.id === id); if(!c0 || c0.st !== 'wait') return; const td = today();
-  const d = chqAsk(L('चेक किस तारीख़ को बैंक में क्लियर हुआ? (YYYY-MM-DD)', 'On which date did the cheque clear in the bank? (YYYY-MM-DD)'), c0.cd > td ? c0.cd : td); if(!d) return;
+  if(c0.cd > td){ alert(L('इस चेक की तारीख़ ' + fmtDate(c0.cd) + ' अभी नहीं आई। उस दिन या उसके बाद क्लियर करें।', 'The date on this cheque, ' + fmtDate(c0.cd) + ', has not come yet. Clear it on or after that day.')); return; }
+  const d = chqAsk(L('चेक किस तारीख़ को बैंक में क्लियर हुआ? (YYYY-MM-DD)', 'On which date did the cheque clear in the bank? (YYYY-MM-DD)'), td); if(!d) return;
+  if(d > today()){ alert(L('आगे की तारीख़ पर क्लियर नहीं हो सकता', 'A cheque cannot clear on a day still to come')); return; }
   if(d < c0.cd){ alert(L('चेक पर लिखी तारीख़ से पहले क्लियर नहीं हो सकता', 'A cheque cannot clear before the date written on it')); return; }
   let pid = '';
-  const ok = await udSave(() => { const c = (db.chqs || []).find(x => x.id === id); if(!c || c.st !== 'wait') throw Error(L('यह चेक पहले ही बदल चुका है', 'This cheque has already changed'));
+  const ok = await udSave(() => { const c = (db.chqs || []).find(x => x.id === id); if(!c || c.st !== 'wait') throw Error(L('यह चेक पहले ही बदल चुका है', 'This cheque has already changed')); if(d > today() || c.cd > today()) throw Error(L('आगे की तारीख़ पर क्लियर नहीं हो सकता', 'A cheque cannot clear on a day still to come'));
     const p = c.ty === 'c' ? { id:'R' + nowId(), ty:'c', pid:c.pid, amt:c.amt, date:d, mode:'Cheque', note:L('चेक ', 'Cheque ') + c.no + (c.bank ? ' · ' + c.bank : ''), rno:'RCPT-' + String(db.settings.nextRcpt).padStart(4, '0'), inv:c.inv }
       : { id:'Y' + nowId(), ty:'s', pid:c.pid, amt:c.amt, date:d, mode:'Cheque', note:L('चेक ', 'Cheque ') + c.no + (c.bank ? ' · ' + c.bank : ''), rno:vno('PAY-', 'nextPv'), inv:c.inv };
     if(c.ty === 'c') db.settings.nextRcpt++; else db.settings.nextPv++; cfFix(p); db.payments.push(p); if(c.ty === 'c' && p.inv && !p.cfy) syncPaid(p.inv); c.st = 'clear'; c.sd = d; c.pay = pid = p.id; },
@@ -8358,6 +8360,7 @@ async function chqClear(id){
 async function chqBounce(id){
   const c0 = (db.chqs || []).find(x => x.id === id); if(!c0 || c0.st === 'bounce') return;
   const d = chqAsk(L('चेक किस तारीख़ को बाउंस हुआ? (YYYY-MM-DD)', 'On which date did the cheque bounce? (YYYY-MM-DD)'), today()); if(!d) return;
+  if(d > today()){ alert(L('आगे की तारीख़ पर बाउंस दर्ज नहीं हो सकता', 'A bounce cannot be noted on a day still to come')); return; }
   if(d < (c0.sd || c0.rd || c0.cd) && c0.st === 'clear'){ alert(L('बाउंस क्लियर होने की तारीख़ से पहले नहीं हो सकता', 'A bounce cannot be before the cheque cleared')); return; }
   let chg = 0; if(c0.st === 'clear' && c0.ty === 'c'){ const x = prompt(L('बाउंस चार्ज ग्राहक से लेना है? रक़म लिखें (नहीं तो 0)', 'Bounce charge to the customer? Type the amount (else 0)'), '0'); if(x === null) return; chg = r2p(Math.abs(parseNum(x))); }
   let back = '', jr = '';
