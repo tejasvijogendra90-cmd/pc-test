@@ -684,7 +684,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
   <div id="outsView" class="view"></div>
   <div id="stocksumView" class="view"></div>
   <div id="tbView" class="view"></div>
-  <div id="smrepView" class="view"></div><div id="intrView" class="view"></div><div id="recurView" class="view"></div><div id="tdsView" class="view"></div><div id="salView" class="view"></div><div id="dashView" class="view"></div><div id="barcodeView" class="view"></div>
+  <div id="smrepView" class="view"></div><div id="intrView" class="view"></div><div id="chqView" class="view"></div><div id="recurView" class="view"></div><div id="tdsView" class="view"></div><div id="salView" class="view"></div><div id="dashView" class="view"></div><div id="barcodeView" class="view"></div>
   <div id="bomView" class="view"></div><div id="ccbView" class="view"></div><div id="pcountView" class="view"></div><div id="aprView" class="view"></div><div id="btsnView" class="view"></div><div id="reordView" class="view"></div><div id="fxView" class="view"></div>
   <div id="homeView" class="view"></div>
   <div id="gstrView" class="view"></div>
@@ -912,6 +912,8 @@ function cleanBillExtra(src, o){
   if(safeDate(src.due)) o.due = safeDate(src.due);
   if(src.cur && /^[A-Z]{3}$/.test(src.cur) && src.cur !== 'INR' && safeNum(src.fx) > 0){ o.cur = src.cur; o.fx = safeNum(src.fx); }
   if(src.cc) o.cc = safeStr(src.cc, 60);
+  { const ins = arr(src.inst).map(x => ({ d:safeDate(x && x.d), a:r2p(Math.abs(safeNum(x && x.a))) })).filter(x => x.d && x.a > 0); if(ins.length){ o.inst = ins.slice(0, 60); if(safeNum(src.ib) > 0) o.ib = r2p(safeNum(src.ib)); } }
+  if(safeNum(src.ip) > 0) o.ip = Math.min(60, Math.abs(safeNum(src.ip)));
   ['qso', 'qdc'].forEach(k => { if(src[k]) o[k] = safeId(src[k]); }); ['mk', 'okBy'].forEach(k => { if(src[k]) o[k] = safeStr(src[k], 60); });
   return o;
 }
@@ -947,7 +949,7 @@ function normalize(d){
   d.customers = arr(d.customers).map(c => ({ id:safeId(c.id) || ('C' + randHex()), name:safeStr(c.name, 200), phone:safeStr(c.phone, 30),
     gstin:safeStr(c.gstin, 20), email:safeStr(c.email, 100), address:safeStr(c.address, 300), extra:extra(c.extra),
     group:safeStr(c.group, 80) || (c.id === 'CASH' ? 'Cash-in-hand' : 'Sundry Debtors'), st:stCode(c.st),
-    climit:Math.abs(safeNum(c.climit)) || undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined,
+    climit:Math.abs(safeNum(c.climit)) || undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined, ip:Math.min(60, Math.abs(safeNum(c.ip))) || undefined,
     prates:(() => { const o = {}; if(c.prates && typeof c.prates === 'object') Object.keys(c.prates).forEach(k => { const v = safeNum(c.prates[k]); if(safeId(k) === k && v > 0) o[k] = v; }); return Object.keys(o).length ? o : undefined; })() }));
   /* a ready "Cash" account in every company, so nobody has to make one */
   if(!d.customers.some(c => c.id === 'CASH')) d.customers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', email:'', address:'', extra:{}, group:'Cash-in-hand' });
@@ -1027,6 +1029,10 @@ function normalize(d){
   /* bills that repeat every month (rent, service charge): a saved bill is copied on the chosen day */
   d.recur = arr(d.recur).map(r => ({ id:safeId(r.id) || ('R' + randHex()), no:safeTxt(r.no, 40), day:Math.min(28, Math.max(1, Math.floor(safeNum(r.day)) || 1)),
     last:/^\d{4}-\d{2}$/.test(r.last || '') ? r.last : '', on:r.on !== false })).filter(r => r.no);
+  /* cheques with a date: waiting (not in bank or dues), cleared (made a receipt / payment), bounced */
+  d.chqs = arr(d.chqs).map(c => ({ id:safeId(c.id) || ('Q' + randHex()), ty:pick(c.ty, ['c', 's'], 'c'), pid:safeId(c.pid), amt:r2p(Math.abs(safeNum(c.amt))), no:safeTxt(c.no, 30), bank:safeStr(c.bank, 60),
+    cd:safeDate(c.cd), rd:safeDate(c.rd), inv:c.inv ? safeTxt(c.inv, 40) : undefined, st:pick(c.st, ['wait', 'clear', 'bounce'], 'wait'), sd:safeDate(c.sd) || undefined,
+    pay:c.pay ? safeId(c.pay) : undefined, back:c.back ? safeId(c.back) : undefined, chg:Math.abs(safeNum(c.chg)) || undefined, jr:c.jr ? safeId(c.jr) : undefined, note:safeStr(c.note, 200) })).filter(c => c.pid && c.amt > 0 && c.cd);
   /* bill of materials: which raw items make one finished item; production entries */
   d.boms = arr(d.boms).map(b => ({ id:safeId(b.id) || ('B' + randHex()), iid:safeId(b.iid), q:Math.max(0, safeNum(b.q)) || 1,
     parts:arr(b.parts).map(p => ({ iid:safeId(p.iid), q:Math.abs(safeNum(p.q)) })).filter(p => p.iid && p.q) })).filter(b => b.iid && b.parts.length);
@@ -1333,7 +1339,7 @@ function applyLang(){ { const mb = document.getElementById('mBack'); if(mb) mb.t
 
 /* ---------- Side menu in sections: tap a section to open its options ---------- */
 const MI = {
-  new:['🧾', 'बिक्री', 'Sale'], purch:['🛒', 'ख़रीद', 'Purchase'], rcpt:['💰', 'रसीद', 'Receipt'], pay:['💸', 'पेमेंट', 'Payment'],
+  new:['🧾', 'बिक्री', 'Sale'], purch:['🛒', 'ख़रीद', 'Purchase'], rcpt:['💰', 'रसीद', 'Receipt'], pay:['💸', 'पेमेंट', 'Payment'], chq:['🏦', 'चेक (आगे की तारीख़)', 'Cheques (dated)'],
   contra:['🔄', 'Contra', 'Contra'], jv:['🔁', 'Journal', 'Journal'], cn:['↩️', 'क्रेडिट नोट', 'Credit Note'], dn:['↪️', 'डेबिट नोट', 'Debit Note'],
   qt:['📝', 'कोटेशन / चालान', 'Quotation'], sadj:['⚖️', 'स्टॉक घट-बढ़', 'Stock Adjust'],
   cust:['👥', 'ग्राहक', 'Customers'], items:['📦', 'सामान', 'Items'], acc:['📚', 'खाते और ग्रुप', 'Accounts'],
@@ -1356,7 +1362,7 @@ const MI = {
 };
 const MENU = [
   { id:'fav', ic:'⭐', hi:'पसंदीदा', en:'Favourites', c:'#f59e0b', c2:'#d97706' },
-  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','apr','tds','sal','@pdfimport','@bulkdel'] },
+  { id:'entry', ic:'🧾', hi:'एंट्री', en:'Entries', c:'#16a34a', c2:'#15803d', items:['new','pos','purch','rcpt','pay','chq','contra','jv','cn','dn','qt','sadj','trf','recur','bom','pcount','apr','tds','sal','@pdfimport','@bulkdel'] },
   { id:'master', ic:'📚', hi:'मास्टर', en:'Masters', c:'#9333ea', c2:'#7e22ce', items:['cust','items','gd','acc','smrep','ccb'] },
   { id:'rep', ic:'📊', hi:'रिपोर्ट', en:'Reports', c:'#2563eb', c2:'#1d4ed8', items:['dash','daybook','list','cash','bank','ledger','aled','outs','@remind','stocksum','btsn','reord','ana','cflow','gstr','tb','pl','bs','intr'] },
   { id:'print', ic:'🖨️', hi:'प्रिंट-शेयर', en:'Print & Share', c:'#e11d48', c2:'#be123c', items:['share','@design','barcode'] },
@@ -2478,7 +2484,7 @@ function showTab(x, fromHistory){
   if(changed && !fromHistory){ try{ history.pushState({ tab:x }, ''); }catch(e){} }
   if(!RESTORE_TAB){ try{ sessionStorage.setItem('bepctest_tab', JSON.stringify({ co:CO, tab:x })); }catch(e){} }
   if(x === 'videos' && !SHOW_VIDEOS) x = tab = 'new';
-  ['apr','btsn','reord','new','list','items','purch','ledger','rcpt','cash','cn','dn','cust','qt','pay','contra','sadj','daybook','bank','outs','stocksum','tb','bs','pl','acc','jv','share','data','help','gd','trf','home','aled','cflow','ana','pos','audit','users','gstr','settings','videos','smrep','intr','recur','barcode','bom','ccb','pcount','fx','tds','sal','dash'].forEach(k => {
+  ['apr','btsn','reord','new','list','items','purch','ledger','rcpt','cash','cn','dn','cust','qt','pay','contra','sadj','daybook','bank','outs','stocksum','tb','bs','pl','acc','jv','share','data','help','gd','trf','home','aled','cflow','ana','pos','audit','users','gstr','settings','videos','smrep','intr','recur','barcode','bom','ccb','pcount','fx','tds','sal','dash','chq'].forEach(k => {
     const v = document.getElementById(k+'View');
     v.style.display = k===x ? 'block' : 'none';
     if(k === x && changed){ v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); setTimeout(() => v.classList.remove('enter'), 700); }
@@ -2490,7 +2496,7 @@ function showTab(x, fromHistory){
   if(x==='cash') renderCash();
   if(x==='cn') renderNote('cn');
   if(['bs','pl','acc','jv'].includes(x)){ BSV.tab = x; renderBS(); }
-  ({ apr:renderApr, btsn:renderBtsn, reord:renderReord, qt:renderQt, pay:renderPay, contra:renderContra, sadj:renderSadj, daybook:renderDaybook, bank:renderBank, outs:renderOuts, stocksum:renderStockSum, tb:renderTB, share:renderShare, data:renderData, help:renderHelp, gd:renderGd, trf:renderTrf, home:renderHome, aled:renderAled, cflow:renderCflow, ana:renderAna, pos:renderPos, audit:renderAudit, users:renderUsers, gstr:renderGstr, smrep:renderSmrep, intr:renderIntr, recur:renderRecur, barcode:renderBarcode, bom:renderBom, ccb:renderCcb, pcount:renderPcount, fx:renderFx, tds:renderTds, sal:renderSal, dash:renderDash }[x] || (() => {}))();
+  ({ apr:renderApr, btsn:renderBtsn, reord:renderReord, qt:renderQt, pay:renderPay, contra:renderContra, sadj:renderSadj, daybook:renderDaybook, bank:renderBank, outs:renderOuts, stocksum:renderStockSum, tb:renderTB, share:renderShare, data:renderData, help:renderHelp, gd:renderGd, trf:renderTrf, home:renderHome, aled:renderAled, cflow:renderCflow, ana:renderAna, pos:renderPos, audit:renderAudit, users:renderUsers, gstr:renderGstr, smrep:renderSmrep, intr:renderIntr, recur:renderRecur, barcode:renderBarcode, bom:renderBom, ccb:renderCcb, pcount:renderPcount, fx:renderFx, tds:renderTds, sal:renderSal, dash:renderDash, chq:renderChq }[x] || (() => {}))();
   if(x==='dn') renderNote('dn');
   if(x==='new') renderNew();
   if(x==='list') renderList();
@@ -8244,14 +8250,144 @@ function smPdf(){
     summary:[[L('कुल कमीशन', 'Total commission'), money(sumBy(SM_ROWS, r => r.comAmt)), 'big']] }, 'Salesman report');
 }
 
+/* ---------- Credit: instalments, interest rate, advance, cheques with a date ---------- */
+/* what each instalment still needs: money received on the bill after the plan was made goes to the oldest instalment first */
+function instRows(inv){ const P = inv && inv.inst || []; if(!P.length) return []; let got = r2p(inv.total - billDue(inv) - (inv.ib || 0)); const td = today();
+  return P.map((x, k) => { const p = Math.min(x.a, Math.max(0, got)); got = r2p(got - p); const left = r2p(x.a - p); return { k, d:x.d, a:x.a, paid:r2p(p), left, late:left > 0.005 && x.d < td }; }); }
+function instPlan(total, n, first, gap){
+  n = Math.max(2, Math.min(60, Math.floor(n) || 0)); const per = Math.floor(total / n * 100) / 100, day = Number(first.slice(8, 10)), out = []; let y = Number(first.slice(0, 4)), m = Number(first.slice(5, 7)), d = new Date(first + 'T12:00:00');
+  for(let k = 0; k < n; k++){ let dt; if(gap === 'm'){ const mm = String(m).padStart(2, '0'); dt = y + '-' + mm + '-' + String(Math.min(day, monthDays(y + '-' + mm))).padStart(2, '0'); m++; if(m > 12){ m = 1; y++; } } else { dt = ymd(d); d.setDate(d.getDate() + Math.max(1, Number(gap) || 30)); }
+    out.push({ d:dt, a:k === n - 1 ? r2p(total - per * (n - 1)) : per }); }
+  return out; }
+/* one change, kept only when the stored copy shows it; otherwise the book goes back as it was */
+async function udSave(change, check, msg){
+  if(typeof liveIn === 'function'){ try{ await liveIn(); }catch(e){} } const snap = JSON.stringify(db); let r;
+  try{ r = change(); }catch(e){ db = normalize(JSON.parse(snap)); alert(e.message || String(e)); return false; }
+  if(r === false){ db = normalize(JSON.parse(snap)); return false; }
+  save(); if(await lkConfirm(check)) return true;
+  db = normalize(JSON.parse(snap)); markSave(); alert(msg || L('सेव नहीं हुआ (जगह कम या दूसरी खिड़की)। कुछ नहीं बदला, दोबारा करें।', 'Not saved (low space or another window). Nothing changed, please try again.')); return false; }
+function instOpen(no){
+  const b = db.invoices.find(i => i.no === no); if(!b) return; const c = db.customers.find(x => x.id === b.cid) || {}, IR = instRows(b), due = billDue(b);
+  const adv = db.payments.filter(p => p.ty === 'c' && p.pid === b.cid && !p.inv && !p.auto && p.amt > 0);
+  const nd = (() => { const d = new Date(b.cd + 'T12:00:00'); d.setDate(d.getDate() + 30); return ymd(d); })();
+  $id('modalBody').innerHTML = '<h3>📅 ' + L('किस्तें, ब्याज और एडवांस', 'Instalments, interest and advance') + ' · ' + esc(b.no) + '</h3>' +
+    tiles([[L('बिल', 'Bill'), money(b.total), '', '🧾'], [L('अभी बाक़ी', 'Due now'), money(due), due > 0.005 ? 'red' : 'green', '⏳']]) +
+    (IR.length ? '<div class="card"><table id="instTbl"><tr><th>#</th><th>' + t('date') + '</th><th>' + L('किस्त', 'Instalment') + '</th><th>' + L('मिला', 'Paid') + '</th><th>' + L('बाक़ी', 'Left') + '</th></tr>' +
+      IR.map(r => '<tr class="line"><td>' + (r.k + 1) + '</td><td>' + fmtDate(r.d) + '</td><td>' + money(r.a) + '</td><td>' + money(r.paid) + '</td><td class="' + (r.late ? 'due' : '') + '">' + money(r.left) + (r.late ? ' ⏰' : r.left <= 0.005 ? ' ✅' : '') + '</td></tr>').join('') +
+      '</table><button class="light sm" onclick="instDrop(\'' + esc(b.no) + '\')">🗑️ ' + L('किस्तें हटाएँ', 'Remove instalments') + '</button></div>' : '') +
+    (due > 0.005 ? '<div class="card"><div class="grid2"><div><label>' + L('कितनी किस्तें', 'How many instalments') + '</label><input id="in_n" type="number" min="2" max="60" value="3"></div>' +
+      '<div><label>' + L('पहली किस्त की तारीख़', 'First instalment date') + '</label><input id="in_d" type="date" value="' + nd + '"></div>' +
+      '<div><label>' + L('हर किस्त के बीच', 'Between instalments') + '</label><select id="in_g"><option value="m">' + L('हर महीने', 'Every month') + '</option><option value="7">7 ' + L('दिन', 'days') + '</option><option value="15">15 ' + L('दिन', 'days') + '</option><option value="30">30 ' + L('दिन', 'days') + '</option></select></div></div>' +
+      '<button class="green" onclick="instMake(\'' + esc(b.no) + '\')">📅 ' + (IR.length ? L('बाक़ी रक़म की नई किस्तें', 'New instalments for what is due') : L('किस्तें बनाएँ', 'Make instalments')) + ' (' + money(due) + ')</button></div>' : '') +
+    '<div class="card"><div class="grid2"><div><label>' + L('इस बिल पर ब्याज % (साल)', 'Interest % on this bill (year)') + '</label><input id="in_bp" type="number" min="0" max="60" step="any" value="' + (b.ip || '') + '"></div>' +
+      (b.cid && b.cid !== 'CASH' ? '<div><label>' + L('इस ग्राहक के बिलों पर ब्याज % (साल)', 'Interest % on this customer (year)') + '</label><input id="in_cp" type="number" min="0" max="60" step="any" value="' + (c.ip || '') + '"></div>' : '') + '</div>' +
+      '<p class="hint2">' + L('ख़ाली छोड़ें तो दुकान वाला % लगेगा (बाक़ी पर ब्याज वाली स्क्रीन)।', 'Leave empty to use the shop rate (Interest on Dues screen).') + '</p><button class="green" onclick="instRate(\'' + esc(b.no) + '\')">💾 ' + L('ब्याज % सेव करें', 'Save interest %') + '</button></div>' +
+    (adv.length && due > 0.005 ? '<div class="card"><b>' + L('इस ग्राहक का बिना बिल वाला पैसा (एडवांस)', 'Money on account (advance) of this customer') + '</b>' +
+      adv.map(p => '<div class="line" style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span>' + esc(p.rno || '') + ' · ' + fmtDate(p.date) + ' · ' + esc(p.mode) + ' · <b>' + money(p.amt) + '</b></span><button class="light sm" onclick="advLink(\'' + p.id + '\',\'' + esc(b.no) + '\')">➕ ' + L('इस बिल में जोड़ें', 'Join to this bill') + '</button></div>').join('') + '</div>' : '') +
+    '<button class="gray" onclick="openPreviewNo(\'' + esc(b.no) + '\')">↩️ ' + L('बिल पर लौटें', 'Back to the bill') + '</button> <button class="gray" onclick="closePreview()">' + t('close') + '</button>';
+  const m = $id('modal'); if(m.style.display !== 'block'){ m.style.display = 'block'; try{ history.pushState({ tab, modal:1 }, ''); }catch(e){} }
+}
+async function instMake(no){
+  const n = Math.floor(Number(valOf('in_n'))), d = valOf('in_d'), g = valOf('in_g');
+  if(!(n >= 2 && n <= 60)){ alert(L('किस्तें 2 से 60 तक', 'Instalments: 2 to 60')); return; } if(!safeDate(d)){ alert(L('पहली किस्त की तारीख़ लिखें', 'Type the first date')); return; }
+  let plan = null; const ok = await udSave(() => { const b = db.invoices.find(i => i.no === no); if(!b) throw Error(L('बिल नहीं मिला', 'Bill not found')); const due = billDue(b); if(!(due > 0.005)) throw Error(L('इस बिल का कुछ बाक़ी नहीं', 'Nothing is due on this bill'));
+    if(d < b.cd) throw Error(L('पहली किस्त बिल की तारीख़ से पहले नहीं हो सकती', 'The first instalment cannot be before the bill date'));
+    plan = instPlan(due, n, d, g); b.inst = plan; b.ib = r2p(b.total - due); if(!b.ib) delete b.ib; },
+    st => { const x = (st.invoices || []).find(i => i.no === no); return !!x && JSON.stringify(x.inst || []) === JSON.stringify(plan); });
+  if(ok){ toast(L('किस्तें बन गईं', 'Instalments made')); logAct && logAct('inst', no + ' · ' + n); instOpen(no); }
+}
+async function instDrop(no){ if(!confirm(L('इस बिल की किस्तें हटाएँ? बिल और उसका पैसा वैसा ही रहेगा।', 'Remove the instalments of this bill? The bill and its money stay as they are.'))) return;
+  if(await udSave(() => { const b = db.invoices.find(i => i.no === no); if(!b) return false; delete b.inst; delete b.ib; }, st => { const x = (st.invoices || []).find(i => i.no === no); return !!x && !x.inst; })) instOpen(no); }
+async function instRate(no){
+  const bp = Math.min(60, Math.abs(Number(valOf('in_bp')) || 0)), cpEl = $id('in_cp'), cp = cpEl ? Math.min(60, Math.abs(Number(cpEl.value) || 0)) : null; let cid = null;
+  const ok = await udSave(() => { const b = db.invoices.find(i => i.no === no); if(!b) return false; cid = b.cid; if(bp) b.ip = bp; else delete b.ip; if(cp !== null){ const c = db.customers.find(x => x.id === cid); if(c){ if(cp) c.ip = cp; else delete c.ip; } } },
+    st => { const x = (st.invoices || []).find(i => i.no === no), c = cid && (st.customers || []).find(y => y.id === cid); return !!x && (x.ip || 0) === bp && (cp === null || !c || (c.ip || 0) === cp); });
+  if(ok){ toast(L('ब्याज % सेव हो गया', 'Interest % saved')); instOpen(no); }
+}
+/* money received without a bill joined to a bill; a bank receipt is never split (it stays one line for the bank match) */
+async function advLink(pid, no){
+  let res = '';
+  const ok = await udSave(() => { const p = db.payments.find(x => x.id === pid && x.ty === 'c' && !x.inv && !x.auto && x.amt > 0), b = db.invoices.find(i => i.no === no);
+    if(!p || !b || p.pid !== b.cid) throw Error(L('यह एडवांस या बिल अब नहीं मिला (शायद दूसरी खिड़की में बदला)।', 'This advance or bill is no longer there (changed in another window?).'));
+    const due = billDue(b); if(!(due > 0.005)) throw Error(L('इस बिल का कुछ बाक़ी नहीं', 'Nothing is due on this bill'));
+    if(p.amt <= due + 0.005){ p.inv = no; res = 'all'; }
+    else if(isCash(p.mode)){ const part = Object.assign({}, p, { id:'R' + nowId(), amt:r2p(due), inv:no, rno:(p.rno || 'ADV') + '-A', note:(p.note ? p.note + ' · ' : '') + L('एडवांस से', 'from advance') }); p.amt = r2p(p.amt - due); db.payments.push(part); res = 'split'; }
+    else throw Error(L('यह एडवांस (', 'This advance (') + money(p.amt) + L(') बिल के बाक़ी (', ') is more than the bill due (') + money(due) + L(') से ज़्यादा है और बैंक से आया है। बैंक की एक लाइन दो हिस्सों में नहीं तोड़ी जाती; यह पैसा बिना बिल रहकर सबसे पुराने बिलों में गिना जाता है।', ') and came through the bank. A bank line is not split in two; this money stays on account and counts against the oldest bills.'));
+    syncPaid(no); },
+    st => (st.payments || []).some(x => x.ty === 'c' && x.inv === no && (x.id === pid || x.rno === ((db.payments.find(y => y.id === pid) || {}).rno || 'ADV') + '-A')));
+  if(ok){ toast(res === 'split' ? L('एडवांस का हिस्सा बिल में जुड़ा, बाक़ी बिना बिल रहा', 'Part of the advance joined, the rest stays on account') : L('एडवांस बिल में जुड़ गया', 'Advance joined to the bill')); instOpen(no); }
+}
+let CHQ_TY = 'c';
+function renderChq(){
+  const v = $id('chqView'); if(!v) return; const L0 = db.chqs || [], wait = L0.filter(c => c.st === 'wait'), td = today(), ready = wait.filter(c => c.cd <= td), P = CHQ_TY === 'c' ? db.customers.filter(c => c.id !== 'CASH') : db.suppliers;
+  const pn = c => partyName(c.ty, c.pid), stx = c => c.st === 'wait' ? (c.cd > td ? '⏳ ' + L('तारीख़ बाक़ी', 'date ahead') : '🟡 ' + L('बैंक में डालें', 'deposit now')) : c.st === 'clear' ? '✅ ' + L('क्लियर', 'cleared') + ' ' + fmtDate(c.sd) : '❌ ' + L('बाउंस', 'bounced') + ' ' + fmtDate(c.sd);
+  v.innerHTML = viewHead('🏦', L('चेक (आगे की तारीख़)', 'Cheques (dated)'), L('जब तक चेक क्लियर न हो, वह बैंक और बकाया में नहीं गिना जाता', 'Until a cheque clears it is not counted in the bank or the dues')) +
+    tiles([[L('रुके हुए चेक', 'Waiting'), String(wait.length) + ' · ' + money(sumBy(wait, c => c.amt)), 'blue', '⏳'], [L('आज बैंक में डालने हैं', 'To deposit today'), String(ready.length), ready.length ? 'red' : '', '🏦'], [L('बाउंस', 'Bounced'), String(L0.filter(c => c.st === 'bounce').length), '', '❌']]) +
+    '<div class="card"><div class="segs"><button class="' + (CHQ_TY === 'c' ? 'on' : 'light') + '" onclick="CHQ_TY=\'c\';renderChq()">📥 ' + L('ग्राहक से मिला', 'Received from customer') + '</button><button class="' + (CHQ_TY === 's' ? 'on' : 'light') + '" onclick="CHQ_TY=\'s\';renderChq()">📤 ' + L('सप्लायर को दिया', 'Given to supplier') + '</button></div>' +
+    '<div class="grid2"><div><label>' + (CHQ_TY === 'c' ? L('ग्राहक', 'Customer') : L('सप्लायर', 'Supplier')) + '</label><select id="cq_p" onchange="chqBills()"><option value="">—</option>' + P.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></div>' +
+    '<div><label>' + L('रक़म', 'Amount') + '</label><input id="cq_a" type="number" min="0" step="any"></div><div><label>' + L('चेक नंबर', 'Cheque no.') + '</label><input id="cq_n" maxlength="30"></div>' +
+    '<div><label>' + L('बैंक', 'Bank') + '</label><input id="cq_b" maxlength="60"></div><div><label>' + L('चेक पर लिखी तारीख़', 'Date on the cheque') + '</label><input id="cq_d" type="date" value="' + td + '"></div>' +
+    '<div><label>' + L('किस बिल का (ज़रूरी नहीं)', 'Against which bill (optional)') + '</label><select id="cq_i"><option value="">' + L('— बिना बिल के —', '— on account —') + '</option></select></div>' +
+    '<div style="grid-column:1/-1"><label>' + L('नोट', 'Note') + '</label><input id="cq_t" maxlength="200"></div></div><button class="green" onclick="chqAdd()">➕ ' + L('चेक जोड़ें', 'Add cheque') + '</button></div>' +
+    '<div class="card">' + (L0.length ? '<div style="overflow-x:auto"><table id="chqTbl"><tr><th>' + L('चेक की तारीख़', 'Cheque date') + '</th><th>' + L('पार्टी', 'Party') + '</th><th>' + L('नंबर / बैंक', 'No. / bank') + '</th><th>' + L('रक़म', 'Amount') + '</th><th>' + L('हाल', 'Status') + '</th><th></th></tr>' +
+      L0.slice().sort((a, b) => (a.st === 'wait' ? 0 : 1) - (b.st === 'wait' ? 0 : 1) || a.cd.localeCompare(b.cd)).map(c => '<tr class="line" data-chq="' + c.id + '"><td>' + fmtDate(c.cd) + '</td><td>' + (c.ty === 'c' ? '📥 ' : '📤 ') + esc(pn(c)) + (c.inv ? '<br><small>' + esc(c.inv) + '</small>' : '') + '</td><td>' + esc(c.no) + (c.bank ? '<br><small>' + esc(c.bank) + '</small>' : '') + '</td><td><b>' + money(c.amt) + '</b></td><td>' + stx(c) + '</td><td>' +
+        (c.st === 'wait' ? '<button class="green sm" data-a="clear" onclick="chqClear(\'' + c.id + '\')">✅ ' + L('क्लियर', 'Cleared') + '</button> <button class="light sm" data-a="bounce" onclick="chqBounce(\'' + c.id + '\')">❌ ' + L('बाउंस', 'Bounced') + '</button> <button class="light sm" data-a="del" onclick="chqDel(\'' + c.id + '\')">🗑️</button>'
+          : c.st === 'clear' ? '<button class="light sm" data-a="bounce" onclick="chqBounce(\'' + c.id + '\')">❌ ' + L('बाउंस हुआ', 'Bounced') + '</button>' : '') + '</td></tr>').join('') + '</table></div>'
+      : '<p class="hint2" style="text-align:center">' + L('अभी कोई चेक नहीं।', 'No cheques yet.') + '</p>') + '</div>';
+}
+function chqBills(){ const p = valOf('cq_p'), el = $id('cq_i'); if(!el) return; el.innerHTML = '<option value="">' + L('— बिना बिल के —', '— on account —') + '</option>' + (!p ? '' : CHQ_TY === 'c' ? db.invoices.filter(i => i.cid === p && billDue(i) > 0.005).map(i => '<option value="' + esc(i.no) + '">' + esc(i.no) + ' · ' + L('बाक़ी', 'due') + ' ' + money(billDue(i)) + '</option>').join('') : supOpts(p, '')); }
+async function chqAdd(){
+  const pid = valOf('cq_p'), amt = r2p(Math.abs(parseNum(valOf('cq_a')))), no = valOf('cq_n').trim(), cd = valOf('cq_d'), ty = CHQ_TY;
+  if(!pid){ alert(t('pickParty')); return; } if(!(amt > 0)){ alert(t('badAmt')); return; } if(!no){ alert(L('चेक नंबर लिखें', 'Type the cheque number')); return; } if(!safeDate(cd)){ alert(L('चेक की तारीख़ लिखें', 'Type the cheque date')); return; }
+  const c = { id:'Q' + nowId(), ty, pid, amt, no, bank:valOf('cq_b').trim(), cd, rd:today(), inv:valOf('cq_i') || undefined, st:'wait', note:valOf('cq_t').trim() };
+  if(await udSave(() => { if((db.chqs || []).some(x => x.ty === ty && x.pid === pid && x.no === no && x.st !== 'bounce')) throw Error(L('यह चेक नंबर इस पार्टी के लिए पहले से लिखा है', 'This cheque number is already written for this party')); db.chqs = (db.chqs || []).concat([c]); },
+    st => (st.chqs || []).some(x => x.id === c.id))){ toast(L('चेक जुड़ गया। क्लियर होने तक बैंक और बकाया में नहीं गिना जाएगा।', 'Cheque added. Not counted in bank or dues until it clears.')); renderChq(); }
+}
+function chqAsk(m, d0){ const d = prompt(m, d0); if(d === null) return null; if(!safeDate(String(d).trim())){ alert(L('तारीख़ YYYY-MM-DD में लिखें', 'Type the date as YYYY-MM-DD')); return null; } return String(d).trim(); }
+async function chqClear(id){
+  const c0 = (db.chqs || []).find(x => x.id === id); if(!c0 || c0.st !== 'wait') return; const td = today();
+  if(c0.cd > td){ alert(L('इस चेक की तारीख़ ' + fmtDate(c0.cd) + ' अभी नहीं आई। उस दिन या उसके बाद क्लियर करें।', 'The date on this cheque, ' + fmtDate(c0.cd) + ', has not come yet. Clear it on or after that day.')); return; }
+  const d = chqAsk(L('चेक किस तारीख़ को बैंक में क्लियर हुआ? (YYYY-MM-DD)', 'On which date did the cheque clear in the bank? (YYYY-MM-DD)'), td); if(!d) return;
+  if(d > today()){ alert(L('आगे की तारीख़ पर क्लियर नहीं हो सकता', 'A cheque cannot clear on a day still to come')); return; }
+  if(d < c0.cd){ alert(L('चेक पर लिखी तारीख़ से पहले क्लियर नहीं हो सकता', 'A cheque cannot clear before the date written on it')); return; }
+  let pid = '';
+  const ok = await udSave(() => { const c = (db.chqs || []).find(x => x.id === id); if(!c || c.st !== 'wait') throw Error(L('यह चेक पहले ही बदल चुका है', 'This cheque has already changed')); if(d > today() || c.cd > today()) throw Error(L('आगे की तारीख़ पर क्लियर नहीं हो सकता', 'A cheque cannot clear on a day still to come'));
+    const p = c.ty === 'c' ? { id:'R' + nowId(), ty:'c', pid:c.pid, amt:c.amt, date:d, mode:'Cheque', note:L('चेक ', 'Cheque ') + c.no + (c.bank ? ' · ' + c.bank : ''), rno:'RCPT-' + String(db.settings.nextRcpt).padStart(4, '0'), inv:c.inv }
+      : { id:'Y' + nowId(), ty:'s', pid:c.pid, amt:c.amt, date:d, mode:'Cheque', note:L('चेक ', 'Cheque ') + c.no + (c.bank ? ' · ' + c.bank : ''), rno:vno('PAY-', 'nextPv'), inv:c.inv };
+    if(c.ty === 'c') db.settings.nextRcpt++; else db.settings.nextPv++; cfFix(p); db.payments.push(p); if(c.ty === 'c' && p.inv && !p.cfy) syncPaid(p.inv); c.st = 'clear'; c.sd = d; c.pay = pid = p.id; },
+    st => (st.payments || []).some(x => x.id === pid) && (st.chqs || []).some(x => x.id === id && x.st === 'clear'));
+  if(ok){ toast(L('चेक क्लियर: पैसा बैंक में और बकाया घटा', 'Cheque cleared: money in the bank, dues reduced')); renderChq(); }
+}
+async function chqBounce(id){
+  const c0 = (db.chqs || []).find(x => x.id === id); if(!c0 || c0.st === 'bounce') return;
+  const d = chqAsk(L('चेक किस तारीख़ को बाउंस हुआ? (YYYY-MM-DD)', 'On which date did the cheque bounce? (YYYY-MM-DD)'), today()); if(!d) return;
+  if(d > today()){ alert(L('आगे की तारीख़ पर बाउंस दर्ज नहीं हो सकता', 'A bounce cannot be noted on a day still to come')); return; }
+  if(d < (c0.sd || c0.rd || c0.cd) && c0.st === 'clear'){ alert(L('बाउंस क्लियर होने की तारीख़ से पहले नहीं हो सकता', 'A bounce cannot be before the cheque cleared')); return; }
+  let chg = 0; if(c0.st === 'clear' && c0.ty === 'c'){ const x = prompt(L('बाउंस चार्ज ग्राहक से लेना है? रक़म लिखें (नहीं तो 0)', 'Bounce charge to the customer? Type the amount (else 0)'), '0'); if(x === null) return; chg = r2p(Math.abs(parseNum(x))); }
+  let back = '', jr = '';
+  const ok = await udSave(() => { const c = (db.chqs || []).find(x => x.id === id); if(!c || c.st === 'bounce') throw Error(L('यह चेक पहले ही बदल चुका है', 'This cheque has already changed'));
+    if(c.st === 'clear'){ const p = db.payments.find(x => x.id === c.pay);
+      const r = { id:(c.ty === 'c' ? 'R' : 'Y') + nowId(), ty:c.ty, pid:c.pid, amt:-c.amt, date:d, mode:'Cheque', note:L('चेक बाउंस ', 'Cheque bounced ') + c.no, rno:((p && p.rno) || c.no) + '-B', inv:p ? p.inv : c.inv, cfy:p ? p.cfy : undefined };
+      db.payments.push(r); back = r.id; c.back = r.id; if(c.ty === 'c' && r.inv && !r.cfy) syncPaid(r.inv);
+      if(chg > 0){ let a = db.accounts.find(x => /bounce charges|बाउंस चार्ज/i.test(x.name)); if(!a){ a = { id:newId('A'), name:L('चेक बाउंस चार्ज (Bounce charges)', 'Cheque bounce charges'), group:'Indirect Incomes' }; db.accounts.push(a); }
+        const j = { id:newId('J'), date:d, dr:'c:' + c.pid, cr:'a:' + a.id, amt:chg, note:L('चेक बाउंस चार्ज ', 'Cheque bounce charge ') + c.no, kind:'jv' }; db.journals.push(j); jr = c.jr = j.id; c.chg = chg; } }
+    c.st = 'bounce'; c.sd = d; },
+    st => (st.chqs || []).some(x => x.id === id && x.st === 'bounce') && (!back || (st.payments || []).some(x => x.id === back)) && (!jr || (st.journals || []).some(x => x.id === jr)));
+  if(ok){ toast(back ? L('बाउंस: पैसा बैंक से घटा, बकाया वापस', 'Bounced: money out of the bank, dues back') : L('बाउंस दर्ज (पैसा कभी जुड़ा ही नहीं था)', 'Bounce noted (the money was never counted)')); renderChq(); }
+}
+async function chqDel(id){ const c0 = (db.chqs || []).find(x => x.id === id); if(!c0 || c0.st !== 'wait' || !confirm(L('यह रुका हुआ चेक हटाएँ?', 'Remove this waiting cheque?'))) return;
+  if(await udSave(() => { const n = (db.chqs || []).length; db.chqs = (db.chqs || []).filter(x => !(x.id === id && x.st === 'wait')); if(db.chqs.length === n) return false; }, st => !(st.chqs || []).some(x => x.id === id))) renderChq(); }
+
 /* ---------- 2. Interest on late payments ---------- */
 function intRows(){
-  const s = db.settings, pct = s.intPct || 0, now = new Date(today() + 'T12:00:00');
+  const s = db.settings, now = new Date(today() + 'T12:00:00');
   return db.invoices.filter(i => !i.paid && i.cid && i.cid !== 'CASH').map(i => {
-    const c = db.customers.find(x => x.id === i.cid) || {}, dueD = i.due || (() => { const d = new Date(i.cd + 'T12:00:00'); d.setDate(d.getDate() + (c.cdays || s.intGrace || 0)); return ymd(d); })();
+    const c = db.customers.find(x => x.id === i.cid) || {}, pct = i.ip || c.ip || s.intPct || 0, IR = instRows(i), late = IR.filter(r => r.late), dd = x => Math.max(0, Math.round((now - new Date(x + 'T12:00:00')) / 864e5));
+    if(IR.length) return { i, c, pct, due:late.length ? late[0].d : '', days:late.length ? dd(late[0].d) : 0, int:late.reduce((a, r) => a + r.left * pct / 100 * dd(r.d) / 365, 0) };
+    const dueD = i.due || (() => { const d = new Date(i.cd + 'T12:00:00'); d.setDate(d.getDate() + (c.cdays || s.intGrace || 0)); return ymd(d); })();
     const days = Math.max(0, Math.round((now - new Date(dueD + 'T12:00:00')) / 864e5));
-    return { i, c, due:dueD, days, int:billDue(i) * pct / 100 * days / 365 };
-  }).filter(r => r.days > 0).sort((a, b) => b.int - a.int);
+    return { i, c, pct, due:dueD, days, int:billDue(i) * pct / 100 * days / 365 };
+  }).filter(r => r.days > 0 && r.pct > 0).sort((a, b) => b.int - a.int);
 }
 function renderIntr(){
   const s = db.settings, rows = intRows();
@@ -8262,8 +8398,8 @@ function renderIntr(){
     <div><label>${L('बिल के कितने दिन बाद से ब्याज (जिनकी तारीख़ नहीं लिखी)', 'Interest starts after how many days (if no due date)')}</label><input id="in_g" type="number" min="0" value="${s.intGrace || ''}" placeholder="30"></div></div>
     <button class="green" onclick="db.settings.intPct=Math.min(60,Math.abs(Number(valOf('in_p'))||0));db.settings.intGrace=Math.max(0,Math.floor(Number(valOf('in_g'))||0));save();renderIntr()">💾 ${L('सेव करें', 'Save')}</button>
     <p class="hint2">${L('सिर्फ़ जिन बिलों का पैसा नहीं मिला (पेंडिंग), उन पर। ब्याज = बिल × % × देर के दिन ÷ 365', 'Only pending bills. Interest = bill × % × late days ÷ 365')}</p></div>
-  <div class="card">${rows.length && s.intPct ? `<div style="overflow-x:auto"><table><tr><th>${t('billNo')}</th><th>${L('ग्राहक', 'Customer')}</th><th>${t('total')}</th><th>${L('आख़िरी तारीख़', 'Due on')}</th><th>${L('देर (दिन)', 'Late (days)')}</th><th>${L('ब्याज', 'Interest')}</th><th></th></tr>
-    ${rows.map(r => `<tr class="line"><td>${esc(r.i.no)}</td><td>${esc(r.i.cn)}</td><td>${money(r.i.total)}</td><td>${fmtDate(r.due)}</td><td class="due">${r.days}</td><td><b>${money(r.int)}</b></td>
+  <div class="card">${rows.length ? `<div style="overflow-x:auto"><table><tr><th>${t('billNo')}</th><th>${L('ग्राहक', 'Customer')}</th><th>${t('total')}</th><th>${L('आख़िरी तारीख़', 'Due on')}</th><th>${L('देर (दिन)', 'Late (days)')}</th><th>${L('ब्याज', 'Interest')}</th><th></th></tr>
+    ${rows.map(r => `<tr class="line"><td>${esc(r.i.no)}</td><td>${esc(r.i.cn)}</td><td>${money(r.i.total)}</td><td>${fmtDate(r.due)}</td><td class="due">${r.days}</td><td><b>${money(r.int)}</b> <small>${r.pct}%</small></td>
       <td><button class="light sm" onclick="postInterest('${esc(r.i.no)}')">➕ ${L('खाते में जोड़ें', 'Charge to ledger')}</button></td></tr>`).join('')}</table></div>`
     : `<p class="hint2">${s.intPct ? L('अभी कोई बिल देर से नहीं है।', 'No bill is late right now.') : L('ऊपर ब्याज % लिखकर सेव करें।', 'Type the interest % above and save.')}</p>`}</div>`;
 }
@@ -9697,6 +9833,13 @@ document.addEventListener('keydown', e => {
 });
 
 /* ===== PC: PDF reader beside the original page ===== */
+{ const _op10 = openPreview; openPreview = function(inv){ _op10(inv); const b = inv && !inv._kind && inv.no && db.invoices.find(i => i.no === inv.no); if(!b || !b.cid || b.cid === 'CASH') return;
+    const bx = [...$id('modalBody').querySelectorAll('div')].reverse().find(x => x.querySelector('button.gray')); if(!bx || bx.querySelector('[data-inst]')) return;
+    const x = document.createElement('button'); x.className = 'light'; x.dataset.inst = '1'; x.textContent = '📅 ' + L('किस्तें / ब्याज / एडवांस', 'Instalments / interest / advance'); x.onclick = () => instOpen(b.no); bx.insertBefore(x, bx.querySelector('button.gray')); }; }
+{ const _ih10 = invoiceHTML; invoiceHTML = function(inv){ const h = _ih10(inv), b = inv && !inv._kind && inv.no && db.invoices.find(i => i.no === inv.no), IR = b ? instRows(b) : []; if(!IR.length) return h;
+    const tb = '<div class="instBox" style="margin-top:8px;font-size:12px"><b>' + L('किस्तें', 'Instalments') + '</b><table style="width:100%;font-size:12px"><tr><th>#</th><th>' + t('date') + '</th><th>' + L('किस्त', 'Instalment') + '</th><th>' + L('बाक़ी', 'Left') + '</th></tr>' +
+      IR.map(r => '<tr><td>' + (r.k + 1) + '</td><td>' + fmtDate(r.d) + '</td><td>' + money(r.a) + '</td><td>' + money(r.left) + '</td></tr>').join('') + '</table></div>';
+    const k = h.lastIndexOf('</div>'); return k > 0 ? h.slice(0, k) + tb + h.slice(k) : h + tb; }; }
 const _openWin = openWin; openWin = function(h){ $id('modal').classList.remove('pdfW'); _openWin(h); };
 const _openPrev = openPreview; openPreview = function(i){ $id('modal').classList.remove('pdfW'); _openPrev(i); };
 const _openPdf = openPdfImport;
