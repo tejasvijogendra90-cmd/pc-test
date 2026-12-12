@@ -900,6 +900,10 @@ function cleanLine(l){
   return o;
 }
 /* bill-level extras: discount, other charges, round off, salesman, transport */
+/* MRP, size, colour, quantity rates (10 or more at a lower rate) and an offer rate between two dates */
+function itemMore(i){ const o = {}; if(safeNum(i.mrp) > 0) o.mrp = Math.abs(safeNum(i.mrp)); ['size', 'clr'].forEach(k => { const v = safeStr(i[k], 30); if(v) o[k] = v; });
+  const q = arr(i.qr).map(x => ({ q:Math.abs(safeNum(x && x.q)), r:Math.abs(safeNum(x && x.r)) })).filter(x => x.q > 0 && x.r > 0).sort((a, b) => a.q - b.q).slice(0, 10); if(q.length) o.qr = q;
+  if(i.off && safeNum(i.off.r) > 0){ o.off = { r:Math.abs(safeNum(i.off.r)) }; if(safeDate(i.off.f)) o.off.f = safeDate(i.off.f); if(safeDate(i.off.t)) o.off.t = safeDate(i.off.t); } return o; }
 function cleanBillExtra(src, o){
   o = o || {};
   if(safeNum(src.bdp)) o.bdp = Math.min(100, Math.abs(safeNum(src.bdp)));
@@ -958,7 +962,7 @@ function normalize(d){
     gst:safeNum(i.gst), unit:pick(i.unit, UNITS, 'pcs'), sale:safeNum(i.sale), buy:safeNum(i.buy), stock:safeNum(i.stock),
     bc:safeStr(i.bc, 60), minQty:safeNum(i.minQty), openingCost:safeNum(i.openingCost ?? i.buy), ocEst:i.ocEst === true || (i.openingCost === undefined && safeNum(i.buy) > 0) || undefined, stockDate:safeDate(i.stockDate),
     grp:safeStr(i.grp, 60), sale2:safeNum(i.sale2), alt:safeTxt(i.alt, 20), conv:Math.max(0, safeNum(i.conv)),
-    srl:!!i.srl || undefined, osn:i.osn ? safeStr(i.osn, 8000) : undefined, sch:(i.sch && safeNum(i.sch.b) > 0 && safeNum(i.sch.f) > 0) ? { b:safeNum(i.sch.b), f:safeNum(i.sch.f) } : undefined }));
+    srl:!!i.srl || undefined, osn:i.osn ? safeStr(i.osn, 8000) : undefined, sch:(i.sch && safeNum(i.sch.b) > 0 && safeNum(i.sch.f) > 0) ? { b:safeNum(i.sch.b), f:safeNum(i.sch.f) } : undefined, ...itemMore(i) }));
   d.suppliers = arr(d.suppliers).map(x => ({ id:safeId(x.id) || ('S' + randHex()), name:safeStr(x.name, 200),
     phone:safeStr(x.phone, 30), gstin:safeStr(x.gstin, 20), address:safeStr(x.address, 300), st:stCode(x.st) }));
   if(!d.suppliers.some(x => x.id === 'CASH' || /^cash$/i.test(x.name))) d.suppliers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', address:'' });
@@ -9022,11 +9026,14 @@ let IED = null;
 function openItemEd(id, copy){
   const o = itemById(id); if(!o) return; if(!copy && !mayChange()) return;
   IED = Object.assign(JSON.parse(JSON.stringify(o)), copy ? { name:copyName(o.name, n => db.items.some(x => sameTxt(x.name, n))), stock:0, bc:'' } : {}, { _id:id, _copy:copy ? 1 : 0 });
+  IED.qrT = (IED.qr || []).map(x => fmtIn(x.q) + ':' + fmtIn(x.r)).join(', '); IED.off = Object.assign({}, IED.off || {});
   const d = IED, num = (k, lab) => eF(lab, `<input type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(Number(d[k]) || 0)}" oninput="IED.${k}=numIn(this)">`), txt = (k, lab, ex) => eF(lab, `<input value="${esc(d[k] || '')}" oninput="IED.${k}=this.value" ${ex || ''}>`);
   openWin(`<h3>📦 ${copy ? L('सामान की नकल', 'Duplicate item') : L('सामान बदलें', 'Edit item')}</h3><div class="grid2">${eF(t('itemName'), `<input id="ie_n" value="${esc(d.name)}" oninput="IED.name=this.value">`, 1)}${txt('hsn', t('itemHsn'))}${eF(t('itemGst'), `<input type="number" min="0" step="any" value="${d.gst}" oninput="IED.gst=Number(this.value)||0">`)}
     ${eF(t('itemUnit'), unitSelect(d.unit, 'IED.unit=this.value'))}${txt('grp', L('सामान का ग्रुप', 'Item group'))}${num('sale', L('खुदरा रेट (Retail)', 'Retail rate'))}${num('sale2', L('थोक रेट (Wholesale)', 'Wholesale rate'))}${num('buy', t('buy'))}
     ${eF(copy ? t('openStock') : t('stock'), `<input type="text" inputmode="decimal" value="${fmtIn(Number(d.stock) || 0)}" oninput="IED.stock=numIn(this,true)">`)}${num('minQty', t('minQty'))}${txt('bc', t('bc'))}${txt('alt', L('दूसरी इकाई (पेटी, डिब्बा)', 'Second unit (box, carton)'))}${num('conv', L('1 दूसरी इकाई = कितनी मुख्य', '1 second unit = how many'))}
     ${eF(L('स्कीम: कितने पर', 'Scheme: on buying'), `<input type="text" inputmode="decimal" value="${fmtIn((d.sch || {}).b || '')}" oninput="IED.sch=Object.assign({},IED.sch,{b:numIn(this)})">`)}${eF(L('कितना फ़्री', 'Free qty'), `<input type="text" inputmode="decimal" value="${fmtIn((d.sch || {}).f || '')}" oninput="IED.sch=Object.assign({},IED.sch,{f:numIn(this)})">`)}
+    ${num('mrp', 'MRP')}${txt('size', L('साइज़', 'Size'))}${txt('clr', L('रंग', 'Colour'))}${eF(L('मात्रा पर रेट (जैसे 10:28, 50:26)', 'Rate by quantity (like 10:28, 50:26)'), `<input id="ie_qr" value="${esc(d.qrT || '')}" oninput="IED.qrT=this.value" autocomplete="off">`)}
+    ${eF(L('ऑफ़र रेट', 'Offer rate'), `<input id="ie_or" type="text" inputmode="decimal" value="${fmtIn(Number((d.off || {}).r) || 0)}" oninput="IED.off.r=numIn(this)">`)}${eF(L('ऑफ़र कब से', 'Offer from'), `<input id="ie_of" type="date" value="${(d.off || {}).f || ''}" oninput="IED.off.f=this.value">`)}${eF(L('ऑफ़र कब तक', 'Offer till'), `<input id="ie_ot" type="date" value="${(d.off || {}).t || ''}" oninput="IED.off.t=this.value">`)}
     ${eF(t('photo'), `<input type="file" accept="image/*" onchange="const f=this.files[0];if(f)readPhoto(f,x=>{IED.photo=x;toast('✅')})">`)}</div>
     <label class="sw"><input type="checkbox" ${d.srl ? 'checked' : ''} onchange="IED.srl=this.checked"><span>${L('सीरियल / IMEI बिल पर लिखना है', 'Write serial / IMEI on the bill')}</span></label>
     <div style="margin-top:6px"><label>${L('शुरुआती स्टॉक के सीरियल / IMEI (पुरानी दुकान से लाया माल, कॉमा से)', 'Opening stock serials / IMEIs (stock brought from before, comma separated)')}</label><input value="${esc(d.osn || '')}" oninput="IED.osn=this.value" autocomplete="off"></div>
@@ -9040,6 +9047,7 @@ function saveItemEd(copy){
   const x = copy ? { id:'I' + nowId() } : o, wasRate = o.sale, wasBuy = o.buy; const fresh = copy && !d._copy; /* duplicate made from the edit window starts with no stock */
   Object.assign(x, { name, photo:d.photo || '', hsn:String(d.hsn || '').trim(), gst:Number(d.gst) || 0, unit:d.unit || 'pcs', sale:Number(d.sale) || 0, sale2:Number(d.sale2) || 0, buy:Number(d.buy) || 0, stock:fresh ? 0 : Number(d.stock) || 0, bc:fresh ? '' : bc, minQty:Number(d.minQty) || 0, stockDate:d.stockDate || today(),
     grp:String(d.grp || '').trim(), alt:String(d.alt || '').trim(), conv:Number(d.conv) || 0, srl:!!d.srl || undefined, osn:snList(d.osn).join(', ') || undefined, sch:d.sch && Number(d.sch.b) > 0 && Number(d.sch.f) > 0 ? { b:Number(d.sch.b), f:Number(d.sch.f) } : undefined });
+  ['mrp', 'size', 'clr', 'qr', 'off'].forEach(k => delete x[k]); Object.assign(x, itemMore({ mrp:d.mrp, size:String(d.size || '').trim(), clr:String(d.clr || '').trim(), off:d.off, qr:String(d.qrT || '').split(/[,;]/).map(z => z.split(':')).filter(z => z.length === 2).map(z => ({ q:parseNum(z[0]), r:parseNum(z[1]) })) }));
   if(copy) db.items.push(x);
   else { const upd = (l, r0, r1) => { if(l.iid !== x.id) return; l.n = x.name; if('hsn' in l) l.hsn = x.hsn; l.unit = x.unit; l.gst = x.gst; if(Number(l.r) === Number(r0)) l.r = r1; };
     cur.lines.forEach(l => upd(l, wasRate, x.sale)); if(purchDraft && Array.isArray(purchDraft.lines)) purchDraft.lines.forEach(l => upd(l, wasBuy, x.buy)); POS.lines.forEach(l => upd(l, wasRate, x.sale)); }
@@ -9527,7 +9535,7 @@ function pvInfo(k, r){
   if(it){
     const last = P ? db.purchases.filter(p => p.iid === it.id && p.sid === pid).slice(-3).reverse().map(p => [p.date, p.q, p.r]) : [...db.invoices].reverse().filter(i => i.cid === pid && pid !== 'CASH').flatMap(i => i.lines.filter(x => x.iid === it.id).map(x => [i.cd, x.q, x.r])).slice(0, 3);
     h += `<h4>${esc(it.name)}</h4>${kv(L('स्टॉक', 'Stock'), fmtQty(it.stock) + ' ' + uLabel(it.unit))}${kv(L('बिक्री रेट', 'Sale rate'), money(it.sale))}${can('rep') ? kv(L('ख़रीद रेट', 'Purchase rate'), money(it.buy)) : ''}${it.sch ? kv(L('स्कीम', 'Scheme'), fmtQty(it.sch.b) + '+' + fmtQty(it.sch.f)) : ''}
-      ${!P && it.alt && it.conv > 0 ? `<button class="light sm" data-alt="${r}">+1 ${esc(it.alt)} (${fmtQty(it.conv)})</button>` : ''}${it.srl || l.sn ? `<label>${L('सीरियल / IMEI', 'Serial / IMEI')}${P ? ' (' + L('कॉमा से अलग', 'comma separated') + ')' : ''}<input data-sn="${r}" value="${esc(l.sn || '')}"></label>` : ''}${btSideBox(k, r)}
+      ${it.alt && it.conv > 0 ? `<button class="light sm" data-alt="${r}">+1 ${esc(it.alt)} (${fmtQty(it.conv)})</button> <label>₹ / ${esc(it.alt)}<input data-altr="${r}" type="text" inputmode="decimal" value="${l.r ? fmtIn(Math.round(l.r * it.conv * 100) / 100) : ''}" autocomplete="off"></label>${l.q && Math.abs(l.q) >= it.conv ? `<div class="hint2">= ${altQty(it, Math.abs(l.q))}</div>` : ''}` : ''}${it.mrp || it.size || it.clr ? kv(L('MRP / साइज़ / रंग', 'MRP / size / colour'), [it.mrp ? money(it.mrp) : '', it.size || '', it.clr || ''].filter(Boolean).join(' · ')) : ''}${!P && it.qr ? kv(L('मात्रा पर रेट', 'Rate by qty'), it.qr.map(x => fmtQty(x.q) + '+ @ ' + money(x.r)).join(', ')) : ''}${!P && it.off ? kv(L('ऑफ़र', 'Offer'), money(it.off.r) + (it.off.f || it.off.t ? ' (' + [it.off.f ? fmtDate(it.off.f) : '', it.off.t ? fmtDate(it.off.t) : ''].join(' – ') + ')' : '')) : ''}${it.srl || l.sn ? `<label>${L('सीरियल / IMEI', 'Serial / IMEI')}${P ? ' (' + L('कॉमा से अलग', 'comma separated') + ')' : ''}<input data-sn="${r}" value="${esc(l.sn || '')}"></label>` : ''}${btSideBox(k, r)}
       <button class="light sm" data-ited="${esc(it.id)}">✎ ${L('सामान बदलें', 'Edit item')}</button> <button class="light sm" data-itcp="${esc(it.id)}">⧉</button>${L('<p>वापसी के लिए मात्रा के आगे − लगाएँ</p>', '<p>Type − before qty for a return</p>')}
       <h5>${L('इसी पार्टी के पिछले रेट', 'Last rates with this party')}</h5>${last.length ? last.map(x => kv(fmtDate(x[0]) + ' · ' + fmtQty(x[1]), money(x[2]))).join('') : `<p>${L('पहली बार', 'First time')}</p>`}`;
   }
@@ -9670,7 +9678,7 @@ function pvDo(k, a){
     const s = e.target.closest('[data-st]'); if(s){ PV[k].at = Number(s.dataset.st); pvSet(k, PV[k].stack[PV[k].at]); pvDraw(k); return; }
     const a = e.target.closest('[data-acc]'); if(a) return acSheet(a.dataset.acc);
     const ie = e.target.closest('[data-ited]'); if(ie) return openItemEd(ie.dataset.ited); const ic = e.target.closest('[data-itcp]'); if(ic) return openItemEd(ic.dataset.itcp, 1); const pe = e.target.closest('[data-pted]'); if(pe) return openParty(...pe.dataset.pted.split(':'));
-    const al = e.target.closest('[data-alt]'); if(al){ const i = Number(al.dataset.alt), l = cur.lines[i], it = itemById(l.iid); l.q = (Number(l.q) || 0) + it.conv; schemeFq(i); pvDraw(k); pvFocus(k, i, 'q'); }
+    const al = e.target.closest('[data-alt]'); if(al){ const i = Number(al.dataset.alt), l = pvDoc(k).lines[i], it = itemById(l.iid); l.q = (Number(l.q) || 0) + it.conv; if(k === 'sale') schemeFq(i); pvDraw(k); pvFocus(k, i, 'q'); }
   });
   v.addEventListener('focusin', e => {
     const x = e.target; if(x.dataset.f){ const r = Number(x.dataset.r); if(x.dataset.f === 'item' && r === pvDoc(k).lines.length) pvItems(k, r, x); pvInfo(k, r); if(x.select && x.tagName === 'INPUT' && x.type !== 'date') x.select(); }
@@ -9832,6 +9840,27 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape'){ if($id('gsr').innerHTML){ $id('gsr').innerHTML = ''; $id('gsq').blur(); } else if($id('fly').classList.contains('on')) pcFlyClose(); else if(modal) closePreview(); else if(PV.more && vch) pvDo(pvKind(), 'more'); }
 });
 
+/* ===== PC: rate by quantity / offer, rate per box, MRP ===== */
+function rateRule(it, q, d){ if(!it) return 0; if(it.off && it.off.r > 0 && (!it.off.f || d >= it.off.f) && (!it.off.t || d <= it.off.t)) return it.off.r;
+  const z = (it.qr || []).filter(x => Math.abs(Number(q) || 0) >= x.q).sort((a, b) => b.q - a.q)[0]; return z ? z.r : 0; }
+{ const _ir11 = itemRate; itemRate = function(it, q){ const base = _ir11(it); if(!it || (!(it.qr && it.qr.length) && !it.off) || cur.rl === 'w' || partyRate(cur.cid, it.id)) return base; return rateRule(it, q === undefined ? 1 : q, cur.cd || today()) || base; }; }
+/* a line keeps a rate typed by hand; a rate the app filled follows the quantity */
+{ const _sf11 = schemeFq; schemeFq = function(i){ _sf11(i); const l = cur.lines[i], it = l && l.iid && itemById(l.iid); if(!it || (!it.qr && !it.off) || l.rh) return;
+    const auto = [Number(it.sale), it.off && it.off.r, ...(it.qr || []).map(x => x.r)].filter(x => x > 0); if(!auto.some(x => Math.abs(x - Number(l.r)) < 0.0001)) return;
+    const nr = itemRate(it, l.q); if(Math.abs(nr - Number(l.r)) < 0.0001) return; l.r = nr; const e = document.querySelector('#newView [data-r="' + i + '"][data-f="r"]'); if(e) e.value = pvNum(nr); }; }
+document.addEventListener('change', e => { const x = e.target && e.target.closest && e.target.closest('[data-altr]'); if(!x) return; const k = pvKind(), D = pvDoc(k), l = D.lines[Number(x.dataset.altr)], it = l && l.iid && itemById(l.iid);
+  if(!it || !(it.conv > 0)) return; const v = parseNum(x.value); if(!(v > 0)) return; l.r = Math.round(v / it.conv * 1e6) / 1e6; l.rh = 1; pvDraw(k); });
+/* a rate typed in the rate box (or put there by the calculator) is the shop's own: the quantity rate leaves it alone */
+document.addEventListener('input', e => { const x = e.target; if(!x || !x.dataset || x.dataset.f !== 'r' || !x.closest('#newView')) return; const l = cur.lines[Number(x.dataset.r)]; if(l) l.rh = 1; }, true);
+{ const _ei11 = editInv; editInv = function(){ const r = _ei11.apply(this, arguments); try{ (cur.lines || []).forEach(l => { l.rh = 1; }); }catch(e){} return r; }; }
+{ const _sw11 = saleWarnings; saleWarnings = function(){ const out = _sw11.apply(this, arguments), over = [];
+    totals(cur).rows.forEach(r => { const it = r.l && r.l.iid && itemById(r.l.iid); if(!it || !it.mrp || !(r.q > 0)) return; const per = r.tot / r.q; /* what the customer pays for one, tax and discounts included */
+      if(per > it.mrp + 0.005) over.push(esc(it.name) + ': ' + money(per) + ' > MRP ' + money(it.mrp)); });
+    if(over.length) out.push({ ic:'⛔', stop:true, t:L('MRP से ज़्यादा रेट', 'Rate above MRP'), m:over.join('<br>') + '<br>' + L('MRP से ज़्यादा में सामान नहीं बेचा जा सकता। रेट ठीक करें।', 'Goods cannot be sold above MRP. Correct the rate.') });
+    return out; }; }
+/* the item window: a retail or wholesale rate above MRP is not saved */
+{ const _ie11 = saveItemEd; saveItemEd = function(copy){ const d = IED, m = Number(d && d.mrp) || 0; if(m > 0){ const g = r => (Number(r) || 0) * (db.settings.incl ? 1 : 1 + (Number(d.gst) || 0) / 100), bad = [['sale', L('खुदरा', 'Retail')], ['sale2', L('थोक', 'Wholesale')], ['off', L('ऑफ़र', 'Offer')]].filter(([k]) => g(k === 'off' ? (d.off || {}).r : d[k]) > m + 0.005);
+    if(bad.length){ alert(L('रेट MRP से ज़्यादा है: ', 'Rate is above MRP: ') + bad.map(x => x[1]).join(', ') + ' (MRP ' + money(m) + ')'); return; } } return _ie11.apply(this, arguments); }; }
 /* ===== PC: PDF reader beside the original page ===== */
 { const _op10 = openPreview; openPreview = function(inv){ _op10(inv); const b = inv && !inv._kind && inv.no && db.invoices.find(i => i.no === inv.no); if(!b || !b.cid || b.cid === 'CASH') return;
     const bx = [...$id('modalBody').querySelectorAll('div')].reverse().find(x => x.querySelector('button.gray')); if(!bx || bx.querySelector('[data-inst]')) return;
