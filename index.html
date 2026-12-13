@@ -2977,7 +2977,7 @@ function groupBox(id, sel){
       <button class="gray sm" onclick="document.getElementById('${id}_new').classList.remove('show')">${t('cancel')}</button>
     </div>`;
 }
-function showNewGroup(id){ const b = document.getElementById(id + '_new'); if(!b) return; b.classList.add('show'); setTimeout(() => document.getElementById(id + '_nn').focus(), 50); }
+function showNewGroup(id){ const b = document.getElementById(id + '_new'); if(!b) return; b.classList.add('show'); setTimeout(() => { const e = document.getElementById(id + '_nn'); if(e) e.focus(); }, 50); }
 function saveNewGroup(id){
   const name = document.getElementById(id + '_nn').value.trim(), parent = document.getElementById(id + '_np').value;
   if(!name){ toast(L('ग्रुप का नाम लिखें', 'Type the group name')); return; }
@@ -3011,7 +3011,7 @@ function openCustWin(){
       <button class="gray" onclick="closePreview()">${t('close')}</button>
     </div>
     <p style="font-size:12.5px;color:#6b7a90">${L('सेव करने पर यह खाता ग्राहकों की सूची में भी जुड़ जाएगा और इस बिल में भर जाएगा।', 'On save, this account is added to the customer list and filled into this bill.')}</p>`);
-  setTimeout(() => document.getElementById('cw_n').focus(), 60);
+  setTimeout(() => { const e = document.getElementById('cw_n'); if(e) e.focus(); }, 60);
 }
 function saveCustWin(){
   const v = id => document.getElementById(id).value.trim();
@@ -3049,7 +3049,7 @@ function openItemWin(){
       <button class="gray" onclick="closePreview()">${t('close')}</button>
     </div>
     <p style="font-size:12.5px;color:#6b7a90">${L('यह सामान आपकी सामान की सूची में भी सेव हो जाएगा।', 'This item is also saved in your item list.')}</p>`);
-  setTimeout(() => document.getElementById('iw_n').focus(), 60);
+  setTimeout(() => { const e = document.getElementById('iw_n'); if(e) e.focus(); }, 60);
 }
 function saveItemWin(){
   const v = id => document.getElementById(id).value;
@@ -8132,7 +8132,7 @@ function delAdv(id){
 function salSlip(id){
   const s = db.sals.find(x => x.id === id); if(!s) return; const e = empById(s.emp) || { name:'?' }, st = db.settings;
   const row = (a, b) => `<tr><td style="padding:6px;border:1px solid #999">${a}</td><td style="padding:6px;border:1px solid #999;text-align:right">${b}</td></tr>`;
-  printHTML(`<div class="bill" style="max-width:520px;margin:auto;font-size:13px"><h2 style="margin:0">${esc(st.name || 'TEJBILLING')}</h2><p style="margin:2px 0 10px">${esc(st.address || '')}</p>
+  printHTML(`<div class="bill" style="max-width:520px;margin:auto;font-size:13px"><h2 style="margin:0">${esc(st.name || 'TEJBILLING')}</h2><p style="margin:2px 0 10px">${esc([st.addr, st.city].filter(Boolean).join(', '))}</p>
     <h3 style="margin:6px 0">${L('वेतन पर्ची', 'Salary slip')} · ${esc(monthName(s.m))}</h3><p><b>${esc(e.name)}</b>${e.phone ? ' · ' + esc(e.phone) : ''}</p>
     <table style="width:100%;border-collapse:collapse">${row(L('महीने का वेतन', 'Monthly salary'), money(e.sal || 0))}${row(L('महीने के दिन / हाज़िर दिन', 'Days in month / present'), s.days + ' / ' + s.pres)}${row(L('कमाया वेतन', 'Salary earned'), money(s.gross))}${row(L('एडवांस कटा', 'Advance recovered'), money(s.rec))}${row('<b>' + L('दिया गया', 'Paid') + '</b>', '<b>' + money(s.net) + '</b>')}${row(L('तारीख़ / तरीका', 'Date / mode'), fmtDate(s.date) + ' · ' + esc(s.mode))}</table>
     <p style="margin-top:40px;display:flex;justify-content:space-between"><span>${L('कर्मचारी के हस्ताक्षर', 'Staff signature')}</span><span>${L('मालिक के हस्ताक्षर', 'Owner signature')}</span></p></div>`, 'Salary slip ' + e.name + ' ' + s.m);
@@ -8457,6 +8457,8 @@ async function chqDel(id){ const c0 = (db.chqs || []).find(x => x.id === id); if
   if(await udSave(() => { const n = (db.chqs || []).length; db.chqs = (db.chqs || []).filter(x => !(x.id === id && x.st === 'wait')); if(db.chqs.length === n) return false; }, st => !(st.chqs || []).some(x => x.id === id))) renderChq(); }
 
 /* ---------- 2. Interest on late payments ---------- */
+/* interest of this bill already put in the customer's account (entries made by the button below) */
+const intDone = i => r2p(db.journals.reduce((a, j) => a + (j.dr === 'c:' + i.cid && ['ब्याज: बिल ', 'Interest: bill '].some(p => String(j.note || '').startsWith(p + i.no + ' · ')) ? j.amt : 0), 0));
 function intRows(){
   const s = db.settings, now = new Date(today() + 'T12:00:00');
   return db.invoices.filter(i => !i.paid && i.cid && i.cid !== 'CASH').map(i => {
@@ -8465,7 +8467,7 @@ function intRows(){
     const dueD = i.due || (() => { const d = new Date(i.cd + 'T12:00:00'); d.setDate(d.getDate() + (c.cdays || s.intGrace || 0)); return ymd(d); })();
     const days = Math.max(0, Math.round((now - new Date(dueD + 'T12:00:00')) / 864e5));
     return { i, c, pct, due:dueD, days, int:billDue(i) * pct / 100 * days / 365 };
-  }).filter(r => r.days > 0 && r.pct > 0).sort((a, b) => b.int - a.int);
+  }).filter(r => r.days > 0 && r.pct > 0).map(r => { r.done = intDone(r.i); r.int = Math.max(0, r.int - r.done); return r; }).sort((a, b) => b.int - a.int);
 }
 function renderIntr(){
   const s = db.settings, rows = intRows();
@@ -8477,8 +8479,8 @@ function renderIntr(){
     <button class="green" onclick="db.settings.intPct=Math.min(60,Math.abs(Number(valOf('in_p'))||0));db.settings.intGrace=Math.max(0,Math.floor(Number(valOf('in_g'))||0));save();renderIntr()">💾 ${L('सेव करें', 'Save')}</button>
     <p class="hint2">${L('सिर्फ़ जिन बिलों का पैसा नहीं मिला (पेंडिंग), उन पर। ब्याज = बिल × % × देर के दिन ÷ 365', 'Only pending bills. Interest = bill × % × late days ÷ 365')}</p></div>
   <div class="card">${rows.length ? `<div style="overflow-x:auto"><table><tr><th>${t('billNo')}</th><th>${L('ग्राहक', 'Customer')}</th><th>${t('total')}</th><th>${L('आख़िरी तारीख़', 'Due on')}</th><th>${L('देर (दिन)', 'Late (days)')}</th><th>${L('ब्याज', 'Interest')}</th><th></th></tr>
-    ${rows.map(r => `<tr class="line"><td>${esc(r.i.no)}</td><td>${esc(r.i.cn)}</td><td>${money(r.i.total)}</td><td>${fmtDate(r.due)}</td><td class="due">${r.days}</td><td><b>${money(r.int)}</b> <small>${r.pct}%</small></td>
-      <td><button class="light sm" onclick="postInterest('${esc(r.i.no)}')">➕ ${L('खाते में जोड़ें', 'Charge to ledger')}</button></td></tr>`).join('')}</table></div>`
+    ${rows.map(r => `<tr class="line"><td>${esc(r.i.no)}</td><td>${esc(r.i.cn)}</td><td>${money(r.i.total)}</td><td>${fmtDate(r.due)}</td><td class="due">${r.days}</td><td><b>${money(r.int)}</b> <small>${r.pct}%</small>${r.done > 0 ? `<br><small>${L('पहले जुड़ चुका', 'Already charged')} ${money(r.done)}</small>` : ''}</td>
+      <td>${r.int > 0.004 ? `<button class="light sm" onclick="postInterest('${esc(r.i.no)}')">➕ ${L('खाते में जोड़ें', 'Charge to ledger')}</button>` : '✅'}</td></tr>`).join('')}</table></div>`
     : `<p class="hint2">${s.intPct ? L('अभी कोई बिल देर से नहीं है।', 'No bill is late right now.') : L('ऊपर ब्याज % लिखकर सेव करें।', 'Type the interest % above and save.')}</p>`}</div>`;
 }
 function postInterest(no){
@@ -9364,7 +9366,7 @@ function dupOne(k, id, date, opt){
   const o = entFind(k, id), J = x => JSON.parse(JSON.stringify(x)), mv = (iid, v) => { const it = itemById(iid); if(it) it.stock = (Number(it.stock) || 0) + v; };
   if(k === 'inv'){ const c = J(o); if(db.settings.billNoMode === 'manual'){ let i = 1; while(db.invoices.some(x => x.no === safeTxt(o.no, 34) + '-' + i)) i++; c.no = safeTxt(o.no, 34) + '-' + i; } else { c.no = autoNo(); db.settings.next++; }
     if(o.due && o.cd){ const x = new Date(date + 'T12:00:00'); x.setDate(x.getDate() + Math.round((new Date(o.due + 'T12:00:00') - new Date(o.cd + 'T12:00:00')) / 864e5)); c.due = ymd(x); }
-    c.cd = date; c.ts = nowId(); if(opt.pid && opt.pid !== o.cid){ const p = db.customers.find(x => x.id === opt.pid); Object.assign(c, { cid:p.id, cn:p.name, cp:p.phone || '', cgstin:p.gstin || '', cemail:p.email || '', caddr:p.address || '', cextra:Object.assign({}, p.extra), pos:p.st || stCode((p.gstin || '').slice(0, 2)) || db.settings.st || undefined }); }
+    c.cd = date; c.ts = nowId(); delete c.inst; delete c.ib; if(opt.pid && opt.pid !== o.cid){ const p = db.customers.find(x => x.id === opt.pid); Object.assign(c, { cid:p.id, cn:p.name, cp:p.phone || '', cgstin:p.gstin || '', cemail:p.email || '', caddr:p.address || '', cextra:Object.assign({}, p.extra), pos:p.st || stCode((p.gstin || '').slice(0, 2)) || db.settings.st || undefined }); }
     c.lines.forEach(l => { if(l.iid) mv(l.iid, -outQ(l)); delete l.sn; }); c.total = totals(c).total; c.paid = !!opt.paid; c.pmode = opt.paid || ''; recordSale(c); if(c.paid) addAutoPayment(c); return [k, c.no]; }
   if(k === 'pur'){ const g = db.purchases.filter(p => (p.pno || p.id) === id).map(J), pno = purNo(); db.settings.nextPur++; const s = db.suppliers.find(x => x.id === (opt.pid || o.sid)) || {}; let tot = 0;
     g.forEach(p => { Object.assign(p, { id:'P' + nowId(), pno, date, bill:'', sid:s.id || p.sid, supplier:s.name || p.supplier }); if(s.id && s.id !== o.sid){ p.sgstin = s.gstin || ''; p.sst = s.st || stCode((s.gstin || '').slice(0, 2)) || db.settings.st || ''; } delete p.sn; db.purchases.push(p); if(p.iid) mv(p.iid, p.q + (p.fq || 0)); tot += pAmt(p); });
@@ -11406,7 +11408,10 @@ const NEWS = [
       { hi:'अपडेट अब आपकी मर्ज़ी से: नया वर्शन "अभी अपडेट करें" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।', en:'Updates when you want: a new version is put on only when you press "Update now". You can also go back to the last two versions.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।', en:'This notice after every update: what was added and what was fixed. Read it again in Settings → App version.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।', en:'A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }],
-    fix:[{ hi:'कम स्टॉक वाले सामान पर "ख़रीदें" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।', en:'Pressing "Buy" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.', tab:'items', go:"showTab('items')", help:['सामान', 'Items'] },
+    fix:[{ hi:'बाक़ी पैसे पर ब्याज: जो ब्याज खाते में पहले जुड़ चुका है, वह अब घटाकर दिखता है। दोबारा दबाने पर वही ब्याज दो बार नहीं जुड़ता।', en:'Interest on dues: interest already charged to the account is now taken off, so pressing again does not charge it twice.', tab:'intr', go:"showTab('intr')", help:['ब्याज', 'Interest'] },
+      { hi:'वेतन पर्ची पर अब दुकान का पता भी छपता है।', en:'The salary slip now prints the shop address too.', tab:'sal', go:"showTab('sal')", help:['वेतन', 'Salary'] },
+      { hi:'बिल की नकल बनाने पर पुराने बिल की किस्तों की तारीख़ें अब नकल में नहीं आतीं।', en:'A copied bill no longer carries the instalment dates of the old bill.', tab:'list', go:"showTab('list')", help:['नकल', 'Duplicate'] },
+      { hi:'कम स्टॉक वाले सामान पर "ख़रीदें" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।', en:'Pressing "Buy" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.', tab:'items', go:"showTab('items')", help:['सामान', 'Items'] },
       { hi:'रसीद और पेमेंट: नाम बदलने पर पहले वाले का बिल अपने-आप हट जाता है, और बिल चुनते ही बाक़ी रक़म भर जाती है।', en:'Receipt and payment: changing the name lets go of the earlier party\'s bill, and choosing a bill fills the amount still due.', tab:'rcpt', go:"showTab('rcpt')", help:['रसीद', 'Receipt'] },
       { hi:'जिस गोदाम में स्टॉक की एंट्री या वापसी है, वह अब ग़लती से नहीं हटता।', en:'A godown that has stock entries or returns can no longer be deleted by mistake.', tab:'gd', go:"showTab('gd')", help:['गोदाम', 'Godown'] },
       { hi:'उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।', en:'Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }] }];
