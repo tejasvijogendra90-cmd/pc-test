@@ -4706,9 +4706,11 @@ function exportBillsXlsx(){
 
 function buyItem(id){
   const it = itemById(id); if(!it) return;
-  purchDraft = { supplier:'Cash', date:ymd(new Date()), iid:id,
-    q: Math.max(1, (Number(it.minQty)||0) * 2 - (Number(it.stock)||0)), r: it.buy || 0 };
-  showTab('purch');
+  const l = { iid:it.id, n:it.name, unit:it.unit, q:Math.max(1, r2p((Number(it.minQty)||0) * 2 - (Number(it.stock)||0))), r:it.buy || 0, gst:it.gst || 0, batch:'', exp:'' };
+  /* a purchase already being typed is kept: the item is added to it */
+  if(!purchDraft || !Array.isArray(purchDraft.lines)) purchDraft = blankPurch();
+  if(!purchDraft.lines.some(x => x.iid === id)) purchDraft.lines.push(l);
+  LIST.purch = false; showTab('purch');
 }
 function lowStockNote(){
   const low = db.items.filter(i => i.minQty && (Number(i.stock)||0) <= Number(i.minQty));
@@ -7134,7 +7136,7 @@ function addGd(){
   db.godowns.push({ id:'G' + nowId(), name:n }); save(); toast(L('गोदाम जुड़ गया', 'Godown added')); renderGd();
 }
 function delGd(id){
-  const used = db.purchases.some(p => p.gd === id) || db.invoices.some(i => i.gd === id) || db.transfers.some(x => x.from === id || x.to === id);
+  const used = db.purchases.some(p => p.gd === id) || db.invoices.some(i => i.gd === id) || db.transfers.some(x => x.from === id || x.to === id) || db.notes.some(n => n.gd === id) || db.stockadj.some(a => a.gd === id);
   if(used){ alert(L('इस गोदाम में एंट्री हैं, इसे हटाया नहीं जा सकता।', 'This godown has entries and cannot be removed.')); return; }
   if(!confirm(t('confDel'))) return; db.godowns = db.godowns.filter(g => g.id !== id); save(); renderGd();
 }
@@ -9847,11 +9849,11 @@ const _rbs = renderBS; renderBS = function(){ _rbs(); if(tab === 'jv') stDraw('j
 ['rcpt', 'pay', 'contra', 'jv'].forEach(k => {
   const v = $id(k + 'View'), foc = (i, f) => { const e = v.querySelector(`[data-si="${i}"][data-sf="${f}"]`); if(e){ e.focus(); if(e.select && e.type !== 'date') e.select(); } };
   const pickAcc = x => { const i = Number(x.dataset.si), f = x.dataset.sf, q = x.value.trim().toLowerCase(), r = ST[k][i];
-    pkOpen(x, (!q || (r[f] && accName(r[f]).toLowerCase() === q) ? stAcc(k, f) : qFind(stAcc(k, f), o => o.a, x.value)).slice(0, 60), o => { r[f] = o.key; stDraw(k); foc(i, f === 'a' ? (k === 'jv' ? 'b' : k === 'rcpt' ? 'bill' : 'amt') : 'amt'); }); };
+    pkOpen(x, (!q || (r[f] && accName(r[f]).toLowerCase() === q) ? stAcc(k, f) : qFind(stAcc(k, f), o => o.a, x.value)).slice(0, 60), o => { if(f === 'a' && r.a !== o.key) r.bill = ''; r[f] = o.key; stDraw(k); foc(i, f === 'a' ? (k === 'jv' ? 'b' : k === 'rcpt' ? 'bill' : 'amt') : 'amt'); }); };
   v.addEventListener('focusin', e => { const x = e.target; if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b')){ x.select(); pickAcc(x); } else if(x.dataset.sf === 'amt') x.select(); });
   v.addEventListener('focusout', e => { const x = e.target; if(pk.el === x) setTimeout(() => { if(document.activeElement !== pk.el) pkClose(); }, 0); if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b') && ST[k][x.dataset.si]) x.value = ST[k][x.dataset.si][x.dataset.sf] ? accName(ST[k][x.dataset.si][x.dataset.sf]) : ''; });
-  v.addEventListener('input', e => { const x = e.target, f = x.dataset.sf; if(!f) return; const r = ST[k][Number(x.dataset.si)]; if(x.tagName === 'INPUT' && (f === 'a' || f === 'b')){ if(!x.value.trim()) r[f] = ''; pickAcc(x); return; } if(f === 'amt'){ r.amt = numIn(x); $id('stTot').textContent = money(sumBy(ST[k], q => q.amt)); } else if(f === 'note' || f === 'date') r[f] = x.value; });
-  v.addEventListener('change', e => { const x = e.target, f = x.dataset.sf; if(!f || x.tagName !== 'SELECT') return; const i = Number(x.dataset.si), r = ST[k][i]; r[f] = x.value; if(f === 'bill'){ const b = db.invoices.find(q => q.no === x.value); if(b){ r.amt = Math.round(billDue(b) * 100) / 100; stDraw(k); foc(i, 'amt'); } } });
+  v.addEventListener('input', e => { const x = e.target, f = x.dataset.sf; if(!f) return; const r = ST[k][Number(x.dataset.si)]; if(x.tagName === 'INPUT' && (f === 'a' || f === 'b')){ if(!x.value.trim()){ r[f] = ''; if(f === 'a') r.bill = ''; } pickAcc(x); return; } if(f === 'amt'){ r.amt = numIn(x); $id('stTot').textContent = money(sumBy(ST[k], q => q.amt)); } else if(f === 'note' || f === 'date') r[f] = x.value; });
+  v.addEventListener('change', e => { const x = e.target, f = x.dataset.sf; if(!f || x.tagName !== 'SELECT') return; const i = Number(x.dataset.si), r = ST[k][i]; r[f] = x.value; if(f === 'bill' && x.value){ const o = cfFind(k === 'pay' ? 's' : 'c', x.value), b = k === 'rcpt' && db.invoices.find(q => q.no === x.value), d = o ? obDue(o) : b ? r2p(billDue(b)) : k === 'pay' ? purDue(x.value) : 0; if(d > 0){ r.amt = d; stDraw(k); foc(i, 'amt'); } } });
   v.addEventListener('click', e => { const s = e.target.closest('[data-sd]'); if(s){ if(s.dataset.sd === 'save') stSave(k); else if(k === 'jv') v.scrollTo(0, 0), v.querySelector('.card') && v.querySelector('.card').scrollIntoView(); else toggleList(k); return; } const x = e.target.closest('[data-sx]'); if(x){ ST[k].splice(Number(x.dataset.sx), 1); stDraw(k); } });
   v.addEventListener('keydown', e => { const x = e.target; if(!x.dataset.sf) return; if(pkKey(e)) return; if(e.key !== 'Enter') return; e.preventDefault();
     const i = Number(x.dataset.si), seq = [...v.querySelectorAll(`[data-si="${i}"]`)], n = seq[seq.indexOf(x) + 1]; if(n){ n.focus(); return; }
@@ -11404,7 +11406,10 @@ const NEWS = [
       { hi:'अपडेट अब आपकी मर्ज़ी से: नया वर्शन "अभी अपडेट करें" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।', en:'Updates when you want: a new version is put on only when you press "Update now". You can also go back to the last two versions.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।', en:'This notice after every update: what was added and what was fixed. Read it again in Settings → App version.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।', en:'A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }],
-    fix:[{ hi:'उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।', en:'Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }] }];
+    fix:[{ hi:'कम स्टॉक वाले सामान पर "ख़रीदें" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।', en:'Pressing "Buy" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.', tab:'items', go:"showTab('items')", help:['सामान', 'Items'] },
+      { hi:'रसीद और पेमेंट: नाम बदलने पर पहले वाले का बिल अपने-आप हट जाता है, और बिल चुनते ही बाक़ी रक़म भर जाती है।', en:'Receipt and payment: changing the name lets go of the earlier party\'s bill, and choosing a bill fills the amount still due.', tab:'rcpt', go:"showTab('rcpt')", help:['रसीद', 'Receipt'] },
+      { hi:'जिस गोदाम में स्टॉक की एंट्री या वापसी है, वह अब ग़लती से नहीं हटता।', en:'A godown that has stock entries or returns can no longer be deleted by mistake.', tab:'gd', go:"showTab('gd')", help:['गोदाम', 'Godown'] },
+      { hi:'उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।', en:'Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }] }];
 const NEWS_KEY = 'bepctest_news_seen';
 function newsSeen(){ try{ return localStorage.getItem(NEWS_KEY) || ''; }catch(e){ return PC_VER; } }
 function newsOpen(all){

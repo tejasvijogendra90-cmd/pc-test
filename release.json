@@ -6,19 +6,25 @@
   "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
   "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
   "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
+  "कम स्टॉक वाले सामान पर \"ख़रीदें\" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।",
+  "रसीद और पेमेंट: नाम बदलने पर पहले वाले का बिल अपने-आप हट जाता है, और बिल चुनते ही बाक़ी रक़म भर जाती है।",
+  "जिस गोदाम में स्टॉक की एंट्री या वापसी है, वह अब ग़लती से नहीं हटता।",
   "उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।"
  ],
  "en": [
   "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
   "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
   "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
+  "Pressing \"Buy\" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.",
+  "Receipt and payment: changing the name lets go of the earlier party's bill, and choosing a bill fills the amount still due.",
+  "A godown that has stock entries or returns can no longer be deleted by mistake.",
   "Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1467842,
-   "sha": "efe016c9283b38cbdc2e9228fa8a560d13c7259199df6f622d84d800810cb0cd"
+   "size": 1469672,
+   "sha": "d85f64baf34ef17d7b951943a4bed2bc8c7352691e35dcdaa717858f0ef10dca"
   },
   {
    "p": "manifest.json",
