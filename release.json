@@ -1,46 +1,24 @@
 {
- "v": "2026-12-13",
- "date": "2026-12-13",
+ "v": "2026-12-15",
+ "date": "2026-12-15",
  "data": 1,
  "hi": [
-  "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
-  "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
-  "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
-  "छोटी पर्ची (58 mm) पर बड़ी रकम के आख़िरी अंक अब नहीं कटते, चाहे कंप्यूटर की स्क्रीन बड़ी करके रखी हो।",
-  "वर्शन बदलने से पहले ऐप हर अधूरा काम देखता है: रसीद, भुगतान, जर्नल, Contra, कोटेशन, ऑर्डर, चालान, ख़रीद, नोट। इस या दूसरी खिड़की में कुछ अधूरा हो तो उसका नाम बताकर रुक जाता है। अधूरा बिक्री बिल जैसा था वैसा ही वापस खुलता है।",
-  "मानक फ़ाइल से दुकान भरते समय हर रसीद और भुगतान अब पार्टी, बिल की क़िस्म, बिल नंबर और वित्त वर्ष से मिलाया जाता है। दूसरे ग्राहक के बिल पर लिखी रसीद मिले तो कारण दिखता है और कुछ नहीं बदलता।",
-  "पुराने साल और इस साल के एक जैसे बिल नंबर, या दो सप्लायर के एक जैसे पुराने बिल नंबर: पैसा अब सिर्फ़ अपने बिल और अपनी पार्टी पर ही गिना जाता है। ख़रीद का सप्लायर बदलने पर उसका भुगतान भी साथ जाता है।",
-  "शीट से बिल लाते समय: बिना पार्टी के नाम वाला बिल अब सेव नहीं होता, और बिल की एक लाइन ग़लत हो तो पूरा बिल रुकता है, आधा बिल नहीं बनता।",
-  "बाक़ी पैसे पर ब्याज: जो ब्याज खाते में पहले जुड़ चुका है, वह अब घटाकर दिखता है। दोबारा दबाने पर वही ब्याज दो बार नहीं जुड़ता।",
-  "वेतन पर्ची पर अब दुकान का पता भी छपता है।",
-  "बिल की नकल बनाने पर पुराने बिल की किस्तों की तारीख़ें अब नकल में नहीं आतीं।",
-  "कम स्टॉक वाले सामान पर \"ख़रीदें\" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।",
-  "रसीद और पेमेंट: नाम बदलने पर पहले वाले का बिल अपने-आप हट जाता है, और बिल चुनते ही बाक़ी रक़म भर जाती है।",
-  "जिस गोदाम में स्टॉक की एंट्री या वापसी है, वह अब ग़लती से नहीं हटता।",
-  "उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।"
+  "बिक्री और ख़रीद की हर लाइन में दाईं तरफ़ ▾ बटन (या Alt + ↓): HSN, छूट ₹, बैच, एक्सपायरी, सीरियल और सामान का पूरा नाम उसी लाइन के नीचे खुलता है। बैच या सीरियल भरना बाक़ी हो तो लाल निशान दिखता है।",
+  "बिक्री और ख़रीद में \"पैनल छिपाएँ / दिखाएँ\" बटन। आपकी पसंद याद रहती है।",
+  "छोटी स्क्रीन या 125% ज़ूम पर काम के लिए अब दाएँ-बाएँ खिसकाना नहीं पड़ता। जगह कम हो तो बिक्री, ख़रीद, रसीद, पेमेंट और Journal की लाइन दो पंक्तियों में आ जाती है।",
+  "बड़ी रकम, माइनस का निशान, तारीख़ और बिल नंबर अब दो टुकड़ों में नहीं टूटते और डिब्बे से बाहर नहीं निकलते। नीचे की शॉर्टकट पट्टी का बटन रकम या सेव को नहीं ढकता।"
  ],
  "en": [
-  "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
-  "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
-  "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
-  "On a small slip (58 mm) the last figures of a big amount are no longer cut, even when the computer screen is set to show things larger.",
-  "Before the version changes the app looks at all unfinished work: receipt, payment, journal, contra, quotation, order, challan, purchase, notes. If anything is unfinished in this or another window it names it and stops. An unfinished sale bill opens again just as it was.",
-  "When a shop is filled from a standard file, every receipt and payment is now matched with the party, the kind of bill, the bill number and the financial year. If a receipt is written against another customer's bill, the reason is shown and nothing changes.",
-  "The same bill number in an old and the present year, or the same old bill number of two suppliers: money is now counted only on its own bill and party. When the supplier of a purchase is changed, its payment goes along.",
-  "Bringing bills from a sheet: a bill without a party name is no longer saved, and if one row of a bill is wrong the whole bill waits, so no half bill is made.",
-  "Interest on dues: interest already charged to the account is now taken off, so pressing again does not charge it twice.",
-  "The salary slip now prints the shop address too.",
-  "A copied bill no longer carries the instalment dates of the old bill.",
-  "Pressing \"Buy\" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.",
-  "Receipt and payment: changing the name lets go of the earlier party's bill, and choosing a bill fills the amount still due.",
-  "A godown that has stock entries or returns can no longer be deleted by mistake.",
-  "Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made."
+  "Every sale and purchase line has a ▾ button on the right (or Alt + ↓): HSN, discount ₹, batch, expiry, serial and the full item name open under that line. A red sign shows when a batch or serial is still to be filled.",
+  "A \"Hide panel / Show panel\" button in sale and purchase. Your choice is remembered.",
+  "On a small screen or at 125% zoom nothing has to be moved sideways any more. When there is less room, a line of a sale, purchase, receipt, payment or journal stands in two rows.",
+  "Large amounts, the minus sign, dates and bill numbers no longer break in two or run out of their box. The button of the shortcut bar no longer covers an amount or a Save button."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1492413,
-   "sha": "15c7f3fb590a6d3d0d7abd3a387253956a7743b70cd996c81c720abd6a4d3bb5"
+   "size": 1517492,
+   "sha": "1f518e425e9a3dda3dc6c984cb01356fe8350654abdeaef4e6fe44356080c320"
   },
   {
    "p": "manifest.json",
@@ -79,13 +57,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3175824,
-   "sha": "f0bc303a9fd7f49a54ab90acae1ebd9a202bd0b77ac20544349750d334af8c3b"
+   "size": 3306344,
+   "sha": "0e9f2139a1bdda7ef694031f5b5ec38c6e59f77b296549ce1997241c936dbefc"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3044907,
-   "sha": "6a81a20abb40421bc515d538feec228b307311fb481a9d3f16c7e05734d65e82"
+   "size": 3171211,
+   "sha": "7a829fb41d0f9b6fc5d04791d27c4f3b8557880148299bab0304132a1dcc90d0"
   },
   {
    "p": "privacy-policy.html",
