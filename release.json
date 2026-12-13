@@ -1,18 +1,24 @@
 {
- "v": "2026-12-14",
- "date": "2026-12-14",
+ "v": "2026-12-15",
+ "date": "2026-12-15",
  "data": 1,
  "hi": [
-  "दुकान खोलने (लॉगिन) की स्क्रीन पर अब नीचे की शॉर्टकट पट्टी और कैलकुलेटर नहीं दिखते। दुकान खुलते ही पट्टी अपने-आप वापस आ जाती है।"
+  "बिक्री और ख़रीद की हर लाइन में दाईं तरफ़ ▾ बटन (या Alt + ↓): HSN, छूट ₹, बैच, एक्सपायरी, सीरियल और सामान का पूरा नाम उसी लाइन के नीचे खुलता है। बैच या सीरियल भरना बाक़ी हो तो लाल निशान दिखता है।",
+  "बिक्री और ख़रीद में \"पैनल छिपाएँ / दिखाएँ\" बटन। आपकी पसंद याद रहती है।",
+  "छोटी स्क्रीन या 125% ज़ूम पर काम के लिए अब दाएँ-बाएँ खिसकाना नहीं पड़ता। जगह कम हो तो बिक्री, ख़रीद, रसीद, पेमेंट और Journal की लाइन दो पंक्तियों में आ जाती है।",
+  "बड़ी रकम, माइनस का निशान, तारीख़ और बिल नंबर अब दो टुकड़ों में नहीं टूटते और डिब्बे से बाहर नहीं निकलते। नीचे की शॉर्टकट पट्टी का बटन रकम या सेव को नहीं ढकता।"
  ],
  "en": [
-  "The shortcut bar and the calculator no longer show on the login screen. The bar comes back by itself when the shop opens."
+  "Every sale and purchase line has a ▾ button on the right (or Alt + ↓): HSN, discount ₹, batch, expiry, serial and the full item name open under that line. A red sign shows when a batch or serial is still to be filled.",
+  "A \"Hide panel / Show panel\" button in sale and purchase. Your choice is remembered.",
+  "On a small screen or at 125% zoom nothing has to be moved sideways any more. When there is less room, a line of a sale, purchase, receipt, payment or journal stands in two rows.",
+  "Large amounts, the minus sign, dates and bill numbers no longer break in two or run out of their box. The button of the shortcut bar no longer covers an amount or a Save button."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1493607,
-   "sha": "9d1f8b83ec0391d951e3240f25a903f4b17d16bd234e82b6531930a2ed6e9209"
+   "size": 1516372,
+   "sha": "3695f0a4dc5042377cc00637c283378752ebf943d77acb690ea5d37603a3bb12"
   },
   {
    "p": "manifest.json",
@@ -51,13 +57,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3176021,
-   "sha": "c49db7542773464687b63dab7d65be46701d2e2bbe5e9520cee1a4cafa18805c"
+   "size": 3306344,
+   "sha": "0e9f2139a1bdda7ef694031f5b5ec38c6e59f77b296549ce1997241c936dbefc"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3044997,
-   "sha": "739ee91d9f69fafdaa948f56f3d75d3142e5ff4374e3093eee2e746db0ea8182"
+   "size": 3171211,
+   "sha": "7a829fb41d0f9b6fc5d04791d27c4f3b8557880148299bab0304132a1dcc90d0"
   },
   {
    "p": "privacy-policy.html",
