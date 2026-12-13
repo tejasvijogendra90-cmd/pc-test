@@ -665,15 +665,15 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 /* every other table */
 .fig1{white-space:nowrap}.tTight th,.tTight td{padding-left:4px!important;padding-right:4px!important}.tTight td{overflow-wrap:anywhere}.tTight .fig1{overflow-wrap:normal}
 table.tStack,table.tStack>tbody,table.tStack>thead{display:block;width:100%!important}table.tStack tr.thr{display:none!important}table.tStack tr{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 4px;border-bottom:1px solid var(--line)}table.tStack td,table.tStack th{display:block;border:0!important;padding:0!important;width:auto!important;min-width:0;max-width:100%;text-align:left!important;overflow-wrap:anywhere}table.tStack td[data-l]:not(:empty)::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:400}table.tStack td input:not([type=checkbox]),table.tStack td select{max-width:100%}
-.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr))}.tile b{white-space:nowrap}.tile:has(b){min-width:0}.hbL{white-space:normal;overflow-wrap:anywhere}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr))}.tile b{white-space:nowrap}.tile:has(b){min-width:0}.hbL{white-space:normal;overflow-wrap:anywhere}
 .docRow input.num,.docRow input[type=text],#qtView tr.line input{min-width:104px}
 .pcK{grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px 0}.pcK b{white-space:nowrap}.pcK button:first-child{padding-left:14px}.pdfEd input{min-width:0}.pdfEd input[style*="width:"]{min-width:92px}.pdfEd div[style*="display:flex"]{flex-wrap:wrap}
 #modal .box:has(.bill){max-width:min(1080px,96vw)}#modal .bill,.pv .bill{zoom:var(--fit,1)}
 /* header, foot and the bar never hide a figure or a button */
-#pcCo{min-width:0;flex:0 1 auto;max-width:34vw;overflow:hidden}#pcCo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcS{min-width:190px}
+.brand{flex:none}#rail{padding-left:4px;padding-right:4px}#rail button{padding-left:0;padding-right:0;font-size:11.5px}#rail button.on{letter-spacing:-.15px}#rail button i{width:fit-content;margin:0 auto}.grid2>*{min-width:0}.grid2 select,.grid2 input:not([type=checkbox]):not([type=radio]){max-width:100%}.dayRow small{white-space:normal;overflow-wrap:anywhere}.dayRow>small{flex:0 1 auto;max-width:38%}#pcCo{min-width:0;flex:0 1 auto;max-width:34vw;overflow:hidden}#pcCo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcS{min-width:190px}
 .pvHead label:has([data-h=bill]){flex-basis:170px}.pvHead label:has(#pu_s),.pvHead label:has([data-h=sst]){flex-basis:160px}.pvHead label:has([data-h=gd]){flex-basis:170px}#pu_g{min-width:148px}.pvHead label:has(#pu_g){flex-basis:150px}#modal label:has(#pdfPlaceholders){display:flex;gap:7px;align-items:flex-start;white-space:normal}#pdfPlaceholders{width:auto;flex:none}
 #pcFoot{padding-right:170px}#pcFoot>*{flex:none}
-@media(max-width:1500px){#pcFoot{height:auto;min-height:30px;flex-wrap:wrap;gap:1px 16px;padding-top:3px;padding-bottom:3px}:root{--ftH:50px}.wrap,body.menu .wrap{margin-bottom:var(--ftH)!important}#rail,#pvMore{bottom:var(--ftH)}}
+@media(max-width:1640px){#pcFoot{height:auto;min-height:30px;flex-wrap:wrap;gap:1px 16px;padding-top:3px;padding-bottom:3px}:root{--ftH:50px}.wrap,body.menu .wrap{margin-bottom:var(--ftH)!important}#rail,#pvMore{bottom:var(--ftH)}}
 /* a low screen: the lines use the height of the page, and the total stays in view above the bar */
 @media(max-height:900px){html{scroll-padding:130px 0 calc(var(--kbH,0px) + 100px)}.pvScroll{max-height:none;min-height:0;overflow:visible}.pvFoot{position:sticky;bottom:calc(max(var(--ftH,30px),var(--kbH,0px)) - var(--pvF,0px));z-index:3;background:var(--surf);gap:6px 14px}.pvFoot .pvSum{display:contents}.pvFoot .pvSum .T{order:-1;flex:1 1 100%;text-align:right}#kbBar{gap:3px!important;padding:4px 8px!important}#kbBar button{padding:1px 5px!important;font-size:11.5px!important}#kbBar kbd{margin-right:3px!important}.pvPage.two .pvT thead,.pvPage:not(.two) .pvT thead th{top:92px}}
 body.kbOn :is(#modal,#acBox,#pvMore,#rail){bottom:var(--kbH,0px)}body:not(.kbOn) #modal{padding-bottom:46px}body:not(.kbOn) #acBox .acSh{padding-bottom:46px}
@@ -9792,7 +9792,7 @@ function wideTable(tb){
   let p = tb.parentElement; while(p && p !== document.body && getComputedStyle(p).display === 'inline') p = p.parentElement;
   const over = () => tb.offsetWidth > p.clientWidth - parseFloat(getComputedStyle(p).paddingLeft) - parseFloat(getComputedStyle(p).paddingRight) + 1 || p.scrollWidth > p.clientWidth + 1;
   if(!over()) return; tb.classList.add('tTight'); if(!over()) return;
-  const B = tb.closest('.bill'); if(B){ const z = p.clientWidth / tb.offsetWidth; if(B.closest('#modal, .pv') && z < 1) B.style.setProperty('--fit', Math.max(.55, Math.floor(z * 98) / 100)); return; }
+  const B = tb.closest('.bill'); if(B){ const z = p.clientWidth / tb.offsetWidth; if(B.closest('#modal, .pv') && z < 1) B.style.setProperty('--fit', Math.max(.55, Math.floor(z * 98) / 100)); for(let i = 0; i < 6 && p.scrollWidth > p.clientWidth + 1; i++) B.style.setProperty('--fit', Math.max(.5, Number(B.style.getPropertyValue('--fit') || 1) - .03).toFixed(2)); return; }
   const H = wideHead(tb); if(!H) return;
   [...tb.rows].forEach(r => { if(r === H.tr){ r.classList.add('thr'); return; } let i = 0; [...r.cells].forEach(c => { if(c.colSpan === 1 && H.o[i]) c.dataset.l = H.o[i]; i += c.colSpan || 1; }); });
   tb.classList.add('tStack');
