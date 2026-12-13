@@ -1040,7 +1040,7 @@ function normalize(d){
   /* bill of materials: which raw items make one finished item; production entries */
   d.boms = arr(d.boms).map(b => ({ id:safeId(b.id) || ('B' + randHex()), iid:safeId(b.iid), q:Math.max(0, safeNum(b.q)) || 1,
     parts:arr(b.parts).map(p => ({ iid:safeId(p.iid), q:Math.abs(safeNum(p.q)) })).filter(p => p.iid && p.q) })).filter(b => b.iid && b.parts.length);
-  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:safeDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), uc:typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0 ? p.uc : undefined, note:safeStr(p.note, 200),
+  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:safeDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), uc:typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0 ? p.uc : undefined, uf:p.uf === true || undefined, note:safeStr(p.note, 200),
     parts:arr(p.parts).map(x => ({ iid:safeId(x.iid), q:Math.abs(safeNum(x.q)) })).filter(x => x.iid && x.q) })).filter(p => p.iid && p.q);
   /* cost centres with a yearly budget */
   d.ccs = arr(d.ccs).map(c => ({ id:safeId(c.id) || ('CC' + randHex()), name:safeStr(c.name, 60), budget:Math.abs(safeNum(c.budget)) })).filter(c => c.name);
@@ -6334,6 +6334,49 @@ function stockAt(it, upto, initial){
 /* cost of one unit of goods made here, saved with the entry from the raw material it used */
 const prodUc = p => p.q > 0 && typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0;
 function prodCost(p){ const used = {}; let c = 0; for(const x of p.parts){ const it = itemById(x.iid); if(!it) return undefined; c += x.q * valUnitOut(it, p.date, x.q, 0, used[x.iid] || 0); used[x.iid] = (used[x.iid] || 0) + x.q; } return p.q > 0 ? r2p(c / p.q * 1e4) / 1e4 : undefined; }
+/* the same for an entry already in the books: worked out as if it were being made now */
+function prodCostOf(o){ const k = db.prods.indexOf(o), mv = (iid, v) => { const it = itemById(iid); if(it) it.stock = (Number(it.stock) || 0) + v; }; db.prods.splice(k, 1); mv(o.iid, -o.q); o.parts.forEach(x => mv(x.iid, x.q)); const c = prodCost(o); mv(o.iid, o.q); o.parts.forEach(x => mv(x.iid, -x.q)); db.prods.splice(k, 0, o); return c; }
+/* entries saved before the cost was kept; those of a closed year are left alone */
+const prodOld = () => db.prods.filter(p => p.uc === undefined && p.date && !fyClosedOn(p.date));
+/* what filling would do, worked out on a copy: nothing is changed here */
+function prodFillPlan(){
+  const D = JSON.parse(JSON.stringify(db));
+  return withDb(D, () => { const now = () => ({ net:r2p(profitLoss('', today()).net), stock:r2p(stockValue(today())) }), before = now(), rows = [], left = prodOld().sort((a, b) => a.date.localeCompare(b.date));
+    while(left.length){ /* goods made the same day and used in other goods are worked out first */
+      const d = left[0].date, same = left.filter(p => p.date === d), p = same.find(x => !x.parts.some(y => same.some(z => z !== x && z.iid === y.iid))) || same[0]; left.splice(left.indexOf(p), 1);
+      const c = p.parts.every(x => itemById(x.iid)) ? prodCostOf(p) : undefined, ok = typeof c === 'number' && isFinite(c) && c > 0; if(ok) p.uc = c; rows.push({ id:p.id, date:p.date, iid:p.iid, q:p.q, uc:ok ? c : undefined }); }
+    return { rows, before, after:now() }; });
+}
+let PF_PLAN = null;
+function prodFillOpen(){
+  if(!isAdmin()){ alert(L('यह सिर्फ़ मालिक कर सकते हैं।', 'Only the owner can do this.')); return; }
+  const P = PF_PLAN = prodFillPlan(), good = P.rows.filter(r => r.uc !== undefined), bad = P.rows.length - good.length, nm = id => (itemById(id) || {}).name || '—'; P.fp = JSON.stringify([db.prods, db.purchases.length, db.invoices.length, db.settings.valH]);
+  openWin(`<h3>💰 ${L('पुरानी उत्पादन एंट्रियों की लागत भरें', 'Fill the cost of old production entries')}</h3>
+    <p class="hint2">${L('ये एंट्रियाँ तब सेव हुई थीं जब ऐप तैयार माल में कच्चे माल की लागत नहीं जोड़ता था। इसलिए मुनाफ़ा और स्टॉक की क़ीमत ग़लत दिखती है। नीचे देखें कि क्या बदलेगा, फिर तय करें।', 'These entries were saved when the app did not add the raw material cost to finished goods, so profit and stock value look wrong. See below what will change, then decide.')}</p>
+    <table id="pfSum"><tr><th></th><th style="text-align:right">${L('अभी', 'Now')}</th><th style="text-align:right">${L('भरने के बाद', 'After filling')}</th></tr>
+      <tr class="line"><td>${L('मुनाफ़ा (आज तक)', 'Profit (till today)')}</td><td style="text-align:right">${money(P.before.net)}</td><td style="text-align:right"><b>${money(P.after.net)}</b></td></tr>
+      <tr class="line"><td>${L('स्टॉक की क़ीमत', 'Stock value')}</td><td style="text-align:right">${money(P.before.stock)}</td><td style="text-align:right"><b>${money(P.after.stock)}</b></td></tr></table>
+    <div style="overflow:auto;max-height:38vh;margin-top:8px"><table><tr><th>${t('date')}</th><th>${L('बना', 'Made')}</th><th style="text-align:right">${L('एक की लागत', 'Cost of one')}</th></tr>${P.rows.slice(0, 300).map(r => `<tr class="line"><td>${fmtDate(r.date)}</td><td>${esc(nm(r.iid))} × ${fmtQty(r.q)}</td><td style="text-align:right">${r.uc === undefined ? '<span class="due">' + L('कच्चे माल की दर नहीं मिली', 'raw material rate not found') + '</span>' : money(r.uc)}</td></tr>`).join('')}</table></div>
+    ${bad ? `<p class="due">⚠️ ${bad} ${L('एंट्री नहीं भरेगी: पहले उसके कच्चे माल की ख़रीद दर लिखें।', 'entries will not be filled: first write the purchase rate of their raw material.')}</p>` : ''}
+    <p class="hint2">${L('बंद साल, स्टॉक की गिनती और पुराने बिलों में लिखी बिक्री-लागत नहीं बदलेगी। पहले डेटा की अलग प्रति रखी जाएगी। बाद में इसे वापस भी कर सकते हैं।', 'Closed years, stock quantity and the sale cost kept on old bills do not change. A separate copy of the data is kept first. You can undo this later.')}</p>
+    ${good.length ? `<button class="green" id="pfGo" onclick="prodFillGo()">✅ ${good.length} ${L('एंट्री की लागत भरें', 'entries: fill the cost')}</button>` : ''} <button class="gray" onclick="closePreview()">${L('अभी नहीं', 'Not now')}</button>`);
+}
+let PF_RUN = false;
+async function prodFillGo(){
+  const P = PF_PLAN; if(!P || PF_RUN || !isAdmin()) return; if(P.fp !== JSON.stringify([db.prods, db.purchases.length, db.invoices.length, db.settings.valH])){ alert(L('इस बीच हिसाब बदला है। नया आँकड़ा देखें।', 'The books changed meanwhile. See the new figures.')); prodFillOpen(); return; }
+  PF_RUN = true; try{
+    const str = JSON.stringify(db); let kept = false; try{ await idbOp('readwrite', st => st.put(str, 'before-cost:' + DB_KEY)); kept = await idbOp('readonly', st => st.get('before-cost:' + DB_KEY)) === str; }catch(e){}
+    if(!kept){ alert(L('डेटा की अलग प्रति नहीं बन पाई (जगह कम है)। कुछ नहीं बदला।', 'The separate copy could not be made (low space). Nothing was changed.')); return; }
+    const done = []; P.rows.forEach(r => { const p = r.uc !== undefined && db.prods.find(x => x.id === r.id && x.uc === undefined); if(p){ p.uc = r.uc; p.uf = true; done.push(p); } }); save();
+    if(!await lkConfirm(s => done.every(p => (s.prods || []).some(x => x.id === p.id && x.uc === p.uc)))){ done.forEach(p => { delete p.uc; delete p.uf; }); save(); alert(L('सेव नहीं हो पाया। लागत नहीं भरी गई, हिसाब पहले जैसा है।', 'Could not be saved. No cost was filled; the books are as before.')); return; }
+    logAct(L('पुरानी उत्पादन लागत भरी', 'Old production cost filled'), done.length + ' · ' + money(P.before.net) + ' → ' + money(P.after.net)); PF_PLAN = null; closePreview(); renderBom(); toast('✅ ' + done.length + ' ' + L('एंट्री की लागत भर दी', 'entries filled'));
+  } finally { PF_RUN = false; }
+}
+async function prodFillUndo(){
+  const a = db.prods.filter(p => p.uf && !fyClosedOn(p.date)); if(!isAdmin() || !a.length || !confirm(L('भरी हुई लागत हटाकर हिसाब पहले जैसा करें?', 'Remove the filled costs and bring the books back as before?'))) return;
+  const was = a.map(p => p.uc); a.forEach(p => { delete p.uc; delete p.uf; }); save(); if(!await lkConfirm(s => a.every(p => (s.prods || []).some(x => x.id === p.id && x.uc === undefined)))){ a.forEach((p, i) => { p.uc = was[i]; p.uf = true; }); save(); alert(L('सेव नहीं हो पाया, कुछ नहीं बदला।', 'Could not be saved; nothing was changed.')); return; }
+  logAct(L('भरी हुई उत्पादन लागत हटाई', 'Filled production cost removed'), String(a.length)); renderBom();
+}
 function stockValue(upto, initial){
   const vm = initial ? 'last' : valMethodAt(upto); if(vm !== 'last'){ const E = valEvents(upto); return db.items.reduce((a, it) => a + stockAt(it, upto, initial) * valRun(it, E.get(it.id), vm).u, 0); }
   const costs = new Map();
@@ -8561,8 +8604,8 @@ function renderBom(){
     <button class="green" onclick="saveProd()">🏭 ${L('उत्पादन सेव करें', 'Save production')}</button>
     <div style="overflow-x:auto;margin-top:8px"><table><tr><th>${L('तैयार माल', 'Finished')}</th><th>${L('कच्चा माल', 'Raw material')}</th><th></th></tr>
       ${db.boms.map(b => `<tr class="line"><td>${esc(nm(b.iid))} × ${fmtQty(b.q)}</td><td>${b.parts.map(p => esc(nm(p.iid)) + ' × ' + fmtQty(p.q)).join(', ')}</td><td><button class="light sm" onclick="bomEdit('${b.id}')">✎</button> <button class="light sm" onclick="bomEdit('${b.id}',1)">⧉</button> <button class="red sm" onclick="db.boms=db.boms.filter(x=>x.id!=='${b.id}');save();renderBom()">✕</button></td></tr>`).join('')}</table></div></div>` : ''}
-  ${db.prods.length ? `<div class="card"><h3>🗒️ ${L('उत्पादन की एंट्री', 'Production entries')}</h3><div style="overflow-x:auto"><table><tr><th>${t('date')}</th><th>${L('बना', 'Made')}</th><th>${L('लगा', 'Used')}</th><th></th></tr>
-    ${[...db.prods].reverse().map(p => `<tr class="line"><td>${fmtDate(p.date)}</td><td>${esc(nm(p.iid))} × ${fmtQty(p.q)}</td><td>${p.parts.map(x => esc(nm(x.iid)) + ' × ' + fmtQty(x.q)).join(', ')}</td>
+  ${db.prods.length ? `<div class="card"><h3>🗒️ ${L('उत्पादन की एंट्री', 'Production entries')}</h3>${isAdmin() && prodOld().length ? `<div class="note" id="pfBox"><p>⚠️ ${prodOld().length} ${L('पुरानी एंट्री में लागत नहीं लिखी है, इसलिए मुनाफ़ा कम दिख सकता है।', 'old entries have no cost, so profit may look too low.')}</p><button onclick="prodFillOpen()">💰 ${L('पुरानी लागत भरें', 'Fill old costs')}</button></div>` : ''}${isAdmin() && db.prods.some(p => p.uf) ? `<button class="light sm" onclick="prodFillUndo()">↩️ ${L('भरी हुई लागत वापस हटाएँ', 'Undo the filled costs')}</button>` : ''}<div style="overflow-x:auto"><table><tr><th>${t('date')}</th><th>${L('बना', 'Made')}</th><th>${L('लगा', 'Used')}</th><th style="text-align:right">${L('एक की लागत', 'Cost of one')}</th><th></th></tr>
+    ${[...db.prods].reverse().map(p => `<tr class="line"><td>${fmtDate(p.date)}</td><td>${esc(nm(p.iid))} × ${fmtQty(p.q)}</td><td>${p.parts.map(x => esc(nm(x.iid)) + ' × ' + fmtQty(x.q)).join(', ')}</td><td style="text-align:right">${prodUc(p) ? money(p.uc) : '—'}</td>
       <td>${rowBtns('prod', p.id)} <button class="red sm" onclick="delProd('${p.id}')">${t('del')}</button></td></tr>`).join('')}</table></div></div>` : ''}`;
 }
 function saveBom(){
@@ -9141,7 +9184,7 @@ function entSave(k, id){
     db.payments = db.payments.filter(p => p.note2 !== id); if(valOf('en_rf') && nAmt(o) > 0) db.payments.push({ id:'Y' + nowId(), ty:o.ty === 'cn' ? 'c' : 's', pid:o.pid, amt:-nAmt(o), date:d, mode:valOf('en_rf'), note:o.no, note2:id }); }
   else if(k === 'sadj'){ const it = itemById(valOf('en_i')); if(!it || !q){ alert(t('badAmt')); return; } mv(o.iid, -o.q); Object.assign(o, { iid:it.id, q, date:d, reason:n }); mv(it.id, q); }
   else if(k === 'trf'){ const it = itemById(valOf('en_i')), f = valOf('en_f'), to = valOf('en_t'); if(!it || !(q > 0) || f === to){ alert(f === to ? L('दोनों गोदाम अलग होने चाहिए', 'Pick two different godowns') : t('badAmt')); return; } Object.assign(o, { iid:it.id, q, from:f, to, date:d, note:n }); }
-  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; if(prodUc(o)){ /* worked out again without this entry */ db.prods = db.prods.filter(x => x !== o); mv(o.iid, -o.q); o.parts.forEach(x => mv(x.iid, x.q)); o.uc = prodCost(o); mv(o.iid, o.q); o.parts.forEach(x => mv(x.iid, -x.q)); db.prods.push(o); } }
+  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; if(prodUc(o)) o.uc = prodCostOf(o); }
   logAct(L('एंट्री बदली', 'Entry edited'), (o.rno || o.vno || o.no || DUP_N[k]()) + ' · ' + fmtDate(d) + auditAmt(wasA, entAmt(k, o))); entDone(L('बदलाव सेव हो गया', 'Change saved'));
 }
 
@@ -11355,6 +11398,35 @@ applyDesign();
 checkLicense();
 /* ===== App version: a new release is put on only when the user says so; the running one and the two before it stay on this device ===== */
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
+/* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
+const NEWS = [
+  { v:'2026-12-13', add:[
+      { hi:'अपडेट अब आपकी मर्ज़ी से: नया वर्शन "अभी अपडेट करें" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।', en:'Updates when you want: a new version is put on only when you press "Update now". You can also go back to the last two versions.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
+      { hi:'हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।', en:'This notice after every update: what was added and what was fixed. Read it again in Settings → App version.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
+      { hi:'पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।', en:'A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }],
+    fix:[{ hi:'उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।', en:'Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made.', tab:'bom', go:"showTab('bom')", help:['उत्पादन', 'Production'] }] }];
+const NEWS_KEY = 'bepctest_news_seen';
+function newsSeen(){ try{ return localStorage.getItem(NEWS_KEY) || ''; }catch(e){ return PC_VER; } }
+function newsOpen(all){
+  const hi = (db.settings.lang || 'hi') !== 'en', seen = newsSeen(), list = NEWS.filter(n => n.v <= PC_VER && (all || n.v > seen)), d = x => x.split('-').reverse().join('/');
+  const row = (n, k, i) => { const x = n[k][i]; return `<div class="kv" style="align-items:flex-start;gap:10px"><span>${esc(hi ? x.hi : x.en)}</span><span style="white-space:nowrap">${!x.tab || allowedTab(x.tab) ? `<button class="light sm" onclick="newsGo('${n.v}','${k}',${i})">${L('खोलकर देखें', 'Open it')}</button>` : ''}${x.help ? ` <button class="light sm" onclick="newsHelp('${n.v}','${k}',${i})">📘 ${L('तरीका पढ़ें', 'Read how')}</button>` : ''}</span></div>`; };
+  openWin(`<div id="newsBox"><h3>🎉 ${L('ऐप अपडेट हो गया: क्या नया है', 'The app is updated: what is new')}</h3>${list.map(n => `<p class="hint2">${L('वर्शन', 'Version')} ${n.v} · ${d(n.v)}</p>${n.add.length ? `<div class="secT">✨ ${L('नया जुड़ा', 'Added')}</div>${n.add.map((_, i) => row(n, 'add', i)).join('')}` : ''}${n.fix.length ? `<div class="secT">🔧 ${L('सुधरा', 'Fixed')}</div>${n.fix.map((_, i) => row(n, 'fix', i)).join('')}` : ''}`).join('') || '<p>—</p>'}
+    <p class="hint2">${L('आपके बिल और हिसाब वैसे ही हैं।', 'Your bills and accounts are as they were.')}</p><button class="green" onclick="closePreview()">${L('समझ गया', 'Got it')}</button></div>`);
+  try{ if(PC_VER > seen) localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){}
+}
+function newsItem(v, k, i){ const n = NEWS.find(x => x.v === v); return n && n[k] && n[k][i]; }
+const NEWS_GO = { "openSet('ver')":() => openSet('ver') };
+function newsGo(v, k, i){ const x = newsItem(v, k, i); if(!x || (x.tab && !allowedTab(x.tab))) return; afterClose(() => NEWS_GO[x.go] ? NEWS_GO[x.go]() : showTab(x.tab)); }
+function newsHelp(v, k, i){ const x = newsItem(v, k, i), hi = (db.settings.lang || 'hi') !== 'en'; if(x && x.help) afterClose(() => openGuide(hi ? 'hi' : 'en', x.help[hi ? 0 : 1])); }
+/* once after an update, when the shop is open and nothing is being typed; a shop with no records yet has nothing to compare, so it is not shown */
+function newsStart(){
+  const seen = newsSeen(), blank = !db.invoices.length && !db.purchases.length && !db.customers.length && !db.items.length && !db.payments.length;
+  if(!seen && blank && !SAVE_OFF && !pcNeed()){ try{ localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){} return; }
+  if(seen >= PC_VER || !NEWS.some(n => n.v > seen && n.v <= PC_VER)) return; let n = 0;
+  const go = () => { if(newsSeen() >= PC_VER || n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
+    if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } newsOpen(); }; go();
+}
+setTimeout(newsStart, 2500);
 const VR = { CTL:'bepctest-ctl', REL:'bepctest-rel-', HI:'bepctest_data_v', LATER:'bepctest_ver_later', net:null, busy:'', msg:'', ch:null, id:Math.random().toString(36).slice(2) };
 const verUrl = p => new URL(p, location.href.split(/[?#]/)[0]).href, verOn = () => 'serviceWorker' in navigator && 'caches' in window && !!(crypto && crypto.subtle);
 async function verCtl(c){ const s = await caches.open(VR.CTL), k = verUrl('./__ctl'); if(c){ await s.put(k, new Response(JSON.stringify(c), { headers:{ 'Content-Type':'application/json' } })); return c; } const r = await s.match(k); return r ? await r.json() : null; }
@@ -11415,7 +11487,7 @@ async function verDraw(){
     ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.v)}</b></div><p class="hint2">${L('तारीख़', 'Date')}: ${esc(d(n.date))} · ${L('क्या बदला', 'What changed')}:</p>${notes(n)}` : ''}
     ${VR.busy ? `<p id="verBusy">⏳ ${esc(VR.busy)}</p>` : n ? `<button class="green" onclick="verUpdate()">⬆️ ${L('अभी अपडेट करें', 'Update now')}</button> <button class="light" onclick="verLater()">${L('बाद में', 'Later')}</button>` : `<button class="light" onclick="verLook()">🔄 ${L('नया वर्शन देखें', 'Look for a new version')}</button>`}
     ${VR.busy ? '' : old.map(r => `<button class="light" data-ver="${esc(r.v)}" onclick="verBack(this.dataset.ver)">↩️ ${L('वर्शन ', 'Go back to version ')}${esc(r.v)}${L(' पर लौटें', '')}</button>`).join(' ')}
-    <button class="light" onclick="verMail()">✉️ ${L('समस्या ईमेल करें', 'Email a problem')}</button>${VR.msg ? `<p id="verMsg">${esc(VR.msg)}</p>` : ''}${verOn() ? '' : `<p class="hint2">${L('इस ब्राउज़र में वर्शन चुनने की सुविधा नहीं चलती।', 'Choosing a version does not work in this browser.')}</p>`}`;
+    <button class="light" onclick="newsOpen(true)">📣 ${L('क्या नया है', 'What is new')}</button> <button class="light" onclick="verMail()">✉️ ${L('समस्या ईमेल करें', 'Email a problem')}</button>${VR.msg ? `<p id="verMsg">${esc(VR.msg)}</p>` : ''}${verOn() ? '' : `<p class="hint2">${L('इस ब्राउज़र में वर्शन चुनने की सुविधा नहीं चलती।', 'Choosing a version does not work in this browser.')}</p>`}`;
 }
 async function verLook(){ VR.msg = ''; try{ await verNet(); if(VR.net.v === PC_VER) VR.msg = L('आपके पास सबसे नया वर्शन है।', 'You have the newest version.'); }catch(e){ VR.msg = L('अभी देख नहीं पाए। इंटरनेट चालू करके फिर दबाएँ।', 'Could not look now. Turn the internet on and press again.'); } verDraw(); }
 { const o = renderSettings; renderSettings = function(){ const r = o.apply(this, arguments); verDraw(); return r; }; }
