@@ -11435,12 +11435,14 @@ const NEWS_GO = { "openSet('ver')":() => openSet('ver') };
 function newsGo(v, k, i){ const x = newsItem(v, k, i); if(!x || (x.tab && !allowedTab(x.tab))) return; afterClose(() => NEWS_GO[x.go] ? NEWS_GO[x.go]() : showTab(x.tab)); }
 function newsHelp(v, k, i){ const x = newsItem(v, k, i), hi = (db.settings.lang || 'hi') !== 'en'; if(x && x.help) afterClose(() => openGuide(hi ? 'hi' : 'en', x.help[hi ? 0 : 1])); }
 /* once after an update, when the shop is open and nothing is being typed; a shop with no records yet has nothing to compare, so it is not shown */
+const newsBlank = () => !db.invoices.length && !db.purchases.length && !db.customers.filter(c => c.id !== 'CASH').length && !db.items.length && !db.payments.length, NEWS_FRESH = !NEED_IDB && !SAVE_OFF && newsBlank();
+let NEWS_ACT = 0; ['keydown', 'pointerdown'].forEach(k => document.addEventListener(k, () => { NEWS_ACT = Date.now(); }, true));
 function newsStart(){
-  const seen = newsSeen(), blank = !db.invoices.length && !db.purchases.length && !db.customers.length && !db.items.length && !db.payments.length;
-  if(!seen && blank && !SAVE_OFF && !pcNeed()){ try{ localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){} return; }
+  const seen = newsSeen();
+  if(!seen && (NEWS_FRESH || newsBlank()) && !SAVE_OFF && !pcNeed()){ try{ localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){} return; }
   if(seen >= PC_VER || !NEWS.some(n => n.v > seen && n.v <= PC_VER)) return; let n = 0;
   const go = () => { if(newsSeen() >= PC_VER || n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
-    if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } newsOpen(); }; go();
+    if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } newsOpen(); }; go();
 }
 setTimeout(newsStart, 2500);
 const VR = { CTL:'bepctest-ctl', REL:'bepctest-rel-', HI:'bepctest_data_v', LATER:'bepctest_ver_later', net:null, busy:'', msg:'', ch:null, id:Math.random().toString(36).slice(2) };
