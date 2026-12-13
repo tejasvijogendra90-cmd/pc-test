@@ -1,0 +1,6 @@
+# the published files keep LF line ends, so their checksums in release.json stay true
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.pdf binary
+*.png binary

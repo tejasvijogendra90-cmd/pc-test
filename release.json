@@ -1,0 +1,101 @@
+{
+ "v": "2026-12-13",
+ "date": "2026-12-13",
+ "data": 1,
+ "hi": [
+  "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
+  "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
+  "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
+  "छोटी पर्ची (58 mm) पर बड़ी रकम के आख़िरी अंक अब नहीं कटते, चाहे कंप्यूटर की स्क्रीन बड़ी करके रखी हो।",
+  "वर्शन बदलने से पहले ऐप हर अधूरा काम देखता है: रसीद, भुगतान, जर्नल, Contra, कोटेशन, ऑर्डर, चालान, ख़रीद, नोट। इस या दूसरी खिड़की में कुछ अधूरा हो तो उसका नाम बताकर रुक जाता है। अधूरा बिक्री बिल जैसा था वैसा ही वापस खुलता है।",
+  "मानक फ़ाइल से दुकान भरते समय हर रसीद और भुगतान अब पार्टी, बिल की क़िस्म, बिल नंबर और वित्त वर्ष से मिलाया जाता है। दूसरे ग्राहक के बिल पर लिखी रसीद मिले तो कारण दिखता है और कुछ नहीं बदलता।",
+  "पुराने साल और इस साल के एक जैसे बिल नंबर, या दो सप्लायर के एक जैसे पुराने बिल नंबर: पैसा अब सिर्फ़ अपने बिल और अपनी पार्टी पर ही गिना जाता है। ख़रीद का सप्लायर बदलने पर उसका भुगतान भी साथ जाता है।",
+  "शीट से बिल लाते समय: बिना पार्टी के नाम वाला बिल अब सेव नहीं होता, और बिल की एक लाइन ग़लत हो तो पूरा बिल रुकता है, आधा बिल नहीं बनता।",
+  "बाक़ी पैसे पर ब्याज: जो ब्याज खाते में पहले जुड़ चुका है, वह अब घटाकर दिखता है। दोबारा दबाने पर वही ब्याज दो बार नहीं जुड़ता।",
+  "वेतन पर्ची पर अब दुकान का पता भी छपता है।",
+  "बिल की नकल बनाने पर पुराने बिल की किस्तों की तारीख़ें अब नकल में नहीं आतीं।",
+  "कम स्टॉक वाले सामान पर \"ख़रीदें\" दबाने से अब ख़रीद में वह सामान भरा हुआ आता है। पहले ख़रीद ख़ाली खुलती थी।",
+  "रसीद और पेमेंट: नाम बदलने पर पहले वाले का बिल अपने-आप हट जाता है, और बिल चुनते ही बाक़ी रक़म भर जाती है।",
+  "जिस गोदाम में स्टॉक की एंट्री या वापसी है, वह अब ग़लती से नहीं हटता।",
+  "उत्पादन: कच्चे माल की लागत अब तैयार माल में जुड़ती है। पहले उत्पादन करते ही झूठा घाटा दिखता था।"
+ ],
+ "en": [
+  "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
+  "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
+  "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
+  "On a small slip (58 mm) the last figures of a big amount are no longer cut, even when the computer screen is set to show things larger.",
+  "Before the version changes the app looks at all unfinished work: receipt, payment, journal, contra, quotation, order, challan, purchase, notes. If anything is unfinished in this or another window it names it and stops. An unfinished sale bill opens again just as it was.",
+  "When a shop is filled from a standard file, every receipt and payment is now matched with the party, the kind of bill, the bill number and the financial year. If a receipt is written against another customer's bill, the reason is shown and nothing changes.",
+  "The same bill number in an old and the present year, or the same old bill number of two suppliers: money is now counted only on its own bill and party. When the supplier of a purchase is changed, its payment goes along.",
+  "Bringing bills from a sheet: a bill without a party name is no longer saved, and if one row of a bill is wrong the whole bill waits, so no half bill is made.",
+  "Interest on dues: interest already charged to the account is now taken off, so pressing again does not charge it twice.",
+  "The salary slip now prints the shop address too.",
+  "A copied bill no longer carries the instalment dates of the old bill.",
+  "Pressing \"Buy\" on a low-stock item now opens the purchase with that item filled in. Earlier it opened empty.",
+  "Receipt and payment: changing the name lets go of the earlier party's bill, and choosing a bill fills the amount still due.",
+  "A godown that has stock entries or returns can no longer be deleted by mistake.",
+  "Production: the cost of raw material now goes into the finished goods. Earlier a false loss appeared as soon as goods were made."
+ ],
+ "files": [
+  {
+   "p": "index.html",
+   "size": 1492413,
+   "sha": "15c7f3fb590a6d3d0d7abd3a387253956a7743b70cd996c81c720abd6a4d3bb5"
+  },
+  {
+   "p": "manifest.json",
+   "size": 473,
+   "sha": "377e1716e625bcac246260215aa8b6b0129787159259ecd0346c213824e92809"
+  },
+  {
+   "p": "icon-192.png",
+   "size": 15342,
+   "sha": "6318259739acd56f06a6646a610b232de16876891b8f9085ab4a54f76ee7de70"
+  },
+  {
+   "p": "icon-512.png",
+   "size": 74688,
+   "sha": "919f8bf8279cf44545a7f0e15b4c5e7b5ffb7e36cedd5614ed86eecb97270cab"
+  },
+  {
+   "p": "qrcode.js",
+   "size": 56694,
+   "sha": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+  },
+  {
+   "p": "xlsx.full.min.js",
+   "size": 951904,
+   "sha": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"
+  },
+  {
+   "p": "pdf.min.js",
+   "size": 327044,
+   "sha": "895c72c332dbd608a07ae54003e5e42741c566ade52ddbd2a00c8e57ffa35d9d"
+  },
+  {
+   "p": "pdf.worker.min.js",
+   "size": 1360964,
+   "sha": "a7cf858ab0bbe21a00ef438c24a4ef5833c3d05935a294382c8d0773a8958f50"
+  },
+  {
+   "p": "guide-pc-hi.pdf",
+   "size": 3175824,
+   "sha": "f0bc303a9fd7f49a54ab90acae1ebd9a202bd0b77ac20544349750d334af8c3b"
+  },
+  {
+   "p": "guide-pc-en.pdf",
+   "size": 3044907,
+   "sha": "6a81a20abb40421bc515d538feec228b307311fb481a9d3f16c7e05734d65e82"
+  },
+  {
+   "p": "privacy-policy.html",
+   "size": 3625,
+   "sha": "278724d76cc65b30163b5bea9cb597f6013f16de13912bd3c5417bfe67d8c03a"
+  },
+  {
+   "p": "terms.html",
+   "size": 2299,
+   "sha": "59f09d3237cc5a7174a2147adbfaf72ab6507ca38c93d736e42d76953c5fd69f"
+  }
+ ]
+}
