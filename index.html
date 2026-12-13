@@ -649,6 +649,8 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 .pvT td.fq input.num,.pvT td.dp input.num,.pvT td.gs input.num{min-width:58px}.pvT td.sd input[type=date]{min-width:128px}.pvT td.ac{min-width:210px}.pvT td.bl1{min-width:238px}.pvT td.am input.num{min-width:124px}.pvT td.md1{min-width:112px}.pvT td.nt{min-width:160px}.pvT td.ba{white-space:nowrap}
 .pvT .mo{width:78px;text-align:right;padding:0 2px}.pvT th.xs,.pvPage:not(.two) .pvT .xs{display:none}
 .pvT .mb{margin:0;padding:2px 7px;font-size:11.5px;line-height:1.5;border-radius:10px;background:none!important;color:var(--mut);border:1px solid transparent;box-shadow:none!important;white-space:nowrap;transform:none!important}.pvT .mb i{font-style:normal;margin-left:3px;font-size:15px;line-height:1;color:var(--txt)}.pvT .mb.trk{border-color:var(--line);color:var(--txt)}.pvT .mb.need{border-color:var(--bad);color:var(--bad);font-weight:700}.pvT .mb:hover{border-color:var(--acc)}.pvPage:not(.two) .pvT .mb:not(.trk){display:none}
+/* an empty bill asks for the same room as a filled one */
+.pvPage:not(.two) .pvT th{box-sizing:border-box}.pvPage:not(.two) .pvT th.rt{min-width:116px}.pvPage:not(.two) .pvT th.qy{min-width:88px}.pvPage:not(.two) .pvT th.un{min-width:86px}.pvPage:not(.two) .pvT th.hs{min-width:88px}.pvPage:not(.two) .pvT th.bt{min-width:134px}.pvPage:not(.two) .pvT th.ex{min-width:134px}.pvPage:not(.two) .pvT th.tt{min-width:150px}.pvPage:not(.two) .pvT th.mo{min-width:78px}
 /* two rows */
 .pvPage.two .pvT,.pvPage.two .pvT thead,.pvPage.two .pvT tbody{display:block;width:100%}.pvPage.two .pvT thead{position:sticky;top:0;z-index:2;background:var(--surf)}
 .pvPage.two .pvT tr{display:flex;flex-wrap:wrap;align-items:stretch;border-bottom:1px solid var(--line)}.pvPage.two .pvT td,.pvPage.two .pvT th{display:flex;align-items:center;border-bottom:0;box-sizing:border-box;min-width:0;order:1;position:relative}.pvPage.two .pvT th{position:static;align-items:flex-end;white-space:normal;line-height:1.2}.pvPage.two .pvT .num:is(td,th){justify-content:flex-end;text-align:right}
@@ -666,7 +668,7 @@ table.tStack,table.tStack>tbody,table.tStack>thead{display:block;width:100%!impo
 .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr))}.tile b{white-space:nowrap}.tile:has(b){min-width:0}.hbL{white-space:normal;overflow-wrap:anywhere}
 .docRow input.num,.docRow input[type=text],#qtView tr.line input{min-width:104px}
 .pcK{grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px 0}.pcK b{white-space:nowrap}.pcK button:first-child{padding-left:14px}.pdfEd input{min-width:0}.pdfEd input[style*="width:"]{min-width:92px}.pdfEd div[style*="display:flex"]{flex-wrap:wrap}
-#modal .box:has(.bill){max-width:min(1080px,96vw)}
+#modal .box:has(.bill){max-width:min(1080px,96vw)}#modal .bill,.pv .bill{zoom:var(--fit,1)}
 /* header, foot and the bar never hide a figure or a button */
 #pcCo{min-width:0;flex:0 1 auto;max-width:34vw;overflow:hidden}#pcCo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcS{min-width:190px}
 .pvHead label:has([data-h=bill]){flex-basis:170px}.pvHead label:has(#pu_s),.pvHead label:has([data-h=sst]){flex-basis:160px}.pvHead label:has([data-h=gd]){flex-basis:170px}#pu_g{min-width:148px}.pvHead label:has(#pu_g){flex-basis:150px}#modal label:has(#pdfPlaceholders){display:flex;gap:7px;align-items:flex-start;white-space:normal}#pdfPlaceholders{width:auto;flex:none}
@@ -9634,7 +9636,7 @@ function pvHTML(k){
     ${P ? `<label>${L('सप्लायर बिल नं.', 'Supplier bill no.')}<input data-h="bill" value="${esc(d.bill || '')}"></label><label>GSTIN<input data-h="sgstin" id="pu_g" value="${esc(d.sgstin || '')}"></label><label>${L('राज्य', 'State')}<select data-h="sst" id="pu_st">${stateOpts(d.sst || db.settings.st)}</select></label>`
       : `${db.settings.billNoMode === 'manual' && !editingNo ? `<label>${t('billNo')}<input data-h="no" value="${esc(d.no || '')}"></label>` : ''}<label>${L('रेट', 'Rate')}<select data-h="rl"><option value="r">${L('खुदरा', 'Retail')}</option><option value="w" ${d.rl === 'w' ? 'selected' : ''}>${L('थोक', 'Wholesale')}</option></select></label><label>${L('आख़िरी तारीख़', 'Due date')}<input data-h="due" type="date" value="${d.due || ''}"></label>`}
     ${db.godowns.length ? `<label>${L('गोदाम', 'Godown')}<select data-h="gd">${gdOpts(d.gd)}</select></label>` : ''}</div>
-    <div class="pvScroll"><table class="pvT"><thead><tr><th class="sn">#</th><th class="c">${t('desc')}</th><th class="dt">HSN</th><th class="un">${t('unit')}</th><th class="num qy">${t('qty')}</th><th class="num fq">${L('स्कीम', 'Scheme')}</th><th class="num rt">${t('rate')}</th><th class="num dp">${L('छूट %', 'Disc %')}</th><th class="num dt">${L('छूट ₹', 'Disc ₹')}</th><th class="num gs">GST %</th>${P ? `<th class="dt">${L('बैच', 'Batch')}</th><th class="dt">${L('एक्सपायरी', 'Expiry')}</th>` : ''}<th class="num tt">${L('कुल', 'Total')}</th><th class="mo"></th><th class="dt xs"></th><th class="xx"></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="pvScroll"><table class="pvT"><thead><tr><th class="sn">#</th><th class="c">${t('desc')}</th><th class="dt hs">HSN</th><th class="un">${t('unit')}</th><th class="num qy">${t('qty')}</th><th class="num fq">${L('स्कीम', 'Scheme')}</th><th class="num rt">${t('rate')}</th><th class="num dp">${L('छूट %', 'Disc %')}</th><th class="num dt">${L('छूट ₹', 'Disc ₹')}</th><th class="num gs">GST %</th>${P ? `<th class="dt bt">${L('बैच', 'Batch')}</th><th class="dt ex">${L('एक्सपायरी', 'Expiry')}</th>` : ''}<th class="num tt">${L('कुल', 'Total')}</th><th class="mo"></th><th class="dt xs"></th><th class="xx"></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="pvFoot"><label>${L('पूरे बिल पर छूट %', 'Bill discount %')}<input data-h="bdp" class="num" value="${pvNum(d.bdp)}"></label><label class="ck"><input type="checkbox" data-h="ro" ${d.ro ? 'checked' : ''}> Round off</label>
       <label class="ck"><input type="checkbox" data-h="paid" ${d.paid ? 'checked' : ''}> ${P ? L('पैसा दे दिया', 'Paid now') : L('पैसा मिल गया', 'Paid now')}</label>${d.paid ? `<select data-h="pmode">${modeOpts(d.pmode || t('mCash'))}</select>` : ''}
       <button class="light" data-do="more">${L('ख़र्च, ट्रांसपोर्ट…', 'Charges, transport…')} <kbd>Alt M</kbd></button><div class="pvSum" id="pvSum"></div></div></div>
@@ -9790,7 +9792,7 @@ function wideTable(tb){
   let p = tb.parentElement; while(p && p !== document.body && getComputedStyle(p).display === 'inline') p = p.parentElement;
   const over = () => tb.offsetWidth > p.clientWidth - parseFloat(getComputedStyle(p).paddingLeft) - parseFloat(getComputedStyle(p).paddingRight) + 1 || p.scrollWidth > p.clientWidth + 1;
   if(!over()) return; tb.classList.add('tTight'); if(!over()) return;
-  const B = tb.closest('.bill'); if(B){ const z = p.clientWidth / tb.offsetWidth; if(B.closest('#modal, .pv') && z < 1) B.style.zoom = Math.max(.55, Math.floor(z * 98) / 100); return; }
+  const B = tb.closest('.bill'); if(B){ const z = p.clientWidth / tb.offsetWidth; if(B.closest('#modal, .pv') && z < 1) B.style.setProperty('--fit', Math.max(.55, Math.floor(z * 98) / 100)); return; }
   const H = wideHead(tb); if(!H) return;
   [...tb.rows].forEach(r => { if(r === H.tr){ r.classList.add('thr'); return; } let i = 0; [...r.cells].forEach(c => { if(c.colSpan === 1 && H.o[i]) c.dataset.l = H.o[i]; i += c.colSpan || 1; }); });
   tb.classList.add('tStack');
@@ -9808,7 +9810,7 @@ document.addEventListener('mouseover', e => { const x = e.target; if(!x.matches 
   const s = x.tagName === 'SELECT' ? (x.selectedOptions[0] || {}).textContent || '' : x.value; let cut = x.scrollWidth > x.clientWidth + 1;
   if(x.tagName === 'SELECT'){ const c = wideHead.c || (wideHead.c = document.createElement('canvas').getContext('2d')), g = getComputedStyle(x); c.font = g.font; cut = c.measureText(s.trim()).width > x.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) - 14; }
   if(cut){ x.title = s.trim(); x.dataset.ft = ''; } else if(x.dataset.ft !== undefined){ x.removeAttribute('title'); delete x.dataset.ft; } });
-let WF_W = 0; window.addEventListener('resize', () => { clearTimeout(WF_W); pvFit(); WF_W = setTimeout(() => { document.querySelectorAll('.bill').forEach(b => { b.style.zoom = ''; }); wideSoon(document.body); pvFit(); try{ kbDraw(); }catch(e){} }, 60); });
+let WF_W = 0; window.addEventListener('resize', () => { clearTimeout(WF_W); pvFit(); WF_W = setTimeout(() => { document.querySelectorAll('.bill').forEach(b => { b.style.removeProperty('--fit'); }); wideSoon(document.body); pvFit(); try{ kbDraw(); }catch(e){} }, 60); });
 new MutationObserver(() => wideSoon($id('modalBody'))).observe($id('modal'), { attributes:true, attributeFilter:['style'] });
 document.addEventListener('toggle', e => { if(e.target.open && e.target.closest('.view')) wideSoon(e.target); }, true);
 
