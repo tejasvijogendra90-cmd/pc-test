@@ -6,6 +6,9 @@
   "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
   "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
   "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
+  "वर्शन बदलने से पहले ऐप हर अधूरा काम देखता है: रसीद, भुगतान, जर्नल, Contra, कोटेशन, ऑर्डर, चालान, ख़रीद, नोट। इस या दूसरी खिड़की में कुछ अधूरा हो तो उसका नाम बताकर रुक जाता है। अधूरा बिक्री बिल जैसा था वैसा ही वापस खुलता है।",
+  "मानक फ़ाइल से दुकान भरते समय हर रसीद और भुगतान अब पार्टी, बिल की क़िस्म, बिल नंबर और वित्त वर्ष से मिलाया जाता है। दूसरे ग्राहक के बिल पर लिखी रसीद मिले तो कारण दिखता है और कुछ नहीं बदलता।",
+  "पुराने साल और इस साल के एक जैसे बिल नंबर, या दो सप्लायर के एक जैसे पुराने बिल नंबर: पैसा अब सिर्फ़ अपने बिल और अपनी पार्टी पर ही गिना जाता है। ख़रीद का सप्लायर बदलने पर उसका भुगतान भी साथ जाता है।",
   "शीट से बिल लाते समय: बिना पार्टी के नाम वाला बिल अब सेव नहीं होता, और बिल की एक लाइन ग़लत हो तो पूरा बिल रुकता है, आधा बिल नहीं बनता।",
   "बाक़ी पैसे पर ब्याज: जो ब्याज खाते में पहले जुड़ चुका है, वह अब घटाकर दिखता है। दोबारा दबाने पर वही ब्याज दो बार नहीं जुड़ता।",
   "वेतन पर्ची पर अब दुकान का पता भी छपता है।",
@@ -19,6 +22,9 @@
   "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
   "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
   "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
+  "Before the version changes the app looks at all unfinished work: receipt, payment, journal, contra, quotation, order, challan, purchase, notes. If anything is unfinished in this or another window it names it and stops. An unfinished sale bill opens again just as it was.",
+  "When a shop is filled from a standard file, every receipt and payment is now matched with the party, the kind of bill, the bill number and the financial year. If a receipt is written against another customer's bill, the reason is shown and nothing changes.",
+  "The same bill number in an old and the present year, or the same old bill number of two suppliers: money is now counted only on its own bill and party. When the supplier of a purchase is changed, its payment goes along.",
   "Bringing bills from a sheet: a bill without a party name is no longer saved, and if one row of a bill is wrong the whole bill waits, so no half bill is made.",
   "Interest on dues: interest already charged to the account is now taken off, so pressing again does not charge it twice.",
   "The salary slip now prints the shop address too.",
@@ -31,8 +37,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 1473540,
-   "sha": "83e3f533f0be63f1dc191897c53c2e3e95efc147de6e918af9e9be0248914ca7"
+   "size": 1491584,
+   "sha": "774408f7a73b58c9f8b8aeca53353bb99a5582a10ded66bba785f9b4eebe3150"
   },
   {
    "p": "manifest.json",
@@ -71,13 +77,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3173472,
-   "sha": "9dd77f4033d200cc6ea6ce7bef51385406918a516b2c9a06f71872252e62af62"
+   "size": 3175710,
+   "sha": "91a8c6997053b0595bde0aeafe0cbdbc6fbc9697b7ebb3ffe304c6419d4cc991"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3043821,
-   "sha": "6ad402ded643f055c90e9a96ee4d05f013156e31615efb6339c990540bff34fd"
+   "size": 3045298,
+   "sha": "5d261d3fd304aa7bc986f87f8943d252a649c8d2b7e54fc005dcab8228fbdb89"
   },
   {
    "p": "privacy-policy.html",
