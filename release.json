@@ -6,6 +6,7 @@
   "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
   "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
   "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
+  "शीट से बिल लाते समय: बिना पार्टी के नाम वाला बिल अब सेव नहीं होता, और बिल की एक लाइन ग़लत हो तो पूरा बिल रुकता है, आधा बिल नहीं बनता।",
   "बाक़ी पैसे पर ब्याज: जो ब्याज खाते में पहले जुड़ चुका है, वह अब घटाकर दिखता है। दोबारा दबाने पर वही ब्याज दो बार नहीं जुड़ता।",
   "वेतन पर्ची पर अब दुकान का पता भी छपता है।",
   "बिल की नकल बनाने पर पुराने बिल की किस्तों की तारीख़ें अब नकल में नहीं आतीं।",
@@ -18,6 +19,7 @@
   "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
   "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
   "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
+  "Bringing bills from a sheet: a bill without a party name is no longer saved, and if one row of a bill is wrong the whole bill waits, so no half bill is made.",
   "Interest on dues: interest already charged to the account is now taken off, so pressing again does not charge it twice.",
   "The salary slip now prints the shop address too.",
   "A copied bill no longer carries the instalment dates of the old bill.",
@@ -29,8 +31,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 1471488,
-   "sha": "fcca1a7036f6ef03d97bae4b6a4949831b38fd21a2ff1b3667fba1bcd921ae29"
+   "size": 1472964,
+   "sha": "3a39ee9b9372da6341b80bdf907ae1abfa55056d35bf6e6cf23028663f988a80"
   },
   {
    "p": "manifest.json",
