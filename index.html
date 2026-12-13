@@ -2736,7 +2736,7 @@ function saveDraftSoon(){ clearTimeout(draftTimer); draftTimer = setTimeout(save
 function saveDraft(){
   try{ localStorage.setItem(DRAFT_KEY, JSON.stringify({ cur, editingNo })); }catch(e){}
 }
-const draftMark = l => Object.assign({}, l.fqx ? { fqx:1 } : {}, l.rh ? { rh:1 } : {});
+function draftMark(l){ return Object.assign({}, l.fqx ? { fqx:1 } : {}, l.rh ? { rh:1 } : {}); } /* a function, not a const: it is needed while the stored book is read at the start */
 function loadDraft(){
   try{
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
