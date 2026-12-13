@@ -6,6 +6,7 @@
   "अपडेट अब आपकी मर्ज़ी से: नया वर्शन \"अभी अपडेट करें\" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।",
   "हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।",
   "पुरानी उत्पादन एंट्रियों की लागत भरने का बटन (सिर्फ़ मालिक)। पहले दिखाता है कि मुनाफ़ा कितना बदलेगा।",
+  "छोटी पर्ची (58 mm) पर बड़ी रकम के आख़िरी अंक अब नहीं कटते, चाहे कंप्यूटर की स्क्रीन बड़ी करके रखी हो।",
   "वर्शन बदलने से पहले ऐप हर अधूरा काम देखता है: रसीद, भुगतान, जर्नल, Contra, कोटेशन, ऑर्डर, चालान, ख़रीद, नोट। इस या दूसरी खिड़की में कुछ अधूरा हो तो उसका नाम बताकर रुक जाता है। अधूरा बिक्री बिल जैसा था वैसा ही वापस खुलता है।",
   "मानक फ़ाइल से दुकान भरते समय हर रसीद और भुगतान अब पार्टी, बिल की क़िस्म, बिल नंबर और वित्त वर्ष से मिलाया जाता है। दूसरे ग्राहक के बिल पर लिखी रसीद मिले तो कारण दिखता है और कुछ नहीं बदलता।",
   "पुराने साल और इस साल के एक जैसे बिल नंबर, या दो सप्लायर के एक जैसे पुराने बिल नंबर: पैसा अब सिर्फ़ अपने बिल और अपनी पार्टी पर ही गिना जाता है। ख़रीद का सप्लायर बदलने पर उसका भुगतान भी साथ जाता है।",
@@ -22,6 +23,7 @@
   "Updates when you want: a new version is put on only when you press \"Update now\". You can also go back to the last two versions.",
   "This notice after every update: what was added and what was fixed. Read it again in Settings → App version.",
   "A button to fill the cost of old production entries (owner only). It first shows how much the profit will change.",
+  "On a small slip (58 mm) the last figures of a big amount are no longer cut, even when the computer screen is set to show things larger.",
   "Before the version changes the app looks at all unfinished work: receipt, payment, journal, contra, quotation, order, challan, purchase, notes. If anything is unfinished in this or another window it names it and stops. An unfinished sale bill opens again just as it was.",
   "When a shop is filled from a standard file, every receipt and payment is now matched with the party, the kind of bill, the bill number and the financial year. If a receipt is written against another customer's bill, the reason is shown and nothing changes.",
   "The same bill number in an old and the present year, or the same old bill number of two suppliers: money is now counted only on its own bill and party. When the supplier of a purchase is changed, its payment goes along.",
@@ -37,8 +39,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 1491680,
-   "sha": "ff6ee6f81e09c14c7515abe61657ae83532f6a548efd1c9009297906d8317f07"
+   "size": 1492413,
+   "sha": "15c7f3fb590a6d3d0d7abd3a387253956a7743b70cd996c81c720abd6a4d3bb5"
   },
   {
    "p": "manifest.json",
@@ -77,13 +79,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3175710,
-   "sha": "91a8c6997053b0595bde0aeafe0cbdbc6fbc9697b7ebb3ffe304c6419d4cc991"
+   "size": 3175824,
+   "sha": "f0bc303a9fd7f49a54ab90acae1ebd9a202bd0b77ac20544349750d334af8c3b"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3045298,
-   "sha": "5d261d3fd304aa7bc986f87f8943d252a649c8d2b7e54fc005dcab8228fbdb89"
+   "size": 3044907,
+   "sha": "6a81a20abb40421bc515d538feec228b307311fb481a9d3f16c7e05734d65e82"
   },
   {
    "p": "privacy-policy.html",
