@@ -11432,7 +11432,7 @@ const DATA_V = 1; /* raised only when an older release could no longer read the 
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
   { v:'2026-12-14', add:[], fix:[
-      { hi:'दुकान खोलने (लॉगिन) की स्क्रीन पर अब नीचे की शॉर्टकट पट्टी और कैलकुलेटर नहीं दिखते। दुकान खुलते ही पट्टी अपने-आप वापस आ जाती है।', en:'The shortcut bar and the calculator no longer show on the login screen. The bar comes back by itself when the shop opens.', tab:'home', go:"showTab('home')" }] },
+      { hi:'दुकान खोलने (लॉगिन) की स्क्रीन पर अब नीचे की शॉर्टकट पट्टी और कैलकुलेटर नहीं दिखते। दुकान खुलते ही पट्टी अपने-आप वापस आ जाती है।', en:'The shortcut bar and the calculator no longer show on the login screen. The bar comes back by itself when the shop opens.', tab:'home', go:"showTab('home')", help:['keyboard के बटन', 'Keyboard keys'] }] },
   { v:'2026-12-13', add:[
       { hi:'अपडेट अब आपकी मर्ज़ी से: नया वर्शन "अभी अपडेट करें" दबाने पर ही लगेगा। पिछले दो वर्शन पर लौट भी सकते हैं।', en:'Updates when you want: a new version is put on only when you press "Update now". You can also go back to the last two versions.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'हर अपडेट के बाद यह सूचना: क्या नया जुड़ा और क्या सुधरा। इसे सेटिंग्स → ऐप का वर्शन में दोबारा पढ़ सकते हैं।', en:'This notice after every update: what was added and what was fixed. Read it again in Settings → App version.', tab:'settings', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
