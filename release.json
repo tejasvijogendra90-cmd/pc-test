@@ -1,24 +1,18 @@
 {
- "v": "2026-12-17",
- "date": "2026-12-17",
+ "v": "2026-12-18",
+ "date": "2026-12-18",
  "data": 1,
  "hi": [
-  "F1 (या Ctrl S / सेव बटन) से बिक्री, ख़रीद, रसीद, पेमेंट, Contra और Journal अब सीधे सेव होते हैं। चेतावनी काम नहीं रोकती: सेव के बाद नीचे पट्टी में दिखती है और \"बदलाव का रिकॉर्ड\" में लिखी रहती है।",
-  "पहले की तरह सेव से पहले हाँ / नहीं चाहिए तो सेटिंग्स → चेतावनियाँ में \"सेव से पहले हाँ / नहीं पूछें\" चालू करें।",
-  "सवाल वाली खिड़की में अब तीर की कुंजियाँ, Tab, Enter और Esc चलते हैं; mouse की ज़रूरत नहीं।",
-  "\"सेव हो गया\" जैसे छोटे संदेश अब शॉर्टकट पट्टी के पीछे नहीं छिपते।"
+  "मदद का नया ईमेल: support@tejsoftware.com। \"ईमेल से मदद\", \"राय दें\" और \"समस्या ईमेल करें\" अब इसी पते पर मेल बनाते हैं। पुराने पते पर भेजी मेल भी मिलती रहेगी।"
  ],
  "en": [
-  "F1 (or Ctrl S / the Save button) now saves a sale, purchase, receipt, payment, contra and journal at once. A warning does not stop the work: it shows in a strip after the save and stays in the Change log.",
-  "To be asked Yes / No before saving as earlier, switch on \"Ask Yes / No before saving\" in Settings → Warnings.",
-  "Arrow keys, Tab, Enter and Esc now work in a question window; no mouse is needed.",
-  "Short messages like \"saved\" no longer hide behind the shortcut bar."
+  "New support email: support@tejsoftware.com. \"Email support\", \"Feedback\" and \"Email a problem\" now write to this address. Mail sent to the old address still reaches us."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1503439,
-   "sha": "c127f58ded32074d18fdebee2026ad082a1f99055f77bf9d81f19431d0526e25"
+   "size": 1504098,
+   "sha": "013d6ed979ce8266bee771372dbcb353b3e10c888bbf6aa199e486bb77f99af9"
   },
   {
    "p": "manifest.json",
@@ -57,23 +51,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3177504,
-   "sha": "230734cedd1d915819369a125e201c6e2cca3ce0e4237becee97433d8c18f1b3"
+   "size": 3178126,
+   "sha": "a1ff831b3258ee51ec62a2ed1faba43b09f3732c7e95e9f7bd15daf615c0903a"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3045896,
-   "sha": "b130aa3af3777dc5402cc0db7c11baf427ba578bb3c6498277df050a6524b2c9"
+   "size": 3046339,
+   "sha": "903b5ef04d16909e5e5560d53a9db431046a74225d7016b194f47a717b2293f4"
   },
   {
    "p": "privacy-policy.html",
-   "size": 3625,
-   "sha": "278724d76cc65b30163b5bea9cb597f6013f16de13912bd3c5417bfe67d8c03a"
+   "size": 3619,
+   "sha": "fac829d9f2cb08529a89947e7a4edb52ce660b1ea7e91fc0bbfb2b24d91137e3"
   },
   {
    "p": "terms.html",
-   "size": 2299,
-   "sha": "59f09d3237cc5a7174a2147adbfaf72ab6507ca38c93d736e42d76953c5fd69f"
+   "size": 2295,
+   "sha": "dfb850adcf6d2283a94c372b13f50e360e8fdb1f8aacb889ef0ae0f981456537"
   }
  ]
 }
