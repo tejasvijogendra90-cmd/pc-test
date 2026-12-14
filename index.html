@@ -1058,7 +1058,7 @@ function normalize(d){
   s.gone = (Array.isArray(s.gone) ? s.gone : []).filter(x => x && x.no).map(x => ({ no:safeTxt(x.no, 40), cd:safeDate(x.cd), cn:safeStr(x.cn, 200), total:safeNum(x.total) })); if(!s.gone.length) delete s.gone;
   s.bkDays = s.bkDays === undefined ? undefined : [0, 1, 3, 7].includes(Number(s.bkDays)) ? Number(s.bkDays) : 1; s.ro = !!s.ro; s.intPct = Math.min(60, Math.abs(safeNum(s.intPct))); s.intGrace = Math.max(0, Math.floor(safeNum(s.intGrace)));
   if(s.warn && typeof s.warn === 'object'){ const w0 = s.warn; s.warn = {};
-    ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale','negBlock','minStock','expired','negCash'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
+    ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale','negBlock','minStock','expired','negCash','ask'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
     s.warn.discPct = Math.min(100, Math.abs(safeNum(w0.discPct ?? 20))); s.warn.gstinAmt = Math.abs(safeNum(w0.gstinAmt ?? 50000)); } else delete s.warn;
   s.curs = (Array.isArray(s.curs) ? s.curs : []).filter(c => c && /^[A-Z]{3}$/.test(c.c)).map(c => ({ c:c.c, fx:Math.abs(safeNum(c.fx)) })).filter(c => c.fx > 0);
   lkNorm(d, _lkR);
@@ -2289,7 +2289,7 @@ function renderHelp(){
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
-const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-16';
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-17';
 /* Help buttons: [icon, Hindi, English, words of the guide chapter in Hindi, in English] */
 const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the first bill', '=बिक्री', '=Sale'], ['🌱', 'आसान शुरुआत (पहला दिन)', 'Easy start (first day)', 'आसान शुरुआत', 'Easy start'], ['📄', 'ख़रीद PDF लाएँ', 'Bring a purchase PDF', 'PDF से बिल भरें', 'Import bills from PDF'],
   ['🏦', 'बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)', 'Bank statement (Sheet file / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
@@ -2935,7 +2935,7 @@ function buildInv(cid){
 }
 function validCur(){
   if(!cur.cn.trim()){ alert(t('needName')); return false; }
-  if(cur.cgstin && !validGSTIN(cur.cgstin.trim()) && !confirm(t('gstinBad'))) return false;
+  if(cur.cgstin && !validGSTIN(cur.cgstin.trim()) && !gstinAnyway(cur.cgstin)) return false;
   if(db.settings.billNoMode === 'manual'){
     const no = safeTxt((cur.no || '').trim(), 40);
     if(!no){ alert(t('needBillNo')); return false; }
@@ -4918,7 +4918,7 @@ async function savePurch(){
   if(SAVING) return;
   { const s0 = db.suppliers.find(x => x.name.trim().toLowerCase() === ((d.supplier || '').trim() || 'Cash').toLowerCase()), ws = purchWarnings(d, lines, s0 ? s0.id : null);
     if(ws.length){ SAVING = true; let ok; try{ ok = await warnAsk(ws); } finally { SAVING = false; } if(!ok) return; } }
-  if((d.sgstin || '').trim() && !validGSTIN((d.sgstin || '').trim().toUpperCase()) && !confirm(t('gstinBad'))) return;
+  if((d.sgstin || '').trim() && !validGSTIN((d.sgstin || '').trim().toUpperCase()) && !gstinAnyway(d.sgstin)) return;
   let oldItems = null; const old = d.edit && db.purchases.filter(p => (p.pno || p.id) === d.edit), keepNo = old && old.length && old[0].pno;
   if(old && old.length){ old.forEach(p => { const it = itemById(p.iid); if(it) it.stock = (Number(it.stock) || 0) - p.q - (p.fq || 0); }); db.purchases = db.purchases.filter(p => !old.includes(p)); db.payments = db.payments.filter(x => !(x.auto && x.ty === 's' && !x.cfy && (x.inv === d.edit || old.some(p => p.id === x.inv)))); oldItems = old; costAfter(old); }
   const sup = (d.supplier || '').trim() || 'Cash', sid = upsertSupplier(sup), pno = keepNo || purNo(), base = nowId(1000);
@@ -7868,7 +7868,8 @@ function purchWarnings(d, lines, sid){
 /* Settings section: every warning with an on / off switch, plus its limits */
 function warnSettingsHTML(){
   const w = warnCfg();
-  return `<p class="hint2">${L('जो चेतावनी चालू है, वह सेव करते समय हाँ / नहीं पूछेगी। बंद करने पर नहीं पूछेगी।', 'A switched-on warning asks Yes / No while saving. Switched off, it does not ask.')}</p>
+  return `<p class="hint2">${L('बिक्री, ख़रीद, रसीद, पेमेंट, Contra और Journal की स्क्रीन पर सेव (F1, Ctrl S या बटन) रुकता नहीं: जो चेतावनी चालू है वह सेव के बाद नीचे पट्टी में और "बदलाव का रिकॉर्ड" में दिखती है। ⛔ वाली गड़बड़ी (जैसे दोहरा बिल नंबर, MRP से ज़्यादा रेट, सीरियल) पहले ठीक करनी होगी।', 'On the sale, purchase, receipt, payment, contra and journal screens saving (F1, Ctrl S or the button) does not stop: a switched-on warning shows in a strip after the save and in the Change log. A ⛔ problem (like a repeated bill number, a rate above MRP or a serial) must be fixed first.')}</p>
+    <label class="sw"><input type="checkbox" id="warnAskOn" ${w.ask ? 'checked' : ''} onchange="warnCfg().ask=this.checked;save()"><span>✋ <b>${L('सेव से पहले हाँ / नहीं पूछें', 'Ask Yes / No before saving')}</b><br><small style="color:#6b7a90">${L('चालू करने पर हर चेतावनी सेव से पहले रोककर पूछेगी, जैसे पहले होता था', 'Switched on, every warning stops and asks before saving, as it did earlier')}</small></span></label>`+`
     ${WARNS.map(([k, ic, hi, en, dh, de]) => `<label class="sw"><input type="checkbox" ${w[k] ? 'checked' : ''} ${k === 'dupNo' ? '' : ''} onchange="warnCfg()['${k}']=this.checked;save()"><span>${ic} <b>${esc(L(hi, en))}</b><br><small style="color:#6b7a90">${esc(L(dh, de))}${k === 'dupNo' ? ' · ' + esc(L('बिक्री बिल का एक ही नंबर कभी सेव नहीं होता; यह ख़रीद के सप्लायर बिल नंबर पर Yes / No पूछती है', 'a sale bill number can never repeat; this asks Yes / No for supplier bill numbers in purchases')) : ''}</small></span></label>`).join('')}
     <div class="grid2" style="margin-top:8px">
       <div><label>🏷️ ${L('छूट की सीमा % (इससे ज़्यादा पर चेतावनी)', 'Discount limit % (warn above)')}</label><input type="number" min="0" max="100" step="any" value="${w.discPct}" onchange="warnCfg().discPct=Math.min(100,Math.abs(Number(this.value)||0));save()"></div>
@@ -10440,6 +10441,46 @@ let dupBusy = false;
   if(c && g && g !== (c.gstin || '').trim().toUpperCase()){ const h = dupFind('c', '', g, c.id); if(h && h.why === 'gstin'){ dupBusy = true; let a; try{ a = await dupAsk('c', $id('e_n').value.trim(), h, false); } finally { dupBusy = false; } if(!a) return; } }
   return o();
 }; }
+/* ===== PC: F1, Ctrl S and the save button save at once. A warning does not stop the work: it shows in a strip after the save
+   and goes to the change log. A problem that must be fixed (stop) still opens its window. Settings > Warnings can bring the question back. ===== */
+let QS = null;
+function gstinAnyway(g){ if(!QS) return confirm(t('gstinBad')); const s = String(g || '').trim().toUpperCase(); if(!QS.some(w => w.g === s)) QS.push({ g:s, ic:'🪪', t:L('GSTIN सही नहीं लगता', 'GSTIN looks wrong'), m:esc(s) }); return true; }
+{ const o = warnAsk; warnAsk = function(list){ if(QS && !list.some(w => w.stop)){ QS.push(...list); return Promise.resolve(true); } return o.apply(this, arguments); }; }
+function qsShow(head, open){
+  const old = $id('qsBar'); if(old) old.remove(); if(!QS || !QS.length) return;
+  const b = document.createElement('div'); b.id = 'qsBar'; b.setAttribute('role', 'status');
+  b.innerHTML = `<div class="qsT"><b>✅ ${esc(head)} · ⚠️ ${L('बाद में जाँच लें', 'check later')}</b><button class="light sm" data-qx="1" aria-label="${L('बंद करें', 'Close')}">✖</button></div>${QS.slice(0, 3).map(w => `<div class="qsI">${w.ic} <b>${esc(w.t)}</b> ${w.m}</div>`).join('')}${QS.length > 3 ? `<div class="qsI">+ ${QS.length - 3} ${L('और', 'more')}</div>` : ''}${open ? `<button class="light sm" data-qo="1">✏️ ${L('बिल खोलें', 'Open the bill')}</button>` : ''}`;
+  b.addEventListener('mousedown', e => e.preventDefault()); /* the box being typed in keeps the cursor */
+  b.addEventListener('click', e => { const x = e.target.closest('button'); if(!x) return; if(x.dataset.qo && open() === false) return; b.remove(); });
+  document.body.append(b); let left = 12; const tick = setInterval(() => { if(!b.isConnected) return clearInterval(tick); if(!b.matches(':hover') && --left <= 0){ b.remove(); clearInterval(tick); } }, 1000);
+}
+async function qsRun(save, done, back){
+  if(QS) return; /* one save at a time */
+  if(warnCfg().ask) return save();
+  QS = []; const tab0 = tab;
+  try{ await save(); const s = done(); if(s && QS.length){ logAct(L('चेतावनी के साथ सेव', 'Saved with a warning'), s.head + ' · ' + QS.map(w => w.t).join(', ')); window.save(); qsShow(s.head + ' ' + L('सेव हो गया', 'saved'), s.open); } }
+  finally { QS = null; }
+  if(back && back !== document.body && back.isConnected && document.activeElement === document.body && tab === tab0 && !fkModal() && !document.querySelector('.warnOv')) back.focus(); /* not saved: the cursor goes back to its place */
+}
+{ const o = pvSave; pvSave = async function(k){
+  const P = k === 'purch', key = x => P ? (x.pno || x.id) : x.no, list = () => P ? db.purchases : db.invoices, had = new Set(list().map(key)), ed = P ? purchDraft.edit : editingNo, was = ed && list().find(x => key(x) === ed);
+  const go = no => () => { if((pvDoc(k).lines.length || (P ? purchDraft.edit : editingNo)) && !confirm(L('अभी वाला बिल छोड़कर वह बिल खोलें?', 'Leave the current bill and open that one?'))) return false; if(P) editPurch(no); else editInv(no); };
+  return qsRun(() => o(k), () => { const nos = [...new Set(list().map(key))].filter(x => !had.has(x)); if(ed){ const n = list().find(x => key(x) === ed); if(n && n !== was) nos.push(ed); }
+    return nos.length ? { head:nos.length > 3 ? nos.length + ' ' + L('बिल', 'bills') : nos.join(', '), open:nos.length === 1 ? go(nos[0]) : null } : null; }, document.activeElement);
+}; }
+{ const o = stSave; stSave = async function(k){ const n = () => db.payments.length + db.journals.length, n0 = n(), nm = { rcpt:L('रसीद', 'Receipt'), pay:L('पेमेंट', 'Payment'), contra:'Contra', jv:'Journal' }[k] || '';
+  return qsRun(() => o(k), () => n() > n0 ? { head:nm + (n() - n0 > 1 ? ' (' + (n() - n0) + ')' : ''), open:null } : null, document.activeElement); }; }
+/* a question window is worked from the keyboard: arrows and Tab move between its buttons, Enter presses, Esc goes back */
+document.addEventListener('keydown', e => {
+  const all = document.querySelectorAll('.warnOv'), box = all[all.length - 1]; if(!box || e.ctrlKey || e.altKey || e.metaKey) return;
+  const f = [...box.querySelectorAll('button:not([disabled])')], i = f.indexOf(document.activeElement); if(!f.length) return; let to = null;
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) to = f[(i <= 0 ? f.length : i) - 1];
+  else if(e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'Tab') to = f[(i + 1) % f.length];
+  else if(e.key === 'Enter' && i < 0) to = f[0];
+  else if(e.key === 'Escape'){ const no = box.querySelector('[data-no]'); if(no){ e.preventDefault(); e.stopPropagation(); no.click(); } return; }
+  if(to){ e.preventDefault(); e.stopPropagation(); to.focus(); }
+}, true);
+(() => { const st = document.createElement('style'); st.textContent = 'body.kbOn .toast{bottom:calc(var(--kbH,0px) + 14px);z-index:903}#qsBar{position:fixed;left:12px;bottom:calc(var(--kbH,0px) + 8px);z-index:902;width:min(560px,calc(100vw - 24px));background:#fff8e6;color:#3b2a06;border:1px solid #e0b34a;border-left:5px solid #d48a00;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:8px 10px;font-size:13px;line-height:1.45}body:not(.kbOn) #qsBar{bottom:12px}#qsBar .qsT{display:flex;justify-content:space-between;gap:8px;align-items:start}#qsBar .qsI{max-height:4.4em;overflow:hidden}#qsBar button{margin:4px 0 0;padding:2px 8px}#qsBar .qsT button{margin:0}.warnOv button:focus{outline:3px solid var(--acc,#b85f1f);outline-offset:2px}body:has(#lamp.show) #qsBar{display:none}@media print{#qsBar{display:none!important}}'; document.head.append(st); })();
 /* ===== PC: every screen stays up to date by itself. Any change (here or in another window of the app) shows at once, and what the person is typing is never lost. ===== */
 const LIVE = { at:0, base:null, t:0, tries:0, down:false, quiet:false, ms:0, day:today(), per:'' };
 const LIVE_READ = ['home', 'list', 'daybook', 'bank', 'ledger', 'aled', 'outs', 'stocksum', 'ana', 'cflow', 'gstr', 'tb', 'pl', 'bs', 'audit', 'items', 'cust', 'intr', 'smrep'];
@@ -10752,7 +10793,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-16';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-17';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11431,6 +11472,11 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-17', add:[
+      { hi:'F1 (या Ctrl S / सेव बटन) से बिक्री, ख़रीद, रसीद, पेमेंट, Contra और Journal अब सीधे सेव होते हैं। चेतावनी काम नहीं रोकती: सेव के बाद नीचे पट्टी में दिखती है और "बदलाव का रिकॉर्ड" में लिखी रहती है।', en:'F1 (or Ctrl S / the Save button) now saves a sale, purchase, receipt, payment, contra and journal at once. A warning does not stop the work: it shows in a strip after the save and stays in the Change log.', tab:'new', go:"showTab('new')", help:['F1 सेव', 'F1 Save'] },
+      { hi:'पहले की तरह सेव से पहले हाँ / नहीं चाहिए तो सेटिंग्स → चेतावनियाँ में "सेव से पहले हाँ / नहीं पूछें" चालू करें।', en:'To be asked Yes / No before saving as earlier, switch on "Ask Yes / No before saving" in Settings → Warnings.', tab:'settings', go:"openSet('warn')", help:['चेतावनी आए तो क्या करें (कब, क्यों और कैसे ठीक करें)', 'What to do on a warning (when, why and how to fix)'] }], fix:[
+      { hi:'सवाल वाली खिड़की में अब तीर की कुंजियाँ, Tab, Enter और Esc चलते हैं; mouse की ज़रूरत नहीं।', en:'Arrow keys, Tab, Enter and Esc now work in a question window; no mouse is needed.', tab:'new', go:"showTab('new')", help:['F1 सेव', 'F1 Save'] },
+      { hi:'"सेव हो गया" जैसे छोटे संदेश अब शॉर्टकट पट्टी के पीछे नहीं छिपते।', en:'Short messages like "saved" no longer hide behind the shortcut bar.', tab:'new', go:"showTab('new')", help:['F1 सेव', 'F1 Save'] }] },
   { v:'2026-12-16', add:[], fix:[
       { hi:'बिक्री, ख़रीद, रसीद, पेमेंट और रिपोर्ट की स्क्रीन फिर पहले जैसी कर दी गई है (2026-12-15 की नई बनावट हटाई गई)। आपके बिल, स्टॉक और हिसाब वैसे ही हैं।', en:'The sale, purchase, receipt, payment and report screens are back as they were (the new layout of 2026-12-15 is taken out). Your bills, stock and accounts are unchanged.', tab:'new', go:"showTab('new')", help:['=बिक्री', '=Sale'] }] },
   { v:'2026-12-14', add:[], fix:[
