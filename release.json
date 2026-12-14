@@ -1,18 +1,24 @@
 {
- "v": "2026-12-16",
- "date": "2026-12-16",
+ "v": "2026-12-17",
+ "date": "2026-12-17",
  "data": 1,
  "hi": [
-  "बिक्री, ख़रीद, रसीद, पेमेंट और रिपोर्ट की स्क्रीन फिर पहले जैसी कर दी गई है (2026-12-15 की नई बनावट हटाई गई)। आपके बिल, स्टॉक और हिसाब वैसे ही हैं।"
+  "F1 (या Ctrl S / सेव बटन) से बिक्री, ख़रीद, रसीद, पेमेंट, Contra और Journal अब सीधे सेव होते हैं। चेतावनी काम नहीं रोकती: सेव के बाद नीचे पट्टी में दिखती है और \"बदलाव का रिकॉर्ड\" में लिखी रहती है।",
+  "पहले की तरह सेव से पहले हाँ / नहीं चाहिए तो सेटिंग्स → चेतावनियाँ में \"सेव से पहले हाँ / नहीं पूछें\" चालू करें।",
+  "सवाल वाली खिड़की में अब तीर की कुंजियाँ, Tab, Enter और Esc चलते हैं; mouse की ज़रूरत नहीं।",
+  "\"सेव हो गया\" जैसे छोटे संदेश अब शॉर्टकट पट्टी के पीछे नहीं छिपते।"
  ],
  "en": [
-  "The sale, purchase, receipt, payment and report screens are back as they were (the new layout of 2026-12-15 is taken out). Your bills, stock and accounts are unchanged."
+  "F1 (or Ctrl S / the Save button) now saves a sale, purchase, receipt, payment, contra and journal at once. A warning does not stop the work: it shows in a strip after the save and stays in the Change log.",
+  "To be asked Yes / No before saving as earlier, switch on \"Ask Yes / No before saving\" in Settings → Warnings.",
+  "Arrow keys, Tab, Enter and Esc now work in a question window; no mouse is needed.",
+  "Short messages like \"saved\" no longer hide behind the shortcut bar."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1494260,
-   "sha": "ab4ea467ccc1d2f2e66c2e44b134c9088d12dc77f568692e39d4394f946e3e68"
+   "size": 1503439,
+   "sha": "c127f58ded32074d18fdebee2026ad082a1f99055f77bf9d81f19431d0526e25"
   },
   {
    "p": "manifest.json",
@@ -51,13 +57,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3176021,
-   "sha": "8b828b0e26ef9b59a77cebe29c2731a8f306520fa6564f162df2dd539554060b"
+   "size": 3177504,
+   "sha": "230734cedd1d915819369a125e201c6e2cca3ce0e4237becee97433d8c18f1b3"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3044997,
-   "sha": "0a9b64001124577d91d6cf9964e4b05dcd775f26a667a9aaa03cc35ae25a50ac"
+   "size": 3045896,
+   "sha": "b130aa3af3777dc5402cc0db7c11baf427ba578bb3c6498277df050a6524b2c9"
   },
   {
    "p": "privacy-policy.html",
