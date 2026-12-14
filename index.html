@@ -2277,7 +2277,7 @@ function renderHelp(){
     <button class="hubCard" style="--hc:#b45309" onclick="openGuide('hi')"><span class="hubIc">📘</span><b>हिन्दी गाइड</b><small>${L('हर विकल्प का पूरा तरीका', 'Every option in Hindi')}</small></button>
     <button class="hubCard" style="--hc:#1d4ed8" onclick="openGuide('en')"><span class="hubIc">📗</span><b>English guide</b><small>${L('English में पूरा तरीका', 'Every option explained')}</small></button>
     ${SHOW_VIDEOS ? `<button class="hubCard" style="--hc:#e11d48" onclick="showTab('videos')"><span class="hubIc">🎬</span><b>${L('वीडियो ट्यूटोरियल', 'Video tutorials')}</b><small>${L('देखें', 'Watch')}</small></button>` : ''}
-    <a class="hubCard" style="--hc:#0284c7" href="mailto:billeasysupport@gmail.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>${L('ईमेल लिखें', 'Write an email')}</small></a>
+    <a class="hubCard" style="--hc:#0284c7" href="mailto:support@tejsoftware.com"><span class="hubIc">✉️</span><b>${L('ईमेल से मदद', 'Email support')}</b><small>${L('ईमेल लिखें', 'Write an email')}</small></a>
     <a class="hubCard" style="--hc:#475569" href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">🔐</span><b>${L('गोपनीयता नीति', 'Privacy Policy')}</b><small>Privacy</small></a>
     <a class="hubCard" style="--hc:#475569" href="terms.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📜</span><b>${L('उपयोग की शर्तें', 'Terms of Use')}</b><small>Terms</small></a>
   </div>
@@ -2289,7 +2289,7 @@ function renderHelp(){
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
-const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-17';
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-18';
 /* Help buttons: [icon, Hindi, English, words of the guide chapter in Hindi, in English] */
 const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the first bill', '=बिक्री', '=Sale'], ['🌱', 'आसान शुरुआत (पहला दिन)', 'Easy start (first day)', 'आसान शुरुआत', 'Easy start'], ['📄', 'ख़रीद PDF लाएँ', 'Bring a purchase PDF', 'PDF से बिल भरें', 'Import bills from PDF'],
   ['🏦', 'बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)', 'Bank statement (Sheet file / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
@@ -5799,7 +5799,7 @@ function renderSettings(){
   ${setSec('help', 'ℹ️', '#475569', L('मदद और नीतियाँ', 'Help and policies'), L('ईमेल से मदद, नीतियाँ', 'Email support, policies'), `
     <p style="font-size:14px"><a href="privacy-policy.html" target="_blank" rel="noopener noreferrer">गोपनीयता नीति / Privacy Policy</a> ·
     <a href="terms.html" target="_blank" rel="noopener noreferrer">उपयोग की शर्तें / Terms of Use</a><br>
-    <span style="color:#666"><a href="mailto:billeasysupport@gmail.com">${L('ईमेल से मदद', 'Email support')}</a></span></p>`)}
+    <span style="color:#666"><a href="mailto:support@tejsoftware.com">${L('ईमेल से मदद', 'Email support')}</a></span></p>`)}
 
   <div class="saveBar"><button class="green" onclick="saveSettings()">💾 ${t('saveSet')}</button></div>`;
 }
@@ -10793,7 +10793,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-17';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-18';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -10835,7 +10835,7 @@ function pcFeed(){
     <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">${t('wa')}</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
   const v = x => $id(x).value.trim(), txt = () => 'TEJBILLING PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
   $id('fbW').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt()), '_blank', 'noopener,noreferrer');
-  $id('fbE').onclick = () => { location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent('TEJBILLING PC') + '&body=' + encodeURIComponent(txt()); };
+  $id('fbE').onclick = () => { location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent('TEJBILLING PC') + '&body=' + encodeURIComponent(txt()); };
   $id('fbK').onclick = async () => { try{ await navigator.clipboard.writeText(txt()); toast(L('Copy हो गया', 'Copied')); }catch(e){ toast(L('Copy नहीं हो पाया', 'Could not copy')); } };
 }
 /* ================= Accounting upgrade (Dec 2026): bank statement matching, order → goods → bill, godown / batch / serial, stock cost method, owner approval ================= */
@@ -11472,6 +11472,8 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-18', add:[
+      { hi:'मदद का नया ईमेल: support@tejsoftware.com। "ईमेल से मदद", "राय दें" और "समस्या ईमेल करें" अब इसी पते पर मेल बनाते हैं। पुराने पते पर भेजी मेल भी मिलती रहेगी।', en:'New support email: support@tejsoftware.com. "Email support", "Feedback" and "Email a problem" now write to this address. Mail sent to the old address still reaches us.', tab:'help', go:"showTab('help')", help:['ऐप का वर्शन', 'App version'] }], fix:[] },
   { v:'2026-12-17', add:[
       { hi:'F1 (या Ctrl S / सेव बटन) से बिक्री, ख़रीद, रसीद, पेमेंट, Contra और Journal अब सीधे सेव होते हैं। चेतावनी काम नहीं रोकती: सेव के बाद नीचे पट्टी में दिखती है और "बदलाव का रिकॉर्ड" में लिखी रहती है।', en:'F1 (or Ctrl S / the Save button) now saves a sale, purchase, receipt, payment, contra and journal at once. A warning does not stop the work: it shows in a strip after the save and stays in the Change log.', tab:'new', go:"showTab('new')", help:['keyboard के बटन', 'Keyboard keys'] },
       { hi:'पहले की तरह सेव से पहले हाँ / नहीं चाहिए तो सेटिंग्स → चेतावनियाँ में "सेव से पहले हाँ / नहीं पूछें" चालू करें।', en:'To be asked Yes / No before saving as earlier, switch on "Ask Yes / No before saving" in Settings → Warnings.', tab:'settings', go:"openSet('warn')", help:['चेतावनी आए तो क्या करें (कब, क्यों और कैसे ठीक करें)', 'What to do on a warning (when, why and how to fix)'] }], fix:[
@@ -11627,7 +11629,7 @@ async function verBack(v){
   if(!confirm(L('वर्शन ', 'Go back to version ') + v + L(' पर लौटें? आपके सारे बिल और हिसाब वैसे ही रहेंगे।', '? All your bills and accounts stay as they are.'))) return;
   VR.busy = L('बदल रहे हैं…', 'Switching…'); VR.msg = ''; verDraw(); try{ await verSwitch(v, true); }catch(e){ VR.msg = '⚠️ ' + verErr(e); } finally{ VR.busy = ''; verDraw(); }
 }
-function verMail(){ const s = L('TEJBILLING में समस्या', 'A problem in TEJBILLING') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:billeasysupport@gmail.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
+function verMail(){ const s = L('TEJBILLING में समस्या', 'A problem in TEJBILLING') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
 async function verDraw(){
   const el = $id('verBox'); if(!el) return; let c = null, me = null; const old = []; if(verOn()) try{ c = await verCtl(); me = await verRel(PC_VER); for(const v of (c && c.prev || [])){ const r = await verRel(v); if(r) old.push(r); } }catch(e){}
   const n = VR.net && VR.net.v !== PC_VER && !(c && c.prev || []).includes(VR.net.v) ? VR.net : null, d = x => x ? String(x).split('-').reverse().join('/') : '', notes = r => { const a = (db.settings.lang || 'hi') !== 'en' ? r.hi : r.en; return Array.isArray(a) && a.length ? '<ul class="tips">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''; };
