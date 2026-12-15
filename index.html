@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TEJBILLING</title>
+<title>REJOBAHI</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#fffdf9">
@@ -643,7 +643,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 <body>
 <header>
   <button id="backBtn" class="burger" onclick="goBack()" aria-label="Back"></button><button id="burger" class="burger" aria-label="Menu"></button>
-  <div class="brand"><img src="icon-192.png" width="44" height="44" alt="" style="border-radius:12px;display:block"><div><b>TEJBILLING</b><small id="tagline"></small></div></div>
+  <div class="brand"><img src="icon-192.png" width="44" height="44" alt="" style="border-radius:12px;display:block"><div><b>REJOBAHI</b><small id="tagline"></small></div></div>
   <button id="pcCo" onclick="openCompany()"></button>
   <div class="pcS"><input id="gsq" oninput="globalSearch(this.value)" autocomplete="off"><kbd>Ctrl K</kbd><div id="gsr"></div></div>
   <select id="langSel" onchange="setLang(this.value)" aria-label="Language"></select>
@@ -708,7 +708,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
 </div>
 
 <div id="lock" style="display:none;position:fixed;inset:0;background:#1f5fbf;z-index:20;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:10px">
-  <h2 style="margin:0">TEJBILLING</h2>
+  <h2 style="margin:0">REJOBAHI</h2>
   <div>PIN दर्ज करें / Enter PIN</div>
   <input id="pinIn" type="password" inputmode="numeric" style="width:200px;text-align:center;font-size:22px;padding:8px;border-radius:8px;border:0" onkeydown="if(event.key==='Enter')unlock()">
   <button class="green" onclick="unlock()">खोलें / Open</button>
@@ -1302,7 +1302,7 @@ const outQ = l => (Number(l.q) || 0) + (Number(l.fq) || 0);
 function itemById(id){ return db.items.find(i => i.id === id); }
 function qrUrl(amount){
   if(!db.settings.upi) return '';
-  let link = 'upi://pay?pa=' + encodeURIComponent(db.settings.upi) + '&pn=' + encodeURIComponent(db.settings.name || 'TEJBILLING') + '&cu=INR';
+  let link = 'upi://pay?pa=' + encodeURIComponent(db.settings.upi) + '&pn=' + encodeURIComponent(db.settings.name || 'REJOBAHI') + '&cu=INR';
   if(amount) link += '&am=' + Number(amount).toFixed(2);
   /* QR is made on the phone itself (qrcode.js); nothing is sent to any website */
   if(typeof qrcode === 'undefined') return '';
@@ -1725,7 +1725,7 @@ async function bookConfirmIds2(ids){
 /* a sample file for help only: the person's own file works without it */
 function impTemplate(){
   const k = (document.getElementById('impKind') || {}).value || IMP.kind, cols = IMP_COLS[k].map(c => IMP_F[c.replace('*', '')][0]), ex = { cust:[['Ram Traders', '9800000000', '', 'Main Road', 'Rajasthan', '', '', 1500, 'Dr']], sup:[['Shyam Supply', '9811111111', '', 'Mandi', 'Rajasthan', '', 2000, 'Cr']], item:[['Sample item', '8541', 'pcs', 120, 100, 18, 25, '', '', '']], obc:[['Ram Traders', 'INV-101', '31/03/2026', 1000, 600]], obs:[['Shyam Supply', 'B-55', '30/03/2026', 2000, 2000]], acc:[['Cash', 'Cash-in-hand', 5000, 'Dr'], ['Bank', 'Bank Accounts', 20000, 'Dr'], ['Capital', 'Capital Account', 25000, 'Cr']], sale:[['INV-1', '01/04/2026', 'Ram Traders', 'Sample item', 2, 120, '', 18, '8541', 'pcs', '']], pur:[['B-1', '01/04/2026', 'Shyam Supply', 'Sample item', 10, 100, '', 18, '8541', 'pcs', '']], pay:[['05/04/2026', 'Ram Traders', 400, L('मिला', 'Received'), 'Cash', 'INV-101', '']] }[k] || [];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cols].concat(ex)), 'Sheet1'); XLSX.writeFile(wb, 'tejbilling-' + k + '-sample.xlsx');
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([cols].concat(ex)), 'Sheet1'); XLSX.writeFile(wb, 'rejobahi-' + k + '-sample.xlsx');
 }
 
 /* ---------- Financial year: see another year, close a year ----------
@@ -1934,7 +1934,7 @@ async function bkPlan(scope, fy, withFiles){
   const pays = (scope === 'all' ? db.payments : []).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv || '', cfy:p.cfy || '', amt:p.amt }));
   return { book, links, years, files:fl, withFiles, man:{ v:1, scope, fy:fy || '', counts:book ? bookCount(db) : null, sums:book ? bookSum(db) : null, bookSha:book ? await bigSha(book) : '', refs:book ? bookRefs(db) : [], years:years.map(y => ({ fy:y.fy, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum })), files:fl.map(f => ({ id:f.id, size:f.size, name:f.name, type:f.type, links:f.links, inside:!!withFiles })), pays, links } };
 }
-const bkName = (scope, fy) => 'TEJBILLING-' + (db.settings.name || 'shop').replace(/[^\wऀ-ॿ-]+/g, '-').slice(0, 30) + '-' + (scope === 'all' ? 'all' : fy) + '-' + today() + '.bebk';
+const bkName = (scope, fy) => 'REJOBAHI-' + (db.settings.name || 'shop').replace(/[^\wऀ-ॿ-]+/g, '-').slice(0, 30) + '-' + (scope === 'all' ? 'all' : fy) + '-' + today() + '.bebk';
 /* the file goes straight to the place the person chose (a folder, USB, drive) when the device allows it; otherwise into the app's own space, then downloaded */
 async function bkWrite(P, pass, onStep, target){
   const salt = crypto.getRandomValues(new Uint8Array(16)), key = await deriveAes(pass, salt), name = target ? target.name : bkName(P.man.scope, P.man.fy);
@@ -1953,7 +1953,7 @@ async function bkWrite(P, pass, onStep, target){
 }
 /* reading a backup a piece at a time */
 async function* bkRecords(file){
-  const mg = new TextDecoder().decode(await file.slice(0, BK_MAGIC.length).arrayBuffer()); if(mg !== BK_MAGIC) throw Error(L('यह TEJBILLING बैकअप फ़ाइल नहीं है', 'This is not a TEJBILLING backup file'));
+  const mg = new TextDecoder().decode(await file.slice(0, BK_MAGIC.length).arrayBuffer()); if(mg !== BK_MAGIC) throw Error(L('यह REJOBAHI बैकअप फ़ाइल नहीं है', 'This is not a REJOBAHI backup file'));
   let pos = BK_MAGIC.length; while(pos < file.size){ if(pos + 4 > file.size) throw Error(L('बैकअप फ़ाइल अधूरी है', 'The backup file is incomplete')); const n = new DataView(await file.slice(pos, pos + 4).arrayBuffer()).getUint32(0, true); if(pos + 4 + n > file.size) throw Error(L('बैकअप फ़ाइल अधूरी है', 'The backup file is incomplete')); yield new Uint8Array(await file.slice(pos + 4, pos + 4 + n).arrayBuffer()); pos += 4 + n; }
 }
 async function bkHead(file){ const it = bkRecords(file), h = await it.next(); if(h.done) throw Error(L('बैकअप फ़ाइल ख़ाली है', 'The backup file is empty')); return { head:JSON.parse(new TextDecoder().decode(h.value)), it }; }
@@ -1980,7 +1980,7 @@ async function bkMake(){
   if(BK_RUN) return; const p1 = valOf('bkP1'), p2 = valOf('bkP2'), sc = valOf('bkScope'), out = document.getElementById('bkOut'); if(p1.length < 8){ alert(L('पासवर्ड कम से कम 8 अक्षर का रखें', 'Use at least 8 characters')); return; } if(p1 !== p2){ alert(L('दोनों पासवर्ड एक जैसे नहीं हैं', 'The two passwords are not the same')); return; }
   BK_RUN = true; const t0 = performance.now(); let target = null;
   /* where to keep it is asked first (on a computer); a phone keeps it in the app's space and then downloads or shares it */
-  if(window.showSaveFilePicker){ try{ target = await showSaveFilePicker({ suggestedName:bkName(sc === 'all' ? 'all' : 'year', sc), types:[{ description:'TEJBILLING backup', accept:{ 'application/octet-stream':['.bebk'] } }] }); }catch(e){ if(e.name === 'AbortError'){ BK_RUN = false; return; } target = null; } }
+  if(window.showSaveFilePicker){ try{ target = await showSaveFilePicker({ suggestedName:bkName(sc === 'all' ? 'all' : 'year', sc), types:[{ description:'REJOBAHI backup', accept:{ 'application/octet-stream':['.bebk'] } }] }); }catch(e){ if(e.name === 'AbortError'){ BK_RUN = false; return; } target = null; } }
   try{ await bigInit(); const P = await bkPlan(sc === 'all' ? 'all' : 'year', sc === 'all' ? '' : sc, chk('bkFiles')), need = (P.book ? P.book.length : 0) + P.years.reduce((a, y) => a + y.size, 0) + (P.withFiles ? P.files.reduce((a, f) => a + f.size, 0) : 0);
     if(!target){ const e = await navigator.storage.estimate(); if(e.quota && e.quota - e.usage < bkNow(need)){ throw Error(L('जगह कम है: बैकअप के लिए ऐप की जगह में लगभग ', 'Not enough space: the backup needs about ') + (need / 1048576).toFixed(0) + ' MB ' + L('और चाहिए (अभी ', 'more in the app\'s space (now ') + ((e.quota - e.usage) / 1048576).toFixed(0) + ' MB' + L(' ख़ाली)। एक-एक वर्ष का बैकअप बनाएँ, या "मूल PDF और फ़ोटो भी डालें" हटाकर बनाएँ, या जगह ख़ाली करें।', ' empty). Make a backup of one year at a time, or without "original PDFs and photos", or clear some space.')); } }
     out.innerHTML = '⏳ ' + L('बन रहा है…', 'Making…'); const R = await bkWrite(P, p1, s => { out.innerHTML = '⏳ ' + (s / 1048576).toFixed(0) + ' / ' + (need / 1048576).toFixed(0) + ' MB'; }, target);
@@ -1998,7 +1998,7 @@ async function bkVerify(file, pass, man){ const book = [], ok = new Set(); let c
   await bkUnseal(file, pass, { part:async (m, body) => { if(m.t === 'book'){ book.push(body); return; } const k = m.t + ':' + (m.fy || m.id); if(!cur || cur.k !== k){ await done(); cur = { k, t:m.t, fy:m.fy, id:m.id }; } buf.push(body); if(m.part === m.of - 1) await done(); } }); await done();
   if(man.bookSha && await bigSha(new Blob(book)) !== man.bookSha) throw Error(L('बैकअप में किताब पूरी नहीं मिली', 'The book in the backup is not complete'));
   if(man.years.some(y => !ok.has('year:' + y.fy)) || man.files.some(f => f.inside && !ok.has('file:' + f.id))) throw Error(L('बैकअप में कोई हिस्सा नहीं मिला', 'A part is missing in the backup'));
-  return true; }async function bkSave(){ const f = window._bkFile; if(!f) return; if(window.showSaveFilePicker){ try{ const h = await showSaveFilePicker({ suggestedName:f.name, types:[{ description:'TEJBILLING backup', accept:{ 'application/octet-stream':['.bebk'] } }] }), w = await h.createWritable(); await f.stream().pipeTo(w); toast('✅ ' + L('रख दिया', 'Saved')); return; }catch(e){ if(e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  return true; }async function bkSave(){ const f = window._bkFile; if(!f) return; if(window.showSaveFilePicker){ try{ const h = await showSaveFilePicker({ suggestedName:f.name, types:[{ description:'REJOBAHI backup', accept:{ 'application/octet-stream':['.bebk'] } }] }), w = await h.createWritable(); await f.stream().pipeTo(w); toast('✅ ' + L('रख दिया', 'Saved')); return; }catch(e){ if(e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
 async function bkShare(){ const f = window._bkFile; if(!f) return; try{ await navigator.share({ files:[f], title:f.name }); }catch(e){} }
 /* ---------- bringing a backup back: shown first, opened apart, checked, and only then used ---------- */
 function bkRestoreOpen(){
@@ -2289,7 +2289,7 @@ function renderHelp(){
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
-const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-18';
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-19';
 /* Help buttons: [icon, Hindi, English, words of the guide chapter in Hindi, in English] */
 const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the first bill', '=बिक्री', '=Sale'], ['🌱', 'आसान शुरुआत (पहला दिन)', 'Easy start (first day)', 'आसान शुरुआत', 'Easy start'], ['📄', 'ख़रीद PDF लाएँ', 'Bring a purchase PDF', 'PDF से बिल भरें', 'Import bills from PDF'],
   ['🏦', 'बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)', 'Bank statement (Sheet file / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
@@ -2319,7 +2319,7 @@ async function openGuide(l, want){
   try{
     const r = await fetch(GUIDE_FILE(l)); if(!r.ok) throw Error(r.status); const buf = await r.arrayBuffer(), lib = await loadPdfJs(), blob = new Blob([buf], { type:'application/pdf' });
     const doc = await lib.getDocument({ data:new Uint8Array(buf.slice(0)) }).promise; if(run !== GD_RUN || !document.getElementById('gdBox')){ doc.destroy(); return; }
-    if(GD && GD.doc) GD.doc.destroy(); GD = { doc, blob, name:'TEJBILLING-' + (hi ? 'Guide-Hindi' : 'Guide-English') + '.pdf', zoom:1, run, jobs:{} };
+    if(GD && GD.doc) GD.doc.destroy(); GD = { doc, blob, name:'REJOBAHI-' + (hi ? 'Guide-Hindi' : 'Guide-English') + '.pdf', zoom:1, run, jobs:{} };
     const first = (await doc.getPage(1)).getViewport({ scale:1 }), box = document.getElementById('gdBox'); GD.ratio = first.height / first.width;
     box.innerHTML = Array.from({ length:doc.numPages }, (_, i) => `<div class="gdPg" data-p="${i + 1}"><canvas></canvas></div>`).join(''); guideSize();
     GD.io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) guideDraw(Number(e.target.dataset.p)); }), { root:box, rootMargin:'500px 0px' }); box.querySelectorAll('.gdPg').forEach(x => GD.io.observe(x)); let st = 0; box.onscroll = () => { clearTimeout(st); st = setTimeout(guideSeen, 80); }; guideSeen();
@@ -4691,7 +4691,7 @@ function exportItemsXlsx(){
     purchase_rate:i.buy, stock:i.stock, barcode:i.bc||'', min_qty:i.minQty||0, stock_date:i.stockDate||'' }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Items');
-  XLSX.writeFile(wb, 'tejbilling-items.xlsx');
+  XLSX.writeFile(wb, 'rejobahi-items.xlsx');
 }
 function exportBillsXlsx(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
@@ -4707,7 +4707,7 @@ function exportBillsXlsx(){
   });
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Bills');
-  XLSX.writeFile(wb, 'tejbilling-bills.xlsx');
+  XLSX.writeFile(wb, 'rejobahi-bills.xlsx');
 }
 
 function buyItem(id){
@@ -5223,7 +5223,7 @@ function rcptHTML(p){
   const s = db.settings, SP = p.ty === 's', c = (SP ? db.suppliers : db.customers).find(x => x.id === p.pid) || {};
   return `<div class="bill" style="max-width:420px;margin:auto;border:2px solid ${s.design.color};border-radius:12px;padding:16px">
     <div style="text-align:center">${s.logo ? `<img src="${s.logo}" style="width:54px;height:54px;object-fit:contain">` : ''}
-      <h2 style="margin:4px 0;text-align:center">${esc(s.name || 'TEJBILLING')}</h2><div style="font-size:12px;color:#555">${esc([s.addr, s.city, s.phone].filter(Boolean).join(' · '))}</div>
+      <h2 style="margin:4px 0;text-align:center">${esc(s.name || 'REJOBAHI')}</h2><div style="font-size:12px;color:#555">${esc([s.addr, s.city, s.phone].filter(Boolean).join(' · '))}</div>
       <div style="margin:10px 0;font-weight:800;letter-spacing:1px;color:${s.design.color}">${SP ? L('भुगतान वाउचर', 'PAYMENT VOUCHER') : L('पेमेंट रसीद', 'PAYMENT RECEIPT')}</div></div>
     <table style="font-size:14px">
       <tr><td>${SP ? L('वाउचर नं.', 'Voucher no.') : L('रसीद नं.', 'Receipt no.')}</td><td><b>${esc(p.rno || '—')}</b></td></tr>
@@ -5238,7 +5238,7 @@ function rcptHTML(p){
 function openRcpt(id){
   const p = db.payments.find(x => x.id === id); if(!p) return;
   const SP = p.ty === 's', c = (SP ? db.suppliers : db.customers).find(x => x.id === p.pid) || {};
-  const txt = `*${db.settings.name || 'TEJBILLING'}*\n${SP ? L('भुगतान वाउचर', 'Payment Voucher') : L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${SP ? L('किसे दिया', 'Paid to') : L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
+  const txt = `*${db.settings.name || 'REJOBAHI'}*\n${SP ? L('भुगतान वाउचर', 'Payment Voucher') : L('पेमेंट रसीद', 'Payment Receipt')} ${p.rno || ''}\n${t('date')}: ${fmtDate(p.date)}\n${SP ? L('किसे दिया', 'Paid to') : L('किससे मिला', 'Received from')}: ${c.name || ''}\n${L('रक़म', 'Amount')}: *${money(p.amt)}* (${p.mode})\n${L('अब बाक़ी', 'Balance now')}: ${money(partyBalance('c', p.pid))}\n\n${t('thanks')}`;
   let num = digits(c.phone); if(num.length === 10) num = '91' + num;
   document.getElementById('modalBody').innerHTML = rcptHTML(p) + `<div style="margin-top:12px">
     <button onclick="printHTML(rcptHTML(db.payments.find(x=>x.id==='${p.id}')),'${esc(p.rno || 'receipt')}')">${t('print')}</button>
@@ -5596,7 +5596,7 @@ function invoiceHTML(inv){
         <div>
           ${S.logo && s.logo ? `<img src="${s.logo}" style="width:56px;height:56px;object-fit:contain;display:block;margin-bottom:4px">` : ''}
           <div class="title">${PU ? L('ख़रीद बिल (Purchase)', 'Purchase Voucher') : esc(D.title)}</div>
-          <h2 style="margin:0">${S.bizName ? (esc(s.name) || 'TEJBILLING') : ''}</h2>
+          <h2 style="margin:0">${S.bizName ? (esc(s.name) || 'REJOBAHI') : ''}</h2>
           <div>${S.addr ? esc(s.addr) : ''}${S.city && s.city ? (S.addr && s.addr ? ', ' : '') + esc(s.city) : ''}</div>
           <div>${S.phone ? esc(s.phone) : ''}</div>
           ${S.gstin && s.gstin ? `<div>GSTIN: ${esc(s.gstin)}</div>` : ''}
@@ -5687,7 +5687,7 @@ function printInv(inv){ return printHTML(invoiceHTML(inv), String(billDocNo(inv)
 function shareText(inv){
   const x = totals(inv), s = db.settings, S0 = s.show;
   const lines = x.all.map(r => r.charge ? `• ${r.n} = ${money(r.tot)}` : `• ${r.n} x${fmtQty(r.q)}${r.fq ? ' +' + fmtQty(r.fq) + ' ' + L('फ़्री', 'free') : ''} ${uLabel(r.unit)} = ${money(r.tot)}`).join('\n');
-  return `*${s.name || 'TEJBILLING'}*\n${billDocNo(inv) ? (inv._kind === 'purch' ? L('सप्लायर बिल नंबर', 'Supplier bill no.') : t('billNo')) + ': ' + billDocNo(inv) + '\n' : ''}${t('date')}: ${fmtDate(inv.cd)}${inv.ts ? ' · ' + fmtTime(inv.ts) : ''}\n${inv._kind === 'purch' ? L('सप्लायर', 'Bill from') : t('billTo')}: ${inv.cn}\n\n${lines}\n\n${S0.totalQty ? L('कुल मात्रा', 'Total qty') + ': ' + qtyTxt(x) + '\n' : ''}${x.disc > 0.004 ? L('छूट', 'Discount') + ': ' + money(x.disc) + '\n' : ''}GST: ${money(x.gstAmt)}\n${Math.abs(x.round) > 0.0051 ? L('राउंड ऑफ़', 'Round off') + ': ' + money(x.round) + '\n' : ''}${t('total')}: *${money(x.total)}*` +
+  return `*${s.name || 'REJOBAHI'}*\n${billDocNo(inv) ? (inv._kind === 'purch' ? L('सप्लायर बिल नंबर', 'Supplier bill no.') : t('billNo')) + ': ' + billDocNo(inv) + '\n' : ''}${t('date')}: ${fmtDate(inv.cd)}${inv.ts ? ' · ' + fmtTime(inv.ts) : ''}\n${inv._kind === 'purch' ? L('सप्लायर', 'Bill from') : t('billTo')}: ${inv.cn}\n\n${lines}\n\n${S0.totalQty ? L('कुल मात्रा', 'Total qty') + ': ' + qtyTxt(x) + '\n' : ''}${x.disc > 0.004 ? L('छूट', 'Discount') + ': ' + money(x.disc) + '\n' : ''}GST: ${money(x.gstAmt)}\n${Math.abs(x.round) > 0.0051 ? L('राउंड ऑफ़', 'Round off') + ': ' + money(x.round) + '\n' : ''}${t('total')}: *${money(x.total)}*` +
     (s.upi ? `\nUPI: ${s.upi}` : '') + `\n\n${t('thanks')}`;
 }
 function sendMsg(inv){
@@ -6037,7 +6037,7 @@ function startZip(){
     f.fillStyle = '#2e8b57'; f.beginPath(); f.arc(cx + 22, ly + 24, 12, 0, Math.PI * 2); f.fill();
     f.fillStyle = '#fff'; f.font = 'bold 14px Arial'; f.textAlign = 'center'; f.textBaseline = 'middle'; f.fillText('₹', cx + 22, ly + 25);
     f.fillStyle = '#fff'; f.font = `800 ${Math.min(46, W * .11)}px system-ui, "Segoe UI", sans-serif`; f.textBaseline = 'alphabetic';
-    f.shadowColor = 'rgba(0,0,0,.25)'; f.shadowBlur = 10; f.fillText('TEJBILLING', cx, ly + 98);
+    f.shadowColor = 'rgba(0,0,0,.25)'; f.shadowBlur = 10; f.fillText('REJOBAHI', cx, ly + 98);
     f.shadowBlur = 0; f.globalAlpha = .9; f.font = `500 ${Math.min(17, W * .042)}px "Nirmala UI", system-ui, sans-serif`;
     f.fillText(L('बिल · स्टॉक · उधार खाता', 'Bills · Stock · Credit ledger'), cx, ly + 128); f.globalAlpha = 1;
     coverFg(f, ly + 150);
@@ -6974,7 +6974,7 @@ function renderOuts(){
 function remindMsg(id){
   const c = db.customers.find(x => x.id === id); if(!c) return;
   const s = db.settings, bal = partyBalance('c', id);
-  const msg = L(`नमस्ते ${c.name} जी,\n${s.name || 'TEJBILLING'} में आपका ${money(bal)} बाक़ी है। कृपया सुविधा अनुसार भुगतान कर दें।`, `Hello ${c.name},\nYour pending amount at ${s.name || 'our shop'} is ${money(bal)}. Kindly pay at your convenience.`) +
+  const msg = L(`नमस्ते ${c.name} जी,\n${s.name || 'REJOBAHI'} में आपका ${money(bal)} बाक़ी है। कृपया सुविधा अनुसार भुगतान कर दें।`, `Hello ${c.name},\nYour pending amount at ${s.name || 'our shop'} is ${money(bal)}. Kindly pay at your convenience.`) +
     (s.upi ? `\nUPI: ${s.upi}` : '') + `\n\n${t('thanks')}`;
   let num = digits(c.phone); if(num.length === 10) num = '91' + num;
   window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
@@ -7220,7 +7220,7 @@ function renderHome(){
     return { k:d.toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'short' }), v:sales(k, k) }; });
   const act = (ic, txt, go, c) => `<button class="qa" style="--hc:${c}" onclick="${go}"><span>${ic}</span>${txt}</button>`;
   document.getElementById('homeView').innerHTML = `
-  <div class="homeHi"><div><b>${L('नमस्ते', 'Hello')} 🙏</b><small>${esc(db.settings.name || 'TEJBILLING')} · ${new Date().toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</small></div></div>
+  <div class="homeHi"><div><b>${L('नमस्ते', 'Hello')} 🙏</b><small>${esc(db.settings.name || 'REJOBAHI')} · ${new Date().toLocaleDateString(db.settings.lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday:'long', day:'numeric', month:'long' })}</small></div></div>
   <div class="srch"><input id="gsq" placeholder="🔍 ${L('कुछ भी खोजें: ग्राहक, सामान, बिल नंबर, विकल्प…', 'Search anything: customer, item, bill no., option…')}" oninput="globalSearch(this.value)" autocomplete="off"><div id="gsr"></div></div>
   <div class="qas">${act('🧾', L('नई बिक्री', 'New sale'), "showTab('new')", '#16a34a')}${act('🛒', L('ख़रीद', 'Purchase'), "showTab('purch')", '#ea580c')}${act('💰', L('रसीद', 'Receipt'), "showTab('rcpt')", '#0891b2')}${act('💸', L('पेमेंट', 'Payment'), "showTab('pay')", '#e11d48')}</div>
   ${tiles([[L('आज की बिक्री', 'Sales today'), money(sales(d0, d0)), 'green', '🧾'], [L('इस महीने', 'This month'), money(sales(m0, d0)), 'blue', '📅'],
@@ -7407,7 +7407,7 @@ Object.keys(AUDIT).concat(DEL_FNS.filter(k => !AUDIT[k])).forEach(name => {
 async function auditAll(){ let old = []; try{ old = JSON.parse(await idbOp('readonly', st => st.get('audit-old:' + DB_KEY)) || '[]'); }catch(e){} return old.concat(db.audit); }
 async function auditExport(){
   const all = await auditAll(), q = s => '"' + String(s ?? '').replace(/"/g, '""') + '"', a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + ['Time,User,Action,Details'].concat(all.map(x => [q(new Date(x.ts).toLocaleString('en-IN')), q(x.u), q(x.act), q(x.txt)].join(','))).join('\r\n')], { type:'text/csv' })); a.download = 'tejbilling-history-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + ['Time,User,Action,Details'].concat(all.map(x => [q(new Date(x.ts).toLocaleString('en-IN')), q(x.u), q(x.act), q(x.txt)].join(','))).join('\r\n')], { type:'text/csv' })); a.download = 'rejobahi-history-' + today() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 /* old and new amounts of what was changed or deleted */
 const entAmt = (k, o) => !o ? null : k === 'inv' ? o.total : k === 'pur' ? r2p(db.purchases.filter(p => (p.pno || p.id) === (o.pno || o.id)).reduce((a, p) => a + pAmt(p), 0)) : k === 'note' ? r2p(nAmt(o)) : o.amt !== undefined ? o.amt : null;
@@ -7478,7 +7478,7 @@ function delUser(id){ const u = db.users.find(x => x.id === id); if(!u || !confi
 function startLogin(){
   if(!db.users.length) return;
   const el = document.getElementById('ulock') || document.body.appendChild(Object.assign(document.createElement('div'), { id:'ulock' }));
-  el.innerHTML = `<div class="ulBox"><h2>🔐 TEJBILLING</h2><p>${esc(db.settings.name || '')}</p>
+  el.innerHTML = `<div class="ulBox"><h2>🔐 REJOBAHI</h2><p>${esc(db.settings.name || '')}</p>
     <div class="ulUsers">${db.users.map(u => `<button class="light" onclick="pickLoginUser('${u.id}', this)">${u.role === 'admin' ? '👑' : '🧑‍💼'} ${esc(u.name)}</button>`).join('')}</div>
     <input id="ul_pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" onkeydown="if(event.key==='Enter')doLogin()">
     <button class="green" onclick="doLogin()">${L('खोलें', 'Open')}</button><div id="ul_err" style="color:#fecaca;min-height:20px"></div></div>`;
@@ -8140,7 +8140,7 @@ function delAdv(id){
 function salSlip(id){
   const s = db.sals.find(x => x.id === id); if(!s) return; const e = empById(s.emp) || { name:'?' }, st = db.settings;
   const row = (a, b) => `<tr><td style="padding:6px;border:1px solid #999">${a}</td><td style="padding:6px;border:1px solid #999;text-align:right">${b}</td></tr>`;
-  printHTML(`<div class="bill" style="max-width:520px;margin:auto;font-size:13px"><h2 style="margin:0">${esc(st.name || 'TEJBILLING')}</h2><p style="margin:2px 0 10px">${esc([st.addr, st.city].filter(Boolean).join(', '))}</p>
+  printHTML(`<div class="bill" style="max-width:520px;margin:auto;font-size:13px"><h2 style="margin:0">${esc(st.name || 'REJOBAHI')}</h2><p style="margin:2px 0 10px">${esc([st.addr, st.city].filter(Boolean).join(', '))}</p>
     <h3 style="margin:6px 0">${L('वेतन पर्ची', 'Salary slip')} · ${esc(monthName(s.m))}</h3><p><b>${esc(e.name)}</b>${e.phone ? ' · ' + esc(e.phone) : ''}</p>
     <table style="width:100%;border-collapse:collapse">${row(L('महीने का वेतन', 'Monthly salary'), money(e.sal || 0))}${row(L('महीने के दिन / हाज़िर दिन', 'Days in month / present'), s.days + ' / ' + s.pres)}${row(L('कमाया वेतन', 'Salary earned'), money(s.gross))}${row(L('एडवांस कटा', 'Advance recovered'), money(s.rec))}${row('<b>' + L('दिया गया', 'Paid') + '</b>', '<b>' + money(s.net) + '</b>')}${row(L('तारीख़ / तरीका', 'Date / mode'), fmtDate(s.date) + ' · ' + esc(s.mode))}</table>
     <p style="margin-top:40px;display:flex;justify-content:space-between"><span>${L('कर्मचारी के हस्ताक्षर', 'Staff signature')}</span><span>${L('मालिक के हस्ताक्षर', 'Owner signature')}</span></p></div>`, 'Salary slip ' + e.name + ' ' + s.m);
@@ -8757,7 +8757,7 @@ async function drawReport(doc){
     if(pages.length === 1){
       let tx = M;
       if(logo){ const r = Math.min(110 / logo.width, 110 / logo.height); g.drawImage(logo, M, M, logo.width * r, logo.height * r); tx = M + logo.width * r + 24; }
-      g.fillStyle = '#111827'; font(44, 800); g.fillText(fitTxt(g, s.name || 'TEJBILLING', 620), tx, M + 26);
+      g.fillStyle = '#111827'; font(44, 800); g.fillText(fitTxt(g, s.name || 'REJOBAHI', 620), tx, M + 26);
       g.fillStyle = '#4b5563'; font(23);
       const info = [[s.addr, s.city].filter(Boolean).join(', '), [s.phone && '📞 ' + s.phone, s.gstin && 'GSTIN ' + s.gstin].filter(Boolean).join('   ')].filter(Boolean);
       info.forEach((l, i) => g.fillText(fitTxt(g, l, 640), tx, M + 70 + i * 32));
@@ -8773,7 +8773,7 @@ async function drawReport(doc){
         y += h + 22;
       }
     } else {
-      g.fillStyle = '#111827'; font(26, 800); g.fillText(fitTxt(g, s.name || 'TEJBILLING', 600), M, M + 10);
+      g.fillStyle = '#111827'; font(26, 800); g.fillText(fitTxt(g, s.name || 'REJOBAHI', 600), M, M + 10);
       g.textAlign = 'right'; g.fillStyle = color; g.fillText(fitTxt(g, doc.title + (doc.period ? ' · ' + doc.period : ''), 520), W - M, M + 10); g.textAlign = 'left';
       y = M + 36; g.fillStyle = color; g.fillRect(M, y, IW, 3); y += 18;
     }
@@ -8828,7 +8828,7 @@ async function drawReport(doc){
   }
   pages.forEach((c, i) => {
     const p = c.getContext('2d'); p.textBaseline = 'middle'; p.font = `400 19px ${PFONT}`; p.fillStyle = '#9ca3af';
-    p.fillText(L('TEJBILLING से बनाया गया', 'Made with TEJBILLING'), M, PG.H - M + 10);
+    p.fillText(L('REJOBAHI से बनाया गया', 'Made with REJOBAHI'), M, PG.H - M + 10);
     p.textAlign = 'right'; p.fillText(L(`पेज ${i + 1} / ${pages.length}`, `Page ${i + 1} of ${pages.length}`), W - M, PG.H - M + 10); p.textAlign = 'left';
   });
   return pages;
@@ -9962,7 +9962,7 @@ function stdBook(d){
 function stdExport(){
   if(typeof XLSX === 'undefined'){ alert(t('xlsxNoLib')); return; }
   const d = JSON.parse(JSON.stringify(db)), wb = stdBook(d), nm = String(db.settings.name || 'shop').replace(/[^\wऀ-ॿ]+/g, '-').slice(0, 40);
-  XLSX.writeFile(wb, 'TEJBILLING-standard-' + nm + '-' + today() + '.xlsx'); logAct(L('मानक फ़ाइल बनी', 'Standard file made'), nm);
+  XLSX.writeFile(wb, 'REJOBAHI-standard-' + nm + '-' + today() + '.xlsx'); logAct(L('मानक फ़ाइल बनी', 'Standard file made'), nm);
 }
 /* read a standard file back: every bad row is listed, nothing is guessed */
 function stdRead(wb){
@@ -10793,7 +10793,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-18';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-19';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -10833,9 +10833,9 @@ function pcFeed(){
   openWin(`<h3>${L('आपकी राय', 'Your feedback')}</h3><div class="fbG">${FQ.map(q => `<label>${esc(L(q[1], q[2]))}<select data-q="${q[0]}"><option value="">—</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} / 5</option>`).join('')}</select></label>`).join('')}</div>
     <label>${L('आपका नाम (चाहें तो)', 'Your name (optional)')}<input id="fbN"></label><label>${L('आपका काम (जैसे दवा, किराना, CA)', 'Your business')}<input id="fbB"></label><label>${L('क्या अच्छा लगा?', 'What did you like?')}<textarea id="fbG" rows="2"></textarea></label><label>${L('क्या बदलें? कहाँ अटके?', 'What to change? Where did you get stuck?')}<textarea id="fbC" rows="3"></textarea></label><label>${L('कौन-सा काम नहीं मिला जो रोज़ चाहिए?', 'What daily work is missing?')}<textarea id="fbM" rows="2"></textarea></label>
     <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">${t('wa')}</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
-  const v = x => $id(x).value.trim(), txt = () => 'TEJBILLING PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
+  const v = x => $id(x).value.trim(), txt = () => 'REJOBAHI PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
   $id('fbW').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt()), '_blank', 'noopener,noreferrer');
-  $id('fbE').onclick = () => { location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent('TEJBILLING PC') + '&body=' + encodeURIComponent(txt()); };
+  $id('fbE').onclick = () => { location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent('REJOBAHI PC') + '&body=' + encodeURIComponent(txt()); };
   $id('fbK').onclick = async () => { try{ await navigator.clipboard.writeText(txt()); toast(L('Copy हो गया', 'Copied')); }catch(e){ toast(L('Copy नहीं हो पाया', 'Could not copy')); } };
 }
 /* ================= Accounting upgrade (Dec 2026): bank statement matching, order → goods → bill, godown / batch / serial, stock cost method, owner approval ================= */
@@ -11412,7 +11412,7 @@ if(!db.users.length){ if(document.readyState === 'loading') document.addEventLis
 })();
 </script>
 <div id="licLock" style="display:none;position:fixed;inset:0;background:#1f5fbf;z-index:30;align-items:center;justify-content:center;flex-direction:column;color:#fff;gap:10px;padding:20px;text-align:center">
-  <h2 style="margin:0">TEJBILLING</h2>
+  <h2 style="margin:0">REJOBAHI</h2>
   <div id="licMsg"></div>
   <input id="licIn" placeholder="BE-YYYYMMDD-XXXX" style="width:260px;text-align:center;font-size:18px;padding:8px;border-radius:8px;border:0">
   <button class="green" onclick="activateLic()">सक्रिय करें / Activate</button>
@@ -11472,6 +11472,8 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-19', add:[
+      { hi:'ऐप का नया नाम: REJOBAHI (पहले TEJBILLING), साथ में नया logo। आपका सारा डेटा, बिल नंबर और सेटिंग वैसी ही हैं। पुराने बैकअप और मानक (standard) फ़ाइलें पहले की तरह खुलती हैं।', en:'The app has a new name: REJOBAHI (earlier TEJBILLING), with a new logo. All your data, bill numbers and settings stay the same. Old backups and standard files open as before.', help:['समस्या और हल', 'Problems and solutions'] }], fix:[] },
   { v:'2026-12-18', add:[
       { hi:'मदद का नया ईमेल: support@tejsoftware.com। "ईमेल से मदद", "राय दें" और "समस्या ईमेल करें" अब इसी पते पर मेल बनाते हैं। पुराने पते पर भेजी मेल भी मिलती रहेगी।', en:'New support email: support@tejsoftware.com. "Email support", "Feedback" and "Email a problem" now write to this address. Mail sent to the old address still reaches us.', tab:'help', go:"showTab('help')", help:['ऐप का वर्शन', 'App version'] }], fix:[] },
   { v:'2026-12-17', add:[
@@ -11629,7 +11631,7 @@ async function verBack(v){
   if(!confirm(L('वर्शन ', 'Go back to version ') + v + L(' पर लौटें? आपके सारे बिल और हिसाब वैसे ही रहेंगे।', '? All your bills and accounts stay as they are.'))) return;
   VR.busy = L('बदल रहे हैं…', 'Switching…'); VR.msg = ''; verDraw(); try{ await verSwitch(v, true); }catch(e){ VR.msg = '⚠️ ' + verErr(e); } finally{ VR.busy = ''; verDraw(); }
 }
-function verMail(){ const s = L('TEJBILLING में समस्या', 'A problem in TEJBILLING') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
+function verMail(){ const s = L('REJOBAHI में समस्या', 'A problem in REJOBAHI') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
 async function verDraw(){
   const el = $id('verBox'); if(!el) return; let c = null, me = null; const old = []; if(verOn()) try{ c = await verCtl(); me = await verRel(PC_VER); for(const v of (c && c.prev || [])){ const r = await verRel(v); if(r) old.push(r); } }catch(e){}
   const n = VR.net && VR.net.v !== PC_VER && !(c && c.prev || []).includes(VR.net.v) ? VR.net : null, d = x => x ? String(x).split('-').reverse().join('/') : '', notes = r => { const a = (db.settings.lang || 'hi') !== 'en' ? r.hi : r.en; return Array.isArray(a) && a.length ? '<ul class="tips">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''; };

@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "TEJBILLING - बिल और स्टॉक",
-  "short_name": "TEJBILLING",
+  "name": "REJOBAHI - बिल और स्टॉक",
+  "short_name": "REJOBAHI",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
