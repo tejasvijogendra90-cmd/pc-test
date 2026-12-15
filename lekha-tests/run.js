@@ -182,7 +182,7 @@ const H = String.raw`
 
   /* 8. Help: version shown, every direct button opens its guide chapter in both languages, and the guide holds the new texts */
   await run(`
-    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-18', /2026-12-18/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
+    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-19', /2026-12-19/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
     for(const lang of ['hi', 'en']){ db.settings.lang = lang; const miss = [];
       const went = [];
       for(let i = 0; i < HELP_GO.length; i++){ GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
@@ -191,13 +191,13 @@ const H = String.raw`
     /* guide window: list of topics, zoom and download */
     openGuide('hi'); for(let k = 0; k < 60 && !(document.getElementById('gdSel') && document.getElementById('gdSel').options.length > 20); k++) await sleep(250);
     const n = document.getElementById('gdSel').options.length, z0 = GD.zoom; guideZoom(1); const z1 = GD.zoom; let dl = ''; const ck = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function(){ dl = this.download; }; guideSave(); HTMLAnchorElement.prototype.click = ck;
-    ok('H6 guide window: ' + n + ' topics in the list, A+ zooms, Download gives the PDF', n > 20 && z1 > z0 && /^TEJBILLING-Guide-Hindi\.pdf$/.test(dl), { n, z0, z1, dl }); closePreview();
+    ok('H6 guide window: ' + n + ' topics in the list, A+ zooms, Download gives the PDF', n > 20 && z1 > z0 && /^REJOBAHI-Guide-Hindi\.pdf$/.test(dl), { n, z0, z1, dl }); closePreview();
     const txt = async l => { const b = await (await fetch(GUIDE_FILE(l))).arrayBuffer(), lib = await loadPdfJs(), d = await lib.getDocument({ data:new Uint8Array(b) }).promise; let a = ''; for(let p = 1; p <= d.numPages; p++) a += (await (await d.getPage(p)).getTextContent()).items.map(x => x.str).join(' ') + ' '; return a.replace(/\\s+/g, ' '); };
     const th = await txt('hi'), te = await txt('en'), has = (t, w) => w.filter(x => !t.includes(x));
     /* Devanagari words do not come back whole from PDF text, so the Hindi PDF is checked by numbers here and its words in the guide's HTML source */
-    let m = has(th, ['2026-12-18', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
+    let m = has(th, ['2026-12-19', 'REJOBAHI', 'TEJBILLING', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
     ok('H3 Hindi guide holds the new texts', !m.length, m);
-    m = has(te, ['2026-12-18', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
+    m = has(te, ['2026-12-19', 'REJOBAHI', 'The app name changed', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
     ok('H4 English guide holds the new texts', !m.length, m); const nf = (te.match(/How to fix:/g) || []).length; ok('H7 warnings chapter: ' + nf + ' warnings each say when, why and how to fix', nf >= 25 && (te.match(/When:/g) || []).length >= 25, nf);
     ok('H5 no forbidden words in the guides', !/मुफ़्त|\\bfree\\b/i.test(th + te), (th + te).match(/मुफ़्त|\\bfree\\b/i));
   `);

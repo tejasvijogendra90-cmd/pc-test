@@ -1,33 +1,33 @@
 {
- "v": "2026-12-18",
- "date": "2026-12-18",
+ "v": "2026-12-19",
+ "date": "2026-12-19",
  "data": 1,
  "hi": [
-  "मदद का नया ईमेल: support@tejsoftware.com। \"ईमेल से मदद\", \"राय दें\" और \"समस्या ईमेल करें\" अब इसी पते पर मेल बनाते हैं। पुराने पते पर भेजी मेल भी मिलती रहेगी।"
+  "ऐप का नया नाम: REJOBAHI (पहले TEJBILLING), साथ में नया logo। आपका सारा डेटा, बिल नंबर और सेटिंग वैसी ही हैं। पुराने बैकअप और मानक (standard) फ़ाइलें पहले की तरह खुलती हैं।"
  ],
  "en": [
-  "New support email: support@tejsoftware.com. \"Email support\", \"Feedback\" and \"Email a problem\" now write to this address. Mail sent to the old address still reaches us."
+  "The app has a new name: REJOBAHI (earlier TEJBILLING), with a new logo. All your data, bill numbers and settings stay the same. Old backups and standard files open as before."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1504098,
-   "sha": "013d6ed979ce8266bee771372dbcb353b3e10c888bbf6aa199e486bb77f99af9"
+   "size": 1504713,
+   "sha": "f0051e4757053a3bceaadb79aafd8172e967f57c2721b891a51c17e31495e7e5"
   },
   {
    "p": "manifest.json",
-   "size": 473,
-   "sha": "377e1716e625bcac246260215aa8b6b0129787159259ecd0346c213824e92809"
+   "size": 469,
+   "sha": "dbe52ca5fc6c315b2f1a0e4b26c1cc7e1915775d6f90ae73181c8077dedcf8f7"
   },
   {
    "p": "icon-192.png",
-   "size": 15342,
-   "sha": "6318259739acd56f06a6646a610b232de16876891b8f9085ab4a54f76ee7de70"
+   "size": 23225,
+   "sha": "86bbbf28ad0ecd0c055275be5baf1e2383ba509caf8082d6b7a49f2964945d00"
   },
   {
    "p": "icon-512.png",
-   "size": 74688,
-   "sha": "919f8bf8279cf44545a7f0e15b4c5e7b5ffb7e36cedd5614ed86eecb97270cab"
+   "size": 91666,
+   "sha": "84d3e6ebccc585afc52e6eb9936e9db8ff9d6ade4eadd133e11d06b7fe6a9cd7"
   },
   {
    "p": "qrcode.js",
@@ -51,23 +51,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3178126,
-   "sha": "a1ff831b3258ee51ec62a2ed1faba43b09f3732c7e95e9f7bd15daf615c0903a"
+   "size": 3199541,
+   "sha": "a9ced74cabd9742ef67796edeb8d1d291da1e6d6afa69c3d575fdf00b96e49cc"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3046339,
-   "sha": "903b5ef04d16909e5e5560d53a9db431046a74225d7016b194f47a717b2293f4"
+   "size": 3067657,
+   "sha": "04109ee2a425d1cb24dbba71a6ac1d8c14bd72c7bc83bbe02cf0403caceaf90a"
   },
   {
    "p": "privacy-policy.html",
-   "size": 3619,
-   "sha": "fac829d9f2cb08529a89947e7a4edb52ce660b1ea7e91fc0bbfb2b24d91137e3"
+   "size": 3607,
+   "sha": "f9dfa7be4adf605d6042573c3a7f7123fdfb3c6119292937ba147004dd82a946"
   },
   {
    "p": "terms.html",
-   "size": 2295,
-   "sha": "dfb850adcf6d2283a94c372b13f50e360e8fdb1f8aacb889ef0ae0f981456537"
+   "size": 2287,
+   "sha": "31b1de5d398d0ba5ba4455d79b6a70a41a2e03d721cd38f965d00b16fdf96870"
   }
  ]
 }
