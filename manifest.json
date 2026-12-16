@@ -2,22 +2,32 @@
   "id": "./index.html",
   "name": "REJOBAHI - बिल और स्टॉक",
   "short_name": "REJOBAHI",
+  "description": "दुकान के लिए GST बिल, स्टॉक, उधार और खाते। हिन्दी और English में, Windows कंप्यूटर पर, बिना internet भी।",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b0d0f",
   "theme_color": "#fffdf9",
   "lang": "hi",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
