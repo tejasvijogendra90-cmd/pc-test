@@ -1,0 +1,38 @@
+// BROWSER=<path> PORT=<n> node lekha-tests/r34.js : round 3b of the per-control checks - the item form, every field used the way a person does. Invented data only.
+process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.message || e)); process.exit(1); });
+const two = require('../pr3-tests/two.js'), LIB = require('../pr3-tests/lib.js');
+(async () => {
+  const T = await two(1), W = T.W[0], url = 'http://127.0.0.1:' + (process.env.PORT || 8871) + '/app/index.html'; let bad = 0; const say = (n, c, x) => { if(!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :: ' + JSON.stringify(x))); };
+  const VK = { F1:112, Enter:13, Escape:27, Tab:9, ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, s:83 };
+  const key = async (k, mod = 0) => { const o = { key:k, code:k === 's' ? 'KeyS' : k, windowsVirtualKeyCode:VK[k], modifiers:mod }; await W.send('Input.dispatchKeyEvent', Object.assign({ type:k === 'Enter' ? 'keyDown' : 'rawKeyDown' }, o, k === 'Enter' ? { text:'\r', unmodifiedText:'\r' } : {})); await W.send('Input.dispatchKeyEvent', Object.assign({ type:'keyUp' }, o)); await T.wait(650); };
+  const J = async s => JSON.parse(await W.ev(`JSON.stringify((() => { ${s} })())`));
+  const st = () => J(`const b = document.querySelector('.warnOv'), q = document.getElementById('qsBar'); return { win:b ? b.innerText : '', strip:q ? q.innerText : '', inv:db.invoices.length, pur:new Set(db.purchases.map(p => p.pno)).size, pay:db.payments.length, jv:db.journals.length, f:(document.activeElement.dataset.yes ? 'yes' : document.activeElement.dataset.no ? 'no' : document.activeElement.dataset.use ? 'use' : document.activeElement.dataset.make ? 'make' : document.activeElement.dataset.back ? 'back' : document.activeElement.dataset.h || document.activeElement.dataset.f || ''), tab, log:(db.audit[db.audit.length - 1] || {}).txt || '' }`);
+  const fresh = (extra = '') => W.ev(`await (async () => { document.querySelectorAll('.warnOv,#qsBar').forEach(x => x.remove()); if(document.getElementById('modal').style.display === 'block') closePreview(); PV.sale.stack = PV.purch.stack = null; editingNo = null; LIST.purch = LIST.rcpt = LIST.pay = LIST.contra = LIST.jv = false;
+    db = normalize({ settings:{ name:'Key Shop', st:'08', lang:'hi', onb:true }, items:[{ id:'A', name:'Motor', hsn:'8501', unit:'pcs', sale:100, buy:50, stock:3, gst:18 }, { id:'M', name:'Biscuit', unit:'pcs', sale:10, buy:5, stock:50, gst:0, mrp:12 }], customers:[{ id:'C1', name:'Mohan Kirana Store', phone:'9000000001' }], suppliers:[{ id:'S1', name:'Arun Traders' }] }); ${extra}; await writeBook(db); })()`);
+  const sale = (q, r, more = '') => W.ev(`(() => { editingNo = null; cur = Object.assign(blankInv(), { cid:'C1', cn:'Mohan Kirana Store', cp:'9000000001', lines:[{ iid:'A', n:'Motor', hsn:'8501', unit:'pcs', q:${q}, r:${r}, gst:18 }] }); ${more}; showTab('new'); renderNew(); pvFocus('sale', 0, 'q'); return 1; })()`);
+  const pur = (r, more = '') => W.ev(`(() => { purchDraft = Object.assign(blankPurch(), { supplier:'Arun Traders', bill:'B-7', lines:[{ iid:'A', n:'Motor', unit:'pcs', q:2, r:${r}, gst:18 }] }); ${more}; showTab('purch'); renderPurch(); pvFocus('purch', 0, 'q'); return 1; })()`);
+  await W.go(url); await T.wait(2500); await W.ev(LIB); await W.ev(`localStorage.setItem('tb_kbbar','1'); localStorage.setItem('bepctest_news_seen', PC_VER); document.getElementById('lamp').classList.remove('show'); window._al = []; window.alert = m => { _al.push(String(m)); }; window.confirm = m => { _al.push('Q ' + m); return false; }; kbToggle(true); 0`);
+  const clr = () => W.ev(`_al.length = 0; document.querySelectorAll('.warnOv,#qsBar').forEach(x => x.remove()); if(document.getElementById('modal').style.display === 'block') closePreview(); 0`);
+  /* round 3b: the item form, every field used the way a person does */
+  const byIn = (code, v, ev) => W.ev(`(() => { const x = [...document.querySelectorAll('#itemsView input, #itemsView select')].find(e => (e.getAttribute('oninput') || e.getAttribute('onchange') || '').includes(${JSON.stringify(code)})); if(!x) return 'NO ' + ${JSON.stringify(code)}; if(x.type === 'checkbox') x.checked = ${JSON.stringify(v)}; else x.value = ${JSON.stringify(v)}; x.dispatchEvent(new Event('${ev || 'input'}', { bubbles:true })); x.dispatchEvent(new Event('change', { bubbles:true })); return 'ok'; })()`);
+  let x, r = [];
+  await fresh(); await clr();
+  await W.ev(`showTab('items'); if(typeof newItem === 'function') newItem(); 0`); await T.wait(500);
+  r.push(await byIn('itemDraft.name=', 'Steel Glass')); r.push(await byIn('itemDraft.hsn=', '7323')); r.push(await byIn('itemDraft.gst=', '12'));
+  r.push(await byIn('itemDraft.unit=', (await J(`const s = [...document.querySelectorAll('#itemsView select')].find(e => /itemDraft.unit=/.test(e.getAttribute('onchange') || '')); return s ? ([...s.options].find(o => /dz|doz|दर्जन/i.test(o.value + o.text)) || s.options[1]).value : ''`))));
+  r.push(await byIn('itemDraft.grp=', 'बर्तन')); r.push(await byIn('itemDraft.sale=', '60')); r.push(await byIn('itemDraft.buy=', '40'));
+  r.push(await byIn('itemDraft.alt=', 'पेटी')); r.push(await byIn('itemDraft.conv=', '24')); r.push(await byIn('itemDraft.stock=', '48')); r.push(await byIn('itemDraft.bc=', '8901234567890'));
+  r.push(await byIn('itemDraft.stockDate=', '2026-12-01')); r.push(await byIn('itemDraft.srl=', true));
+  say('I93-100 every item field is found on the form', r.every(v => v === 'ok'), r);
+  x = await J(`return [itemDraft.name, itemDraft.hsn, String(itemDraft.gst), itemDraft.grp, itemDraft.alt, itemDraft.conv, itemDraft.stockDate, !!itemDraft.srl, itemDraft.unit]`);
+  say('I93-100b the form keeps name, HSN, GST, group, second unit, how many in it, stock date, serial tick, unit', x.slice(0, 8).join() === 'Steel Glass,7323,12,बर्तन,पेटी,24,2026-12-01,true' && !!x[8], x);
+  const n0 = await J(`return db.items.length`); await W.ev(`(() => { const b = [...document.querySelectorAll('#itemsView button')].find(b => /saveItem\\(\\)/.test(b.getAttribute('onclick') || '')); b.click(); return 1; })()`); await T.wait(900);
+  x = await J(`const i = db.items.find(i => i.name === 'Steel Glass'); return i ? [db.items.length, i.hsn, Number(i.gst), i.grp, i.alt, Number(i.conv), Number(i.stock), i.stockDate, !!i.srl, i.bc, Number(i.sale), Number(i.buy)] : null`);
+  say('I save: the item is made with all of it (stock 48, 24 to a box)', x && x[0] === n0 + 1 && x.slice(1).join() === '7323,12,बर्तन,पेटी,24,48,2026-12-01,true,8901234567890,60,40', x);
+  await W.ev(`showTab('items'); if(typeof newItem === 'function') newItem(); 0`); await T.wait(400); await byIn('itemDraft.name=', ''); await byIn('itemDraft.sale=', '10');
+  const n1 = await J(`return db.items.length`); await W.ev(`_al.length = 0; (() => { const b = [...document.querySelectorAll('#itemsView button')].find(b => /saveItem\\(\\)/.test(b.getAttribute('onclick') || '')); b.click(); return 1; })()`); await T.wait(700);
+  x = await J(`return [db.items.length, _al.length, (document.querySelector('.toast, #toast') || {}).innerText || '']`); say('I93c no name: item not made', x[0] === n1, x);
+  await W.ev(`await flushSave(); 0`); await W.go(url); await T.wait(2500); await W.ev(LIB);
+  x = await J(`const i = db.items.find(i => i.name === 'Steel Glass'); return i ? [i.alt, Number(i.conv), Number(i.stock), !!i.srl] : null`); say('R after reopening: the new item is there as saved', x && x.join() === 'पेटी,24,48,true', x);
+  say('no page errors', !W.log.length, W.log.slice(0, 3)); await T.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
+})();
