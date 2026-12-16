@@ -9464,9 +9464,11 @@ function pcSaveTabs(){ try{ sessionStorage.setItem('bepctest_pc_tabs', JSON.stri
 
 const _showTab = showTab;
 showTab = function(x, h){
+  if(!MI[x]) x = MI[tab] ? tab : 'home'; /* a screen with no name is never opened: the open tabs row would break */
   _showTab(x, h);
   if(!pcOpen.includes('home')) pcOpen.unshift('home');
-  if(!pcOpen.includes(tab)) pcOpen.push(tab);
+  pcOpen = pcOpen.filter(k => MI[k]);
+  if(MI[tab] && !pcOpen.includes(tab)) pcOpen.push(tab);
   if(pcOpen.length > 9) pcOpen.splice(pcOpen.findIndex((k, i) => i > 0 && k !== tab), 1);
   pcSaveTabs(); scrollTo(0, 0);
 };
@@ -10805,7 +10807,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-21';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-22';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11484,6 +11486,8 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-22', add:[], fix:[
+      { hi:'ऊपर खुली स्क्रीनों की पट्टी (tab) अब कभी नहीं बिगड़ती: बिना नाम वाली स्क्रीन खुलने के बजाय आप उसी स्क्रीन पर रहते हैं जहाँ थे। आपके डेटा और बिलों में कोई बदलाव नहीं।', en:'The row of open screens (tabs) at the top no longer breaks: instead of opening a screen with no name you stay on the screen you were on. Nothing changes in your data or bills.', tab:'home', go:"showTab('home')", help:['ऐप का वर्शन', 'App version'] }] },
   { v:'2026-12-21', add:[], fix:[
       { hi:'ख़रीद में उसी सप्लायर का वही मूल बिल नंबर उसी वित्त वर्ष में दोबारा लिखने पर अब ख़रीद सेव नहीं होती: F1, Ctrl S और सेव बटन तीनों से रुकती है, चेतावनी वाली सेटिंग बंद हो तब भी। ख़रीद की गिनती, स्टॉक और सप्लायर का बाक़ी नहीं बदलते और फ़ॉर्म वैसा ही रहता है। दूसरे सप्लायर का वही नंबर और पुरानी ख़रीद खोलकर उसका बदलाव पहले की तरह चलते हैं।', en:'A purchase with the same original bill number of the same supplier in the same financial year is no longer saved: F1, Ctrl S and the Save button all stop it, even with the warning setting off. The purchase count, stock and supplier balance do not change and the form stays as it is. The same number from another supplier, and changing the old purchase after opening it, work as before.', tab:'purch', go:"showTab('purch')", help:['चेतावनी आए तो क्या करें (कब, क्यों और कैसे ठीक करें)', 'What to do on a warning (when, why and how to fix)'] }] },
   { v:'2026-12-20', add:[

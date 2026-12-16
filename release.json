@@ -1,18 +1,18 @@
 {
- "v": "2026-12-21",
- "date": "2026-12-21",
+ "v": "2026-12-22",
+ "date": "2026-12-22",
  "data": 1,
  "hi": [
-  "ख़रीद में उसी सप्लायर का वही मूल बिल नंबर उसी वित्त वर्ष में दोबारा लिखने पर अब ख़रीद सेव नहीं होती: F1, Ctrl S और सेव बटन तीनों से रुकती है, चेतावनी वाली सेटिंग बंद हो तब भी। ख़रीद की गिनती, स्टॉक और सप्लायर का बाक़ी नहीं बदलते और फ़ॉर्म वैसा ही रहता है। दूसरे सप्लायर का वही नंबर और पुरानी ख़रीद खोलकर उसका बदलाव पहले की तरह चलते हैं।"
+  "ऊपर खुली स्क्रीनों की पट्टी (tab) अब कभी नहीं बिगड़ती: बिना नाम वाली स्क्रीन खुलने के बजाय आप उसी स्क्रीन पर रहते हैं जहाँ थे। आपके डेटा और बिलों में कोई बदलाव नहीं।"
  ],
  "en": [
-  "A purchase with the same original bill number of the same supplier in the same financial year is no longer saved: F1, Ctrl S and the Save button all stop it, even with the warning setting off. The purchase count, stock and supplier balance do not change and the form stays as it is. The same number from another supplier, and changing the old purchase after opening it, work as before."
+  "The row of open screens (tabs) at the top no longer breaks: instead of opening a screen with no name you stay on the screen you were on. Nothing changes in your data or bills."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1508639,
-   "sha": "b22c015e1dd251fc8f2ee757c5a291c75c85e9a96f5a20df2801e461f159ae63"
+   "size": 1509548,
+   "sha": "c8e6edb91e7c5eaff8e5651afc136fc7d94e6629b2dd1f144b8b3ad24e53c1b4"
   },
   {
    "p": "manifest.json",
