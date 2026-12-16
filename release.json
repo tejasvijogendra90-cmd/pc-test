@@ -16,8 +16,8 @@
   },
   {
    "p": "manifest.json",
-   "size": 469,
-   "sha": "dbe52ca5fc6c315b2f1a0e4b26c1cc7e1915775d6f90ae73181c8077dedcf8f7"
+   "size": 869,
+   "sha": "2cac6391e2997fd41e79367fec827aa283aec86dfd5301378388fd68243c05e2"
   },
   {
    "p": "icon-192.png",
@@ -61,13 +61,13 @@
   },
   {
    "p": "privacy-policy.html",
-   "size": 3607,
-   "sha": "f9dfa7be4adf605d6042573c3a7f7123fdfb3c6119292937ba147004dd82a946"
+   "size": 3667,
+   "sha": "6286344aff5fe3424c78fc11d40f8efd90fe5dda5d50898efae8c970540fcd04"
   },
   {
    "p": "terms.html",
-   "size": 2287,
-   "sha": "31b1de5d398d0ba5ba4455d79b6a70a41a2e03d721cd38f965d00b16fdf96870"
+   "size": 2347,
+   "sha": "10058c7491ee3594e407fa2d79b8fa8451d65f156f6dbe6bd3c7258c294d9d3c"
   }
  ]
 }
