@@ -182,7 +182,7 @@ const H = String.raw`
 
   /* 8. Help: version shown, every direct button opens its guide chapter in both languages, and the guide holds the new texts */
   await run(`
-    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-19', /2026-12-19/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
+    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-21', /2026-12-21/.test(hv) && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
     for(const lang of ['hi', 'en']){ db.settings.lang = lang; const miss = [];
       const went = [];
       for(let i = 0; i < HELP_GO.length; i++){ GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
