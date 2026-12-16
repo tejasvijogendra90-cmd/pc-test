@@ -1,18 +1,18 @@
 {
- "v": "2026-12-19",
- "date": "2026-12-19",
+ "v": "2026-12-20",
+ "date": "2026-12-20",
  "data": 1,
  "hi": [
-  "ऐप का नया नाम: REJOBAHI (पहले TEJBILLING), साथ में नया logo। आपका सारा डेटा, बिल नंबर और सेटिंग वैसी ही हैं। पुराने बैकअप और मानक (standard) फ़ाइलें पहले की तरह खुलती हैं।"
+  "गोपनीयता नीति (Privacy Policy) और उपयोग की शर्तों में अब ऐप चलाने वाले कारोबार का नाम REJOTEJ भी लिखा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।"
  ],
  "en": [
-  "The app has a new name: REJOBAHI (earlier TEJBILLING), with a new logo. All your data, bill numbers and settings stay the same. Old backups and standard files open as before."
+  "The Privacy Policy and Terms of Use now also name the business that runs the app, REJOTEJ. Nothing changes in how the app works, in your data or in your settings."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1504713,
-   "sha": "f0051e4757053a3bceaadb79aafd8172e967f57c2721b891a51c17e31495e7e5"
+   "size": 1505387,
+   "sha": "2a40a1ce75b03cfee946d25b5aae8ad0ea5de9d42c1e2abb744c2fee144bee38"
   },
   {
    "p": "manifest.json",
