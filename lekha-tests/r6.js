@@ -38,7 +38,7 @@ const H = String.raw`
     let S = await stored(), x = S.invoices.find(i => i.no === b.no);
     ok('A3 three instalments of 1,000 on 15 Nov, 15 Dec, 15 Jan (stored copy)', JSON.stringify(x.inst) === JSON.stringify([{ d:'2026-11-15', a:1000 }, { d:'2026-12-15', a:1000 }, { d:'2027-01-15', a:1000 }]), x.inst);
     await rcpt('C1', 600, 'Cash', b.no, '2026-11-20'); const R = instRows(byNo(b.no));
-    ok('A4 600 paid: first instalment 400 left and late, the other two 1,000 each, bill due 2,400, Kamla owes 2,400', R[0].paid === 600 && R[0].left === 400 && R[0].late && R[1].left === 1000 && !R[1].late && R[2].left === 1000 && billDue(byNo(b.no)) === 2400 && bal('c', 'C1') === 2400, R);
+    ok('A4 600 paid: first instalment 400 left and late, the other two 1,000 each, bill due 2,400, Kamla owes 2,400', R[0].paid === 600 && R[0].left === 400 && R[0].late && R[1].left === 1000 && R[1].late === (today() > '2026-12-15') && R[2].left === 1000 && billDue(byNo(b.no)) === 2400 && bal('c', 'C1') === 2400, R);
     window._b1 = b.no; await stored();`);
   await open(W);
   await run(`
