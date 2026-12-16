@@ -2289,7 +2289,7 @@ function renderHelp(){
 }
 
 /* ---------- Guide: the PDF kept inside the app, read here, downloaded or shared ---------- */
-const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-19';
+const GUIDE_FILE = l => 'guide-pc-' + l + '.pdf', GUIDE_VER = '2026-12-21';
 /* Help buttons: [icon, Hindi, English, words of the guide chapter in Hindi, in English] */
 const HELP_GO = [['🧾', 'पहला बिल बनाएँ', 'Make the first bill', '=बिक्री', '=Sale'], ['🌱', 'आसान शुरुआत (पहला दिन)', 'Easy start (first day)', 'आसान शुरुआत', 'Easy start'], ['📄', 'ख़रीद PDF लाएँ', 'Bring a purchase PDF', 'PDF से बिल भरें', 'Import bills from PDF'],
   ['🏦', 'बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)', 'Bank statement (Sheet file / CSV / PDF)', 'बैंक स्टेटमेंट', 'Bank statement'], ['🗂️', 'बैकअप वापस लाएँ', 'Bring a backup back', 'बैकअप और शीट फ़ाइल', 'Backup & Sheets'], ['🔎', 'पुराना बिल खोजें', 'Find an old bill', 'नया वित्त वर्ष', 'New Financial Year'],
@@ -4916,6 +4916,7 @@ async function savePurch(){
   const d = purchDraft, lines = d.lines.filter(l => itemById(l.iid) && (Number(l.q) || 0) !== 0);
   if(!lines.length){ alert(t('pickItem')); return; }
   if(SAVING) return;
+  { const o = purDupBill(d); if(o){ alert(purDupMsg(o)); return; } }
   { const s0 = db.suppliers.find(x => x.name.trim().toLowerCase() === ((d.supplier || '').trim() || 'Cash').toLowerCase()), ws = purchWarnings(d, lines, s0 ? s0.id : null);
     if(ws.length){ SAVING = true; let ok; try{ ok = await warnAsk(ws); } finally { SAVING = false; } if(!ok) return; } }
   if((d.sgstin || '').trim() && !validGSTIN((d.sgstin || '').trim().toUpperCase()) && !gstinAnyway(d.sgstin)) return;
@@ -7853,6 +7854,17 @@ function saleWarnings(){
     out.push({ ic:'🪪', t:L('ग्राहक का GSTIN नहीं है', 'Customer GSTIN missing'), m:`${L('बिल', 'Bill')} ${money(x.total)} ≥ ${money(w.gstinAmt)}`, act:[L('✏️ ग्राहक की जानकारी भरें', '✏️ Fill customer details'), openCustWin] });
   return out;
 }
+/* the same original bill of the same supplier is never entered twice in one financial year: F1, Ctrl S and the Save button all stop here.
+   Another supplier's bill with the same number, and editing the purchase that already holds the number, go on as before. Cash has no single supplier, so it is left out. */
+function purDupBill(d){
+  const k = pdfKeyNo(d.bill); if(!k) return null;
+  const nm = ((d.supplier || '').trim() || 'Cash').toLowerCase(), s = db.suppliers.find(x => x.name.trim().toLowerCase() === nm);
+  if(!s || s.id === 'CASH' || isCashName(s.name)) return null;
+  const [f, t2] = fyOf(d.date || today());
+  return db.purchases.find(p => p.sid === s.id && (p.pno || p.id) !== d.edit && pdfKeyNo(p.bill) === k && (p.date || '') >= f && (p.date || '') <= t2) || null;
+}
+const purDupMsg = o => L('ख़रीद सेव नहीं हुई: ' + o.supplier + ' का बिल नंबर ' + o.bill + ' इसी वित्त वर्ष में पहले से चढ़ा है (' + (o.pno || '') + ', ' + fmtDate(o.date) + ')। एक ही बिल दो बार नहीं चढ़ता। फ़ॉर्म वैसा ही रखा है: बिल नंबर ठीक करें, या पुरानी ख़रीद खोलकर उसी में बदलाव करें।',
+  'Purchase not saved: bill number ' + o.bill + ' of ' + o.supplier + ' is already entered in this financial year (' + (o.pno || '') + ', ' + fmtDate(o.date) + '). The same bill cannot be entered twice. The form is kept as it is: correct the bill number, or open the old purchase and change it there.');
 function purchWarnings(d, lines, sid){
   const w = warnCfg(), out = [], bill = (d.bill || '').trim();
   if(w.dupNo && bill){ const [f, t2] = fyOf(d.date || today()), old = db.purchases.find(p => (p.pno || p.id) !== d.edit && (p.bill || '').trim().toLowerCase() === bill.toLowerCase() && p.sid === sid && (p.date || '') >= f && (p.date || '') <= t2);
@@ -10793,7 +10805,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-20';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-21';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11472,6 +11484,8 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-21', add:[], fix:[
+      { hi:'ख़रीद में उसी सप्लायर का वही मूल बिल नंबर उसी वित्त वर्ष में दोबारा लिखने पर अब ख़रीद सेव नहीं होती: F1, Ctrl S और सेव बटन तीनों से रुकती है, चेतावनी वाली सेटिंग बंद हो तब भी। ख़रीद की गिनती, स्टॉक और सप्लायर का बाक़ी नहीं बदलते और फ़ॉर्म वैसा ही रहता है। दूसरे सप्लायर का वही नंबर और पुरानी ख़रीद खोलकर उसका बदलाव पहले की तरह चलते हैं।', en:'A purchase with the same original bill number of the same supplier in the same financial year is no longer saved: F1, Ctrl S and the Save button all stop it, even with the warning setting off. The purchase count, stock and supplier balance do not change and the form stays as it is. The same number from another supplier, and changing the old purchase after opening it, work as before.', tab:'purch', go:"showTab('purch')", help:['चेतावनी आए तो क्या करें (कब, क्यों और कैसे ठीक करें)', 'What to do on a warning (when, why and how to fix)'] }] },
   { v:'2026-12-20', add:[
       { hi:'गोपनीयता नीति (Privacy Policy) और उपयोग की शर्तों में अब ऐप चलाने वाले कारोबार का नाम REJOTEJ भी लिखा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।', en:'The Privacy Policy and Terms of Use now also name the business that runs the app, REJOTEJ. Nothing changes in how the app works, in your data or in your settings.', tab:'help', go:"showTab('help')", help:['ऐप का वर्शन', 'App version'] }], fix:[] },
   { v:'2026-12-19', add:[
