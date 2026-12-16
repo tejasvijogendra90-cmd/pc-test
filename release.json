@@ -1,18 +1,18 @@
 {
- "v": "2026-12-20",
- "date": "2026-12-20",
+ "v": "2026-12-21",
+ "date": "2026-12-21",
  "data": 1,
  "hi": [
-  "गोपनीयता नीति (Privacy Policy) और उपयोग की शर्तों में अब ऐप चलाने वाले कारोबार का नाम REJOTEJ भी लिखा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।"
+  "ख़रीद में उसी सप्लायर का वही मूल बिल नंबर उसी वित्त वर्ष में दोबारा लिखने पर अब ख़रीद सेव नहीं होती: F1, Ctrl S और सेव बटन तीनों से रुकती है, चेतावनी वाली सेटिंग बंद हो तब भी। ख़रीद की गिनती, स्टॉक और सप्लायर का बाक़ी नहीं बदलते और फ़ॉर्म वैसा ही रहता है। दूसरे सप्लायर का वही नंबर और पुरानी ख़रीद खोलकर उसका बदलाव पहले की तरह चलते हैं।"
  ],
  "en": [
-  "The Privacy Policy and Terms of Use now also name the business that runs the app, REJOTEJ. Nothing changes in how the app works, in your data or in your settings."
+  "A purchase with the same original bill number of the same supplier in the same financial year is no longer saved: F1, Ctrl S and the Save button all stop it, even with the warning setting off. The purchase count, stock and supplier balance do not change and the form stays as it is. The same number from another supplier, and changing the old purchase after opening it, work as before."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1505387,
-   "sha": "2a40a1ce75b03cfee946d25b5aae8ad0ea5de9d42c1e2abb744c2fee144bee38"
+   "size": 1508639,
+   "sha": "b22c015e1dd251fc8f2ee757c5a291c75c85e9a96f5a20df2801e461f159ae63"
   },
   {
    "p": "manifest.json",
@@ -51,13 +51,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3199541,
-   "sha": "a9ced74cabd9742ef67796edeb8d1d291da1e6d6afa69c3d575fdf00b96e49cc"
+   "size": 3200481,
+   "sha": "02d3c8f9897de9fe69fe9d228fa705cef3c80bff17367d9d7c8f8cd3d7d2730b"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3067657,
-   "sha": "04109ee2a425d1cb24dbba71a6ac1d8c14bd72c7bc83bbe02cf0403caceaf90a"
+   "size": 3068037,
+   "sha": "f199b223b5323d58bbb9217df4c04169908ef76223bc744a9e1fcfd42209eefa"
   },
   {
    "p": "privacy-policy.html",
