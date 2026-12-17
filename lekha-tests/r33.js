@@ -1,0 +1,48 @@
+// BROWSER=<path> PORT=<n> node lekha-tests/r33.js : round 3a of the per-control checks - settings fields, warning switches, help links and customer search. Invented data only.
+process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.message || e)); process.exit(1); });
+const two = require('../pr3-tests/two.js'), LIB = require('../pr3-tests/lib.js');
+(async () => {
+  const T = await two(1), W = T.W[0], url = 'http://127.0.0.1:' + (process.env.PORT || 8871) + '/app/index.html'; let bad = 0; const say = (n, c, x) => { if(!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' :: ' + JSON.stringify(x))); };
+  const VK = { F1:112, Enter:13, Escape:27, Tab:9, ArrowLeft:37, ArrowUp:38, ArrowRight:39, ArrowDown:40, s:83 };
+  const key = async (k, mod = 0) => { const o = { key:k, code:k === 's' ? 'KeyS' : k, windowsVirtualKeyCode:VK[k], modifiers:mod }; await W.send('Input.dispatchKeyEvent', Object.assign({ type:k === 'Enter' ? 'keyDown' : 'rawKeyDown' }, o, k === 'Enter' ? { text:'\r', unmodifiedText:'\r' } : {})); await W.send('Input.dispatchKeyEvent', Object.assign({ type:'keyUp' }, o)); await T.wait(650); };
+  const J = async s => JSON.parse(await W.ev(`JSON.stringify((() => { ${s} })())`));
+  const st = () => J(`const b = document.querySelector('.warnOv'), q = document.getElementById('qsBar'); return { win:b ? b.innerText : '', strip:q ? q.innerText : '', inv:db.invoices.length, pur:new Set(db.purchases.map(p => p.pno)).size, pay:db.payments.length, jv:db.journals.length, f:(document.activeElement.dataset.yes ? 'yes' : document.activeElement.dataset.no ? 'no' : document.activeElement.dataset.use ? 'use' : document.activeElement.dataset.make ? 'make' : document.activeElement.dataset.back ? 'back' : document.activeElement.dataset.h || document.activeElement.dataset.f || ''), tab, log:(db.audit[db.audit.length - 1] || {}).txt || '' }`);
+  const fresh = (extra = '') => W.ev(`await (async () => { document.querySelectorAll('.warnOv,#qsBar').forEach(x => x.remove()); if(document.getElementById('modal').style.display === 'block') closePreview(); PV.sale.stack = PV.purch.stack = null; editingNo = null; LIST.purch = LIST.rcpt = LIST.pay = LIST.contra = LIST.jv = false;
+    db = normalize({ settings:{ name:'Key Shop', st:'08', lang:'hi', onb:true }, items:[{ id:'A', name:'Motor', hsn:'8501', unit:'pcs', sale:100, buy:50, stock:3, gst:18 }, { id:'M', name:'Biscuit', unit:'pcs', sale:10, buy:5, stock:50, gst:0, mrp:12 }], customers:[{ id:'C1', name:'Mohan Kirana Store', phone:'9000000001' }], suppliers:[{ id:'S1', name:'Arun Traders' }] }); ${extra}; await writeBook(db); })()`);
+  const sale = (q, r, more = '') => W.ev(`(() => { editingNo = null; cur = Object.assign(blankInv(), { cid:'C1', cn:'Mohan Kirana Store', cp:'9000000001', lines:[{ iid:'A', n:'Motor', hsn:'8501', unit:'pcs', q:${q}, r:${r}, gst:18 }] }); ${more}; showTab('new'); renderNew(); pvFocus('sale', 0, 'q'); return 1; })()`);
+  const pur = (r, more = '') => W.ev(`(() => { purchDraft = Object.assign(blankPurch(), { supplier:'Arun Traders', bill:'B-7', lines:[{ iid:'A', n:'Motor', unit:'pcs', q:2, r:${r}, gst:18 }] }); ${more}; showTab('purch'); renderPurch(); pvFocus('purch', 0, 'q'); return 1; })()`);
+  await W.go(url); await T.wait(2500); await W.ev(LIB); await W.ev(`localStorage.setItem('tb_kbbar','1'); localStorage.setItem('bepctest_news_seen', PC_VER); document.getElementById('lamp').classList.remove('show'); window._al = []; window.alert = m => { _al.push(String(m)); }; window.confirm = m => { _al.push('Q ' + m); return false; }; kbToggle(true); 0`);
+  const clr = () => W.ev(`_al.length = 0; document.querySelectorAll('.warnOv,#qsBar').forEach(x => x.remove()); if(document.getElementById('modal').style.display === 'block') closePreview(); 0`);
+  /* round 3a: settings screen fields, warning switches, help links, customer search */
+  const setId = (id, v) => W.ev(`(() => { const x = document.getElementById('${id}'); if(!x) return 'NO ${id}'; if(x.type === 'checkbox') x.checked = ${JSON.stringify(v)}; else x.value = ${JSON.stringify(v)}; x.dispatchEvent(new Event('input', { bubbles:true })); x.dispatchEvent(new Event('change', { bubbles:true })); return 'ok'; })()`);
+  const fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..');
+  let x;
+  await fresh(`db.customers.push({ id:'C2', name:'Gita Medical', phone:'9000000002' }, { id:'C3', name:'Ravi Hardware', phone:'9000000003', gstin:'08ABCDE1234F1Z5' })`); await clr();
+  await W.ev(`showTab('settings'); 0`); await T.wait(500);
+  say('S194 the folding sections open and close', await J(`const d = document.querySelector('#settingsView details'); if(!d) return false; const a = d.open; d.querySelector('summary').click(); const b = d.open; d.querySelector('summary').click(); return a !== b && d.open === a`));
+  await setId('sg', '12'); await setId('entm', 'scan'); await setId('bnm', 'manual'); await setId('zip_on', true);
+  x = await W.ev(`(() => { const b = [...document.querySelectorAll('#settingsView button')].find(b => /saveSettings\\(/.test(b.getAttribute('onclick') || '')); if(!b) return 'none'; b.click(); return 'ok'; })()`); await T.wait(900);
+  x = await J(`const s = db.settings; return [s.gst, s.entryMode, s.billNoMode, !!s.zipOn]`); say('S195-200,246 GST %, entry way, bill-number way and lamp screen are saved', x.join() === '12,scan,manual,true', x);
+  await W.ev(`editingNo = null; cur = blankInv(); showTab('new'); renderNew(); 0`); await T.wait(400);
+  say('S200b bill number "by hand": the sale screen now has a bill number box', await J(`return !!document.querySelector('#newView [data-h="no"]')`));
+  await W.ev(`showTab('settings'); 0`); await T.wait(500);
+  x = await J(`const c = [...document.querySelectorAll('#settingsView input[type="checkbox"]')].find(c => /dupNo/.test(c.getAttribute('onchange') || '')); if(!c) return null; c.checked = false; c.dispatchEvent(new Event('change', { bubbles:true })); return warnCfg().dupNo`);
+  say('S203 "same voucher number again" warning switch turns off', x === false, x);
+  x = await J(`const n = [...document.querySelectorAll('#settingsView input[type="number"]')]; const d = n.find(i => /discPct/.test(i.getAttribute('oninput') || i.getAttribute('onchange') || '')), g = n.find(i => /gstinAmt/.test(i.getAttribute('oninput') || i.getAttribute('onchange') || '')); if(!d || !g) return null;
+    const ev = d.getAttribute('oninput') ? 'input' : 'change'; d.value = '150'; d.dispatchEvent(new Event(ev, { bubbles:true })); g.value = '-25000'; g.dispatchEvent(new Event(ev, { bubbles:true })); return [warnCfg().discPct, warnCfg().gstinAmt]`);
+  say('S204-205 big-discount % (150 held at 100) and no-GSTIN amount (minus sign dropped) are taken', x && x.join() === '100,25000', x);
+  x = await J(`return [...document.querySelectorAll('#settingsView a')].map(a => a.getAttribute('href') || '')`);
+  const pp = x.find(h => /privacy-policy\.html$/.test(h)), tu = x.find(h => /terms\.html$/.test(h)), ml = x.find(h => /^mailto:/.test(h));
+  say('S255 privacy policy link is there and its page exists', !!pp && fs.existsSync(path.join(ROOT, 'privacy-policy.html')), pp);
+  say('S256 terms of use link is there and its page exists', !!tu && fs.existsSync(path.join(ROOT, 'terms.html')), tu);
+  say('S257 email help link goes to the support address of the business domain', ml === 'mailto:support@tejsoftware.com', ml);
+  await W.ev(`await flushSave(); 0`); await W.go(url); await T.wait(2500); await W.ev(LIB);
+  x = await J(`const s = db.settings; return [s.gst, s.entryMode, s.billNoMode, !!s.zipOn, warnCfg().dupNo, warnCfg().discPct, warnCfg().gstinAmt]`);
+  say('R after reopening: all the settings above stay as saved', x.join() === '12,scan,manual,true,false,100,25000', x);
+  await W.ev(`showTab('cust'); 0`); await T.wait(500);
+  const rows = () => J(`return document.getElementById('custView').innerText`);
+  await setId('custSearch', 'Gita'); await T.wait(400); x = await rows(); say('C89 customer search by name: "Gita" shows only Gita Medical', /Gita Medical/.test(x) && !/Ravi Hardware/.test(x) && !/Mohan Kirana/.test(x));
+  await setId('custSearch', '9000000003'); await T.wait(400); x = await rows(); say('C89b search by phone finds Ravi Hardware', /Ravi Hardware/.test(x) && !/Gita Medical/.test(x));
+  await setId('custSearch', ''); await T.wait(400); x = await rows(); say('C89c empty search shows everyone again', /Ravi Hardware/.test(x) && /Gita Medical/.test(x) && /Mohan Kirana/.test(x));
+  say('no page errors', !W.log.length, W.log.slice(0, 3)); await T.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
+})();
