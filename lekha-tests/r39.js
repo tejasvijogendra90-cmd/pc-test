@@ -56,12 +56,7 @@ const two = require('../pr3-tests/two.js'), LIB = require('../pr3-tests/lib.js')
   x = await W.ev(`(() => { const b = document.querySelector('#pcTry [data-y="ins"]'); if(!b) return 'none'; b.click(); return 'ok'; })()`); await T.wait(300);
   say('S528 "Install" shows when the browser offers it and asks the browser to install', x === 'ok' && (await J(`return _pr`)) === 1, x);
   await W.ev(`db = normalize({ settings:{ name:'Key Shop', lang:'hi', onb:true } }); await writeBook(db); pcShell(); 0`); await T.wait(300);
-  await W.ev(`(() => { const b = document.querySelector('#pcTry [data-y="demo"]'); if(b) b.click(); return 1; })()`); await T.wait(900);
-  x = await J(`return [db.items.length > 0, db.invoices.length > 0, !!document.querySelector('#pcTry [data-y="clr"]')]`); say('S527a an empty book offers sample data; after filling, "remove sample" shows', x.join() === 'true,true,true', x);
-  await W.ev(`window.confirm = m => { _al.push('Q ' + m); return false; }; document.querySelector('#pcTry [data-y="clr"]').click(); 0`); await T.wait(400);
-  x = await J(`return db.invoices.length > 0`); say('S527b "remove sample" then No: nothing is removed', x === true);
-  await W.ev(`window.confirm = m => { _al.push('Q ' + m); return true; }; document.querySelector('#pcTry [data-y="clr"]').click(); window.confirm = m => { _al.push('Q ' + m); return false; }; 0`); await T.wait(700);
-  x = await J(`return [db.invoices.length, db.items.length, db.settings.lang]`); say('S527 "remove sample" then Yes: the book is empty again, language kept', x.join() === '0,0,hi', x);
+  x = await J(`return [!!document.querySelector('#pcTry [data-y="demo"]'), !document.querySelector('#pcTry [data-y="clr"]')]`); say('S527a an empty book offers sample data and no remove button (fill and remove are checked in r40)', x.join() === 'true,true', x);
 
   /* lamp login button (no PIN set) */
   await W.ev(`pcLamp(true); 0`); await T.wait(400); x = await J(`return [document.getElementById('lamp').classList.contains('show'), !!document.getElementById('lgo')]`);
