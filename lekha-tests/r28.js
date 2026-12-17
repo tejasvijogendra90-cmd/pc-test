@@ -37,7 +37,7 @@ const two = require('../pr3-tests/two.js'), LIB = require('../pr3-tests/lib.js')
   await fresh(`${two2}; db.settings.warn = { dupNo:false }`); await pur(40, `purchDraft.bill='77'`); await key('F1'); await clr(); await pur(40, `purchDraft.bill='77'`); await key('F1'); x = await S(); say('14 the stop works even with the warning switched off', x.pur === 1 && /पहले से चढ़ा/.test(x.al.join()), x);
   await fresh(`${two2}; db.settings.lang = 'en'`); await pur(40, `purchDraft.bill='77'`); await key('F1'); await clr(); await pur(40, `purchDraft.bill='77'`); await key('F1'); x = await S(); say('15 English message', x.pur === 1 && /already entered in this financial year/.test(x.al.join()), x);
   /* a sample shop: the stopped try leaves purchases, stock and supplier dues exactly as they were */
-  await fresh(); await W.ev(`db = normalize({ settings:{ name:'Sample Shop', st:'08', lang:'hi', onb:true } }); pcDemo(); await flushSave(); 0`); await T.wait(500);
+  await fresh(); await W.ev(`db = normalize({ settings:{ name:'Sample Shop', st:'08', lang:'hi', onb:true } }); pcDemoData(); await flushSave(); 0`); await T.wait(500);
   await W.ev(`purchDraft = Object.assign(blankPurch(), { supplier:'नमूना सप्लायर', bill:'N-501', lines:[{ iid:'IDEMO0', n:'नमूना चावल 25kg', unit:'pcs', q:10, r:1300, gst:5 }] }); showTab('purch'); renderPurch(); pvFocus('purch', 0, 'q'); 0`); await key('F1');
   const sm = { sid:'SDEMO0', sup:'नमूना सप्लायर', bill:'N-501', date:await J(`return today()`), iid:'IDEMO0', n:'नमूना चावल 25kg' };
   const shot = () => J(`return { pur:new Set(db.purchases.map(p => p.pno)).size, stock:itemById('${sm.iid}').stock, due:partyBalance('s', '${sm.sid}'), pay:db.payments.length }`);

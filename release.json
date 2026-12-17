@@ -1,18 +1,20 @@
 {
- "v": "2026-12-22",
- "date": "2026-12-22",
+ "v": "2026-12-23",
+ "date": "2026-12-23",
  "data": 1,
  "hi": [
-  "ऊपर खुली स्क्रीनों की पट्टी (tab) अब कभी नहीं बिगड़ती: बिना नाम वाली स्क्रीन खुलने के बजाय आप उसी स्क्रीन पर रहते हैं जहाँ थे। आपके डेटा और बिलों में कोई बदलाव नहीं।"
+  "नमूना डेटा अब एक अलग \"नमूना दुकान\" कंपनी में भरता है। \"नमूना हटाएँ\" सिर्फ़ वह नमूना कंपनी हटाता है; आपकी अपनी कंपनी की कोई एंट्री (ग्राहक, बिक्री, भुगतान) कभी नहीं मिटती। पुराने वर्शन में आपकी कंपनी में मिला नमूना अब इस बटन से नहीं मिटता।",
+  "\"सभी को याद दिलाएँ\" में संदेश वाला ऐप खुलना अब भेजा हुआ नहीं गिना जाता। संदेश भेजने के बाद \"हाँ, भेज दिया\" चुनें, तभी नाम पर ✅ लगेगा और वह आज की बाक़ी सूची से हटेगा। लिंक बंद करने या \"नहीं भेजा\" चुनने पर नाम सूची में बना रहता है।"
  ],
  "en": [
-  "The row of open screens (tabs) at the top no longer breaks: instead of opening a screen with no name you stay on the screen you were on. Nothing changes in your data or bills."
+  "Sample data now goes into a separate \"Sample shop\" company. \"Remove sample\" removes only that sample company; no entry of your own company (customers, sales, payments) is ever deleted. Sample data mixed into your company by an earlier version is no longer wiped by this button.",
+  "In \"Remind All\", opening the messaging app is no longer counted as sent. After sending, choose \"Yes, sent\": only then the name gets ✅ and leaves today's list. Closing the link or choosing \"Not sent\" keeps the name on the list."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1509548,
-   "sha": "c8e6edb91e7c5eaff8e5651afc136fc7d94e6629b2dd1f144b8b3ad24e53c1b4"
+   "size": 1516868,
+   "sha": "4dea19717ecdc6f19034c39906d69ea55b3a9f70159dd6061eb06b63b0b27102"
   },
   {
    "p": "manifest.json",
@@ -51,13 +53,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3200481,
-   "sha": "02d3c8f9897de9fe69fe9d228fa705cef3c80bff17367d9d7c8f8cd3d7d2730b"
+   "size": 3201065,
+   "sha": "68e63af76e2ad9e48b4f563fc86d4a16fb05a965f76e358855f748533132ce86"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3068037,
-   "sha": "f199b223b5323d58bbb9217df4c04169908ef76223bc744a9e1fcfd42209eefa"
+   "size": 3068600,
+   "sha": "e761b6a7e0cb30af65a1880645547ece62164ef6f8d89d8b5842bd99500ad1b3"
   },
   {
    "p": "privacy-policy.html",

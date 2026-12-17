@@ -861,7 +861,7 @@ DEFAULT_SHOW.signature = false;
 DEFAULT_SHOW.terms = false;
 /* ---- Companies: each company keeps its own data. The first company keeps the old key so nothing moves. ---- */
 const CO_KEY = 'bepctest_company', COS_KEY = 'bepctest_companies';
-function loadCos(){ try{ const l = JSON.parse(localStorage.getItem(COS_KEY) || '[]'); return Array.isArray(l) ? l.filter(c => c && safeId(c.id)).map(c => ({ id:safeId(c.id), name:safeStr(c.name, 120) })) : []; }catch(e){ return []; } }
+function loadCos(){ try{ const l = JSON.parse(localStorage.getItem(COS_KEY) || '[]'); return Array.isArray(l) ? l.filter(c => c && safeId(c.id)).map(c => Object.assign({ id:safeId(c.id), name:safeStr(c.name, 120) }, c.sample === true ? { sample:true } : {})) : []; }catch(e){ return []; } }
 let COS = loadCos(); if(!COS.some(c => c.id === 'main')) COS.unshift({ id:'main', name:'' });
 let CO = (() => { try{ return safeId(localStorage.getItem(CO_KEY)) || 'main'; }catch(e){ return 'main'; } })();
 if(!COS.some(c => c.id === CO)) CO = 'main';
@@ -7355,11 +7355,11 @@ const isAdmin = () => !db.users.length || (CUR_USER && CUR_USER.role === 'admin'
 const can = k => isAdmin() || !!(CUR_USER && CUR_USER.perms[k]);
 
 /* ---------- Audit: every change is written down with who and when ---------- */
-function fingerprint(){
-  return [db.invoices.length, db.purchases.length, db.payments.length, db.notes.length, db.journals.length, db.cashbook.length, db.items.length,
-    db.customers.length, db.stockadj.length, db.transfers.length, db.quotes.length, db.accounts.length, Object.keys(db.obs).length,
-    sumBy(db.invoices, i => i.total + (i.paid ? 1 : 0)), sumBy(db.payments, p => p.amt), sumBy(db.items, i => (Number(i.stock) || 0) + (Number(i.sale) || 0) + (Number(i.buy) || 0)),
-    sumBy(db.purchases, x => pVal(x)), sumBy(db.journals, j => j.amt)].join('|');
+function fingerprint(d = db){
+  return [d.invoices.length, d.purchases.length, d.payments.length, d.notes.length, d.journals.length, d.cashbook.length, d.items.length,
+    d.customers.length, d.stockadj.length, d.transfers.length, d.quotes.length, d.accounts.length, Object.keys(d.obs).length,
+    sumBy(d.invoices, i => i.total + (i.paid ? 1 : 0)), sumBy(d.payments, p => p.amt), sumBy(d.items, i => (Number(i.stock) || 0) + (Number(i.sale) || 0) + (Number(i.buy) || 0)),
+    sumBy(d.purchases, x => pVal(x)), sumBy(d.journals, j => j.amt)].join('|');
 }
 const AUDIT_MAX = 3000;
 function logAct(act, txt, d){
@@ -8248,21 +8248,26 @@ const qtShow = q => (QT_F === 'all' || q.status === QT_F) && (QT_T === 'all' || 
 const qtAge = q => q.status === 'open' && q.date ? Math.max(0, Math.floor((Date.now() - new Date(q.date + 'T12:00:00')) / 86400000)) : -1;
 
 /* ---------- remind everyone who owes money, one message at a time ---------- */
-let RA_OLD = 0;
-function openRemindAll(){
+let RA_OLD = 0, RA_WAIT = '';   /* RA_WAIT: the customer whose message app was opened, until the shopkeeper says whether it was sent */
+function openRemindAll(keep){
+  if(!keep) RA_WAIT = '';
+  const wc = RA_WAIT && db.customers.find(x => x.id === RA_WAIT); if(!wc) RA_WAIT = '';
   const list = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD)), withPh = list.filter(o => digits(o.x.phone).length >= 10), d0 = today();
   const left = withPh.filter(o => o.x.rem !== d0);
   openWin(`<h3>💬 ${L('सभी बाक़ीदारों को याद दिलाएँ', 'Remind everyone who owes')}</h3>
-    <p class="hint2">${L('हर नाम पर एक क्लिक से संदेश वाला ऐप खुलेगा और संदेश तैयार रहेगा; वहाँ "भेजें" दबाएँ। आज भेजे गए पर ✅ लगेगा।', 'Each click opens the messaging app with the message ready; press send there. The ones sent today get a ✅.')}</p>
-    <div class="segs">${[[0, L('सभी', 'All')], [30, L('30 दिन से पुराने', 'Older than 30 days')], [60, L('60 दिन से पुराने', 'Older than 60 days')]].map(([n, l]) => `<button class="${RA_OLD === n ? 'on' : 'light'} sm" onclick="RA_OLD=${n};openRemindAll()">${l}</button>`).join('')}</div>
+    <p class="hint2">${L('हर नाम पर एक क्लिक से संदेश वाला ऐप खुलेगा और संदेश तैयार रहेगा; वहाँ "भेजें" दबाएँ। फिर यहाँ "हाँ, भेज दिया" चुनें, तभी ✅ लगेगा और नाम आज की बाक़ी सूची से हटेगा।', 'Each click opens the messaging app with the message ready; press send there. Then choose "Yes, sent" here: only then it gets a ✅ and leaves today\'s list.')}</p>
+    ${wc ? `<div class="card" id="raAsk" style="border:2px solid #f59e0b"><b>📨 ${esc(wc.name)}:</b> ${L('क्या संदेश भेज दिया?', 'Was the message sent?')}<div style="margin-top:6px"><button class="green sm" data-ra="yes" onclick="remindDone(true)">✅ ${L('हाँ, भेज दिया', 'Yes, sent')}</button> <button class="light sm" data-ra="no" onclick="remindDone(false)">✖ ${L('नहीं भेजा', 'Not sent')}</button></div></div>` : ''}
+    <div class="segs">${[[0, L('सभी', 'All')], [30, L('30 दिन से पुराने', 'Older than 30 days')], [60, L('60 दिन से पुराने', 'Older than 60 days')]].map(([n, l]) => `<button class="${RA_OLD === n ? 'on' : 'light'} sm" onclick="RA_OLD=${n};openRemindAll(1)">${l}</button>`).join('')}</div>
     <p><b>${list.length}</b> ${L('बाक़ीदार', 'with dues')} · ${money(sumBy(list, o => o.bal))} · ${L('आज बाक़ी', 'left today')} <b>${left.length}</b></p>
-    ${left.length ? `<button class="wa" onclick="remindNext()">💬 ${L('अगले को भेजें', 'Send to the next one')}: ${esc(left[0].x.name)}</button>` : ''}
+    ${left.length && !wc ? `<button class="wa" onclick="remindNext()">💬 ${L('अगले को भेजें', 'Send to the next one')}: ${esc(left[0].x.name)}</button>` : ''}
     <div style="max-height:52vh;overflow:auto;margin-top:8px"><table>${list.map(o => { const ph = digits(o.x.phone).length >= 10, sent = o.x.rem === d0;
       return `<tr class="line"><td><b>${esc(o.x.name)}</b><br><small>${esc(o.x.phone || '')} · ${o.oldest >= 999 ? L('शुरुआती', 'opening') : o.oldest + L(' दिन', ' days')}${o.x.rem && !sent ? ' · ' + L('पिछली बार', 'last') + ' ' + fmtDate(o.x.rem) : ''}</small></td><td class="num due"><b>${money(o.bal)}</b></td>
-        <td>${!ph ? `<span class="hint2">📵 ${L('नंबर नहीं', 'No number')}</span>` : sent ? `✅ <button class="light sm" onclick="remindOne('${o.x.id}')">${L('फिर', 'Again')}</button>` : `<button class="wa sm" onclick="remindOne('${o.x.id}')">💬 ${L('भेजें', 'Send')}</button>`}</td></tr>`; }).join('')}</table></div>`);
+        <td>${!ph ? `<span class="hint2">📵 ${L('नंबर नहीं', 'No number')}</span>` : o.x.id === RA_WAIT ? `⏳ ${L('पूछ रहे हैं', 'Asking')}` : sent ? `✅ <button class="light sm" onclick="remindOne('${o.x.id}')">${L('फिर', 'Again')}</button>` : `<button class="wa sm" onclick="remindOne('${o.x.id}')">💬 ${L('भेजें', 'Send')}</button>`}</td></tr>`; }).join('')}</table></div>`);
 }
-function remindOne(id){ remindMsg(id); const c = db.customers.find(x => x.id === id); if(c){ c.rem = today(); save(); } openRemindAll(); }
-function remindNext(){ const d0 = today(), o = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD) && digits(o.x.phone).length >= 10 && o.x.rem !== d0)[0]; if(o) remindOne(o.x.id); }
+/* opening the message app is not sending: the customer is marked only when the shopkeeper says it was sent; a closed link or a cancelled message keeps them on the list */
+function remindOne(id){ if(!db.customers.some(x => x.id === id)) return; remindMsg(id); RA_WAIT = id; openRemindAll(1); }
+function remindDone(sent){ const c = RA_WAIT && db.customers.find(x => x.id === RA_WAIT); if(sent && c){ c.rem = today(); save(); } RA_WAIT = ''; openRemindAll(1); }
+function remindNext(){ if(RA_WAIT) return; const d0 = today(), o = osList('c').filter(o => o.bal > 0.5 && (!RA_OLD || o.oldest > RA_OLD) && digits(o.x.phone).length >= 10 && o.x.rem !== d0)[0]; if(o) remindOne(o.x.id); }
 
 /* ---------- one sheet file for the accountant: registers, ledgers, masters, trial balance and GST ---------- */
 function openAcctPack(){
@@ -10807,22 +10812,36 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-22';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-23';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pcIns = e; pcShell(); });
 window.addEventListener('appinstalled', () => { pcIns = null; pcShell(); toast(L('Install हो गया', 'Installed')); });
-const pcDemoOn = () => { try{ return localStorage.getItem('bepctest_demo') === CO; }catch(e){ return false; } };
+/* Sample data lives in a company of its own that the app made for it (marked in the companies list).
+   "Remove sample" only ever removes that company, never the shop's own company. Old sample data that was
+   mixed into a shop's own company (earlier versions) has no remove button at all, so nothing real can be wiped. */
+const pcDemoCo = () => { const c = COS.find(x => x.sample && x.id !== 'main'); return c ? c.id : ''; };
+const pcDemoHere = () => !!pcDemoCo() && pcDemoCo() === CO;
 const _shell = pcShell;
 pcShell = function(){
-  _shell(); let b = $id('pcTry'); if(!b){ b = document.createElement('div'); b.id = 'pcTry'; document.querySelector('header').insertBefore(b, $id('langSel')); b.onclick = e => { const a = e.target.closest('[data-y]'); if(a) ({ ins:pcInstall, fb:pcFeed, demo:pcDemo, clr:pcDemoClear })[a.dataset.y](); }; }
+  _shell(); let b = $id('pcTry'); if(!b){ b = document.createElement('div'); b.id = 'pcTry'; document.querySelector('header').insertBefore(b, $id('langSel')); b.onclick = e => { const a = e.target.closest('[data-y]'); if(a) ({ ins:pcInstall, fb:pcFeed, demo:pcDemo, clr:pcDemoClear, see:() => switchCompany(pcDemoCo()), own:pcDemoBack })[a.dataset.y](); }; }
   const empty = !db.invoices.length && !db.items.length && !db.purchases.length;
-  b.innerHTML = `<span class="pill no">${L('जाँच', 'Trial')}</span>${empty ? `<button class="light" data-y="demo">${L('नमूना डेटा भरें', 'Fill sample data')}</button>` : pcDemoOn() ? `<button class="light" data-y="clr">${L('नमूना हटाएँ', 'Remove sample')}</button>` : ''}${pcIns ? `<button class="light" data-y="ins">Install</button>` : ''}<button data-y="fb">${L('राय दें', 'Feedback')}</button>`;
+  b.innerHTML = `<span class="pill no">${L('जाँच', 'Trial')}</span>${pcDemoHere() ? `<span class="pill">${L('नमूना कंपनी', 'Sample company')}</span><button class="light" data-y="own">${L('अपनी कंपनी पर जाएँ', 'Go to my company')}</button><button class="light" data-y="clr">${L('नमूना हटाएँ', 'Remove sample')}</button>` : pcDemoCo() ? `<button class="light" data-y="see">${L('नमूना देखें', 'See sample')}</button><button class="light" data-y="clr">${L('नमूना हटाएँ', 'Remove sample')}</button>` : empty ? `<button class="light" data-y="demo">${L('नमूना डेटा भरें', 'Fill sample data')}</button>` : ''}${pcIns ? `<button class="light" data-y="ins">Install</button>` : ''}<button data-y="fb">${L('राय दें', 'Feedback')}</button>`;
 };
 async function pcInstall(){ if(!pcIns) return; const p = pcIns; pcIns = null; p.prompt(); await p.userChoice; pcShell(); }
 function pcDemo(){
-  if(db.invoices.length || db.items.length || db.purchases.length) return;
+  if(pcDemoCo()) return switchCompany(pcDemoCo());
+  const id = 'sample' + Date.now().toString(36), from = CO;
+  const book = normalize({ settings:{ name:'नमूना दुकान', lang:db.settings.lang, zipOn:db.settings.zipOn, st:db.settings.st || '08', onb:true } });
+  try{ localStorage.setItem(dbKey(id), JSON.stringify(book)); }catch(e){ alert(L('जगह कम है, नमूना नहीं बन सका', 'Not enough storage for the sample')); return; }
+  COS.push({ id, name:L('नमूना दुकान', 'Sample shop'), sample:true });
+  try{ localStorage.setItem(COS_KEY, JSON.stringify(COS)); localStorage.setItem('bepctest_demo_from', from); sessionStorage.setItem('bepctest_demofill', id); }catch(e){}
+  switchCompany(id);
+}
+function pcDemoFill(){ if(pcDemoHere() && !db.invoices.length && !db.items.length && !db.purchases.length) pcDemoData(); }
+/* the sample entries themselves; only ever run inside the sample company (tests may call it on a test book) */
+function pcDemoData(){
   const d0 = today(), day = n => { const d = new Date(d0 + 'T12:00:00'); d.setDate(d.getDate() - n); return ymd(d); };
   const items = [['नमूना चावल 25kg', '1006', 1450, 1300, 5], ['नमूना तेल 1L', '1507', 165, 148, 5], ['नमूना साबुन', '3401', 38, 31, 18], ['नमूना बिस्कुट', '1905', 20, 16, 18], ['नमूना खाद 50kg', '3102', 620, 560, 5], ['नमूना बैटरी', '8506', 95, 72, 18]];
   items.forEach((x, i) => db.items.push(Object.assign(blankItem(), { id:'IDEMO' + i, name:x[0], hsn:x[1], sale:x[2], buy:x[3], gst:x[4], stock:200, stockDate:day(60), minQty:i === 2 ? 190 : 0 })));
@@ -10834,14 +10853,31 @@ function pcDemo(){
     const inv = { no:billNumber(), cid:c.id, cn:c.name, cp:c.phone, cgstin:'', cemail:'', caddr:'', cextra:{}, cd:day(13 - i), lines:ln, paid:i % 4 === 0, pmode:t('mCash'), ts:Date.now() + i, ro:true, pos:db.settings.st };
     inv.total = totals(inv).total; recordSale(inv); db.settings.next++; if(inv.paid) addAutoPayment(inv);
   }
-  try{ localStorage.setItem('bepctest_demo', CO); }catch(e){}
-  save(); flushSave(); pcSel = ''; showTab('home'); toast(L('नमूना डेटा भर गया', 'Sample data filled'));
+  save(); flushSave(); try{ localStorage.setItem('bepctest_demo_fp', fingerprint()); }catch(e){}
+  pcSel = ''; showTab('home'); toast(L('नमूना डेटा अलग "नमूना दुकान" कंपनी में भर गया। आपकी अपनी कंपनी ख़ाली और अलग है।', 'Sample data is in a separate "Sample shop" company. Your own company stays apart.'));
+}
+function pcDemoOwn(){ let to = 'main'; try{ to = localStorage.getItem('bepctest_demo_from') || 'main'; }catch(e){} return COS.some(c => c.id === to && !c.sample) ? to : (COS.find(c => !c.sample) || { id:'main' }).id; }
+function pcDemoBack(){ switchCompany(pcDemoOwn()); }
+function pcDemoBook(id){
+  if(id === CO){ flushSave(); return db; }
+  try{ const raw = localStorage.getItem(dbKey(id)); if(!raw || /^\{"__idb":1/.test(raw)) return null; return normalize(JSON.parse(raw)); }catch(e){ return null; }
 }
 function pcDemoClear(){
-  if(!confirm(L('इस कंपनी का सारा डेटा (आपकी जाँच वाली एंट्री भी) हट जाएगा। हटाएँ?', 'All data of this company (your trial entries too) will be removed. Remove?'))) return;
-  const s = db.settings; db = normalize({ settings:{ lang:s.lang, zipOn:s.zipOn } }); cur = blankInv(); purchDraft = blankPurch(); PV.sale.stack = PV.purch.stack = null; editingNo = null; pvKeep(); saveDraft();
-  try{ localStorage.removeItem('bepctest_demo'); }catch(e){} save(); flushSave(); showTab('home');
+  const id = pcDemoCo(); if(!id) return;
+  const book = pcDemoBook(id); let fp = ''; try{ fp = localStorage.getItem('bepctest_demo_fp') || ''; }catch(e){}
+  if(!book || !fp || fingerprint(book) !== fp){
+    alert(L('"नमूना दुकान" कंपनी में आपकी अपनी एंट्री भी हैं, इसलिए यह अपने-आप नहीं हटेगी। अपनी एंट्री वहाँ से देख लें; अपना काम अपनी कंपनी में करें।', 'The "Sample shop" company has entries of your own, so it is not removed by itself. Check them there; do your own work in your own company.'));
+    return; }
+  if(!confirm(L('सिर्फ़ "नमूना दुकान" कंपनी हटेगी। आपकी अपनी कंपनी की कोई एंट्री नहीं हटेगी। हटाएँ?', 'Only the "Sample shop" company will be removed. Nothing of your own company is removed. Remove?'))) return;
+  const here = id === CO, to = pcDemoOwn();
+  if(here){ if(tab === 'new') showTab('home'); flushSave(); SAVE_OFF = true; tab = 'home'; }   /* nothing of the sample book is written back after this */
+  try{ [dbKey(id), dbKey(id) + '_big', 'bepctest_draft_' + id, 'bepctest_demo_fp', 'bepctest_demo'].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  idbOp('readwrite', st => { st.delete('sv:' + dbKey(id)); return st.delete('db:' + dbKey(id)); }).catch(() => {});
+  COS = COS.filter(c => c.id !== id); try{ localStorage.setItem(COS_KEY, JSON.stringify(COS)); }catch(e){}
+  toast(L('नमूना कंपनी हट गई', 'Sample company removed'));
+  if(here){ try{ localStorage.setItem(CO_KEY, to); sessionStorage.setItem('bepctest_nozip', '1'); }catch(e){} setTimeout(() => location.reload(), 300); } else pcShell();
 }
+try{ if(sessionStorage.getItem('bepctest_demofill') === CO){ sessionStorage.removeItem('bepctest_demofill'); setTimeout(pcDemoFill, 0); } }catch(e){}
 const FQ = [['look', 'दिखने में कैसा लगा?', 'How does it look?'], ['bill', 'बिल बनाना कितना आसान लगा?', 'How easy is billing?'], ['key', 'Keyboard से काम कैसा लगा?', 'How is keyboard work?'], ['many', '"एक पार्टी, कई बिल" कितना काम का?', 'How useful is many bills at once?'], ['pdf', 'PDF reader कैसा चला?', 'How did the PDF reader work?'], ['rep', 'खाते और रिपोर्ट कैसे लगे?', 'How are accounts and reports?']];
 function pcFeed(){
   openWin(`<h3>${L('आपकी राय', 'Your feedback')}</h3><div class="fbG">${FQ.map(q => `<label>${esc(L(q[1], q[2]))}<select data-q="${q[0]}"><option value="">—</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} / 5</option>`).join('')}</select></label>`).join('')}</div>
@@ -11486,6 +11522,9 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-23', add:[], fix:[
+      { hi:'नमूना डेटा अब एक अलग "नमूना दुकान" कंपनी में भरता है। "नमूना हटाएँ" सिर्फ़ वह नमूना कंपनी हटाता है; आपकी अपनी कंपनी की कोई एंट्री (ग्राहक, बिक्री, भुगतान) कभी नहीं मिटती। पुराने वर्शन में आपकी कंपनी में मिला नमूना अब इस बटन से नहीं मिटता।', en:'Sample data now goes into a separate "Sample shop" company. "Remove sample" removes only that sample company; no entry of your own company (customers, sales, payments) is ever deleted. Sample data mixed into your company by an earlier version is no longer wiped by this button.', tab:'home', help:['स्क्रीन की पहचान', 'Know the screen'] },
+      { hi:'"सभी को याद दिलाएँ" में संदेश वाला ऐप खुलना अब भेजा हुआ नहीं गिना जाता। संदेश भेजने के बाद "हाँ, भेज दिया" चुनें, तभी नाम पर ✅ लगेगा और वह आज की बाक़ी सूची से हटेगा। लिंक बंद करने या "नहीं भेजा" चुनने पर नाम सूची में बना रहता है।', en:'In "Remind All", opening the messaging app is no longer counted as sent. After sending, choose "Yes, sent": only then the name gets ✅ and leaves today\'s list. Closing the link or choosing "Not sent" keeps the name on the list.', help:['सभी को याद दिलाएँ', 'Remind All'] } ] },
   { v:'2026-12-22', add:[], fix:[
       { hi:'ऊपर खुली स्क्रीनों की पट्टी (tab) अब कभी नहीं बिगड़ती: बिना नाम वाली स्क्रीन खुलने के बजाय आप उसी स्क्रीन पर रहते हैं जहाँ थे। आपके डेटा और बिलों में कोई बदलाव नहीं।', en:'The row of open screens (tabs) at the top no longer breaks: instead of opening a screen with no name you stay on the screen you were on. Nothing changes in your data or bills.', tab:'home', go:"showTab('home')", help:['ऐप का वर्शन', 'App version'] }] },
   { v:'2026-12-21', add:[], fix:[
