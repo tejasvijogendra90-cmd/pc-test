@@ -1,20 +1,18 @@
 {
- "v": "2026-12-24",
- "date": "2026-12-24",
+ "v": "2026-12-25",
+ "date": "2026-12-25",
  "data": 1,
  "hi": [
-  "ऐप चलाने वाले कारोबार का नाम अब REJOTEJ SOFTWARE है (पहले REJOTEJ)। गोपनीयता नीति (Privacy Policy), उपयोग की शर्तों और मदद PDF में यही नाम लिखा है। ऐप का नाम REJOBAHI ही है; ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
-  "गोपनीयता नीति और उपयोग की शर्तों में मालिक के नाम की अंग्रेज़ी वर्तनी ठीक की: Tejasvi Chaudhary।"
+  "आगे आने वाले खाते, चाबी और ताले वाले online बैकअप की तैयारी ऐप के अंदर जोड़ी गई है। यह अभी बंद है: न कोई लॉगिन माँगा जाता है, न कोई भुगतान। आपके बिल, डेटा और सेटिंग वैसे ही हैं। चालू करने से पहले यहीं सूचना मिलेगी।"
  ],
  "en": [
-  "The business that runs the app is now named REJOTEJ SOFTWARE (earlier REJOTEJ). The Privacy Policy, Terms of Use and Help PDF show this name. The app is still called REJOBAHI; nothing changes in how the app works, in your data or in your settings.",
-  "The spelling of the owner's name is corrected in the Privacy Policy and Terms of Use: Tejasvi Chaudhary."
+  "The groundwork for accounts, keys and locked online backup has been added inside the app. It is switched off for now: no login and no payment is asked. Your bills, data and settings are unchanged. You will be told here before it is switched on."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1518212,
-   "sha": "e713abeb91f4793fe2c95ecfba2a397fe284de0b912ac609e233945144163aed"
+   "size": 1595753,
+   "sha": "d20f2a3207082beb151899ac7bc4a655caead47ee56e03f6d4f7b15610403315"
   },
   {
    "p": "manifest.json",
@@ -53,13 +51,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3202862,
-   "sha": "1daa21e68fcf1208b601adb02d744a1a740da49e33092ccd95f50d00a1ab40bb"
+   "size": 3203737,
+   "sha": "3c6eab91b5b726d0a49c735ccf624abfd40484b6b454f5ea0bc58584b40abc4f"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3069993,
-   "sha": "9f8ccf6df6bedc32425105dad0812a13a9852402049e1e0b9133b88dad205c44"
+   "size": 3070602,
+   "sha": "60ded9ae4233312dbeec5e24cd9fe66fda4c7ad0efef57111372a4151b6bb97e"
   },
   {
    "p": "privacy-policy.html",

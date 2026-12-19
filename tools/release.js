@@ -3,5 +3,7 @@ const fs=require('fs'),p=require('path'),c=require('crypto'),R=process.argv[2]||
 const h=fs.readFileSync(p.join(R,'index.html'),'utf8'),v=/const PC_VER = '([^']+)'/.exec(h)[1],data=+/const DATA_V = (\d+)/.exec(h)[1],news=eval(/const NEWS = (\[[\s\S]*?\n?\]);\nconst NEWS_KEY/.exec(h)[1]),n=news.find(x=>x.v===v);
 if(!n)throw Error('NEWS in index.html has no notice for version '+v+': write what was added and fixed first');
 const a=n.add.concat(n.fix);if(!a.length||a.some(x=>!x.hi||!x.en))throw Error('the notice of '+v+' needs Hindi and English text');
+/* when the licence server's address is filled in: the page's own security rule must allow it, and the refund and contact pages go out with the release */
+const api=(/const c = \{ api: '([^']*)'/.exec(h)||[])[1];if(api){const o=new URL(api).origin,csp=(/connect-src ([^;"]*)/.exec(h)||[])[1]||'';if(!csp.split(' ').includes(o))throw Error('connect-src in index.html does not allow '+o);for(const x of ['refund-policy.html','contact.html']){if(!fs.existsSync(p.join(R,x)))throw Error(x+' is missing');F.push(x)}}
 const files=F.map(f=>{const b=fs.readFileSync(p.join(R,f));if(/\.(html|js|json)$/.test(f)&&b.includes('\r\n'))throw Error(f+' has CRLF line ends; the published file has LF');return{p:f,size:b.length,sha:c.createHash('sha256').update(b).digest('hex')}});
 fs.writeFileSync(p.join(R,'release.json'),JSON.stringify({v,date:v,data,hi:a.map(x=>x.hi),en:a.map(x=>x.en),files},null,1)+'\n');console.log(v,files.length,'files',files.reduce((a,f)=>a+f.size,0),'bytes');

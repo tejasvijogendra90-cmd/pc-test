@@ -195,9 +195,9 @@ const H = String.raw`
     const txt = async l => { const b = await (await fetch(GUIDE_FILE(l))).arrayBuffer(), lib = await loadPdfJs(), d = await lib.getDocument({ data:new Uint8Array(b) }).promise; let a = ''; for(let p = 1; p <= d.numPages; p++) a += (await (await d.getPage(p)).getTextContent()).items.map(x => x.str).join(' ') + ' '; return a.replace(/\\s+/g, ' '); };
     const th = await txt('hi'), te = await txt('en'), has = (t, w) => w.filter(x => !t.includes(x));
     /* Devanagari words do not come back whole from PDF text, so the Hindi PDF is checked by numbers here and its words in the guide's HTML source */
-    let m = has(th, ['2026-12-19', 'REJOBAHI', 'TEJBILLING', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
+    let m = has(th, [PC_VER, 'REJOBAHI', 'TEJBILLING', '866', '2,700', 'IMEI1111', '1,350', '1,400', '1,500']);
     ok('H3 Hindi guide holds the new texts', !m.length, m);
-    m = has(te, ['2026-12-19', 'REJOBAHI', 'The app name changed', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
+    m = has(te, [PC_VER, 'REJOBAHI', 'The app name changed', 'Original page', 'See / change', 'only in a sales PDF', '866', '2,700', 'not a full success', 'IMEI1111', '1,350', 'Owner Approval', 'Slow Stock', 'Bank statement', 'What to do on a warning (when, why and how to fix)', 'Serial / IMEI already sold', 'Not so much left in the batch', 'More than is left in the order / challan', 'Sent for approval']);
     ok('H4 English guide holds the new texts', !m.length, m); const nf = (te.match(/How to fix:/g) || []).length; ok('H7 warnings chapter: ' + nf + ' warnings each say when, why and how to fix', nf >= 25 && (te.match(/When:/g) || []).length >= 25, nf);
     ok('H5 no forbidden words in the guides', !/मुफ़्त|\\bfree\\b/i.test(th + te), (th + te).match(/मुफ़्त|\\bfree\\b/i));
   `);
