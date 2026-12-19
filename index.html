@@ -10812,7 +10812,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-23';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-24';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11522,6 +11522,9 @@ checkLicense();
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-24', add:[
+      { hi:'ऐप चलाने वाले कारोबार का नाम अब REJOTEJ SOFTWARE है (पहले REJOTEJ)। गोपनीयता नीति (Privacy Policy), उपयोग की शर्तों और मदद PDF में यही नाम लिखा है। ऐप का नाम REJOBAHI ही है; ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।', en:'The business that runs the app is now named REJOTEJ SOFTWARE (earlier REJOTEJ). The Privacy Policy, Terms of Use and Help PDF show this name. The app is still called REJOBAHI; nothing changes in how the app works, in your data or in your settings.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }], fix:[
+      { hi:'गोपनीयता नीति और उपयोग की शर्तों में मालिक के नाम की अंग्रेज़ी वर्तनी ठीक की: Tejasvi Chaudhary।', en:'The spelling of the owner\'s name is corrected in the Privacy Policy and Terms of Use: Tejasvi Chaudhary.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }] },
   { v:'2026-12-23', add:[], fix:[
       { hi:'नमूना डेटा अब एक अलग "नमूना दुकान" कंपनी में भरता है। "नमूना हटाएँ" सिर्फ़ वह नमूना कंपनी हटाता है; आपकी अपनी कंपनी की कोई एंट्री (ग्राहक, बिक्री, भुगतान) कभी नहीं मिटती। पुराने वर्शन में आपकी कंपनी में मिला नमूना अब इस बटन से नहीं मिटता।', en:'Sample data now goes into a separate "Sample shop" company. "Remove sample" removes only that sample company; no entry of your own company (customers, sales, payments) is ever deleted. Sample data mixed into your company by an earlier version is no longer wiped by this button.', tab:'home', help:['स्क्रीन की पहचान', 'Know the screen'] },
       { hi:'"सभी को याद दिलाएँ" में संदेश वाला ऐप खुलना अब भेजा हुआ नहीं गिना जाता। संदेश भेजने के बाद "हाँ, भेज दिया" चुनें, तभी नाम पर ✅ लगेगा और वह आज की बाक़ी सूची से हटेगा। लिंक बंद करने या "नहीं भेजा" चुनने पर नाम सूची में बना रहता है।', en:'In "Remind All", opening the messaging app is no longer counted as sent. After sending, choose "Yes, sent": only then the name gets ✅ and leaves today\'s list. Closing the link or choosing "Not sent" keeps the name on the list.', help:['सभी को याद दिलाएँ', 'Remind All'] } ] },

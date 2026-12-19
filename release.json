@@ -1,20 +1,20 @@
 {
- "v": "2026-12-23",
- "date": "2026-12-23",
+ "v": "2026-12-24",
+ "date": "2026-12-24",
  "data": 1,
  "hi": [
-  "नमूना डेटा अब एक अलग \"नमूना दुकान\" कंपनी में भरता है। \"नमूना हटाएँ\" सिर्फ़ वह नमूना कंपनी हटाता है; आपकी अपनी कंपनी की कोई एंट्री (ग्राहक, बिक्री, भुगतान) कभी नहीं मिटती। पुराने वर्शन में आपकी कंपनी में मिला नमूना अब इस बटन से नहीं मिटता।",
-  "\"सभी को याद दिलाएँ\" में संदेश वाला ऐप खुलना अब भेजा हुआ नहीं गिना जाता। संदेश भेजने के बाद \"हाँ, भेज दिया\" चुनें, तभी नाम पर ✅ लगेगा और वह आज की बाक़ी सूची से हटेगा। लिंक बंद करने या \"नहीं भेजा\" चुनने पर नाम सूची में बना रहता है।"
+  "ऐप चलाने वाले कारोबार का नाम अब REJOTEJ SOFTWARE है (पहले REJOTEJ)। गोपनीयता नीति (Privacy Policy), उपयोग की शर्तों और मदद PDF में यही नाम लिखा है। ऐप का नाम REJOBAHI ही है; ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
+  "गोपनीयता नीति और उपयोग की शर्तों में मालिक के नाम की अंग्रेज़ी वर्तनी ठीक की: Tejasvi Chaudhary।"
  ],
  "en": [
-  "Sample data now goes into a separate \"Sample shop\" company. \"Remove sample\" removes only that sample company; no entry of your own company (customers, sales, payments) is ever deleted. Sample data mixed into your company by an earlier version is no longer wiped by this button.",
-  "In \"Remind All\", opening the messaging app is no longer counted as sent. After sending, choose \"Yes, sent\": only then the name gets ✅ and leaves today's list. Closing the link or choosing \"Not sent\" keeps the name on the list."
+  "The business that runs the app is now named REJOTEJ SOFTWARE (earlier REJOTEJ). The Privacy Policy, Terms of Use and Help PDF show this name. The app is still called REJOBAHI; nothing changes in how the app works, in your data or in your settings.",
+  "The spelling of the owner's name is corrected in the Privacy Policy and Terms of Use: Tejasvi Chaudhary."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1516868,
-   "sha": "4dea19717ecdc6f19034c39906d69ea55b3a9f70159dd6061eb06b63b0b27102"
+   "size": 1518212,
+   "sha": "e713abeb91f4793fe2c95ecfba2a397fe284de0b912ac609e233945144163aed"
   },
   {
    "p": "manifest.json",
@@ -53,23 +53,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3201065,
-   "sha": "68e63af76e2ad9e48b4f563fc86d4a16fb05a965f76e358855f748533132ce86"
+   "size": 3202862,
+   "sha": "1daa21e68fcf1208b601adb02d744a1a740da49e33092ccd95f50d00a1ab40bb"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3068600,
-   "sha": "e761b6a7e0cb30af65a1880645547ece62164ef6f8d89d8b5842bd99500ad1b3"
+   "size": 3069993,
+   "sha": "9f8ccf6df6bedc32425105dad0812a13a9852402049e1e0b9133b88dad205c44"
   },
   {
    "p": "privacy-policy.html",
-   "size": 3667,
-   "sha": "6286344aff5fe3424c78fc11d40f8efd90fe5dda5d50898efae8c970540fcd04"
+   "size": 3685,
+   "sha": "d5c1e9943ba7c47851872da77c362925b3e789b494ad001717cf13fc28144b40"
   },
   {
    "p": "terms.html",
-   "size": 2347,
-   "sha": "10058c7491ee3594e407fa2d79b8fa8451d65f156f6dbe6bd3c7258c294d9d3c"
+   "size": 2365,
+   "sha": "db1bdda064538fe22556fd955562c5fc019ad92e50a11f3d16ce2743a71cf554"
   }
  ]
 }
