@@ -10813,7 +10813,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-25';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-26';
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11477,7 +11477,7 @@ const SUB = (() => {
   return c;
 })();
 const SUB_KEY = 'rejobahi-sub', SUB_DEV = 'rejobahi-device';
-let SUBS = null, SUB_OK = true, SUB_POLL = 0, SUB_NET = false, SUB_F = [], SUB_OTP = null;
+let SUBS = null, SUB_OK = true, SUB_POLL = 0, SUB_NET = false, SUB_F = [], SUB_OTP = null, SUB_BACK = false, SUB_ISS = 0;
 /* parts of the app that the server can open one by one (a key, a plan or the owner). Read from the sealed licence only, so it cannot be switched on by hand. */
 const SUB_PARTS = { multiuser: ['कई लोग एक साथ', 'Several users together'] };
 const subHas = part => !!SUB.api && SUB_OK && (SUB_F.includes('*') || SUB_F.includes(part));
@@ -11487,6 +11487,19 @@ const subPlanName = p => p === 'owner' ? L('मालिक का खाता'
 function todayYMD(){ return ymd(new Date()); }
 function subLoad(){ try{ return JSON.parse(localStorage.getItem(SUB_KEY) || 'null'); }catch(e){ return null; } }
 function subStore(v){ try{ v ? localStorage.setItem(SUB_KEY, JSON.stringify(v)) : localStorage.removeItem(SUB_KEY); }catch(e){} }
+/* ---- the PC's clock ----
+   off: how far this PC's clock is from the server's, noted at every online check. seen: the latest time this app has known.
+   A clock set back by more than 6 hours is noticed, so a wrong date cannot stretch a plan or the offline days. */
+const SUB_SLIP = 6 * 3600000;
+function subStamp(s, st){ const t = Number(st && st.now) || 0, d = Date.now(); s.off = t && Math.abs(t - d) > 300000 ? t - d : 0; s.seen = t || d; s.checked = d; return s; }
+const subNow = s => Date.now() + (Number(s && s.off) || 0);
+function subSlip(){   /* true = the clock is behind the time already seen */
+  const s = subLoad(); if(!s || !s.token) return false;
+  const n = subNow(s), top = Math.max(Number(s.seen) || 0, SUB_ISS);
+  if(n < top - SUB_SLIP) return true;
+  if(n > top + 300000){ s.seen = n; subStore(s); }
+  return false;
+}
 function subDevice(){
   let d = ''; try{ d = localStorage.getItem(SUB_DEV) || ''; }catch(e){}
   if(!/^[A-Za-z0-9_-]{16,64}$/.test(d)){ d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); try{ localStorage.setItem(SUB_DEV, d); }catch(e){} }
@@ -11549,7 +11562,7 @@ async function subRefresh(){
   try{
     const st = await subApi('GET', '/api/status');
     const was = (s.status || {}).version;
-    s.status = st; s.licence = st.licence || ''; s.checked = Date.now(); subStore(s); SUBS = st;
+    s.status = st; s.licence = st.licence || ''; SUB_ISS = 0; subStore(subStamp(s, st)); SUBS = st;
     if(st.version && st.version !== was) subNewVer();
   }catch(e){
     if(e.status === 401){ const m = s.mobile; subStore(null); if(await subCheckOld(m)) return; subWall('login', L('यह खाता किसी दूसरे PC पर खोला गया है, या फिर से लॉगिन चाहिए।', 'This account was opened on another PC, or you need to log in again.')); return; }
@@ -11564,9 +11577,16 @@ function subNewVer(){ verNet().then(r => { if(!r.held && verCmp(r.v, PC_VER) > 0
 function subBarX(){ const b = document.getElementById('subBar'); if(b.style.display !== 'block') return; b.insertAdjacentHTML('beforeend', '<button onclick="this.parentNode.style.display=\'none\'" style="position:absolute;right:6px;top:6px;padding:2px 8px;background:transparent;color:inherit;border:0;font-size:16px;box-shadow:none" title="close">✕</button>'); }
 async function subApply(){ await subApply0(); subBarX(); }
 async function subApply0(){
-  const s = subLoad(), lic = await subVerify(s && s.licence), now = Date.now();
+  const s = subLoad(), lic = await subVerify(s && s.licence), now = subNow(s);
   const tag = document.getElementById('tagline'), base = tag.textContent.split(' · ')[0], bar = document.getElementById('subBar');
   SUBS = s && s.status || null; SUB_F = lic && Array.isArray(lic.f) ? lic.f : [];
+  SUB_ISS = lic ? Number(lic.i) || 0 : 0; SUB_BACK = !!lic && subSlip();
+  if(SUB_BACK){
+    SUB_OK = false; SUB_NET = false; tag.textContent = base;
+    bar.style.display = 'block'; bar.style.background = '#fde2e1'; bar.style.color = '#8a1c1c';
+    bar.innerHTML = '🕒 ' + L('इस PC की तारीख़ या समय पीछे हो गया है (अभी: ', 'The date or time of this PC has gone back (now: ') + new Date().toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }) + L('), इसलिए नए बिल रुके हैं। पुराना डेटा खुला है। PC की घड़ी ठीक करें या इंटरनेट जोड़ें, फिर ', '), so new bills are paused. Old data stays open. Set the PC clock right or connect to the internet, then ') + `<button class="green" style="padding:4px 12px" onclick="subRefresh()">${L('फिर जाँचें', 'check again')}</button>`;
+    return;
+  }
   const span = lic ? lic.c - lic.i : 0, netDays = Math.max(1, Math.round(span / 86400000));   /* 7 days, or 1 day with a key */
   if(lic && lic.u > now && lic.c > now){
     SUB_OK = true;
@@ -11576,9 +11596,10 @@ async function subApply0(){
     tag.textContent = base + ' · ' + subPlanName(lic.p) + (endless ? '' : ': ' + left + L(' दिन', ' days'));
     const warn = endless ? false : trial ? left <= 2 : left <= 5;
     const netLeft = lic.c - now, netWarn = lic.u > lic.c && netLeft <= span * 2 / 7, net = netLeft > 86400000 ? L(Math.ceil(netLeft / 86400000) + ' दिन', Math.ceil(netLeft / 86400000) + ' day(s)') : L(Math.ceil(netLeft / 3600000) + ' घंटे', Math.ceil(netLeft / 3600000) + ' hour(s)');   /* offline for most of the allowed time */
-    bar.style.display = warn || netWarn ? 'block' : 'none';
-    if(warn || netWarn){ bar.style.background = '#fff4cc'; bar.style.color = '#7a4b00';
-      bar.innerHTML = (netWarn ? '🌐 ' + L(`इंटरनेट से जोड़ें: ${net} में जाँच ज़रूरी है, नहीं तो नए बिल रुक जाएँगे (पुराना डेटा खुला रहेगा)। `, `Connect to the internet: a check is due in ${net}, or new bills will stop (old data stays open). `) + `<button class="green" style="padding:4px 12px" onclick="subRefresh()">${L('अभी जाँचें', 'Check now')}</button> ` : '')
+    const off = Number(s.off) || 0, clk = Math.abs(off) > 3600000;   /* the server has confirmed the plan, but this PC shows a wrong date: bills would carry it */
+    bar.style.display = warn || netWarn || clk ? 'block' : 'none';
+    if(warn || netWarn || clk){ bar.style.background = '#fff4cc'; bar.style.color = '#7a4b00';
+      bar.innerHTML = (clk ? '🕒 ' + L('इस PC की घड़ी सही नहीं है। सही समय: ', 'The clock of this PC is not right. The right time: ') + new Date(now).toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }) + L('। घड़ी ठीक करें, नहीं तो बिलों पर गलत तारीख़ आएगी। ', '. Set it right, or bills will carry a wrong date. ') : '') + (netWarn ? '🌐 ' + L(`इंटरनेट से जोड़ें: ${net} में जाँच ज़रूरी है, नहीं तो नए बिल रुक जाएँगे (पुराना डेटा खुला रहेगा)। `, `Connect to the internet: a check is due in ${net}, or new bills will stop (old data stays open). `) + `<button class="green" style="padding:4px 12px" onclick="subRefresh()">${L('अभी जाँचें', 'Check now')}</button> ` : '')
         + (warn ? subPlanName(lic.p) + ' ' + L(left + ' दिन में ख़त्म। ', 'ends in ' + left + ' days. ') + `<button class="green" style="padding:4px 12px" onclick="subWall('plans')">${L('सदस्यता लें', 'Subscribe')}</button>` : ''); }
     return;
   }
@@ -11601,7 +11622,9 @@ async function subApply0(){
 
 /* Saving a new entry needs a live plan; looking, reports, export and backup never do. */
 function subGuard(){
-  if(!SUB.api || SUB_OK) return false;
+  if(!SUB.api) return false;
+  const back = subSlip(); if(SUB_OK && !back) return false;
+  if(back || SUB_BACK){ SUB_OK = false; subRefresh().then(() => { if(SUB_OK) toast('✅ ' + L('जाँच हो गई। अब फिर से सेव करें।', 'Checked. Save again now.')); else if(SUB_BACK) alert(L('इस PC की तारीख़ या समय पीछे हो गया है। PC की घड़ी ठीक करें या इंटरनेट जोड़ें, फिर सेव करें। आपका पुराना डेटा सुरक्षित और खुला है।', 'The date or time of this PC has gone back. Set the PC clock right or connect to the internet, then save. Your old data is safe and open.')); }); return true; }
   if(SUB_NET){ subRefresh().then(() => { if(!SUB_OK) alert(L('काफ़ी समय से इंटरनेट नहीं जुड़ा। नया बिल बनाने के लिए इंटरनेट जोड़ें, फिर से कोशिश करें। आपका पुराना डेटा सुरक्षित और खुला है।', 'There has been no internet for a long time. Connect to the internet to make new bills, then try again. Your old data is safe and open.')); }); return true; }
   subWall('plans'); return true;
 }
@@ -11612,7 +11635,7 @@ function subGuard(){
 
 function subWall(view, note){
   if(!SUB.api) return;
-  if(view === 'recovery' && obkNorm(note)){ obkSetKey(note); try{ localStorage.removeItem('rejobahi-key-sealed'); }catch(e){} SUB_KEYMEM = obkNorm(note); }
+  if(view === 'recovery' && obkNorm(note)){ if(!/^ask/.test(obkOffV())) obkOffSet(obkOffV() ? 'ask1' : 'ask'); obkSetKey(note); try{ localStorage.removeItem('rejobahi-key-sealed'); }catch(e){} SUB_KEYMEM = obkNorm(note); }
   const w = document.getElementById('subWall'), c = document.getElementById('subCard'), s = subLoad(), st = s && s.status;
   w.dataset.v = view === 'register' || view === 'forgot' ? 'login' : (view || 'plans');
   if(view !== 'otp' && view !== 'recovery') SUB_OTP = null;
@@ -11627,7 +11650,8 @@ function subWall(view, note){
       ${reg ? inp('subName', L('दुकान / आपका नाम', 'Shop / your name')) : ''}
       ${inp('subPass', L('password (कम से कम 8 अक्षर)', 'Password (at least 8 characters)'), 'password', `autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
       ${reg ? inp('subPass2', L('password फिर से', 'Password again'), 'password', 'autocomplete="new-password"') : ''}
-      ${reg ? `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" style="margin-top:3px"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>` : ''}
+      ${reg ? `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>` : ''}
+      ${reg ? `<p id="subObkNote" style="font-size:13px;background:#eef2ff;padding:8px;border-radius:8px;margin:6px 0">☁️ ${L('ऑनलाइन बैकअप: योजना या चाबी चालू होने पर ऐप आपकी दुकान की ताला लगी प्रति अपने-आप हमारे सर्वर पर रखता है। अगली स्क्रीन पर इसे बंद कर सकते हैं, और बाद में "मेरा खाता" से कभी भी।', 'Online backup: once a plan or key is on, the app keeps a locked copy of your shop on our server by itself. You can switch it off on the next screen, and any time later in "My account".')}</p>` : ''}
       <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
       <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subAuth(${reg})">${reg ? L('खाता बनाएँ', 'Create account') : L('लॉगिन', 'Log in')}</button>
       <p style="text-align:center;margin:10px 0 0">${reg ? `<a href="#" onclick="subWall('login');return false">${L('खाता है? लॉगिन करें', 'Have an account? Log in')}</a>` : `<a href="#" onclick="subWall('register');return false">${L('नया खाता बनाएँ', 'Create a new account')}</a> · <a href="#" onclick="subWall('forgot');return false">${L('password भूल गए', 'Forgot password')}</a>`}</p>
@@ -11668,7 +11692,8 @@ function subWall(view, note){
       <button style="width:100%;padding:9px;margin:4px 0" onclick="subSaveCode('${esc(code)}')">💾 ${L('कोड फ़ाइल में सहेजें', 'Save the code as a file')}</button>
       <p style="font-size:14px;margin:8px 0 2px">${L('पक्का करने के लिए कोड के आख़िरी 4 अक्षर लिखें:', 'To confirm, type the last 4 characters of the code:')}</p>
       <input id="subTail" maxlength="4" autocomplete="off" oninput="document.getElementById('subGo').disabled = this.value.trim().toUpperCase() !== '${tail}'" style="width:100%;box-sizing:border-box;font-size:20px;letter-spacing:4px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
-      <button id="subGo" class="green" disabled style="width:100%;padding:11px;margin-top:10px" onclick="SUB_OTP ? subWall('otp') : SUB_OK ? subClose() : subWall('plans')">${L('मैंने कोड सँभाल लिया, आगे बढ़ें', 'I have kept the code safe, continue')}</button>`;
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;background:#eef2ff;padding:10px;border-radius:10px;margin-top:10px;cursor:pointer"><input type="checkbox" id="subObk" ${obkOffV() === 'ask1' ? '' : 'checked'} style="margin-top:3px;width:18px;height:18px;flex:none"><span><b>☁️ ${L('ऑनलाइन बैकअप अपने-आप चले', 'Run the online backup by itself')}</b><br>${L('दुकान की एक प्रति इसी चाबी से ताला लगकर हमारे सर्वर पर जाएगी, बदलाव होने पर हर 6 घंटे में। हम उसे नहीं खोल सकते। PC ख़राब हो जाए तो हिसाब यहीं से वापस आता है। नहीं चाहिए तो टिक हटा दें।', 'A copy of your shop, locked with this key, goes to our server every 6 hours when something has changed. We cannot open it. If the PC breaks, your books come back from it. Untick if you do not want it.')}</span></label>
+      <button id="subGo" class="green" disabled style="width:100%;padding:11px;margin-top:10px" onclick="subRecDone()">${L('मैंने कोड सँभाल लिया, आगे बढ़ें', 'I have kept the code safe, continue')}</button>`;
     w.style.display = 'block'; setTimeout(() => { const t = document.getElementById('subTail'); if(t) t.focus(); }, 50); return;
   } else {
     const pr = (st && st.prices) || { trial:{ paise:100, days:7 }, month:{ paise:44900, days:30 }, year:{ paise:399900, days:365 } };
@@ -11699,6 +11724,8 @@ function subSaveCode(code){
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/plain' })); a.download = 'REJOBAHI-recovery-code.txt';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
+/* the choice on the master key screen: nothing is sent until this button is pressed */
+function subRecDone(){ obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); setTimeout(obkTick, 3000); if(SUB_OTP) subWall('otp'); else if(SUB_OK) subClose(); else subWall('plans'); }
 function subClose(){ document.getElementById('subWall').style.display = 'none'; clearInterval(SUB_POLL); }
 
 const SUB_TERMS = '2026-12-10';   /* the date of the terms the person accepts at sign-up */
@@ -11714,7 +11741,7 @@ async function subAuth(reg){
   try{
     const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined });
     if(r.otpNeeded){ SUB_OTP = { id:r.otpId, sentTo:r.sentTo, mobile }; subWall(reg ? 'recovery' : 'otp', reg ? r.recoveryCode : ''); return; }   /* the owner's account on a new computer */
-    subStore({ token: r.token, mobile, status: r.status, licence: r.status.licence || '', checked: Date.now() });
+    SUB_ISS = 0; subStore(subStamp({ token: r.token, mobile, status: r.status, licence: r.status.licence || '' }, r.status));
     await subApply();
     if(reg) subWall('recovery', r.recoveryCode);
     else if(SUB_OK) subClose(); else subWall('plans');
@@ -11728,7 +11755,7 @@ async function subOtpGo(){
   if(o.busy) return; o.busy = true; err.textContent = '⏳';
   try{
     const r = await subApi('POST', '/api/owner/verify', { otpId:o.id, code, deviceId:subDevice(), deviceKind:'pc' });
-    SUB_OTP = null; subStore({ token:r.token, mobile:o.mobile, status:r.status, licence:r.status.licence || '', checked:Date.now() });
+    SUB_OTP = null; SUB_ISS = 0; subStore(subStamp({ token:r.token, mobile:o.mobile, status:r.status, licence:r.status.licence || '' }, r.status));
     await subApply(); if(SUB_OK){ subClose(); toast('✅ ' + L('मालिक का खाता इस कंप्यूटर पर खुल गया', 'The owner\'s account is open on this computer')); } else subWall('plans');
   }catch(e){
     o.busy = false; if(e.code === 'otp_old'){ subWall('login', e.message); return; }
@@ -11743,7 +11770,7 @@ async function subKeyGo(){
   if(SUB_FKRUN) return; SUB_FKRUN = true; err.textContent = '⏳';
   try{
     const r = await subApi('POST', '/api/free-key/redeem', { code:raw.match(/.{4}/g).join('-') }), s = subLoad();
-    s.status = r.status; s.licence = r.status.licence || ''; s.checked = Date.now(); subStore(s);
+    s.status = r.status; s.licence = r.status.licence || ''; SUB_ISS = 0; subStore(subStamp(s, r.status));
     await subApply(); if(SUB_OK){ subClose(); toast('✅ ' + L('चाबी लग गई। ऐप इस कंप्यूटर पर चालू है।', 'The key is on. The app is open on this computer.')); }
   }catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
   finally{ SUB_FKRUN = false; }
@@ -11781,7 +11808,7 @@ async function subAccount(){
   const name = { trial: L('ट्रायल', 'Trial'), month: L('1 महीना', '1 month'), year: L('1 साल', '1 year') };
   const lic = await subVerify(s && s.licence);
   const own = !!(st && st.owner), keyed = !!(st && st.plan === 'free'), parts = SUB_F.includes('*') ? L('सब हिस्से खुले हैं', 'All parts are open') : SUB_F.filter(f => SUB_PARTS[f]).map(f => L(SUB_PARTS[f][0], SUB_PARTS[f][1])).join(', ');
-  const netLine = lic && lic.u > Date.now() ? `<p style="background:#eef2ff;padding:8px;border-radius:8px;font-size:14px">🌐 ${L('अगली इंटरनेट जाँच इस तारीख़ से पहले ज़रूरी', 'Next internet check needed before')}: <b>${subDate(Math.min(lic.c, lic.u))}</b><br>${L('ऐप बिना इंटरनेट ' + (keyed ? '1' : '7') + ' दिन तक चलता है। इंटरनेट जुड़ते ही जाँच अपने-आप हो जाती है।', 'The app works offline for up to ' + (keyed ? '1 day' : '7 days') + '. The check happens by itself when the internet is on.')}</p>` : '';
+  const netLine = lic && lic.u > subNow(s) ? `<p style="background:#eef2ff;padding:8px;border-radius:8px;font-size:14px">🌐 ${L('अगली इंटरनेट जाँच इस तारीख़ से पहले ज़रूरी', 'Next internet check needed before')}: <b>${subDate(Math.min(lic.c, lic.u))}</b><br>${L('ऐप बिना इंटरनेट ' + (keyed ? '1' : '7') + ' दिन तक चलता है। इंटरनेट जुड़ते ही जाँच अपने-आप हो जाती है।', 'The app works offline for up to ' + (keyed ? '1 day' : '7 days') + '. The check happens by itself when the internet is on.')}</p>` : '';
   c.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="font-size:19px;flex:1">${L('मेरा खाता', 'My account')}</b><button onclick="subClose()" style="padding:4px 10px">✕</button></div>
     <p>${esc(st ? st.name : '')}<br>${esc(st ? st.mobile : '')}<br>${own ? '👑 <b>' + subPlanName('owner') + '</b>' : st && st.until ? subPlanName(st.plan) + (subNoEnd(st.until) ? ': <b>' + L('चालू, आख़िरी तारीख़ नहीं', 'on, no end date') + '</b>' : ' ' + L('तक', 'until') + ': <b>' + subDate(st.until) + '</b>') : ''}${parts ? '<br><span id="subParts">🧩 ' + L('ख़ास हिस्से', 'Extra parts') + ': <b>' + esc(parts) + '</b></span>' : ''}</p>${netLine}
     ${own ? `<p style="font-size:13px;background:#eef2ff;padding:8px;border-radius:8px">${L('मालिक का खाता एक साथ 3 कंप्यूटरों तक चलता है। हर नए कंप्यूटर पर ईमेल का कोड लगता है। पुराना कंप्यूटर हटाने के लिए admin पन्ना खोलें।', 'The owner\'s account runs on up to 3 computers together. Every new computer needs the emailed code. To remove an old computer, open the admin page.')}</p>` : ''}
@@ -11806,6 +11833,7 @@ async function subAccount(){
 const SUB_KEYACT = {
   logout: { t: ['लॉगआउट', 'Log out'], w: ['आपका डेटा इसी PC में रहेगा। नए बिल के लिए फिर लॉगिन करना होगा।', 'Your data stays on this PC. You will need to log in again to make new bills.'], b: ['लॉगआउट करें', 'Log out'] },
   wipe: { t: ['पुराने PC का डेटा मिटाएँ', 'Erase the old PC\'s data'], w: ['पुराने PC का सारा REJOBAHI डेटा मिट जाएगा, जैसे ही वह इंटरनेट से जुड़ेगा। यह वापस नहीं होगा।', 'All REJOBAHI data on the old PC will be erased as soon as it goes online. This cannot be undone.'], b: ['डेटा मिटाएँ', 'Erase data'] },
+  obkdel: { t: ['ऑनलाइन बैकअप मिटाएँ', 'Delete the online backups'], w: ['सर्वर पर रखे आपके सारे ऑनलाइन बैकअप मिट जाएँगे और ऑनलाइन बैकअप बंद हो जाएगा। यह वापस नहीं होगा। इस PC का डेटा नहीं मिटेगा।', 'All your online backups on the server will be deleted and online backup will be switched off. This cannot be undone. Data on this PC is not erased.'], b: ['बैकअप मिटाएँ', 'Delete backups'] },
   delete: { t: ['खाता हमेशा के लिए बंद करें', 'Close the account for good'], w: ['खाता बंद होते ही बचे हुए सदस्यता के दिन ख़त्म हो जाएँगे और पैसा वापस नहीं होगा। यह वापस नहीं होगा। इस PC का डेटा नहीं मिटेगा।', 'Closing the account ends any days left on your plan, with no refund. This cannot be undone. Data on this PC is not erased.'], b: ['खाता बंद करें', 'Close account'], mob: true },
 };
 function subKeyForm(kind){
@@ -11828,6 +11856,7 @@ async function subKeyDo(kind){
   try{
     if(kind === 'logout'){ await subApi('POST', '/api/logout', { recoveryCode: key }); obkForget(); subStore(null); SUB_OK = false; subWall('login'); return; }
     if(kind === 'wipe'){ const r = await subApi('POST', '/api/devices/wipe-old', { recoveryCode: key }); err.style.color = '#15803d'; err.textContent = r.devices ? L('ठीक है। पुराना PC इंटरनेट पर आते ही डेटा मिटा देगा।', 'Done. The old PC will erase its data when it goes online.') : L('कोई पुराना PC नहीं मिला।', 'No old PC found.'); return; }
+    if(kind === 'obkdel'){ await subApi('POST', '/api/backup/delete', { recoveryCode: key }); obkOffSet('1'); try{ localStorage.removeItem(OBK_LAST); }catch(e){} await subAccount(); toast('✅ ' + L('ऑनलाइन बैकअप मिट गए और बंद हो गए', 'The online backups are deleted and switched off')); return; }
     if(kind === 'delete'){ await subApi('POST', '/api/account/delete', { recoveryCode: key, mobile: (mobEl && mobEl.value || '').trim() }); obkForget(); subStore(null); SUB_OK = false; subWall('login', L('खाता बंद हो गया। आपका डेटा इस PC में है।', 'The account is closed. Your data is on this PC.')); return; }
   }catch(e){ err.style.color = '#b91c1c'; err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
 }
@@ -11858,13 +11887,16 @@ document.getElementById('tagline').addEventListener('click', () => { if(SUB.api 
 /* ---------- Online backup: the usual .bebk backup file, locked with a password made from the master key,
    sent to the REJOBAHI server. The server keeps the last 3 and cannot open them; only the master key opens them.
    This PC keeps only the derived password (not the key itself). Original PDFs and photos stay on the PC. ---------- */
-const OBK_PASS = 'rejobahi-obk-pass', OBK_LAST = 'rejobahi-obk-last', OBK_DIRTY = 'rejobahi-obk-dirty', OBK_EVERY = 6 * 3600000;
+const OBK_PASS = 'rejobahi-obk-pass', OBK_LAST = 'rejobahi-obk-last', OBK_DIRTY = 'rejobahi-obk-dirty', OBK_OFF = 'rejobahi-obk-off', OBK_EVERY = 6 * 3600000;
 let OBK_RUN = false;
+/* '' = runs by itself, '1' = switched off by the user, 'ask' = the choice on the master key screen is still open */
+function obkOffV(){ try{ return localStorage.getItem(OBK_OFF) || ''; }catch(e){ return ''; } }
+function obkOffSet(v){ try{ v ? localStorage.setItem(OBK_OFF, v) : localStorage.removeItem(OBK_OFF); }catch(e){} }
 const obkNorm = c => { const x = String(c || '').toUpperCase().replace(/[^0-9A-F]/g, ''); return x.length === 12 ? x.match(/.{4}/g).join('-') : ''; };
 async function obkSetKey(code){ const k = obkNorm(code); if(!k) return false; try{ localStorage.setItem(OBK_PASS, bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('REJOBAHI online backup|' + k))))); return true; }catch(e){ return false; } }
 async function obkPassOf(code){ const k = obkNorm(code); return k ? bytesToHex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('REJOBAHI online backup|' + k)))) : ''; }
 const obkPass = () => { try{ return localStorage.getItem(OBK_PASS) || ''; }catch(e){ return ''; } };
-function obkForget(){ try{ [OBK_PASS, OBK_LAST, OBK_DIRTY, 'rejobahi-key-sealed'].forEach(k => localStorage.removeItem(k)); }catch(e){} SUB_KEYMEM = ''; }
+function obkForget(){ try{ [OBK_PASS, OBK_LAST, OBK_DIRTY, OBK_OFF, 'rejobahi-key-sealed'].forEach(k => localStorage.removeItem(k)); }catch(e){} SUB_KEYMEM = ''; }
 /* ---------- Seeing the master key again in "My account", with the app's PIN ----------
    The key is kept on this PC only locked with the PIN (never in plain). It is shown for 30 seconds, then hidden again. */
 const KEY_SEALED = 'rejobahi-key-sealed';
@@ -11927,7 +11959,7 @@ const OBK_SAVE0 = save;
 save = function(){ try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){} return OBK_SAVE0.apply(this, arguments); };
 /* makes the file in the app's own space (not the folder used by the normal backup), then sends it */
 async function obkUpload(manual){
-  if(OBK_RUN) return { skip:'busy' }; const pass = obkPass(); if(!SUB.api || !pass) return { skip:'nokey' };
+  if(OBK_RUN) return { skip:'busy' }; const pass = obkPass(); if(!SUB.api || !pass) return { skip:'nokey' }; if(obkOffV()) return { skip:'off' };
   const s = subLoad(); if(!s || !s.token) return { skip:'login' };
   OBK_RUN = true;
   try{
@@ -11946,9 +11978,9 @@ async function obkUpload(manual){
 /* runs by itself: when the shop changed, the plan is on, the internet is on and 6 hours have passed */
 async function obkTick(){
   try{
-    if(!SUB.api || !SUB_OK || !navigator.onLine || !obkPass() || BK_RUN || RS_RUN) return;
+    if(!SUB.api || !SUB_OK || !navigator.onLine || !obkPass() || obkOffV() || BK_RUN || RS_RUN) return;
     if(!localStorage.getItem(OBK_DIRTY)) return;
-    if(Date.now() - Number(localStorage.getItem(OBK_LAST) || 0) < OBK_EVERY) return;
+    const d = Date.now() - Number(localStorage.getItem(OBK_LAST) || 0); if(d >= 0 && d < OBK_EVERY) return;
     await obkUpload(false);
   }catch(e){ /* tried again on the next tick */ }
 }
@@ -11957,25 +11989,32 @@ setTimeout(obkTick, 90000); setInterval(obkTick, 10 * 60000);
 async function obkBox(){
   const el = document.getElementById('obkBox'); if(!el) return;
   let items = []; try{ items = (await subApi('GET', '/api/backup')).items || []; }catch(e){}
-  const last = Number(localStorage.getItem(OBK_LAST) || 0), has = !!obkPass();
+  const last = Number(localStorage.getItem(OBK_LAST) || 0), has = !!obkPass(), off = has && !!obkOffV();
   el.innerHTML = `<h4 style="margin:12px 0 4px">☁️ ${L('ऑनलाइन बैकअप', 'Online backup')}</h4>
     <p style="font-size:13px;margin:0 0 6px">${L('आपका डेटा आपकी मुख्य चाबी से ताला लगकर ही इंटरनेट पर जाता है। हम भी इसे नहीं खोल सकते। चाबी के बिना यह किसी काम का नहीं। आख़िरी 3 बैकअप रखे जाते हैं। मूल PDF और फ़ोटो इसमें नहीं जाते, उनके लिए फ़ाइल वाला बैकअप लें।', 'Your data goes online only after being locked with your master key. Even we cannot open it. Without the key it is of no use. The last 3 backups are kept. Original PDFs and photos are not included; use the file backup for them.')}</p>
-    ${has ? `<p style="font-size:13px;background:#e8f7ee;padding:6px 8px;border-radius:8px">✅ ${L('चालू है। दुकान में बदलाव होने पर हर 6 घंटे में अपने-आप।', 'On. Runs by itself every 6 hours when the shop has changed.')}${last ? '<br>' + L('पिछला बैकअप इस PC से: ', 'Last backup from this PC: ') + new Date(last).toLocaleString('en-IN') : ''}</p>
-      <button class="green" style="width:100%" onclick="obkNow()">☁️ ${L('अभी बैकअप लें', 'Back up now')}</button>`
+    ${off ? `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px">⏸️ ${L('बंद है। इस PC से कुछ भी ऑनलाइन नहीं जाता। फ़ाइल वाला बैकअप लेते रहें।', 'Off. Nothing goes online from this PC. Keep taking the file backup.')}${items.length ? ' ' + L('पहले भेजे गए बैकअप नीचे दिख रहे हैं; वे मिटाने तक सर्वर पर रहेंगे।', 'Backups sent earlier are shown below; they stay on the server until you delete them.') : ''}</p>
+      <button class="green" style="width:100%" onclick="obkSwitch(true)">☁️ ${L('ऑनलाइन बैकअप चालू करें', 'Switch online backup on')}</button>` : has ? `<p style="font-size:13px;background:#e8f7ee;padding:6px 8px;border-radius:8px">✅ ${L('चालू है। दुकान में बदलाव होने पर हर 6 घंटे में अपने-आप।', 'On. Runs by itself every 6 hours when the shop has changed.')}${last ? '<br>' + L('पिछला बैकअप इस PC से: ', 'Last backup from this PC: ') + new Date(last).toLocaleString('en-IN') : ''}</p>
+      <button class="green" style="width:100%" onclick="obkNow()">☁️ ${L('अभी बैकअप लें', 'Back up now')}</button>
+      <button class="light" id="obkOffBtn" style="width:100%;margin-top:6px" onclick="obkSwitch(false)">⏸️ ${L('ऑनलाइन बैकअप बंद करें', 'Switch online backup off')}</button>`
       : `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px">${L('इस PC पर ऑनलाइन बैकअप चालू करने या वापस लाने के लिए एक बार मुख्य चाबी लिखें।', 'Type the master key once to switch online backup on for this PC or to bring a backup back.')}</p>
       <input id="obkKey" autocomplete="off" placeholder="AB12-CD34-EF56" style="width:100%;box-sizing:border-box;font-size:17px;letter-spacing:2px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
       <button class="green" style="width:100%;margin-top:6px" onclick="obkTurnOn()">🔑 ${L('ऑनलाइन बैकअप चालू करें', 'Switch online backup on')}</button>`}
     <div id="obkMsg" style="font-size:13px;min-height:18px;margin-top:4px"></div>
-    ${items.length ? `<table style="width:100%;font-size:13px;margin-top:4px">${items.map(b => `<tr><td>${new Date(b.at).toLocaleString('en-IN')}</td><td style="text-align:right">${(b.size / 1048576).toFixed(1)} MB</td><td style="text-align:right"><button class="light sm" onclick="obkGet(${Number(b.id)})">♻️ ${L('वापस लाएँ', 'Bring back')}</button></td></tr>`).join('')}</table>` : `<p style="font-size:13px;color:#64748b">${L('अभी कोई ऑनलाइन बैकअप नहीं।', 'No online backup yet.')}</p>`}`;
+    ${items.length ? `<table style="width:100%;font-size:13px;margin-top:4px">${items.map(b => `<tr><td>${new Date(b.at).toLocaleString('en-IN')}</td><td style="text-align:right">${(b.size / 1048576).toFixed(1)} MB</td><td style="text-align:right"><button class="light sm" onclick="obkGet(${Number(b.id)})">♻️ ${L('वापस लाएँ', 'Bring back')}</button></td></tr>`).join('')}</table><button class="light sm" style="margin-top:4px" onclick="subKeyForm('obkdel')">🗑️ ${L('सर्वर से ये बैकअप मिटाएँ', 'Delete these backups from the server')}</button>` : `<p style="font-size:13px;color:#64748b">${L('अभी कोई ऑनलाइन बैकअप नहीं।', 'No online backup yet.')}</p>`}`;
 }
 function obkSay(t, bad){ const m = document.getElementById('obkMsg'); if(m){ m.style.color = bad ? '#b91c1c' : '#15803d'; m.textContent = t; } }
+async function obkSwitch(on){
+  if(!on && !confirm(L('ऑनलाइन बैकअप बंद करें?\n\nइस PC से दुकान की प्रति ऑनलाइन नहीं जाएगी। PC ख़राब या चोरी होने पर सिर्फ़ आपकी अपनी बैकअप फ़ाइल काम आएगी।', 'Switch online backup off?\n\nNo copy of the shop will go online from this PC. If the PC breaks or is stolen, only your own backup file will help.'))) return;
+  obkOffSet(on ? '' : '1'); if(on) try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){}
+  await obkBox(); obkSay(on ? '✅ ' + L('चालू हो गया', 'Switched on') : L('बंद हो गया', 'Switched off')); if(on) setTimeout(obkTick, 3000);
+}
 async function obkTurnOn(){
   const k = obkNorm((document.getElementById('obkKey') || {}).value); if(!k){ obkSay(L('चाबी पूरी लिखें (12 अक्षर)', 'Type the whole key (12 characters)'), true); return; }
   /* the server checks the key first (wrong tries count toward the lock) */
   obkSay('⏳'); try{ await subApi('POST', '/api/key/check', { recoveryCode:k }); }catch(e){ obkSay(e.status ? e.message : L('सर्वर से जुड़ नहीं पाए।', 'Could not reach the server.'), true); return; }
   let items = [], old = false; try{ items = (await subApi('GET', '/api/backup')).items || []; }catch(e){}
   if(items.length){ try{ const f = await obkFetch(items[0].id), { head, it } = await bkHead(f), key = await deriveAes(await obkPassOf(k), hexToBytes(head.salt)); await bkOpenRec(key, (await it.next()).value); }catch(e){ old = true; } }
-  await obkSetKey(k); try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){} await obkBox();
+  await obkSetKey(k); obkOffSet(''); try{ localStorage.setItem(OBK_DIRTY, '1'); }catch(e){} await obkBox();
   obkSay(old ? L('चालू हो गया। पुराने ऑनलाइन बैकअप पिछली चाबी से बने थे, वे इस चाबी से नहीं खुलेंगे।', 'Switched on. The older online backups were made with an earlier key and will not open with this one.') : '✅ ' + L('चालू हो गया', 'Switched on'), old);
 }
 async function obkNow(){
@@ -12058,6 +12097,7 @@ if(SUB.api){
   SUB_OK = false; setTimeout(welcomeGuide, 1200); window.addEventListener('online', () => subRefresh());
   subApply().then(subRefresh);
   setInterval(subRefresh, 6 * 3600000);
+  setInterval(() => { if(subSlip() !== SUB_BACK) subApply(); }, 60000);   /* watches the PC's clock */
 } else {
   const tg = document.getElementById('tagline'); tg.textContent = tg.textContent.split(' · ')[0];
 }
@@ -12065,6 +12105,9 @@ if(SUB.api){
 const DATA_V = 1; /* raised only when an older release could no longer read the shop's data safely */
 /* what each release added and fixed, newest first; tools/release.js takes the notes of release.json from here. go: what "open" does, tab: its screen (for staff rights), help: guide chapter [Hindi, English] */
 const NEWS = [
+  { v:'2026-12-26', add:[
+      { hi:'आगे आने वाले खाते की तैयारी में तीन चीज़ें जोड़ी गई हैं: online बैकअप की साफ़ जानकारी और उसे बंद करने का बटन, server से अपने बैकअप मिटाने का बटन, और PC की तारीख़ पीछे होने पर चेतावनी। यह हिस्सा अभी बंद है, इसलिए आज आपके काम में कोई बदलाव नहीं। चालू करने से पहले यहीं सूचना मिलेगी।', en:'Three things were added to the groundwork for accounts: clear words about the online backup with a button to switch it off, a button to delete your backups from the server, and a warning when the date of the PC has gone back. This part is still switched off, so nothing changes in your work today. You will be told here before it is switched on.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] },
+      { hi:'मदद PDF में ऐप को कंप्यूटर पर लगाने (Install) का पूरा तरीका जोड़ा गया है: बटन न दिखे तो क्या करें, हिसाब कहाँ रहता है और हटाने से पहले बैकअप क्यों लें।', en:'The Help PDF now explains fully how to put the app on a computer (Install): what to do if the button is not there, where the accounts are kept, and why to take a backup before removing it.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }], fix:[] },
   { v:'2026-12-25', add:[
       { hi:'आगे आने वाले खाते, चाबी और ताले वाले online बैकअप की तैयारी ऐप के अंदर जोड़ी गई है। यह अभी बंद है: न कोई लॉगिन माँगा जाता है, न कोई भुगतान। आपके बिल, डेटा और सेटिंग वैसे ही हैं। चालू करने से पहले यहीं सूचना मिलेगी।', en:'The groundwork for accounts, keys and locked online backup has been added inside the app. It is switched off for now: no login and no payment is asked. Your bills, data and settings are unchanged. You will be told here before it is switched on.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }], fix:[] },
   { v:'2026-12-24', add:[

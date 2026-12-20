@@ -1,18 +1,20 @@
 {
- "v": "2026-12-25",
- "date": "2026-12-25",
+ "v": "2026-12-26",
+ "date": "2026-12-26",
  "data": 1,
  "hi": [
-  "आगे आने वाले खाते, चाबी और ताले वाले online बैकअप की तैयारी ऐप के अंदर जोड़ी गई है। यह अभी बंद है: न कोई लॉगिन माँगा जाता है, न कोई भुगतान। आपके बिल, डेटा और सेटिंग वैसे ही हैं। चालू करने से पहले यहीं सूचना मिलेगी।"
+  "आगे आने वाले खाते की तैयारी में तीन चीज़ें जोड़ी गई हैं: online बैकअप की साफ़ जानकारी और उसे बंद करने का बटन, server से अपने बैकअप मिटाने का बटन, और PC की तारीख़ पीछे होने पर चेतावनी। यह हिस्सा अभी बंद है, इसलिए आज आपके काम में कोई बदलाव नहीं। चालू करने से पहले यहीं सूचना मिलेगी।",
+  "मदद PDF में ऐप को कंप्यूटर पर लगाने (Install) का पूरा तरीका जोड़ा गया है: बटन न दिखे तो क्या करें, हिसाब कहाँ रहता है और हटाने से पहले बैकअप क्यों लें।"
  ],
  "en": [
-  "The groundwork for accounts, keys and locked online backup has been added inside the app. It is switched off for now: no login and no payment is asked. Your bills, data and settings are unchanged. You will be told here before it is switched on."
+  "Three things were added to the groundwork for accounts: clear words about the online backup with a button to switch it off, a button to delete your backups from the server, and a warning when the date of the PC has gone back. This part is still switched off, so nothing changes in your work today. You will be told here before it is switched on.",
+  "The Help PDF now explains fully how to put the app on a computer (Install): what to do if the button is not there, where the accounts are kept, and why to take a backup before removing it."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1595753,
-   "sha": "d20f2a3207082beb151899ac7bc4a655caead47ee56e03f6d4f7b15610403315"
+   "size": 1606822,
+   "sha": "fa219cc5a9606d7f3f7b27e016de23491527d6108b92ea31324445a40e2543cb"
   },
   {
    "p": "manifest.json",
@@ -51,13 +53,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3203737,
-   "sha": "3c6eab91b5b726d0a49c735ccf624abfd40484b6b454f5ea0bc58584b40abc4f"
+   "size": 3204557,
+   "sha": "a98ae7aa19795a5e82c8259062aeef9a9dab75eafecf06dcba46338a87ec3b12"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3070602,
-   "sha": "60ded9ae4233312dbeec5e24cd9fe66fda4c7ad0efef57111372a4151b6bb97e"
+   "size": 3071318,
+   "sha": "19d6289ed79c31216685f5475b9248ee56689bb176e7144f371c44062b396282"
   },
   {
    "p": "privacy-policy.html",
