@@ -4,19 +4,19 @@
  "data": 1,
  "hi": [
   "GST रिपोर्ट में अब portal पर चढ़ाने वाली GSTR-1 की फ़ाइल बनती है। जो बात ठीक करनी हो और जो मामला इस फ़ाइल में नहीं जाता, वह पहले ही दिखता है। गायब बिल नंबर अलग दिखते हैं; रद्द वही गिना जाता है जिस पर आप टिक लगाएँ। GSTR-3B के आँकड़े भी हैं, और जमा के अंदाज़े में सिर्फ़ पात्र ITC घटता है; अपात्र, पहले रिवर्स किया और बिना पुष्टि वाला अलग दिखता है। यह पूरा हिस्सा अभी ड्राफ़्ट है: portal पर परखा जाना बाकी है।",
-  "GSTR-2B मिलान: portal से उतारी फ़ाइल चुनें और तुरंत देखें कि किस सप्लायर का कौन-सा बिल नहीं चढ़ा और कहाँ रकम अलग है। GSTIN, मूल बिल नंबर और IGST, CGST, SGST अलग-अलग मिलाए जाते हैं; बदला हुआ नंबर या अलग तारीख़ सिर्फ़ समीक्षा में आती है। portal पर उपलब्ध (Available) और किताब से मिला (Matched) अलग दिखते हैं, और संशोधित क्रेडिट नोट मूल नोट के साथ दो बार नहीं घटता। सूची Excel में भी निकलती है।",
+  "GSTR-2B मिलान: portal से उतारी फ़ाइल चुनें और तुरंत देखें कि किस सप्लायर का कौन-सा बिल नहीं चढ़ा और कहाँ रकम अलग है। GSTIN, मूल बिल नंबर और IGST, CGST, SGST अलग-अलग मिलाए जाते हैं; बदला हुआ नंबर या अलग तारीख़ सिर्फ़ समीक्षा में आती है। portal पर उपलब्ध (Available) और किताब से मिला (Matched) अलग दिखते हैं, हर मिले बिल पर आप \"पात्र\" चुनें तभी उसका ITC घटता है, और क्रेडिट नोट की रकम भी आपकी पुष्टि या IMS की लिखी कटौती से ही लगती है। सूची Excel में भी निकलती है।",
   "E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।"
  ],
  "en": [
   "The GST report now makes the GSTR-1 file that you upload to the portal. Anything to be put right, and any case this file cannot hold, shows first. Missing bill numbers are listed; only those you tick are counted as cancelled. The GSTR-3B figures are there too, and the estimate of the deposit takes off only eligible ITC; ineligible, already reversed and unconfirmed ITC show apart. This whole part is still a draft: it has yet to be proven on the portal.",
-  "GSTR-2B matching: choose the file downloaded from the portal and see at once which supplier bill is not uploaded and where the amount differs. GSTIN, original bill number and IGST, CGST, SGST are each compared; a changed number or a different date only comes up for review. Available on the portal and Matched with the books are two figures, and an amended credit note is never taken off together with its original. The list can be taken out in Excel too.",
+  "GSTR-2B matching: choose the file downloaded from the portal and see at once which supplier bill is not uploaded and where the amount differs. GSTIN, original bill number and IGST, CGST, SGST are each compared; a changed number or a different date only comes up for review. Available on the portal and Matched with the books are two figures, the ITC of a matched bill is taken off only after you choose \"Eligible\", and a credit note is applied only by your confirmation or the reduction written in IMS. The list can be taken out in Excel too.",
   "The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1706137,
-   "sha": "4dae550d7526cae2ca92bf710ffec9261226e850c2ee43374d29953d3943a9b7"
+   "size": 1709053,
+   "sha": "0b237cdc1a13930247393427ae3738ac767333101b215d443c63bfa88275bddf"
   },
   {
    "p": "manifest.json",
@@ -55,13 +55,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3819914,
-   "sha": "251c7c99f0d1143869c5c50ac8ca059bb2793d47d232fc691d88a5968088a391"
+   "size": 3840014,
+   "sha": "06197f8dcf787b3b88feacdf41362bb9165981fc259ceb4656bdca04c158d9c1"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3686579,
-   "sha": "85a22a17849af8d977674b74fa2f600b7f945cedd0a268275cf4bc5cee416cde"
+   "size": 3698939,
+   "sha": "a74db6ce6ced1fc0d30411e894287585de125b853d5869c792da6e3767a44482"
   },
   {
    "p": "privacy-policy.html",
