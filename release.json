@@ -3,16 +3,18 @@
  "date": "2026-12-27",
  "data": 1,
  "hi": [
+  "REJOBAHI™ और REJOTEJ SOFTWARE™ के trademark की अर्ज़ी भारत की Trade Marks Registry में दे दी गई है, इसलिए ऐप के ऊपर, मदद PDF और गोपनीयता नीति व उपयोग की शर्तों में नाम के साथ ™ लगा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
   "\"चाबी डालें\" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।"
  ],
  "en": [
+  "Trademark applications for REJOBAHI™ and REJOTEJ SOFTWARE™ have been filed with the Trade Marks Registry, India, so the name now carries ™ at the top of the app, in the Help PDF, the Privacy Policy and the Terms of Use. Nothing changes in how the app works, in your data or settings.",
   "Closing the \"Enter key\" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1746072,
-   "sha": "2696cddf771e8fd129144fe6462b42d2041fe1e63d7a09ac2b41760bef292344"
+   "size": 1746990,
+   "sha": "b67da27fabd0208b2d975914b9c149c46a46a83c496ecd201d8057fdb0160c33"
   },
   {
    "p": "manifest.json",
@@ -51,23 +53,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3204558,
-   "sha": "4c2dabcabd0eb52038d64acad82d24660a731798aa5a0311da9f1fb84590ea75"
+   "size": 3205143,
+   "sha": "652543099daefc71d3631d9cc653669863c647dbfbbbe6e713bb3db3929aca31"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3071319,
-   "sha": "69245e6038787c9e1ecd914b9ac7fcff01f027d86d83dbc077e404001eab8e03"
+   "size": 3071963,
+   "sha": "27638b81333a734fcd28fd40dea853cc5e9807a864b2644bff7d6faedff8fccc"
   },
   {
    "p": "privacy-policy.html",
-   "size": 3685,
-   "sha": "d5c1e9943ba7c47851872da77c362925b3e789b494ad001717cf13fc28144b40"
+   "size": 4120,
+   "sha": "aed325ccd287bbcbee66b34b36150e2ebcad45c339952628482edffdc2684a13"
   },
   {
    "p": "terms.html",
-   "size": 2365,
-   "sha": "db1bdda064538fe22556fd955562c5fc019ad92e50a11f3d16ce2743a71cf554"
+   "size": 2551,
+   "sha": "08d13fa53d734822af3930e41f74e331b60bb441f746b59446d9e634850b975a"
   }
  ]
 }
