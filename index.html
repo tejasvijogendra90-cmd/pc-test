@@ -758,7 +758,7 @@ const LANGS = {
     xlsxLoaded:'शीट फ़ाइल पढ़ ली गई: {n} पंक्तियाँ। जाँचकर "सूची जोड़ें" दबाएँ।',
     xlsxNoLib:'शीट फ़ाइल पढ़ने के लिए इंटरनेट चालू करें और पेज दोबारा खोलें। CSV फ़ाइल बिना इंटरनेट भी चलती है।',
     badXlsx:'यह शीट फ़ाइल नहीं पढ़ी जा सकी',
-    backupFolderTitle:'ऑटो बैकअप फ़ोल्डर', backupHelp:'फ़ोल्डर चुनने के बाद हर बदलाव पर ऐप वहाँ billeasy-backup.json अपने आप सेव करता रहेगा। ऐप बंद करते समय अलग से कुछ करने की ज़रूरत नहीं।',
+    backupFolderTitle:'ऑटो बैकअप फ़ोल्डर', backupHelp:'हर कंपनी का अपना फ़ोल्डर होता है। फ़ोल्डर चुनते ही अपने-आप बैकअप चालू हो जाता है: हर बदलाव सेव होते ही ऐप वहाँ बैकअप लिखता है, साथ में हफ़्ते के हर दिन की एक अलग कॉपी। ऐप बंद करते समय कुछ करने की ज़रूरत नहीं। फ़ोल्डर बदलें तो पुराने फ़ोल्डर की फ़ाइलें वहीं रहती हैं, ऐप उन्हें नहीं मिटाता।',
     backupFolder:'फ़ोल्डर चुनें', backupNone:'अभी कोई बैकअप फ़ोल्डर नहीं चुना गया', backupOk:'सुरक्षित फ़ोल्डर: {f}',
     backupGrant:'बैकअप की अनुमति दें', backupAuto:'हर बदलाव पर अपने आप बैकअप', backupSet:'बैकअप फ़ोल्डर सेट हो गया',
     backupNotSupported:'फ़ोल्डर बैकअप समर्थित नहीं है। फ़ाइल डाउनलोड करें।',
@@ -823,7 +823,7 @@ const LANGS = {
     xlsxLoaded:'Sheet file read: {n} rows. Check them, then press "Add list".',
     xlsxNoLib:'To read a sheet file, turn on internet and reload the page. CSV files work without internet.',
     badXlsx:'This sheet file could not be read',
-    backupFolderTitle:'Auto backup folder', backupHelp:'After you choose a folder, the app keeps saving billeasy-backup.json there after every change. Nothing extra is needed when you close the app.',
+    backupFolderTitle:'Auto backup folder', backupHelp:'Each company has its own folder. Choosing a folder turns the automatic backup on: the app writes the backup there as soon as a change is saved, plus a separate copy for each day of the week. Nothing is needed when you close the app. If you change the folder, the files in the old one stay there; the app never deletes them.',
     backupFolder:'Choose folder', backupNone:'No backup folder chosen yet', backupOk:'Saving to: {f}',
     backupGrant:'Allow backup access', backupAuto:'Auto backup after every change', backupSet:'Backup folder set',
     backupNotSupported:'Folder backup is not supported. Download the file.',
@@ -938,6 +938,8 @@ function normalize(d){
   const sh = Object.assign({}, DEFAULT_SHOW, (s.show && typeof s.show === 'object') ? s.show : {});
   s.show = Object.fromEntries(SHOW_KEYS.map(k => [k, !!sh[k]]));
   s.backupMode = s.backupMode === 'auto' ? 'auto' : 'manual';
+  s.bkAsked = s.bkAsked === true;   /* the one question "where to keep the backup" was answered for this company */
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s.firstUse || '')) s.firstUse = ymd(new Date());   /* first day this company was used; kept on this computer only */
   const D = Object.assign({ template:'classic', color:'#1f5fbf', font:'system', align:'left', title:'टैक्स इनवॉइस / बिल' }, (s.design && typeof s.design === 'object') ? s.design : {});
   s.design = { template:pick(D.template, ['classic','modern','minimal'], 'classic'),
     color:/^#[0-9a-fA-F]{6}$/.test(D.color) ? D.color : '#1f5fbf',
@@ -1137,15 +1139,19 @@ function idbOp(mode, fn){
 /* the settings page also shows the copies that exist */
 document.addEventListener('click', () => setTimeout(() => { const e = document.getElementById('bkInfo'); if(e && !e.dataset.on){ e.dataset.on = 1; backupInfo(); } }, 60));
 async function restoreBackupHandle(){
-  try{ backupDir = (await idbOp('readonly', st => st.get('dir'))) || null; }catch(e){ backupDir = null; }
+  /* each company has its own folder; a company with none yet keeps using the folder chosen before folders were kept per company */
+  try{ backupDir = (await idbOp('readonly', st => st.get('dir:' + CO))) || (await idbOp('readonly', st => st.get('dir'))) || null; }catch(e){ backupDir = null; }
 }
 async function pickBackupFolder(){
   if(!window.showDirectoryPicker){ alert(t('backupNotSupported')); return; }
   try{
-    backupDir = await window.showDirectoryPicker({ mode:'readwrite' });
-    await idbOp('readwrite', st => st.put(backupDir, 'dir'));
-    if(await writeBackup()) alert(t('backupSet'));
-    renderSettings();
+    const had = backupDir, d = await window.showDirectoryPicker({ mode:'readwrite', id:'bk-' + CO.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 28) });
+    backupDir = d; await idbOp('readwrite', st => st.put(d, 'dir:' + CO));
+    /* choosing a folder turns the automatic copy on; the files already in the old folder stay there untouched */
+    db.settings.backupMode = 'auto'; db.settings.bkAsked = true; save();
+    if(await writeBackup()) alert(t('backupSet') + (had && had.name !== d.name ? '\n' + L('पुराने फ़ोल्डर "' + had.name + '" की बैकअप फ़ाइलें वहीं सुरक्षित हैं; ऐप उन्हें नहीं मिटाता।', 'The backup files in the old folder "' + had.name + '" stay there; the app never deletes them.') : ''));
+    try{ renderSettings(); }catch(e){}
+    return true;
   }catch(e){ /* user cancelled */ }
 }
 async function grantBackup(){
@@ -2285,7 +2291,7 @@ function renderHelp(){
   </div>
   <div class="card" id="helpDaily"><h3>📋 ${L('रोज़ के काम — एक पन्ने पर', 'Daily tasks — on one page')}</h3>${HELP_DAY.map(([ic, h, e, sh, se, go]) => '<div class="kv" style="align-items:flex-start;gap:10px"><span><b>' + ic + ' ' + L(h, e) + '</b><br><small>' + L(sh, se) + '</small></span><button class="light sm" data-hd="' + esc(go) + '" onclick="' + go + '">' + L('खोलें', 'Open') + '</button></div>').join('')}<p class="hint2">${L('पूरे उदाहरण नीचे गाइड के अध्यायों में हैं।', 'Full examples are in the guide chapters below.')}</p></div>
   <div class="card"><h3>📍 ${L('सीधे गाइड का सही पन्ना खोलें', 'Open the guide at the right page')}</h3><div class="segs" style="flex-wrap:wrap">${HELP_GO.map(([ic, h, e], i) => !gxOn() && /^(GSTR|E-way)/.test(e) ? '' : `<button class="light sm" onclick="helpGo(${i})">${ic} ${L(h, e)}</button>`).join('')}</div>
-    <p class="hint2" style="margin-top:8px">${L('ऐप संस्करण', 'App version')}: <b>${esc(typeof PC_VER === 'string' ? PC_VER : '')}</b> · ${L('गाइड', 'Guide')}: <b>${GUIDE_VER}</b></p></div>
+    <p class="hint2" style="margin-top:8px">${L('ऐप संस्करण', 'App version')}: <b>${esc(typeof PC_SHOW === 'string' ? PC_SHOW : '')}</b> · ${L('गाइड', 'Guide')}: <b>${GUIDE_VER}</b></p></div>
   <div class="card"><h3>💡 ${L('छोटे सुझाव', 'Quick tips')}</h3><ul class="tips">
     <li>${L('नाम के कुछ अक्षर लिखें (जैसे S RAM P), सारे मिलते खाते आ जाएँगे', 'Type a few letters of a name (such as S RAM P) to see all matching accounts')}</li><li>${L('F1 सेव · F2 बिक्री · F3 ख़रीद · F4 रसीद · F5 जर्नल · F6 भुगतान · F7 बकाया · F8 स्टॉक · F9 पुराना बिल खोजें · F10 प्रिंट पूर्वावलोकन · F11 बैंक स्टेटमेंट · F12 नीचे की पट्टी, फिर अक्षर: C कैलकुलेटर, Q कोटेशन, O ऑर्डर की सूची, D चालान की सूची, R रिपोर्ट, Y वित्त वर्ष, B बैकअप, G Help · Alt + = कैलकुलेटर', 'F1 save · F2 sale · F3 purchase · F4 receipt · F5 journal · F6 payment · F7 dues · F8 stock · F9 find old bill · F10 print preview · F11 bank statement · F12 bottom bar, then a letter: C calculator, Q quotation, O order list, D challan list, R reports, Y financial year, B backup, G Help · Alt + = calculator')}</li><li>${L('Alt + N नया बिल, Alt + R रजिस्टर, Alt + L कोई भी खाता', 'Alt + N new bill, Alt + R register, Alt + L any account')}</li><li>${L('वापसी के लिए मात्रा के आगे − लगाएँ', 'Type − before the qty for a return')}</li><li>${L('Ctrl + S सेव, Ctrl + K खोज', 'Ctrl + S save, Ctrl + K search')}</li><li>${L('रोज़ बैकअप लें: डेटा → बैकअप', 'Take a backup every day: Data → Backup')}</li></ul></div>`;
 }
@@ -9972,7 +9978,7 @@ function pcShell(){
   const s = db.settings, [f] = fyOf(today());
   $id('pcCo').innerHTML = `<b>${esc(s.name || L('मेरी कंपनी', 'My company'))}</b><small>${f.slice(0, 4)}-${String(Number(f.slice(2, 4)) + 1).padStart(2, '0')}${CUR_USER ? ' · ' + esc(CUR_USER.name) : ''}</small>`;
   $id('gsq').placeholder = L('ग्राहक, बिल, सामान या रिपोर्ट खोजें…', 'Search customer, bill, item or report…');
-  $id('pcFoot').innerHTML = `<span>● ${L('डेटा इसी कंप्यूटर में', 'Data stays on this computer')}</span><span>${backupDir ? L('बैकअप फ़ोल्डर: ', 'Backup folder: ') + esc(backupDir.name) + (lastBackup ? ' · ' + esc(lastBackup) : '') : L('बैकअप फ़ोल्डर नहीं चुना', 'No backup folder chosen')}</span><span><kbd>Alt N</kbd> ${L('नया बिल', 'New bill')}</span><span><kbd>Alt R</kbd> ${L('रजिस्टर', 'Register')}</span><span><kbd>Alt L</kbd> ${L('कोई भी खाता', 'Any account')}</span><span><kbd>Alt 1–6</kbd> ${L('बिक्री, ख़रीद, रसीद, पेमेंट, Contra, Journal', 'Sale, purchase, receipt, payment, contra, journal')}</span><span><kbd>Ctrl K</kbd> ${L('खोजें', 'Search')}</span><span><kbd>Ctrl S</kbd> ${L('सेव', 'Save')}</span>`;
+  $id('pcFoot').innerHTML = `<span>● ${L('डेटा इसी कंप्यूटर में', 'Data stays on this computer')}</span><span>${backupFailed ? '⚠️ ' + L('बैकअप नहीं हुआ', 'Backup not written') + ' · ' : ''}${backupDir && db.settings.backupMode === 'auto' ? L('बैकअप फ़ोल्डर: ', 'Backup folder: ') + esc(backupDir.name) + (lastBackup ? ' · ' + L('आख़िरी ', 'last ') + esc(lastBackup) : '') : L('अपने-आप बैकअप बंद', 'Automatic backup off')}</span><span><kbd>Alt N</kbd> ${L('नया बिल', 'New bill')}</span><span><kbd>Alt R</kbd> ${L('रजिस्टर', 'Register')}</span><span><kbd>Alt L</kbd> ${L('कोई भी खाता', 'Any account')}</span><span><kbd>Alt 1–6</kbd> ${L('बिक्री, ख़रीद, रसीद, पेमेंट, Contra, Journal', 'Sale, purchase, receipt, payment, contra, journal')}</span><span><kbd>Ctrl K</kbd> ${L('खोजें', 'Search')}</span><span><kbd>Ctrl S</kbd> ${L('सेव', 'Save')}</span>`;
   document.body.dataset.tab = tab;
 }
 function pcFly(id, btn){
@@ -11342,7 +11348,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-27';
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-27', PC_SHOW = '1.0.0';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -11413,7 +11419,7 @@ function pcFeed(){
   openWin(`<h3>${L('आपकी राय', 'Your feedback')}</h3><div class="fbG">${FQ.map(q => `<label>${esc(L(q[1], q[2]))}<select data-q="${q[0]}"><option value="">—</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${n} / 5</option>`).join('')}</select></label>`).join('')}</div>
     <label>${L('आपका नाम (चाहें तो)', 'Your name (optional)')}<input id="fbN"></label><label>${L('आपका काम (जैसे दवा, किराना, CA)', 'Your business')}<input id="fbB"></label><label>${L('क्या अच्छा लगा?', 'What did you like?')}<textarea id="fbG" rows="2"></textarea></label><label>${L('क्या बदलें? कहाँ अटके?', 'What to change? Where did you get stuck?')}<textarea id="fbC" rows="3"></textarea></label><label>${L('कौन-सा काम नहीं मिला जो रोज़ चाहिए?', 'What daily work is missing?')}<textarea id="fbM" rows="2"></textarea></label>
     <p class="hint2">${L('आपके बिल या डेटा इसमें नहीं जाते, सिर्फ़ जो ऊपर लिखा है।', 'None of your bills or data go along, only what is written above.')}</p><button class="wa" id="fbW">${t('wa')}</button><button class="light" id="fbE">Email</button><button class="light" id="fbK">${L('Copy करें', 'Copy')}</button><button class="light" onclick="closePreview()">${t('close')}</button>`);
-  const v = x => $id(x).value.trim(), txt = () => 'REJOBAHI PC · ' + PC_VER + '\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
+  const v = x => $id(x).value.trim(), txt = () => 'REJOBAHI PC · ' + PC_SHOW + ' (' + PC_VER + ')\n' + (v('fbN') ? 'नाम: ' + v('fbN') + '\n' : '') + (v('fbB') ? 'काम: ' + v('fbB') + '\n' : '') + FQ.map(q => { const s = document.querySelector(`[data-q="${q[0]}"]`).value; return s ? q[1] + ' ' + s + '/5\n' : ''; }).join('') + (v('fbG') ? 'अच्छा लगा: ' + v('fbG') + '\n' : '') + (v('fbC') ? 'बदलें: ' + v('fbC') + '\n' : '') + (v('fbM') ? 'नहीं मिला: ' + v('fbM') : '');
   $id('fbW').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt()), '_blank', 'noopener,noreferrer');
   $id('fbE').onclick = () => { location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent('REJOBAHI PC') + '&body=' + encodeURIComponent(txt()); };
   $id('fbK').onclick = async () => { try{ await navigator.clipboard.writeText(txt()); toast(L('Copy हो गया', 'Copied')); }catch(e){ toast(L('Copy नहीं हो पाया', 'Could not copy')); } };
@@ -12640,7 +12646,9 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
-  { v:'2026-12-27', add:[
+  { v:'2026-12-27', show:'1.0.0', add:[
+      { hi:'अपने-आप बैकअप अब हर कंपनी के लिए अलग फ़ोल्डर में होता है। कंपनी के लिए फ़ोल्डर अभी तक नहीं चुना हो तो ऐप एक बार पूछता है कि बैकअप कहाँ रखें; फ़ोल्डर चुनते ही अपने-आप बैकअप चालू हो जाता है। फ़ोल्डर बाद में सेटिंग्स → बैकअप से बदल सकते हैं; पुराने फ़ोल्डर की फ़ाइलें वहीं सुरक्षित रहती हैं, ऐप उन्हें कभी नहीं मिटाता। नीचे की पट्टी में आख़िरी बैकअप का समय दिखता है।', en:'Automatic backup now has its own folder for each company. If a company has no folder yet, the app asks once where to keep its backup; choosing a folder turns the automatic backup on. You can change the folder later in Settings → Backup; the files in the old folder stay there, and the app never deletes them. The bar at the bottom shows the time of the last backup.', tab:'settings', help:['बैकअप और शीट फ़ाइल', 'Backup & Sheets'] },
+      { hi:'ऐप का वर्शन अब आसान नंबर में दिखता है: 1.0.0। आगे छोटे सुधार 1.0.1, 1.0.2 होंगे।', en:'The app version is now shown as a simple number: 1.0.0. Small fixes after this will be 1.0.1, 1.0.2 and so on.', go:"openSet('ver')", help:['ऐप का वर्शन', 'App version'] },
       { hi:'REJOBAHI™ और REJOTEJ SOFTWARE™ के trademark की अर्ज़ी भारत की Trade Marks Registry में दे दी गई है, इसलिए ऐप के ऊपर, मदद PDF और गोपनीयता नीति व उपयोग की शर्तों में नाम के साथ ™ लगा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।', en:'Trademark applications for REJOBAHI™ and REJOTEJ SOFTWARE™ have been filed with the Trade Marks Registry, India, so the name now carries ™ at the top of the app, in the Help PDF, the Privacy Policy and the Terms of Use. Nothing changes in how the app works, in your data or settings.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }], fix:[
       { hi:'उपयोग की शर्तों (Terms of Use) में दाम वाली बात साफ़ शब्दों में लिखी: अभी ऐप के इस्तेमाल पर कोई पैसा नहीं लिया जाता; आगे कोई plan आया तो पैसा लगने से कम से कम 30 दिन पहले बताया जाएगा।', en:'The Terms of Use now say plainly that no charge is taken for using the App at present; if a paid plan comes later, you will be told at least 30 days before any charge starts.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] },
       { hi:'"चाबी डालें" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।', en:'Closing the "Enter key" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged.', tab:'help', go:"showTab('help')", help:['समस्या और हल', 'Problems and solutions'] }] },
@@ -12695,7 +12703,7 @@ function newsSeen(){ try{ return localStorage.getItem(NEWS_KEY) || ''; }catch(e)
 function newsOpen(all){
   const hi = (db.settings.lang || 'hi') !== 'en', seen = newsSeen(), list = NEWS.filter(n => n.v <= PC_VER && (all || n.v > seen)), d = x => x.split('-').reverse().join('/');
   const row = (n, k, i) => { const x = n[k][i]; return `<div class="kv" style="align-items:flex-start;gap:10px"><span>${esc(hi ? x.hi : x.en)}</span><span style="white-space:nowrap">${!x.tab || allowedTab(x.tab) ? `<button class="light sm" onclick="newsGo('${n.v}','${k}',${i})">${L('खोलकर देखें', 'Open it')}</button>` : ''}${x.help ? ` <button class="light sm" onclick="newsHelp('${n.v}','${k}',${i})">📘 ${L('तरीका पढ़ें', 'Read how')}</button>` : ''}</span></div>`; };
-  openWin(`<div id="newsBox"><h3>🎉 ${L('ऐप अपडेट हो गया: क्या नया है', 'The app is updated: what is new')}</h3>${list.map(n => `<p class="hint2">${L('वर्शन', 'Version')} ${n.v} · ${d(n.v)}</p>${n.add.length ? `<div class="secT">✨ ${L('नया जुड़ा', 'Added')}</div>${n.add.map((_, i) => row(n, 'add', i)).join('')}` : ''}${n.fix.length ? `<div class="secT">🔧 ${L('सुधरा', 'Fixed')}</div>${n.fix.map((_, i) => row(n, 'fix', i)).join('')}` : ''}`).join('') || '<p>—</p>'}
+  openWin(`<div id="newsBox"><h3>🎉 ${L('ऐप अपडेट हो गया: क्या नया है', 'The app is updated: what is new')}</h3>${list.map(n => `<p class="hint2">${n.show ? L('वर्शन', 'Version') + ' ' + esc(n.show) : L('पहले के बदलाव', 'Earlier changes') + ' · ' + d(n.v)}</p>${n.add.length ? `<div class="secT">✨ ${L('नया जुड़ा', 'Added')}</div>${n.add.map((_, i) => row(n, 'add', i)).join('')}` : ''}${n.fix.length ? `<div class="secT">🔧 ${L('सुधरा', 'Fixed')}</div>${n.fix.map((_, i) => row(n, 'fix', i)).join('')}` : ''}`).join('') || '<p>—</p>'}
     <p class="hint2">${L('आपके बिल और हिसाब वैसे ही हैं।', 'Your bills and accounts are as they were.')}</p><button class="green" onclick="closePreview()">${L('समझ गया', 'Got it')}</button></div>`);
   try{ if(PC_VER > seen) localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){}
 }
@@ -12714,6 +12722,25 @@ function newsStart(){
     if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } newsOpen(); }; go();
 }
 setTimeout(newsStart, 2500);
+/* ---- the one backup question ----
+   A company that has not answered it (a new one, or one from before folders were asked) is asked once where to keep its backup.
+   Picking a folder turns the automatic copy on. "Not now" is remembered; the folder can be chosen any time in Settings → Backup. */
+const bkAskSkip = () => SAVE_OFF || db.settings.bkAsked || !window.showDirectoryPicker || COS.some(c => c.id === CO && c.sample) || (navigator.webdriver && localStorage.getItem('rejobahi-bk-ask') !== '1');
+function bkAskStart(){
+  if(bkAskSkip()) return;
+  if(backupDir && db.settings.backupMode === 'auto'){ db.settings.bkAsked = true; save(); return; }   /* already set up before this question existed */
+  let n = 0; const go = () => { if(bkAskSkip() || n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
+    if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } bkAskOpen(); }; go();
+}
+function bkAskOpen(){
+  openWin(`<div id="bkAskBox"><h3>📁 ${L('इस कंपनी का बैकअप कहाँ रखें?', 'Where should this company\'s backup be kept?')}</h3>
+    <p>${L('एक फ़ोल्डर चुनें। उसके बाद हर बदलाव सेव होते ही ऐप अपने-आप वहाँ बैकअप लिखता रहेगा, साथ में हफ़्ते के हर दिन की अलग कॉपी। ऐप बंद करते समय कुछ करने की ज़रूरत नहीं।', 'Choose a folder. After that the app writes the backup there by itself as soon as a change is saved, plus a separate copy for each day of the week. Nothing is needed when you close the app.')}</p>
+    <p class="hint2">${L('अच्छा: D: drive या pen drive में नया फ़ोल्डर, जैसे D:\\REJOBAHI-बैकअप। बाद में सेटिंग्स → बैकअप से फ़ोल्डर बदल सकते हैं; पुराने फ़ोल्डर की फ़ाइलें वहीं सुरक्षित रहती हैं।', 'Good choice: a new folder on the D: drive or a pen drive, such as D:\\REJOBAHI-backup. You can change it later in Settings → Backup; the files in the old folder stay safe there.')}</p>
+    <button class="green" onclick="bkAskPick()">📁 ${L('फ़ोल्डर चुनें', 'Choose folder')}</button> <button class="light" onclick="bkAskLater()">${L('अभी नहीं', 'Not now')}</button></div>`);
+}
+async function bkAskPick(){ if(await pickBackupFolder()) closePreview(); }
+function bkAskLater(){ db.settings.bkAsked = true; save(); closePreview(); toast(L('बाद में चुनना हो तो: सेटिंग्स → बैकअप → फ़ोल्डर चुनें', 'To choose it later: Settings → Backup → Choose folder')); }
+setTimeout(bkAskStart, 4000);
 /* what was typed on the open screen or in the open box since it was opened or last saved */
 const WK = { tab:'', box:false, skip:/TX\.R\.|ItemRows|BillRows|StockSum|CustRows|accRows|BC_SEL|POS\.q|BTSN_|SAL\.m=|SAL\.mode|itemDraft|cur\.|impFile/, ids:['acF', 'itemList', 'supPdf', 'smf', 'smt', 'ccf', 'cct', 'ss_q', 'au_q', 'md_q', 'md_f', 'md_t', 'fyQ', 'ppre', 'psp', 'posQ', 'btsnQ', 'bc_new', 'bc_price', 'qtItem', 'puItem', 'cq_p', 'rg_f', 'rg_t'],
   views:['ledger', 'cash', 'sadj', 'chq', 'recur', 'tds', 'sal', 'bom', 'smrep', 'ccb', 'intr', 'gd', 'acc', 'users', 'trf', 'pcount', 'fx', 'apr', 'items', 'settings'] };
@@ -12824,14 +12851,14 @@ async function verBack(v){
   if(!confirm(L('वर्शन ', 'Go back to version ') + v + L(' पर लौटें? आपके सारे बिल और हिसाब वैसे ही रहेंगे।', '? All your bills and accounts stay as they are.'))) return;
   VR.busy = L('बदल रहे हैं…', 'Switching…'); VR.msg = ''; verDraw(); try{ await verSwitch(v, true); }catch(e){ VR.msg = '⚠️ ' + verErr(e); } finally{ VR.busy = ''; verDraw(); }
 }
-function verMail(){ const s = L('REJOBAHI में समस्या', 'A problem in REJOBAHI') + ' (' + PC_VER + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_VER + '\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
+function verMail(){ const s = L('REJOBAHI में समस्या', 'A problem in REJOBAHI') + ' (' + PC_SHOW + ')', b = L('ऐप का वर्शन: ', 'App version: ') + PC_SHOW + ' (' + PC_VER + ')\n\n' + L('किस काम में दिक्कत आई:', 'What were you doing:') + '\n\n\n' + L('क्या दिखा या क्या हुआ:', 'What did you see or what happened:') + '\n\n\n' + L('ऐप में वापस वहाँ तक जाने के चरण:', 'Steps to reach the same place in the app:') + '\n1. \n2. \n3. \n\n' + L('(पासवर्ड, बैंक की जानकारी या ग्राहक का नाम न लिखें।)', '(Do not write passwords, bank details or customer names.)'); location.href = 'mailto:support@tejsoftware.com?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b); }
 async function verDraw(){
   const el = $id('verBox'); if(!el) return; let c = null, me = null; const old = []; if(verOn()) try{ c = await verCtl(); me = await verRel(PC_VER); for(const v of (c && c.prev || [])){ const r = await verRel(v); if(r) old.push(r); } }catch(e){}
   const n = VR.net && !VR.net.held && VR.net.v !== PC_VER && !(c && c.prev || []).includes(VR.net.v) ? VR.net : null, d = x => x ? String(x).split('-').reverse().join('/') : '', notes = r => { const a = (db.settings.lang || 'hi') !== 'en' ? r.hi : r.en; return Array.isArray(a) && a.length ? '<ul class="tips">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''; };
-  el.innerHTML = `<div class="kv"><span>${L('चालू वर्शन', 'Running version')}</span><b id="verCur">${esc(PC_VER)}</b></div>${me ? `<p class="hint2">${L('तारीख़', 'Date')}: ${esc(d(me.date))}</p>${n ? '' : notes(me)}` : ''}
-    ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.v)}</b></div><p class="hint2">${L('तारीख़', 'Date')}: ${esc(d(n.date))} · ${L('क्या बदला', 'What changed')}:</p>${notes(n)}` : ''}
+  el.innerHTML = `<div class="kv"><span>${L('चालू वर्शन', 'Running version')}</span><b id="verCur">${esc(PC_SHOW)}</b></div><p class="hint2" id="verBuild">${L('बिल्ड', 'Build')}: ${esc(PC_VER)}${me && me.date && me.date !== me.v ? ' · ' + L('तारीख़', 'Date') + ': ' + esc(d(me.date)) : ''}</p>${me ? `${n ? '' : notes(me)}` : ''}
+    ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.show || n.v)}</b></div><p class="hint2">${n.date && n.date !== n.v ? L('तारीख़', 'Date') + ': ' + esc(d(n.date)) + ' · ' : ''}${L('क्या बदला', 'What changed')}:</p>${notes(n)}` : ''}
     ${VR.busy ? `<p id="verBusy">⏳ ${esc(VR.busy)}</p>` : n ? `<button class="green" onclick="verUpdate()">⬆️ ${L('अभी अपडेट करें', 'Update now')}</button> <button class="light" onclick="verLater()">${L('बाद में', 'Later')}</button>` : `<button class="light" onclick="verLook()">🔄 ${L('नया वर्शन देखें', 'Look for a new version')}</button>`}
-    ${VR.busy ? '' : old.map(r => `<button class="light" data-ver="${esc(r.v)}" onclick="verBack(this.dataset.ver)">↩️ ${L('वर्शन ', 'Go back to version ')}${esc(r.v)}${L(' पर लौटें', '')}</button>`).join(' ')}
+    ${VR.busy ? '' : old.map(r => `<button class="light" data-ver="${esc(r.v)}" onclick="verBack(this.dataset.ver)">↩️ ${L('वर्शन ', 'Go back to version ')}${esc(r.show || r.v)}${L(' पर लौटें', '')}</button>`).join(' ')}
     <button class="light" onclick="newsOpen(true)">📣 ${L('क्या नया है', 'What is new')}</button> <button class="light" onclick="verMail()">✉️ ${L('समस्या ईमेल करें', 'Email a problem')}</button>${VR.msg ? `<p id="verMsg">${esc(VR.msg)}</p>` : ''}${verOn() ? '' : `<p class="hint2">${L('इस ब्राउज़र में वर्शन चुनने की सुविधा नहीं चलती।', 'Choosing a version does not work in this browser.')}</p>`}`;
 }
 async function verLook(){ VR.msg = ''; try{ if(SUB.api) await subRefresh(); await verNet(); if(VR.net.v === PC_VER || VR.net.held) VR.msg = L('आपके पास सबसे नया वर्शन है।', 'You have the newest version.'); }catch(e){ VR.msg = L('अभी देख नहीं पाए। इंटरनेट चालू करके फिर दबाएँ।', 'Could not look now. Turn the internet on and press again.'); } verDraw(); }
