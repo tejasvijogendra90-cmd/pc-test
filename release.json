@@ -4,17 +4,19 @@
  "data": 1,
  "hi": [
   "REJOBAHI™ और REJOTEJ SOFTWARE™ के trademark की अर्ज़ी भारत की Trade Marks Registry में दे दी गई है, इसलिए ऐप के ऊपर, मदद PDF और गोपनीयता नीति व उपयोग की शर्तों में नाम के साथ ™ लगा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
+  "उपयोग की शर्तों (Terms of Use) में दाम वाली बात साफ़ शब्दों में लिखी: अभी ऐप के इस्तेमाल पर कोई पैसा नहीं लिया जाता; आगे कोई plan आया तो पैसा लगने से कम से कम 30 दिन पहले बताया जाएगा।",
   "\"चाबी डालें\" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।"
  ],
  "en": [
   "Trademark applications for REJOBAHI™ and REJOTEJ SOFTWARE™ have been filed with the Trade Marks Registry, India, so the name now carries ™ at the top of the app, in the Help PDF, the Privacy Policy and the Terms of Use. Nothing changes in how the app works, in your data or settings.",
+  "The Terms of Use now say plainly that no charge is taken for using the App at present; if a paid plan comes later, you will be told at least 30 days before any charge starts.",
   "Closing the \"Enter key\" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1746990,
-   "sha": "b67da27fabd0208b2d975914b9c149c46a46a83c496ecd201d8057fdb0160c33"
+   "size": 1747722,
+   "sha": "4f66026cd3eb92ba2425b380bfef704644bd3c8be09671f4a910d092526d06fb"
   },
   {
    "p": "manifest.json",
@@ -68,8 +70,8 @@
   },
   {
    "p": "terms.html",
-   "size": 2551,
-   "sha": "08d13fa53d734822af3930e41f74e331b60bb441f746b59446d9e634850b975a"
+   "size": 2568,
+   "sha": "552767bf007951c788a8d5866ecdbc54d1e83112997cc4bc1368a8e19cba3ba8"
   }
  ]
 }
