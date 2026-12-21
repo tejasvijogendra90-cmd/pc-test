@@ -182,11 +182,11 @@ const H = String.raw`
 
   /* 8. Help: version shown, every direct button opens its guide chapter in both languages, and the guide holds the new texts */
   await run(`
-    showTab('help'); const hv = document.getElementById('helpView').innerText; ok('H1 Help shows app and guide version 2026-12-27', hv.split('2026-12-27').length === 3 && HELP_GO.every(g => hv.includes(g[1])), hv.slice(0, 300));
+    showTab('help'); const hv = document.getElementById('helpView').innerText; const hid = g => !gxOn() && /^(GSTR|E-way)/.test(g[2]); /* the government-portal links are hidden until GX_OPEN */ ok('H1 Help shows app and guide version 2026-12-27, its shown links, and no hidden GST portal link', hv.split('2026-12-27').length === 3 && HELP_GO.every(g => hid(g) ? !hv.includes(g[1]) : hv.includes(g[1])) && HELP_GO.filter(hid).length === 3, hv.slice(0, 300));
     for(const lang of ['hi', 'en']){ db.settings.lang = lang; const miss = [];
       const went = [];
-      for(let i = 0; i < HELP_GO.length; i++){ GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
-      ok('H2 ' + lang + ': all ' + HELP_GO.length + ' Help buttons open their chapter', !miss.length, miss.length ? miss : went); }
+      for(let i = 0; i < HELP_GO.length; i++){ if(hid(HELP_GO[i])) continue; GD = null; helpGo(i); for(let k = 0; k < 60 && !(GD && GD.want); k++) await sleep(250); if(!(GD && GD.want)) miss.push(HELP_GO[i][lang === 'hi' ? 3 : 4]); else { const sh = document.getElementById('gdSel').selectedOptions[0].textContent.trim(), wt = HELP_GO[i][lang === 'hi' ? 3 : 4].replace(/^=/, ''); went.push(HELP_GO[i][2] + '→' + sh); if(!sh.includes(wt)) miss.push(wt + ' shown as ' + sh); } closePreview(); }
+      ok('H2 ' + lang + ': all ' + HELP_GO.filter(g => !hid(g)).length + ' shown Help buttons open their chapter', !miss.length, miss.length ? miss : went); }
     db.settings.lang = 'hi';
     /* guide window: list of topics, zoom and download */
     openGuide('hi'); for(let k = 0; k < 60 && !(document.getElementById('gdSel') && document.getElementById('gdSel').options.length > 20); k++) await sleep(250);

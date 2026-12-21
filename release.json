@@ -3,22 +3,16 @@
  "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "GST रिपोर्ट में अब portal पर चढ़ाने वाली GSTR-1 की फ़ाइल बनती है। जो बात ठीक करनी हो और जो मामला इस फ़ाइल में नहीं जाता, वह पहले ही दिखता है। गायब बिल नंबर अलग दिखते हैं; रद्द वही गिना जाता है जिस पर आप टिक लगाएँ। GSTR-3B के आँकड़े भी हैं, और जमा के अंदाज़े में सिर्फ़ पात्र ITC घटता है; अपात्र, पहले रिवर्स किया और बिना पुष्टि वाला अलग दिखता है। यह पूरा हिस्सा अभी ड्राफ़्ट है: portal पर परखा जाना बाकी है।",
-  "GSTR-2B मिलान: portal से उतारी फ़ाइल चुनें और तुरंत देखें कि किस सप्लायर का कौन-सा बिल नहीं चढ़ा और कहाँ रकम अलग है। GSTIN, मूल बिल नंबर और IGST, CGST, SGST अलग-अलग मिलाए जाते हैं; बदला हुआ नंबर या अलग तारीख़ सिर्फ़ समीक्षा में आती है। portal पर उपलब्ध (Available) और किताब से मिला (Matched) अलग दिखते हैं, हर मिले बिल पर आप \"पात्र\" चुनें तभी उसका ITC घटता है, और क्रेडिट नोट की रकम भी आपकी पुष्टि या IMS की लिखी कटौती से ही लगती है। सूची Excel में भी निकलती है।",
-  "E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।",
-  "GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।"
+  "\"चाबी डालें\" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।"
  ],
  "en": [
-  "The GST report now makes the GSTR-1 file that you upload to the portal. Anything to be put right, and any case this file cannot hold, shows first. Missing bill numbers are listed; only those you tick are counted as cancelled. The GSTR-3B figures are there too, and the estimate of the deposit takes off only eligible ITC; ineligible, already reversed and unconfirmed ITC show apart. This whole part is still a draft: it has yet to be proven on the portal.",
-  "GSTR-2B matching: choose the file downloaded from the portal and see at once which supplier bill is not uploaded and where the amount differs. GSTIN, original bill number and IGST, CGST, SGST are each compared; a changed number or a different date only comes up for review. Available on the portal and Matched with the books are two figures, the ITC of a matched bill is taken off only after you choose \"Eligible\", and a credit note is applied only by your confirmation or the reduction written in IMS. The list can be taken out in Excel too.",
-  "The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.",
-  "GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review."
+  "Closing the \"Enter key\" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1744534,
-   "sha": "bd130c6bbff1d21d4b6210668572c682037e5a5afbe7dd5d0b916220a02e8153"
+   "size": 1746072,
+   "sha": "2696cddf771e8fd129144fe6462b42d2041fe1e63d7a09ac2b41760bef292344"
   },
   {
    "p": "manifest.json",
@@ -57,13 +51,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3882042,
-   "sha": "f2175031f094f0511909f689b47934787ce8c4c3bcbf4a04805224be873117e0"
+   "size": 3204558,
+   "sha": "4c2dabcabd0eb52038d64acad82d24660a731798aa5a0311da9f1fb84590ea75"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3724611,
-   "sha": "48afb4f85db78dc2182146a45e1c2dbd04f50f0565d6527dd19bba25c05572b2"
+   "size": 3071319,
+   "sha": "69245e6038787c9e1ecd914b9ac7fcff01f027d86d83dbc077e404001eab8e03"
   },
   {
    "p": "privacy-policy.html",
