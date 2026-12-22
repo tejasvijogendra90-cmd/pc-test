@@ -4,16 +4,16 @@
  "date": "2026-12-22",
  "data": 1,
  "hi": [
-  "मदद में \"वीडियो ट्यूटोरियल\" जुड़ा: REJOBAHI का परिचय वीडियो, हिन्दी और English आवाज़ में (2 मिनट 26 सेकंड)। वीडियो पर दबाने से वह YouTube पर खुलता है, इसके लिए internet चाहिए। ऐप के बाकी काम, आपके बिल और डेटा वैसे ही हैं।"
+  "मदद में \"वीडियो ट्यूटोरियल\" जुड़ा: REJOBAHI का परिचय वीडियो, हिन्दी आवाज़ में (2 मिनट 26 सेकंड)। वीडियो पर दबाने से वह YouTube पर खुलता है, इसके लिए internet चाहिए। ऐप के बाकी काम, आपके बिल और डेटा वैसे ही हैं।"
  ],
  "en": [
-  "Help now has \"Video tutorials\": the REJOBAHI introduction video with a Hindi or English voice (2 minutes 26 seconds). Pressing a video opens it on YouTube, which needs the internet. The rest of the app, your bills and data are unchanged."
+  "Help now has \"Video tutorials\": the REJOBAHI introduction video with a Hindi voice (2 minutes 26 seconds). Pressing a video opens it on YouTube, which needs the internet. The rest of the app, your bills and data are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1756069,
-   "sha": "01915be4c382de9ef449ee52af7dbb851c9ef61dc21007efb364e1a44257a0bc"
+   "size": 1755913,
+   "sha": "7ed0380795110d083ad444289a524ec5b447c84d94d049df85e790da0855b928"
   },
   {
    "p": "manifest.json",
@@ -52,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3206256,
-   "sha": "a656483600c2d468f080e3901d59781ab0bf505777bace9ecd9983961cf6069c"
+   "size": 3206233,
+   "sha": "e99be01475f0efc709d7e57eaeae6ba5d1ced2a81db951adc2c1d0b0cd0b0e74"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3073595,
-   "sha": "f557a22a19b4f17fd2a3848c59485b0d2c1661c5c2b99bc901dda9f310a8022e"
+   "size": 3073579,
+   "sha": "c1c289037a6291c5d64a091c78de5bc673c25b1e8d6f45412cac3160d4152502"
   },
   {
    "p": "privacy-policy.html",
