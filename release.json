@@ -1,20 +1,27 @@
 {
- "v": "2026-12-23",
- "date": "2026-12-23",
+ "v": "2026-12-27",
+ "show": "1.0.0",
+ "date": "2026-12-22",
  "data": 1,
  "hi": [
-  "नमूना डेटा अब एक अलग \"नमूना दुकान\" कंपनी में भरता है। \"नमूना हटाएँ\" सिर्फ़ वह नमूना कंपनी हटाता है; आपकी अपनी कंपनी की कोई एंट्री (ग्राहक, बिक्री, भुगतान) कभी नहीं मिटती। पुराने वर्शन में आपकी कंपनी में मिला नमूना अब इस बटन से नहीं मिटता।",
-  "\"सभी को याद दिलाएँ\" में संदेश वाला ऐप खुलना अब भेजा हुआ नहीं गिना जाता। संदेश भेजने के बाद \"हाँ, भेज दिया\" चुनें, तभी नाम पर ✅ लगेगा और वह आज की बाक़ी सूची से हटेगा। लिंक बंद करने या \"नहीं भेजा\" चुनने पर नाम सूची में बना रहता है।"
+  "अपने-आप बैकअप अब हर कंपनी के लिए अलग फ़ोल्डर में होता है। कंपनी के लिए फ़ोल्डर अभी तक नहीं चुना हो तो ऐप एक बार पूछता है कि बैकअप कहाँ रखें; फ़ोल्डर चुनते ही अपने-आप बैकअप चालू हो जाता है। फ़ोल्डर बाद में सेटिंग्स → बैकअप से बदल सकते हैं; पुराने फ़ोल्डर की फ़ाइलें वहीं सुरक्षित रहती हैं, ऐप उन्हें कभी नहीं मिटाता। नीचे की पट्टी में आख़िरी बैकअप का समय दिखता है।",
+  "ऐप का वर्शन अब आसान नंबर में दिखता है: 1.0.0। आगे छोटे सुधार 1.0.1, 1.0.2 होंगे।",
+  "REJOBAHI™ और REJOTEJ SOFTWARE™ के trademark की अर्ज़ी भारत की Trade Marks Registry में दे दी गई है, इसलिए ऐप के ऊपर, मदद PDF और गोपनीयता नीति व उपयोग की शर्तों में नाम के साथ ™ लगा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
+  "उपयोग की शर्तों (Terms of Use) में दाम वाली बात साफ़ शब्दों में लिखी: अभी ऐप के इस्तेमाल पर कोई पैसा नहीं लिया जाता; आगे कोई plan आया तो पैसा लगने से कम से कम 30 दिन पहले बताया जाएगा।",
+  "\"चाबी डालें\" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।"
  ],
  "en": [
-  "Sample data now goes into a separate \"Sample shop\" company. \"Remove sample\" removes only that sample company; no entry of your own company (customers, sales, payments) is ever deleted. Sample data mixed into your company by an earlier version is no longer wiped by this button.",
-  "In \"Remind All\", opening the messaging app is no longer counted as sent. After sending, choose \"Yes, sent\": only then the name gets ✅ and leaves today's list. Closing the link or choosing \"Not sent\" keeps the name on the list."
+  "Automatic backup now has its own folder for each company. If a company has no folder yet, the app asks once where to keep its backup; choosing a folder turns the automatic backup on. You can change the folder later in Settings → Backup; the files in the old folder stay there, and the app never deletes them. The bar at the bottom shows the time of the last backup.",
+  "The app version is now shown as a simple number: 1.0.0. Small fixes after this will be 1.0.1, 1.0.2 and so on.",
+  "Trademark applications for REJOBAHI™ and REJOTEJ SOFTWARE™ have been filed with the Trade Marks Registry, India, so the name now carries ™ at the top of the app, in the Help PDF, the Privacy Policy and the Terms of Use. Nothing changes in how the app works, in your data or settings.",
+  "The Terms of Use now say plainly that no charge is taken for using the App at present; if a paid plan comes later, you will be told at least 30 days before any charge starts.",
+  "Closing the \"Enter key\" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1516868,
-   "sha": "4dea19717ecdc6f19034c39906d69ea55b3a9f70159dd6061eb06b63b0b27102"
+   "size": 1755155,
+   "sha": "f656a8b0d2597b0f1e204a237cbb02a036032af28b76b4cb75de4231a61a3fd9"
   },
   {
    "p": "manifest.json",
@@ -53,23 +60,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3201065,
-   "sha": "68e63af76e2ad9e48b4f563fc86d4a16fb05a965f76e358855f748533132ce86"
+   "size": 3205059,
+   "sha": "2e2dce4456ef49043257356eceecaef1b0cecb5c14141ef9ecd23bf4a734af56"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3068600,
-   "sha": "e761b6a7e0cb30af65a1880645547ece62164ef6f8d89d8b5842bd99500ad1b3"
+   "size": 3072999,
+   "sha": "36da7ee4a73f3f93259cc88e359ffff3704d6b88a50ff2f837be3874c79a51dd"
   },
   {
    "p": "privacy-policy.html",
-   "size": 3667,
-   "sha": "6286344aff5fe3424c78fc11d40f8efd90fe5dda5d50898efae8c970540fcd04"
+   "size": 4120,
+   "sha": "aed325ccd287bbcbee66b34b36150e2ebcad45c339952628482edffdc2684a13"
   },
   {
    "p": "terms.html",
-   "size": 2347,
-   "sha": "10058c7491ee3594e407fa2d79b8fa8451d65f156f6dbe6bd3c7258c294d9d3c"
+   "size": 2568,
+   "sha": "552767bf007951c788a8d5866ecdbc54d1e83112997cc4bc1368a8e19cba3ba8"
   }
  ]
 }
