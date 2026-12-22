@@ -59,11 +59,11 @@ const two = require('../pr3-tests/two.js');
   // 7. version shown as 1.0.0
   for(const l of ['hi', 'en']){
     const v = await J(`db.settings.lang = '${l}'; openSet('ver'); await new Promise(r => setTimeout(r, 900)); await verDraw(); return { cur:(document.getElementById('verCur') || {}).innerText, build:(document.getElementById('verBuild') || {}).innerText }`);
-    say(l + ' the version box shows 1.0.0 and the build', v.cur === '1.0.0' && v.build && v.build.includes(await J(`return PC_VER`)), v); await W.ev(`document.getElementById('modal').style.display === 'block' && closePreview(); 0`);
+    say(l + ' the version box shows 1.0.0 and the build', v.cur === await J(`return PC_SHOW`) && /^1\.0\.\d+$/.test(v.cur) && v.build && v.build.includes(await J(`return PC_VER`)), v); await W.ev(`document.getElementById('modal').style.display === 'block' && closePreview(); 0`);
     const n = await J(`newsOpen(true); await new Promise(r => setTimeout(r, 400)); return document.getElementById('newsBox').innerText`);
-    say(l + ' "What is new" names version 1.0.0 and no date-like version', /1\.0\.0/.test(n) && !/2026-12-2\d/.test(n), n.slice(0, 160)); await W.ev(`closePreview(); 0`);
+    say(l + ' "What is new" names version 1.0.0 and no date-like version', n.includes(await J(`return PC_SHOW`)) && !/2026-12-2\d/.test(n), n.slice(0, 160)); await W.ev(`closePreview(); 0`);
   }
   const mail = await J(`const o = verMail.toString(); const f = new Function('location', 'L', 'PC_VER', 'PC_SHOW', 'return (' + o + ')()'); const loc = {}; f(loc, L, PC_VER, PC_SHOW); return decodeURIComponent(loc.href)`);
-  say('the problem email names 1.0.0 and the build', mail.includes('1.0.0') && mail.includes('2026-12-27'), mail.slice(0, 120));
+  say('the problem email names 1.0.0 and the build', mail.includes(await J(`return PC_SHOW`)) && mail.includes(await J(`return PC_VER`)), mail.slice(0, 120));
   say('no page errors', !W.log.length, W.log.slice(0, 3)); await T.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
 })();

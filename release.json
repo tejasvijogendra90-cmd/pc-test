@@ -1,27 +1,19 @@
 {
- "v": "2026-12-27",
- "show": "1.0.0",
+ "v": "2026-12-28",
+ "show": "1.0.1",
  "date": "2026-12-22",
  "data": 1,
  "hi": [
-  "अपने-आप बैकअप अब हर कंपनी के लिए अलग फ़ोल्डर में होता है। कंपनी के लिए फ़ोल्डर अभी तक नहीं चुना हो तो ऐप एक बार पूछता है कि बैकअप कहाँ रखें; फ़ोल्डर चुनते ही अपने-आप बैकअप चालू हो जाता है। फ़ोल्डर बाद में सेटिंग्स → बैकअप से बदल सकते हैं; पुराने फ़ोल्डर की फ़ाइलें वहीं सुरक्षित रहती हैं, ऐप उन्हें कभी नहीं मिटाता। नीचे की पट्टी में आख़िरी बैकअप का समय दिखता है।",
-  "ऐप का वर्शन अब आसान नंबर में दिखता है: 1.0.0। आगे छोटे सुधार 1.0.1, 1.0.2 होंगे।",
-  "REJOBAHI™ और REJOTEJ SOFTWARE™ के trademark की अर्ज़ी भारत की Trade Marks Registry में दे दी गई है, इसलिए ऐप के ऊपर, मदद PDF और गोपनीयता नीति व उपयोग की शर्तों में नाम के साथ ™ लगा है। ऐप के काम, आपके डेटा और सेटिंग में कोई बदलाव नहीं।",
-  "उपयोग की शर्तों (Terms of Use) में दाम वाली बात साफ़ शब्दों में लिखी: अभी ऐप के इस्तेमाल पर कोई पैसा नहीं लिया जाता; आगे कोई plan आया तो पैसा लगने से कम से कम 30 दिन पहले बताया जाएगा।",
-  "\"चाबी डालें\" वाली खिड़की बहुत जल्दी बंद करने पर कभी-कभी एक अंदरूनी गलती आ जाती थी। वह ठीक की। आपके बिल, डेटा और सेटिंग वैसे ही हैं।"
+  "मदद में \"वीडियो ट्यूटोरियल\" जुड़ा: REJOBAHI का परिचय वीडियो, हिन्दी और English आवाज़ में (2 मिनट 26 सेकंड)। वीडियो पर दबाने से वह YouTube पर खुलता है, इसके लिए internet चाहिए। ऐप के बाकी काम, आपके बिल और डेटा वैसे ही हैं।"
  ],
  "en": [
-  "Automatic backup now has its own folder for each company. If a company has no folder yet, the app asks once where to keep its backup; choosing a folder turns the automatic backup on. You can change the folder later in Settings → Backup; the files in the old folder stay there, and the app never deletes them. The bar at the bottom shows the time of the last backup.",
-  "The app version is now shown as a simple number: 1.0.0. Small fixes after this will be 1.0.1, 1.0.2 and so on.",
-  "Trademark applications for REJOBAHI™ and REJOTEJ SOFTWARE™ have been filed with the Trade Marks Registry, India, so the name now carries ™ at the top of the app, in the Help PDF, the Privacy Policy and the Terms of Use. Nothing changes in how the app works, in your data or settings.",
-  "The Terms of Use now say plainly that no charge is taken for using the App at present; if a paid plan comes later, you will be told at least 30 days before any charge starts.",
-  "Closing the \"Enter key\" window very quickly could sometimes cause an internal error. This is fixed. Your bills, data and settings are unchanged."
+  "Help now has \"Video tutorials\": the REJOBAHI introduction video with a Hindi or English voice (2 minutes 26 seconds). Pressing a video opens it on YouTube, which needs the internet. The rest of the app, your bills and data are unchanged."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1755155,
-   "sha": "f656a8b0d2597b0f1e204a237cbb02a036032af28b76b4cb75de4231a61a3fd9"
+   "size": 1756069,
+   "sha": "01915be4c382de9ef449ee52af7dbb851c9ef61dc21007efb364e1a44257a0bc"
   },
   {
    "p": "manifest.json",
@@ -60,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3205059,
-   "sha": "2e2dce4456ef49043257356eceecaef1b0cecb5c14141ef9ecd23bf4a734af56"
+   "size": 3206256,
+   "sha": "a656483600c2d468f080e3901d59781ab0bf505777bace9ecd9983961cf6069c"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3072999,
-   "sha": "36da7ee4a73f3f93259cc88e359ffff3704d6b88a50ff2f837be3874c79a51dd"
+   "size": 3073595,
+   "sha": "f557a22a19b4f17fd2a3848c59485b0d2c1661c5c2b99bc901dda9f310a8022e"
   },
   {
    "p": "privacy-policy.html",
