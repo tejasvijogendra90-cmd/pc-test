@@ -8,4 +8,6 @@ const api=(/const c = \{ api: '([^']*)'/.exec(h)||[])[1];if(api){const o=new URL
 /* a new build must show a new number to people (1.0.0 -> 1.0.1): the previous release.json, when there is one, is compared */
 let old=null;try{old=JSON.parse(fs.readFileSync(p.join(R,'release.json'),'utf8'));}catch(e){}if(old&&old.v!==v&&old.show&&old.show===show)throw Error('PC_SHOW is still '+show+' for the new build '+v+': raise the number people see (e.g. 1.0.1) in index.html first');
 const files=F.map(f=>{const b=fs.readFileSync(p.join(R,f));if(/\.(html|js|json)$/.test(f)&&b.includes('\r\n'))throw Error(f+' has CRLF line ends; the published file has LF');return{p:f,size:b.length,sha:c.createHash('sha256').update(b).digest('hex')}});
-fs.writeFileSync(p.join(R,'release.json'),JSON.stringify({v,show,date:(process.env.REL_DATE||new Date().toLocaleDateString('en-CA')),data,hi:a.map(x=>x.hi),en:a.map(x=>x.en),files},null,1)+'\n');console.log(v,files.length,'files',files.reduce((a,f)=>a+f.size,0),'bytes');
+/* must: the newest needed release up to this one (NEWS must:1); an app older than it puts this release on by itself */
+const must=news.filter(x=>x.must&&x.v<=v).map(x=>x.v).sort().pop();
+fs.writeFileSync(p.join(R,'release.json'),JSON.stringify({v,show,...(must?{must}:{}),date:(process.env.REL_DATE||new Date().toLocaleDateString('en-CA')),data,hi:a.map(x=>x.hi),en:a.map(x=>x.en),files},null,1)+'\n');console.log(v,files.length,'files',files.reduce((a,f)=>a+f.size,0),'bytes');
