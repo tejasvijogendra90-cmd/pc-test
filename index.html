@@ -11347,7 +11347,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-29', PC_SHOW = '1.1.0';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-30', PC_SHOW = '1.1.1';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12373,13 +12373,13 @@ async function subPay(kind){
   err.style.color = '#1d4ed8';
   err.innerHTML = `${L('भुगतान की खिड़की खुली है', 'The payment window is open')} (${rs(o.paise)})… ${win ? '' : `<a href="${esc(o.checkoutUrl)}" target="_blank" rel="noopener">${L('यहाँ खोलें', 'open it here')}</a>`}`;
   clearInterval(SUB_POLL);
-  const t0 = Date.now();
+  const t0 = Date.now(), wl = document.getElementById('subWall'); wl.dataset.pay = t0 + 15 * 60000; /* no version change while a payment is awaited */
   SUB_POLL = setInterval(async () => {
     if(Date.now() - t0 > 15 * 60000){ clearInterval(SUB_POLL); err.style.color = '#b91c1c'; err.textContent = L('भुगतान की पुष्टि नहीं आई। पैसा कटा हो तो थोड़ी देर में अपने-आप जुड़ जाएगा।', 'No payment confirmation yet. If money was taken, it will be added by itself shortly.'); return; }
     try{
       const p = await subApi('GET', '/api/pay/order?id=' + encodeURIComponent(o.orderId));
       if(p.status === 'pending') return;
-      clearInterval(SUB_POLL);
+      clearInterval(SUB_POLL); wl.dataset.pay = 0;
       if(p.status === 'paid' || p.status === 'extra'){ await subRefresh(); subClose(); toast('✅ ' + L('भुगतान हो गया। धन्यवाद!', 'Payment received. Thank you!')); }
       else { err.style.color = '#b91c1c'; err.textContent = L('भुगतान नहीं हुआ। फिर कोशिश करें।', 'The payment did not go through. Please try again.'); }
     }catch(e){}
@@ -12698,6 +12698,8 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2026-12-30', show:'1.1.1', add:[
+      {hi:"ज़रूरी अपडेट अब अपने-आप लगते हैं: जिस नए वर्शन को हम ज़रूरी (सुरक्षा या बड़ा सुधार) बताएँगे, वह आपके दबाए बिना लग जाएगा, पर सिर्फ़ तब जब कोई अधूरा बिल या फ़ॉर्म खुला न हो और एक मिनट तक कुछ लिखा न जा रहा हो। लगने से पहले पूरे डेटा की प्रति बनती है, और नया वर्शन ठीक न खुले तो पुराना अपने-आप लौट आता है। छोटे अपडेट पहले की तरह सिर्फ़ बताए जाते हैं; उन्हें सेटिंग्स → ऐप का वर्शन से आप ख़ुद लगाते हैं।",en:"Needed updates are now put on by themselves: a new version that we mark as needed (safety or a big fix) is put on without your press, but only when no bill or form is left unfinished and nothing has been typed for a minute. A copy of all the data is made first, and if the new version does not open properly the old one comes back by itself. Small updates are only told, as before; you put them on yourself from Settings → App version.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2026-12-29', show:'1.1.0', add:[
       {hi:"ऐप अब REJOBAHI के अपने सुरक्षित server (khata.tejsoftware.com) से जुड़ता है। पहली बार खोलने पर मोबाइल नंबर, नाम और password से खाता बनाएँ। खाता बनते ही 12 अक्षर की मुख्य चाबी दिखेगी; उसे कागज़ पर लिखें या फ़ाइल में सहेजकर pendrive में रखें। आपके बिल, ग्राहक और बाकी डेटा पहले की तरह आपके अपने कंप्यूटर में ही रहते हैं।",en:"The app now connects to REJOBAHI's own secure server (khata.tejsoftware.com). On first opening, make an account with your mobile number, name and a password. A 12-character master key appears as soon as the account is made; write it on paper or save it as a file on a pendrive. Your bills, customers and other data stay on your own computer as before.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
       {hi:"शुरुआती ग्राहक: जो लोग 1.1.0 से पहले से ऐप चला रहे हैं, उन्हें खाता बनाने पर इस वर्शन के आने के दिन से 30 दिन तक (कम से कम 7 दिन) बिना किसी भुगतान के ऐप मिलता है, जैसा उपयोग की शर्तों में 30 दिन पहले बताने का वादा है। इसके बाद योजना: ₹1 में 7 दिन का ट्रायल, ₹449 में 30 दिन या ₹3,999 में 365 दिन। पैसा अपने-आप नहीं कटता, हर बार आप ख़ुद भुगतान करते हैं; ₹1 वापस नहीं होता।",en:"Early customers: people who used the app before 1.1.0 get the app without any payment for 30 days from the day this version comes out (at least 7 days) when they make an account, as the Terms of Use promise 30 days' notice. After that the plans are: a 7-day trial for ₹1, ₹449 for 30 days or ₹3,999 for 365 days. Nothing is charged automatically; you pay each time yourself; the ₹1 is not refunded.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
@@ -12850,6 +12852,7 @@ function verOpenWork(){
 }
 function verWorks(){
   const w = [], add = (c, hi, en) => { let y = true; try{ y = c(); }catch(e){ console.warn('unfinished work:', e); } if(y) w.push(L(hi, en)); }, m = $id('modal'), box = m && m.style.display === 'block';
+  add(() => { const s = $id('subWall'); return !!s && s.style.display === 'block' && (!/^(plans|login|account|key)$/.test(s.dataset.v || '') || !!SUB_OTP || Date.now() < Number(s.dataset.pay || 0) || [...s.querySelectorAll('input')].some(x => !['checkbox', 'radio', 'hidden'].includes(x.type) && x.value !== x.defaultValue)); }, 'खाते की खुली स्क्रीन', 'the open account screen');
   add(() => SAVING || PDF_SAVING || !!document.querySelector('.warnOv'), 'सेव से पहले का खुला सवाल', 'an open question before saving');
   add(() => [purchDraft].concat(PV.purch.stack || []).some(p => p && (p.edit || (Array.isArray(p.lines) && p.lines.some(wkLine)) || (p.bill || '').trim() || (p.supplier && !/^cash$/i.test(p.supplier.trim())))), 'अधूरी ख़रीद', 'an unfinished purchase');
   [['rcpt', 'अधूरी रसीद', 'an unfinished receipt'], ['pay', 'अधूरा भुगतान', 'an unfinished payment'], ['contra', 'अधूरी Contra एंट्री', 'an unfinished contra entry'], ['jv', 'अधूरा जर्नल', 'an unfinished journal']].forEach(([k, hi, en]) => add(() => (ST[k] || []).some(r => Number(r.amt) || (k !== 'contra' && r.a) || r.b || r.bill || (r.note || '').trim()), hi, en));
@@ -12891,7 +12894,7 @@ async function verSwitch(v, back){
   if(await idbOp('readonly', st => st.get('before-version:' + DB_KEY)) !== str) throw Error('SPACE');
   const c = await verCtl() || { cur:PC_VER, prev:[] }; if(!await verRel(v)) throw Error('GONE'); await verReady(); if(JSON.stringify(db) !== str) throw Error('WORK ' + L('अभी-अभी सेव हुई एंट्री। फिर से दबाएँ', 'an entry saved just now. Press again')); /* looked at once more: copying a big shop takes time */
   await verCtl({ cur:v, prev:[c.cur].concat(c.prev || []).filter((x, i, a) => x && x !== v && a.indexOf(x) === i), ok:false, from:c.cur, tries:0, at:0 });
-  if(VR.ch) VR.ch.postMessage({ k:'go', v }); VR.go = 1; location.reload();
+  if(back) verLeft(PC_VER); if(VR.ch) VR.ch.postMessage({ k:'go', v }); VR.go = 1; location.reload();
 }
 const verErr = e => { const m = e.message || ''; return /^WORK|^OTHER/.test(m) ? (m[0] === 'O' ? L('दूसरी खिड़की में काम बाक़ी है: ', 'There is unfinished work in another window: ') : L('पहले यह काम पूरा करें: ', 'Finish this first: ')) + m.replace(/^\w+ /, '') : /^SAVE/.test(m) ? L('डेटा अभी सेव नहीं हुआ, इसलिए वर्शन नहीं बदला।', 'The data is not saved yet, so the version was not changed.') : /^GONE/.test(m) ? L('यह वर्शन इस कंप्यूटर पर पूरा नहीं है।', 'This version is not complete on this computer.') : verWhy(e); };
 async function verUpdate(){
@@ -12914,25 +12917,42 @@ async function verDraw(){
   const el = $id('verBox'); if(!el) return; let c = null, me = null; const old = []; if(verOn()) try{ c = await verCtl(); me = await verRel(PC_VER); for(const v of (c && c.prev || [])){ const r = await verRel(v); if(r) old.push(r); } }catch(e){}
   const n = VR.net && !VR.net.held && VR.net.v !== PC_VER && !(c && c.prev || []).includes(VR.net.v) ? VR.net : null, d = x => x ? String(x).split('-').reverse().join('/') : '', notes = r => { const a = (db.settings.lang || 'hi') !== 'en' ? r.hi : r.en; return Array.isArray(a) && a.length ? '<ul class="tips">' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''; };
   el.innerHTML = `<div class="kv"><span>${L('चालू वर्शन', 'Running version')}</span><b id="verCur">${esc(PC_SHOW)}</b></div><p class="hint2" id="verBuild">${L('बिल्ड', 'Build')}: ${esc(PC_VER)}${me && me.date ? ' · ' + L('तारीख़', 'Date') + ': ' + esc(d(me.date)) : ''}</p>${me ? `${n ? '' : notes(me)}` : ''}
-    ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.show || n.v)}</b></div><p class="hint2">${n.date ? L('तारीख़', 'Date') + ': ' + esc(d(n.date)) + ' · ' : ''}${L('क्या बदला', 'What changed')}:</p>${notes(n)}` : ''}
+    ${n ? `<div class="kv"><span>🆕 ${L('नया वर्शन मिल रहा है', 'A new version is available')}</span><b id="verNew">${esc(n.show || n.v)}</b></div><p class="hint2">${n.date ? L('तारीख़', 'Date') + ': ' + esc(d(n.date)) + ' · ' : ''}${L('क्या बदला', 'What changed')}:</p>${notes(n)}${n.must && verCmp(n.must, PC_VER) > 0 ? `<p class="hint2" id="verMust">🔒 ${L('यह ज़रूरी अपडेट है: अधूरा काम न हो तो यह अपने-आप लग जाता है। चाहें तो अभी दबाकर लगा लें।', 'This is a needed update: it is put on by itself when no work is unfinished. You may also press to put it on now.')}</p>` : ''}` : ''}
     ${VR.busy ? `<p id="verBusy">⏳ ${esc(VR.busy)}</p>` : n ? `<button class="green" onclick="verUpdate()">⬆️ ${L('अभी अपडेट करें', 'Update now')}</button> <button class="light" onclick="verLater()">${L('बाद में', 'Later')}</button>` : `<button class="light" onclick="verLook()">🔄 ${L('नया वर्शन देखें', 'Look for a new version')}</button>`}
     ${VR.busy ? '' : old.map(r => `<button class="light" data-ver="${esc(r.v)}" onclick="verBack(this.dataset.ver)">↩️ ${L('वर्शन ', 'Go back to version ')}${esc(r.show || r.v)}${L(' पर लौटें', '')}</button>`).join(' ')}
     <button class="light" onclick="newsOpen(true)">📣 ${L('क्या नया है', 'What is new')}</button> <button class="light" onclick="verMail()">✉️ ${L('समस्या ईमेल करें', 'Email a problem')}</button>${VR.msg ? `<p id="verMsg">${esc(VR.msg)}</p>` : ''}${verOn() ? '' : `<p class="hint2">${L('इस ब्राउज़र में वर्शन चुनने की सुविधा नहीं चलती।', 'Choosing a version does not work in this browser.')}</p>`}`;
 }
 async function verLook(){ VR.msg = ''; try{ if(SUB.api) await subRefresh(); await verNet(); if(VR.net.v === PC_VER || VR.net.held) VR.msg = L('आपके पास सबसे नया वर्शन है।', 'You have the newest version.'); }catch(e){ VR.msg = L('अभी देख नहीं पाए। इंटरनेट चालू करके फिर दबाएँ।', 'Could not look now. Turn the internet on and press again.'); } verDraw(); }
 { const o = renderSettings; renderSettings = function(){ const r = o.apply(this, arguments); verDraw(); return r; }; }
+/* a release marked as needed (must in release.json, from NEWS must:1) is put on by itself, without a press: only when nothing is unfinished in any window and nothing was typed or clicked for a minute. The data copy, the checks of every file and the way back are the same as for "Update now". A version this computer went back from is not forced again; then it is only offered. */
+const VR_AUTO = { at:0, told:false, t:0, key:'bepctest_ver_auto', left:'bepctest_ver_left' };
+/* versions this computer went back from, or that did not open properly: never put on by themselves again */
+const verLeft = v => { let a = []; try{ a = JSON.parse(localStorage.getItem(VR_AUTO.left) || '[]'); if(!Array.isArray(a)) a = []; }catch(e){} if(v && !a.includes(v)){ a = a.concat(v).slice(-20); try{ localStorage.setItem(VR_AUTO.left, JSON.stringify(a)); }catch(e){} } return a; };
+['keydown', 'pointerdown', 'input', 'wheel'].forEach(k => addEventListener(k, () => { const n = Date.now(); if(n - VR_AUTO.at > 5000 && VR.ch) try{ VR.ch.postMessage({ k:'typed' }); }catch(e){} VR_AUTO.at = n; }, true));
+async function verMust(rel){ if(!rel || rel.held || !rel.must || verCmp(rel.must, PC_VER) <= 0 || verCmp(rel.v, PC_VER) <= 0) return false; if(Number(rel.data) < Number(localStorage.getItem(VR.HI) || 0)) return false; const c = await verCtl(); return !verLeft().includes(rel.v) && !(c && (c.prev || []).includes(rel.v)); }
+async function verAuto(rel){
+  clearTimeout(VR_AUTO.t); if(!await verMust(rel)) return false; const again = (ms = 60000) => { clearTimeout(VR_AUTO.t); VR_AUTO.t = setTimeout(() => verNet().catch(() => rel).then(verAuto), ms); }, still = () => { if(Date.now() - VR_AUTO.at < 60000) throw Error('TYPED'); };
+  if(VR.busy || VR.go || Date.now() - VR_AUTO.at < 60000){ again(); return true; }
+  try{ VR.busy = L('ज़रूरी अपडेट लग रहा है…', 'A needed update is being put on…'); verDraw(); await verReady(); await verGet(rel); still(); localStorage.setItem(VR_AUTO.key, rel.v); await verSwitch(rel.v); }
+  catch(e){ try{ localStorage.removeItem(VR_AUTO.key); }catch(x){} const work = /^WORK|^OTHER|^SAVE|^TYPED/.test(e.message || ''); if(work && !VR_AUTO.told){ VR_AUTO.told = true; toast('🔒 ' + L('ज़रूरी अपडेट आया है। अधूरा काम पूरा होते ही यह अपने-आप लग जाएगा; आपका डेटा वैसे ही रहेगा।', 'A needed update has come. It is put on by itself as soon as the unfinished work is done; your data stays as it is.')); } again(work ? 60000 : 30 * 60000); } /* no internet, no space or a wrong file: not fetched again every minute */
+  finally{ if(!VR.go){ VR.busy = ''; verDraw(); } }
+  return true;
+}
+/* a shop that keeps the app open all day also gets a needed update: it is looked for every three hours */
+setInterval(() => { if(verOn() && !VR.busy) verNet().then(r => verAuto(r)).catch(() => {}); }, 3 * 3600000);
 async function verBoot(){
   if(!verOn()) return; try{ await navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }); }catch(e){ return; }
-  if('BroadcastChannel' in window){ VR.ch = new BroadcastChannel('bepctest-ver'); VR.ch.addEventListener('message', e => { const m = e.data || {}; if(m.k === 'ask' && m.from !== VR.id) verAnswer().then(a => VR.ch.postMessage(Object.assign({ k:'ans', to:m.from, id:VR.id }, a))); else if(m.k === 'go') verGo(); }); }
+  if('BroadcastChannel' in window){ VR.ch = new BroadcastChannel('bepctest-ver'); VR.ch.addEventListener('message', e => { const m = e.data || {}; if(m.k === 'ask' && m.from !== VR.id) verAnswer().then(a => VR.ch.postMessage(Object.assign({ k:'ans', to:m.from, id:VR.id }, a))); else if(m.k === 'go') verGo(); else if(m.k === 'typed') VR_AUTO.at = Date.now(); }); }
   try{
     let c = await verCtl();
     if(c && c.cur !== PC_VER && await verRel(c.cur)){ /* a forced refresh brought another release than the chosen one */
       if(sessionStorage.getItem('bepctest_ver_re') !== c.cur){ sessionStorage.setItem('bepctest_ver_re', c.cur); location.reload(); return; } } else try{ sessionStorage.removeItem('bepctest_ver_re'); }catch(e){}
     const hi = Number(localStorage.getItem(VR.HI) || 0); if(DATA_V > hi) localStorage.setItem(VR.HI, DATA_V);
-    if(c && c.cur === PC_VER){ if(c.back){ VR.msg = '⚠️ ' + L('नया वर्शन ठीक से नहीं खुला, इसलिए यह वर्शन अपने-आप वापस आ गया: ', 'The new version did not open properly, so this version came back by itself: ') + c.back; delete c.back; await verCtl(c); } if(c.ok === false){ c.ok = true; c.from = ''; c.tries = 0; await verCtl(c); toast('✅ ' + L('वर्शन ', 'Version ') + PC_VER); } await verClean(c); }
+    if(c && c.cur === PC_VER){ if(c.back){ verLeft(c.back); VR.msg = '⚠️ ' + L('नया वर्शन ठीक से नहीं खुला, इसलिए यह वर्शन अपने-आप वापस आ गया: ', 'The new version did not open properly, so this version came back by itself: ') + c.back; delete c.back; await verCtl(c); } if(c.ok === false){ c.ok = true; c.from = ''; c.tries = 0; await verCtl(c); toast(localStorage.getItem(VR_AUTO.key) === PC_VER ? '🔒 ' + L('ज़रूरी अपडेट अपने-आप लग गया: वर्शन ', 'A needed update was put on by itself: version ') + PC_SHOW + L('। आपका सारा डेटा वैसे ही है।', '. All your data is as it was.') : '✅ ' + L('वर्शन ', 'Version ') + PC_VER); } try{ localStorage.removeItem(VR_AUTO.key); }catch(e){} await verClean(c); }
     let rel = null; try{ rel = await verNet(); }catch(e){}
     if(rel && (!c || !await verRel(c.cur)) && rel.v === PC_VER){ await verGet(rel); c = await verCtl({ cur:PC_VER, prev:(c && c.prev) || [], ok:true, from:'', tries:0 }); await verClean(c); }
-    if(rel && !rel.held && c && rel.v !== PC_VER && !(c.prev || []).includes(rel.v) && localStorage.getItem(VR.LATER) !== rel.v) toast('🆕 ' + L('नया वर्शन मिल रहा है: सेटिंग्स → ऐप का वर्शन', 'A new version is available: Settings → App version'));
+    if(rel && c && await verMust(rel)) verAuto(rel);
+    else if(rel && !rel.held && c && rel.v !== PC_VER && !(c.prev || []).includes(rel.v) && localStorage.getItem(VR.LATER) !== rel.v) toast('🆕 ' + L('नया वर्शन मिल रहा है: सेटिंग्स → ऐप का वर्शन', 'A new version is available: Settings → App version'));
     verDraw();
   }catch(e){ console.warn('version:', e); }
 }
