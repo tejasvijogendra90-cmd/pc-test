@@ -455,7 +455,7 @@ body{font:14px/1.45 "Nirmala UI","Segoe UI",system-ui,sans-serif;color:var(--txt
 .num{text-align:right!important;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* header, rail, tabs, status */
 header{position:fixed;left:0;right:0;top:0;height:54px;z-index:30;background:var(--surf)!important;color:var(--txt);box-shadow:none;border-bottom:1px solid var(--line);padding:0 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;justify-content:flex-start}
-header .brand svg,header .brand img{width:36px;height:36px}header .brand b{font-size:18px;letter-spacing:0;color:var(--ink)}#tagline{display:none}
+header .brand svg,header .brand img{width:36px;height:36px}header .brand b{font-size:18px;letter-spacing:0;color:var(--ink)}#tagline{display:none}#acctBtn{margin:0;white-space:nowrap;flex:none;background:#fff;color:#12305e;border:1px solid #cbd5e1;font-size:14px;padding:8px 12px}#acctBtn b{font-size:13px;background:#dcfce7;color:#14532d;border-radius:8px;padding:2px 7px;margin-left:3px}#acctBtn[hidden]{display:none}@media(max-width:1180px){#acctBtn span{display:none}}@media(max-width:900px){header{gap:6px}#acctBtn b{display:none}#acctBtn{padding:8px 7px}}@media print{#acctBtn{display:none}}
 .burger{display:none!important}
 #pcCo{margin:0;border:0;border-left:1px solid var(--line);border-radius:0;background:none!important;color:var(--txt);text-align:left;padding:2px 14px;line-height:1.25;box-shadow:none!important}#pcCo b{display:block;font-size:14px}#pcCo small{color:var(--mut);font-size:12px}
 .pcS{position:relative;flex:1;max-width:560px;margin:0 auto}.pcS input{padding:8px 64px 8px 14px;background:var(--paper);border-color:var(--line);font-size:14px}.pcS kbd{position:absolute;right:10px;top:9px}
@@ -645,6 +645,7 @@ body.fxOff .view.enter,body.fxOff .view.enter *,body.fxOff #fly,body.fxOff #pk,b
   <div class="brand"><img src="icon-192.png" width="44" height="44" alt="" style="border-radius:12px;display:block"><div><b>REJOBAHI™</b><small id="tagline"></small></div></div>
   <button id="pcCo" onclick="openCompany()"></button>
   <div class="pcS"><input id="gsq" oninput="globalSearch(this.value)" autocomplete="off"><kbd>Ctrl K</kbd><div id="gsr"></div></div>
+  <button id="acctBtn" type="button" onclick="subAccount()" hidden></button>
   <select id="langSel" onchange="setLang(this.value)" aria-label="Language"></select>
 </header>
 <nav id="rail"></nav><div id="fly"></div><div id="acBox"></div><div id="pcTabs"></div><footer id="pcFoot"></footer>
@@ -11347,7 +11348,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-30', PC_SHOW = '1.1.1';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2026-12-31', PC_SHOW = '1.1.2';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12110,7 +12111,14 @@ async function subRefresh(){
 function subNewVer(){ verNet().then(r => { if(!r.held && verCmp(r.v, PC_VER) > 0) toast('🆕 ' + L('नया वर्शन मिल रहा है: सेटिंग्स → ऐप का वर्शन', 'A new version is available: Settings → App version')); verDraw(); }).catch(() => {}); }
 
 function subBarX(){ const b = document.getElementById('subBar'); if(b.style.display !== 'block') return; b.insertAdjacentHTML('beforeend', '<button onclick="this.parentNode.style.display=\'none\'" style="position:absolute;right:6px;top:6px;padding:2px 8px;background:transparent;color:inherit;border:0;font-size:16px;box-shadow:none" title="close">✕</button>'); }
-async function subApply(){ await subApply0(); subBarX(); }
+async function subApply(){ await subApply0(); subBarX(); acctDraw(); }
+/* "My account" in the top bar: always there once this computer has an account, with the days left */
+function acctDraw(){
+  const b = document.getElementById('acctBtn'), s = SUB.api && subLoad(); b.hidden = !(s && s.token && s.status); if(b.hidden) return;
+  const st = s.status, left = Math.ceil((Number(st.until) - subNow(s)) / 86400000), end = st.owner ? '👑' : !SUB_OK ? '⚠️' : subNoEnd(st.until) ? '' : left + L(' दिन', ' days');
+  b.innerHTML = '👤 <span>' + L('मेरा खाता', 'My account') + '</span>' + (end ? ' <b>' + end + '</b>' : ''); b.title = L('मेरा खाता: योजना, बचे दिन, रसीदें, मुख्य चाबी', 'My account: plan, days left, receipts, master key');
+}
+{ const o = pcShell; pcShell = function(){ o.apply(this, arguments); acctDraw(); }; }
 async function subApply0(){
   const s = subLoad(), lic = await subVerify(s && s.licence), now = subNow(s);
   const tag = document.getElementById('tagline'), base = tag.textContent.split(' · ')[0], bar = document.getElementById('subBar');
@@ -12186,6 +12194,7 @@ function subWall(view, note){
       ${reg ? inp('subName', L('दुकान / आपका नाम', 'Shop / your name')) : ''}
       ${inp('subPass', L('password (कम से कम 8 अक्षर)', 'Password (at least 8 characters)'), 'password', `autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
       ${reg ? inp('subPass2', L('password फिर से', 'Password again'), 'password', 'autocomplete="new-password"') : ''}
+      ${reg ? inp('subPcode', L('जोड़ने वाले का code (हो तो लिखें, नहीं तो ख़ाली छोड़ें)', 'Code of the person who told you about the app (leave empty if none)'), 'text', 'maxlength="12" autocomplete="off" autocapitalize="characters" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, \'\')"') + `<p id="subPcodeNote" style="font-size:12px;color:#475569;margin:0 0 6px">${L('किसी ने आपको यह ऐप बताया हो तो उनका code यहाँ लिखें। इसके लिए उन्हें हमारी ओर से रकम मिल सकती है; आपकी कीमत वही रहती है।', 'If someone told you about this app, type their code here. They may be paid by us for it; your price stays the same.')}</p>` : ''}
       ${reg ? subDutyBox() : ''}
       ${reg ? `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" onchange="document.getElementById('subGoReg').disabled = !this.checked" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>` : ''}
       ${reg ? `<p id="subObkNote" style="font-size:13px;background:#eef2ff;padding:8px;border-radius:8px;margin:6px 0">☁️ ${L('ऑनलाइन बैकअप: योजना या चाबी चालू होने पर ऐप आपकी दुकान की ताला लगी प्रति अपने-आप हमारे सर्वर पर रखता है। अगली स्क्रीन पर इसे बंद कर सकते हैं, और बाद में "मेरा खाता" से कभी भी।', 'Online backup: once a plan or key is on, the app keeps a locked copy of your shop on our server by itself. You can switch it off on the next screen, and any time later in "My account".')}</p>` : ''}
@@ -12320,7 +12329,7 @@ async function subAuth(reg){
   if(reg && !(document.getElementById('subTerms') || {}).checked){ err.textContent = L('खाता बनाने के लिए नियम-शर्तें मानने का टिक लगाएँ', 'Tick to accept the terms to create the account'); return; }
   err.textContent = '⏳';
   try{
-    const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined, firstUse: reg ? subFirstUse() : undefined });
+    const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined, partnerCode: reg ? v('subPcode').trim().toUpperCase() || undefined : undefined, firstUse: reg ? subFirstUse() : undefined });
     if(r.otpNeeded){ SUB_OTP = { id:r.otpId, sentTo:r.sentTo, mobile }; subWall(reg ? 'recovery' : 'otp', reg ? r.recoveryCode : ''); return; }   /* the owner's account on a new computer */
     SUB_ISS = 0; subStore(subStamp({ token: r.token, mobile, status: r.status, licence: r.status.licence || '' }, r.status));
     await subApply();
@@ -12698,6 +12707,9 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2026-12-31', show:'1.1.2', add:[
+      {hi:"नया खाता बनाते समय अब जोड़ने वाले का code लिखने की जगह है। किसी ने आपको ऐप बताया हो तो उनका code लिखें, नहीं तो ख़ाली छोड़ दें। code से कीमत नहीं बदलती। जिनका खाता पहले से है, उन्हें कुछ नहीं करना है।",en:"When making a new account there is now a place for the code of the person who told you about the app. Type their code if you have one, or leave it empty. The code does not change the price. If you already have an account, there is nothing to do.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[
+      {hi:"\"मेरा खाता\" अब ऊपर की पट्टी में साफ़ बटन है और उसी पर बचे दिन दिखते हैं। पहले यह दिखता नहीं था, इसलिए रसीदें, नई मुख्य चाबी और ऑनलाइन बैकअप वाली जगह नहीं खुलती थी।",en:"\"My account\" is now a clear button in the top bar, with the days left on it. Before, it could not be seen, so the place with receipts, a new master key and the online backup did not open.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}] },
   { v:'2026-12-30', show:'1.1.1', add:[
       {hi:"ज़रूरी अपडेट अब अपने-आप लगते हैं: जिस नए वर्शन को हम ज़रूरी (सुरक्षा या बड़ा सुधार) बताएँगे, वह आपके दबाए बिना लग जाएगा, पर सिर्फ़ तब जब कोई अधूरा बिल या फ़ॉर्म खुला न हो और एक मिनट तक कुछ लिखा न जा रहा हो। लगने से पहले पूरे डेटा की प्रति बनती है, और नया वर्शन ठीक न खुले तो पुराना अपने-आप लौट आता है। छोटे अपडेट पहले की तरह सिर्फ़ बताए जाते हैं; उन्हें सेटिंग्स → ऐप का वर्शन से आप ख़ुद लगाते हैं।",en:"Needed updates are now put on by themselves: a new version that we mark as needed (safety or a big fix) is put on without your press, but only when no bill or form is left unfinished and nothing has been typed for a minute. A copy of all the data is made first, and if the new version does not open properly the old one comes back by itself. Small updates are only told, as before; you put them on yourself from Settings → App version.",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2026-12-29', show:'1.1.0', add:[
