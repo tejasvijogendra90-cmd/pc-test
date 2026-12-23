@@ -1,19 +1,23 @@
 {
- "v": "2026-12-28",
- "show": "1.0.1",
- "date": "2026-12-22",
+ "v": "2026-12-29",
+ "show": "1.1.0",
+ "date": "2026-12-23",
  "data": 1,
  "hi": [
-  "मदद में \"वीडियो ट्यूटोरियल\" जुड़ा: REJOBAHI का परिचय वीडियो, हिन्दी आवाज़ में (2 मिनट 26 सेकंड)। वीडियो पर दबाने से वह YouTube पर खुलता है, इसके लिए internet चाहिए। ऐप के बाकी काम, आपके बिल और डेटा वैसे ही हैं।"
+  "ऐप अब REJOBAHI के अपने सुरक्षित server (khata.tejsoftware.com) से जुड़ता है। पहली बार खोलने पर मोबाइल नंबर, नाम और password से खाता बनाएँ। खाता बनते ही 12 अक्षर की मुख्य चाबी दिखेगी; उसे कागज़ पर लिखें या फ़ाइल में सहेजकर pendrive में रखें। आपके बिल, ग्राहक और बाकी डेटा पहले की तरह आपके अपने कंप्यूटर में ही रहते हैं।",
+  "शुरुआती ग्राहक: जो लोग 1.1.0 से पहले से ऐप चला रहे हैं, उन्हें खाता बनाने पर इस वर्शन के आने के दिन से 30 दिन तक (कम से कम 7 दिन) बिना किसी भुगतान के ऐप मिलता है, जैसा उपयोग की शर्तों में 30 दिन पहले बताने का वादा है। इसके बाद योजना: ₹1 में 7 दिन का ट्रायल, ₹449 में 30 दिन या ₹3,999 में 365 दिन। पैसा अपने-आप नहीं कटता, हर बार आप ख़ुद भुगतान करते हैं; ₹1 वापस नहीं होता।",
+  "खाता बनाने से पहले ज़िम्मेदारी वाली बात हिंदी और English में दिखती है; नियमों पर निशान लगाने के बाद ही आगे का बटन खुलता है। उपयोग की शर्तें, गोपनीयता नीति, पैसा वापसी नीति और संपर्क पन्ना नए किए गए (23 दिसंबर 2026)।"
  ],
  "en": [
-  "Help now has \"Video tutorials\": the REJOBAHI introduction video with a Hindi voice (2 minutes 26 seconds). Pressing a video opens it on YouTube, which needs the internet. The rest of the app, your bills and data are unchanged."
+  "The app now connects to REJOBAHI's own secure server (khata.tejsoftware.com). On first opening, make an account with your mobile number, name and a password. A 12-character master key appears as soon as the account is made; write it on paper or save it as a file on a pendrive. Your bills, customers and other data stay on your own computer as before.",
+  "Early customers: people who used the app before 1.1.0 get the app without any payment for 30 days from the day this version comes out (at least 7 days) when they make an account, as the Terms of Use promise 30 days' notice. After that the plans are: a 7-day trial for ₹1, ₹449 for 30 days or ₹3,999 for 365 days. Nothing is charged automatically; you pay each time yourself; the ₹1 is not refunded.",
+  "Before an account is made, a responsibility note is shown in Hindi and English; the button to continue opens only after the terms are ticked. The Terms of Use, Privacy Policy, Refund Policy and Contact page are updated (23 December 2026)."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1755913,
-   "sha": "7ed0380795110d083ad444289a524ec5b447c84d94d049df85e790da0855b928"
+   "size": 1768850,
+   "sha": "22cb825de23214cdac6f46c3692a06bebbbe14b68c717f95e3b443fd8e7688a3"
   },
   {
    "p": "manifest.json",
@@ -52,23 +56,33 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3206233,
-   "sha": "e99be01475f0efc709d7e57eaeae6ba5d1ced2a81db951adc2c1d0b0cd0b0e74"
+   "size": 3367824,
+   "sha": "4eefdf0202755d41f8fbc222cf3527df9bb7e69dbb3d2bb6b3e09ebed1550dd5"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3073579,
-   "sha": "c1c289037a6291c5d64a091c78de5bc673c25b1e8d6f45412cac3160d4152502"
+   "size": 3229787,
+   "sha": "c7cd984ee22a0f51d2ea44227677cb53bd22c61eef4b4e59395e51dfd7e8d187"
   },
   {
    "p": "privacy-policy.html",
-   "size": 4120,
-   "sha": "aed325ccd287bbcbee66b34b36150e2ebcad45c339952628482edffdc2684a13"
+   "size": 12304,
+   "sha": "49e06fbf733393b3f62742cc4e73aa54c2b2cdee78c5afff233a8f9eba987b85"
   },
   {
    "p": "terms.html",
-   "size": 2568,
-   "sha": "552767bf007951c788a8d5866ecdbc54d1e83112997cc4bc1368a8e19cba3ba8"
+   "size": 17206,
+   "sha": "ec18c116a0cda9261b3f6dcf687d5d187aaf47eb0c84388a58854c1eb1e7ee38"
+  },
+  {
+   "p": "refund-policy.html",
+   "size": 5501,
+   "sha": "2a107dc8b9be1fea6ceb8d6ea1e832a18c80ea2636f4b4b116e9f27e73226c02"
+  },
+  {
+   "p": "contact.html",
+   "size": 3314,
+   "sha": "94fd136077b6b051a9314a3dbb4051ccf7b49dca11f7ac75f123d95a3b1ca14d"
   }
  ]
 }
