@@ -1,21 +1,19 @@
 {
- "v": "2026-12-31",
- "show": "1.1.2",
- "date": "2026-12-23",
+ "v": "2027-01-01",
+ "show": "1.1.3",
+ "date": "2026-12-24",
  "data": 1,
  "hi": [
-  "नया खाता बनाते समय अब जोड़ने वाले का code लिखने की जगह है। किसी ने आपको ऐप बताया हो तो उनका code लिखें, नहीं तो ख़ाली छोड़ दें। code से कीमत नहीं बदलती। जिनका खाता पहले से है, उन्हें कुछ नहीं करना है।",
-  "\"मेरा खाता\" अब ऊपर की पट्टी में साफ़ बटन है और उसी पर बचे दिन दिखते हैं। पहले यह दिखता नहीं था, इसलिए रसीदें, नई मुख्य चाबी और ऑनलाइन बैकअप वाली जगह नहीं खुलती थी।"
+  "आधी स्क्रीन या छोटी खिड़की में कंपनी का नाम अब REJOBAHI के नाम पर नहीं चढ़ता। लंबा नाम … के साथ छोटा दिखता है; mouse उस पर रखें तो पूरा नाम दिखेगा। बिल पर नाम पहले की तरह पूरा छपता है।"
  ],
  "en": [
-  "When making a new account there is now a place for the code of the person who told you about the app. Type their code if you have one, or leave it empty. The code does not change the price. If you already have an account, there is nothing to do.",
-  "\"My account\" is now a clear button in the top bar, with the days left on it. Before, it could not be seen, so the place with receipts, a new master key and the online backup did not open."
+  "In half a screen or a small window, the company name no longer lies on the REJOBAHI name. A long name is shortened with …; rest the mouse on it to see it in full. Bills print the full name as before."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1779210,
-   "sha": "58fa98c5a09ff81d6f74233c365f55079258a746f3853b3fa44f09ebb069f2bd"
+   "size": 1780575,
+   "sha": "8eb610207906b905948a486dc4f306abb931d5f84d275f3065c69cc03fe23235"
   },
   {
    "p": "manifest.json",
@@ -54,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3378650,
-   "sha": "9bdab6cc84f34030bd4ebd81ba894b6fdcbf68b55afca5ef5ee044604e34f207"
+   "size": 3378957,
+   "sha": "3f9aa1a0a17a95a3d7e68bd08120af9b192aedbffc0efe6a5ed465d47a254f27"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3239825,
-   "sha": "d992856f249502a862dbfe44b48bb328539773d55b528c98224c7812c7cc52e3"
+   "size": 3240004,
+   "sha": "959b028ac82725b5eb999cacdd3cd643b95784d5194f4946d42cae23a1b16b79"
   },
   {
    "p": "privacy-policy.html",
