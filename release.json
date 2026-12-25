@@ -1,19 +1,19 @@
 {
- "v": "2027-01-03",
- "show": "1.1.5",
+ "v": "2027-01-04",
+ "show": "1.1.6",
  "date": "2026-12-25",
  "data": 1,
  "hi": [
-  "जिन साथियों के खाते पर चाबी लगी है, उन्हें अब दो नंबर दिखते हैं: सब ग्राहकों के पास अभी कौन सा वर्शन है, और जल्द सबके पास कौन सा आएगा, साथ में उसमें क्या नया या ठीक होगा। इससे वे ग्राहक को पहले ही बता सकते हैं। देखने की जगह: सेटिंग्स → ऐप का वर्शन, और मेरा खाता। बाकी सबके लिए ऐप पहले जैसा है।"
+  "नया या पुराना, हर कंप्यूटर पर अब वही वर्शन खुलता है जो पूरी जाँच के बाद सबके लिए पक्का किया गया है। जो वर्शन अभी परखा जा रहा है, वह किसी नए कंप्यूटर पर अपने-आप नहीं आता। आपको कुछ नहीं करना है।"
  ],
  "en": [
-  "Partners whose account has a key now see two numbers: the version all customers have now, and the one that comes to all soon, with what it adds or fixes. So they can tell a customer beforehand. Where: Settings → App version, and My account. For everybody else the app is as before."
+  "Every computer, new or old, now opens the version that was passed for everybody after full checks. A version still being tried does not come to a new computer by itself. You need not do anything."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1785508,
-   "sha": "6355924936643de7d18b2da56a95361e3c00f4caae3de711f0237f38ec5d1ac6"
+   "size": 1788100,
+   "sha": "11cb24c846fe427eac65876b0d44904ace6842c6a42a343f99a9d53c3553057f"
   },
   {
    "p": "manifest.json",
@@ -52,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3380574,
-   "sha": "8edd17e7aab1bc627ef08eec7269f716108c49516b88056e19869f047e26a6cb"
+   "size": 3381278,
+   "sha": "2cc71848ed8ecbbf9d15c0d3dd240903d96a3e48530decb040b6e8b15325aa4d"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3242064,
-   "sha": "68e45af86ba5f569611277292a8ed39eb2195bb9119066dd282c8be86afc0add"
+   "size": 3242651,
+   "sha": "fad1b4d38473a620150b022a41a29e948b3c5d3d972e8efee03b9e7094ad12c2"
   },
   {
    "p": "privacy-policy.html",

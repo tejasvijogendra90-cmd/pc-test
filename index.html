@@ -2,6 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
+<script>if(/\/next\/([^/]*)$/.test(location.pathname)) location.replace('../');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REJOBAHI</title>
 <meta name="robots" content="noindex,nofollow">
@@ -11348,7 +11349,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-03', PC_SHOW = '1.1.5';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-04', PC_SHOW = '1.1.6';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12721,6 +12722,8 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-04', show:'1.1.6', add:[
+      {hi:"नया या पुराना, हर कंप्यूटर पर अब वही वर्शन खुलता है जो पूरी जाँच के बाद सबके लिए पक्का किया गया है। जो वर्शन अभी परखा जा रहा है, वह किसी नए कंप्यूटर पर अपने-आप नहीं आता। आपको कुछ नहीं करना है।",en:"Every computer, new or old, now opens the version that was passed for everybody after full checks. A version still being tried does not come to a new computer by itself. You need not do anything.",tab:"settings",go:"openSet('ver')",help:["ऐप का वर्शन: अपडेट और पुराने पर लौटना","App version: updating and going back"]}], fix:[] },
   { v:'2027-01-03', show:'1.1.5', add:[
       {hi:"जिन साथियों के खाते पर चाबी लगी है, उन्हें अब दो नंबर दिखते हैं: सब ग्राहकों के पास अभी कौन सा वर्शन है, और जल्द सबके पास कौन सा आएगा, साथ में उसमें क्या नया या ठीक होगा। इससे वे ग्राहक को पहले ही बता सकते हैं। देखने की जगह: सेटिंग्स → ऐप का वर्शन, और मेरा खाता। बाकी सबके लिए ऐप पहले जैसा है।",en:"Partners whose account has a key now see two numbers: the version all customers have now, and the one that comes to all soon, with what it adds or fixes. So they can tell a customer beforehand. Where: Settings → App version, and My account. For everybody else the app is as before.",tab:"settings",go:"openSet('ver')",help:["ऐप का वर्शन: अपडेट और पुराने पर लौटना","App version: updating and going back"]}], fix:[] },
   { v:'2027-01-02', show:'1.1.4', add:[
@@ -12863,7 +12866,15 @@ async function verRel(v){ try{ if(!await caches.has(VR.REL + v)) return null; co
 function verCmp(a, b){ const p = x => { const [d, n] = String(x).split('.'); return [d, Number(n || 0)]; }, [x, m] = p(a), [y, n] = p(b); return x < y ? -1 : x > y ? 1 : m - n; }
 /* a new version goes to the owner first, then to key holders, then to everybody; until the server opens it for this group it is not offered */
 function verHeld(v){ if(!SUB.api || !SUBS || !SUBS.version) return false; return verCmp(v, PC_VER) > 0 && verCmp(v, SUBS.version) > 0; }
-async function verNet(){ const a = new AbortController(), t2 = setTimeout(() => a.abort(), 15000); try{ const r = await fetch('release.json?net=' + Date.now(), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('' + r.status); const j = await r.json(); if(!j.v || !Array.isArray(j.files) || !j.files.some(f => f.p === 'index.html')) throw Error('release.json'); j.held = verHeld(j.v); return VR.net = j; } finally{ clearTimeout(t2); } }
+async function verFile(p){ const a = new AbortController(), t2 = setTimeout(() => a.abort(), 15000); try{ const r = await fetch(p + 'release.json?net=' + Date.now(), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('' + r.status); const j = await r.json(); if(!j.v || !Array.isArray(j.files) || !j.files.some(f => f.p === 'index.html')) throw Error('release.json'); j.base = p; return j; } finally{ clearTimeout(t2); } }
+/* the version the owner has opened for this person; before there is an account: the one opened for everybody ('' = not known) */
+async function verAllowed(){ if(!SUB.api) return ''; if(SUBS && SUBS.version) return SUBS.version; const s = subLoad(); if(s && s.token) return ''; try{ return (await subApi('GET', '/api/release')).all || ''; }catch(e){ return ''; } }
+/* the app's address always holds a release that is passed for everybody. One still being tried lies in next/, and is looked at only by a person it is open for */
+async function verNet(){
+  let j = await verFile(''); j.held = verHeld(j.v); VR.root = j; const ok = await verAllowed();
+  if(ok && verCmp(ok, j.v) > 0) try{ const n = await verFile('next/'); if(verCmp(n.v, j.v) > 0 && verCmp(n.v, ok) <= 0){ n.held = false; j = n; } }catch(e){}
+  return VR.net = j;
+}
 /* every file is fetched again and compared with its size and SHA-256; release.json goes in last and marks the store as complete */
 async function verGet(rel, step){
   const name = VR.REL + rel.v, need = rel.files.reduce((a, f) => a + f.size, 0); if(await verRel(rel.v)) return;
@@ -12871,7 +12882,7 @@ async function verGet(rel, step){
   await caches.delete(name); const s = await caches.open(name);
   try{
     for(let i = 0; i < rel.files.length; i++){ const f = rel.files[i]; if(step) step(i + 1, rel.files.length); const a = new AbortController(), t2 = setTimeout(() => a.abort(), 120000); let b, ty;
-      try{ const r = await fetch(f.p + '?net=' + encodeURIComponent(rel.v), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('NET'); ty = r.headers.get('Content-Type') || ''; b = await r.arrayBuffer(); }catch(e){ throw Error('NET'); } finally{ clearTimeout(t2); }
+      try{ const r = await fetch((rel.base || '') + f.p + '?net=' + encodeURIComponent(rel.v), { cache:'no-store', signal:a.signal }); if(!r.ok) throw Error('NET'); ty = r.headers.get('Content-Type') || ''; b = await r.arrayBuffer(); }catch(e){ throw Error('NET'); } finally{ clearTimeout(t2); }
       const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join(''); if(b.byteLength !== f.size || h !== f.sha) throw Error('BAD ' + f.p);
       try{ await s.put(verUrl('./' + f.p), new Response(b, { headers:{ 'Content-Type':ty } })); }catch(e){ throw Error('SPACE'); } }
     try{ await s.put(verUrl('./release.json'), new Response(JSON.stringify(rel), { headers:{ 'Content-Type':'application/json' } })); }catch(e){ throw Error('SPACE'); }
@@ -12972,6 +12983,12 @@ async function verAuto(rel){
 }
 /* a shop that keeps the app open all day also gets a needed update: it is looked for every three hours */
 setInterval(() => { if(verOn() && !VR.busy) verNet().then(r => verAuto(r)).catch(() => {}); }, 3 * 3600000);
+/* a computer that opens the app for the first time gets the version passed for everybody by itself, as long as nothing was typed or pressed and there is no account and no entry on it */
+async function verFirst(rel, c){
+  const s = SUB.api && subLoad(), idle = () => !VR_AUTO.at && !(subLoad() || {}).token && !db.invoices.length && !db.purchases.length && db.customers.length < 2; /* a new book has the cash customer */
+  if(!SUB.api || (s && s.token) || rel.base !== 'next/' || (c.prev || []).length || verLeft().includes(rel.v) || !idle()) return false;
+  try{ await verGet(rel); if(!idle()) return false; await verSwitch(rel.v); return true; }catch(e){ return false; }
+}
 async function verBoot(){
   if(!verOn()) return; try{ await navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }); }catch(e){ return; }
   if('BroadcastChannel' in window){ VR.ch = new BroadcastChannel('bepctest-ver'); VR.ch.addEventListener('message', e => { const m = e.data || {}; if(m.k === 'ask' && m.from !== VR.id) verAnswer().then(a => VR.ch.postMessage(Object.assign({ k:'ans', to:m.from, id:VR.id }, a))); else if(m.k === 'go') verGo(); else if(m.k === 'typed') VR_AUTO.at = Date.now(); }); }
@@ -12982,7 +12999,8 @@ async function verBoot(){
     const hi = Number(localStorage.getItem(VR.HI) || 0); if(DATA_V > hi) localStorage.setItem(VR.HI, DATA_V);
     if(c && c.cur === PC_VER){ if(c.back){ verLeft(c.back); VR.msg = '⚠️ ' + L('नया वर्शन ठीक से नहीं खुला, इसलिए यह वर्शन अपने-आप वापस आ गया: ', 'The new version did not open properly, so this version came back by itself: ') + c.back; delete c.back; await verCtl(c); } if(c.ok === false){ c.ok = true; c.from = ''; c.tries = 0; await verCtl(c); toast(localStorage.getItem(VR_AUTO.key) === PC_VER ? '🔒 ' + L('ज़रूरी अपडेट अपने-आप लग गया: वर्शन ', 'A needed update was put on by itself: version ') + PC_SHOW + L('। आपका सारा डेटा वैसे ही है।', '. All your data is as it was.') : '✅ ' + L('वर्शन ', 'Version ') + PC_VER); } try{ localStorage.removeItem(VR_AUTO.key); }catch(e){} await verClean(c); }
     let rel = null; try{ rel = await verNet(); }catch(e){}
-    if(rel && (!c || !await verRel(c.cur)) && rel.v === PC_VER){ await verGet(rel); c = await verCtl({ cur:PC_VER, prev:(c && c.prev) || [], ok:true, from:'', tries:0 }); await verClean(c); }
+    if(rel && (!c || !await verRel(c.cur)) && VR.root.v === PC_VER){ await verGet(VR.root); c = await verCtl({ cur:PC_VER, prev:(c && c.prev) || [], ok:true, from:'', tries:0 }); await verClean(c); }
+    if(rel && c && await verFirst(rel, c)) return;
     if(rel && c && await verMust(rel)) verAuto(rel);
     else if(rel && !rel.held && c && rel.v !== PC_VER && !(c.prev || []).includes(rel.v) && localStorage.getItem(VR.LATER) !== rel.v) toast('🆕 ' + L('नया वर्शन मिल रहा है: सेटिंग्स → ऐप का वर्शन', 'A new version is available: Settings → App version'));
     verDraw();
