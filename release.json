@@ -1,19 +1,19 @@
 {
- "v": "2027-01-01",
- "show": "1.1.3",
- "date": "2026-12-24",
+ "v": "2027-01-02",
+ "show": "1.1.4",
+ "date": "2026-12-25",
  "data": 1,
  "hi": [
-  "आधी स्क्रीन या छोटी खिड़की में कंपनी का नाम अब REJOBAHI के नाम पर नहीं चढ़ता। लंबा नाम … के साथ छोटा दिखता है; mouse उस पर रखें तो पूरा नाम दिखेगा। बिल पर नाम पहले की तरह पूरा छपता है।"
+  "ऐप खुलते समय आने वाली \"मदद गाइड ज़रूर पढ़ें\" सूचना में अब \"मैंने पढ़ लिया, फिर न दिखाएँ\" बटन है। एक बार दबाने पर यह सूचना इस कंप्यूटर पर दोबारा नहीं आती। गाइड हमेशा मदद → गाइड में मिलेगी।"
  ],
  "en": [
-  "In half a screen or a small window, the company name no longer lies on the REJOBAHI name. A long name is shortened with …; rest the mouse on it to see it in full. Bills print the full name as before."
+  "The \"please read the help guide\" notice shown when the app opens now has a button \"I have read it, don't show again\". Press it once and the notice does not come back on this computer. The guide is always in Help → Guide."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1780575,
-   "sha": "8eb610207906b905948a486dc4f306abb931d5f84d275f3065c69cc03fe23235"
+   "size": 1782114,
+   "sha": "22c7768cfc1e2c92b0ad71056b1597f9a349798d28de003caa227eaea1a49c8b"
   },
   {
    "p": "manifest.json",
@@ -52,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3378957,
-   "sha": "3f9aa1a0a17a95a3d7e68bd08120af9b192aedbffc0efe6a5ed465d47a254f27"
+   "size": 3379668,
+   "sha": "00da5c96c78c8901a2007d0bc6800aa9037fc750ca6a3f4ee25d81580bab2447"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3240004,
-   "sha": "959b028ac82725b5eb999cacdd3cd643b95784d5194f4946d42cae23a1b16b79"
+   "size": 3240624,
+   "sha": "932e0f137304ac18fc9bbe05237f71c461ba758fb63795305ba9dd26dcc4f7d7"
   },
   {
    "p": "privacy-policy.html",
