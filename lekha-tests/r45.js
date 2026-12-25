@@ -1,0 +1,18 @@
+// BROWSER=<path> PORT=<n> node lekha-tests/r45.js : the "read the help guide" notice: "later" brings it back, "I have read it" does not. No server, no real data.
+process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.stack || e)); process.exit(1); });
+const two = require('../pr3-tests/two.js'), http = require('http'), fs = require('fs'), path = require('path'), ROOT = path.join(__dirname, '..'), P = +(process.env.PORT || 8875) + 1, APP = 'http://127.0.0.1:' + P;
+(async () => {
+  const web = http.createServer((q, r) => { const p = decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html', f = path.join(ROOT, p); if(/^api\//.test(p) || p.includes('..') || !fs.existsSync(f) || !fs.statSync(f).isFile()){ r.writeHead(404, { 'content-type':'application/json' }); return r.end('{}'); } r.writeHead(200, { 'content-type':{ '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.pdf':'application/pdf' }[path.extname(f)] || 'application/octet-stream', 'cache-control':'no-store' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(r => web.listen(P, '127.0.0.1', r)); let bad = 0; const say = (n, c, x) => { if(!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c || x === undefined ? '' : ' :: ' + JSON.stringify(x).slice(0, 400))); };
+  const T = await two(1), A = T.W[0], w = T.wait, ev = async c => { const r = await A.ev(c); if(typeof r === 'string' && r.startsWith('ERR')) throw Error(r + ' <- ' + c.slice(0, 100)); return r; };
+  const box = `!!document.getElementById('welcomeBox')`, open = async () => { await A.go(APP + '/index.html'); for(let i = 0; i < 40; i++){ await w(100); if(await ev(box)) return true; } return false; };
+  const press = t => ev(`[...document.querySelectorAll('#welcomeBox button')].find(b => b.textContent.includes(${JSON.stringify(t)})).click(); 1`), shot = async n => { if(process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, n + '.png'), Buffer.from((await A.send('Page.captureScreenshot', { format:'png' })).result.data, 'base64')); };
+  await A.go(APP + '/release.json'); await ev(`localStorage.clear(); localStorage.setItem('rejobahi-sub-test', JSON.stringify({ api:'${APP}', jwk:{} })); 1`);
+  for(const [wd, ht] of [[1366, 768], [390, 700]]){ await A.send('Emulation.setDeviceMetricsOverride', { width:wd, height:ht, deviceScaleFactor:1, mobile:false });
+    say('a first open shows it, at ' + wd, await open()); await ev(`document.getElementById('lamp').classList.remove('show'); 1`); await w(500); await shot('guide-' + wd);
+    say('all its buttons can be reached at ' + wd, await ev(`[...document.querySelectorAll('#welcomeBox button')].every(b => { b.scrollIntoView({ block:'center' }); const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.left >= 0 && r.right <= innerWidth && b.contains(e) })`)); }
+  await press('Remind me later'); say('later: closed', !(await ev(box))); say('later: it is back at the next open', await open());
+  await press("don't show again"); say('read: closed, and it says where the guide is', !(await ev(box)) && await ev(`/मदद → गाइड|Help → Guide/.test(document.body.innerText)`)); say('read: not shown at the next open', !(await open())); say('and not at the one after', !(await open()));
+  await ev(`localStorage.removeItem('rejobahi-guide-seen'); 1`); await open(); await press('हिन्दी गाइड पढ़ें'); await w(500); say('opening the guide also counts as read', !(await open()));
+  say('no page errors', !A.log.length, A.log); await T.close(); web.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASS'); process.exit(bad ? 1 : 0);
+})();

@@ -11348,7 +11348,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-01', PC_SHOW = '1.1.3';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-02', PC_SHOW = '1.1.4';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12658,7 +12658,7 @@ function subGuide(l){
   const t = setInterval(() => { if(document.getElementById('modal').style.display !== 'block'){ clearInterval(t); if(!SUB_OK || w.dataset.v === 'login' || w.dataset.v === 'recovery') w.style.display = 'block'; } }, 400);
 }
 
-/* First open on this PC: ask to read the help guide first, in both languages. Shown on each open until a guide is opened. */
+/* First open on this PC: ask to read the help guide first, in both languages. Shown on each open until a guide is opened or the user says it is read. */
 const GUIDE_SEEN = 'rejobahi-guide-seen';
 function welcomeGuide(){
   try{ if(localStorage.getItem(GUIDE_SEEN)) return; }catch(e){ return; }
@@ -12678,9 +12678,15 @@ function welcomeGuide(){
       <button class="green" style="flex:1;min-width:150px;padding:11px;font-size:16px" onclick="welcomeOpen('en')">📘 Read the English guide</button>
     </div>
     <p style="font-size:13px;color:#475569;margin:10px 0 0">गाइड कभी भी: मदद → गाइड। / The guide is always in Help → Guide.</p>
-    <button style="width:100%;margin-top:8px;padding:8px" onclick="document.getElementById('welcomeBox').remove()">बाद में / Later</button>
+    <button id="welcomeRead" style="width:100%;margin-top:10px;padding:10px;font-size:15px" onclick="welcomeRead()">✅ मैंने पढ़ लिया, फिर न दिखाएँ / I have read it, don't show again</button>
+    <button style="width:100%;margin-top:8px;padding:8px" onclick="document.getElementById('welcomeBox').remove()">बाद में याद दिलाएँ / Remind me later</button>
   </div>`;
   document.body.appendChild(d);
+}
+function welcomeRead(){
+  try{ localStorage.setItem(GUIDE_SEEN, String(Date.now())); }catch(e){}
+  const b = document.getElementById('welcomeBox'); if(b) b.remove();
+  toast(L('अब यह सूचना नहीं आएगी। गाइड हमेशा मदद → गाइड में है।', 'This will not show again. The guide is always in Help → Guide.'));
 }
 function welcomeOpen(l){
   try{ localStorage.setItem(GUIDE_SEEN, String(Date.now())); }catch(e){}
@@ -12707,6 +12713,8 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-02', show:'1.1.4', add:[
+      {hi:"ऐप खुलते समय आने वाली \"मदद गाइड ज़रूर पढ़ें\" सूचना में अब \"मैंने पढ़ लिया, फिर न दिखाएँ\" बटन है। एक बार दबाने पर यह सूचना इस कंप्यूटर पर दोबारा नहीं आती। गाइड हमेशा मदद → गाइड में मिलेगी।",en:"The \"please read the help guide\" notice shown when the app opens now has a button \"I have read it, don't show again\". Press it once and the notice does not come back on this computer. The guide is always in Help → Guide.",help:["स्क्रीन की पहचान","Know the screen"]}], fix:[] },
   { v:'2027-01-01', show:'1.1.3', add:[], fix:[
       {"hi":"आधी स्क्रीन या छोटी खिड़की में कंपनी का नाम अब REJOBAHI के नाम पर नहीं चढ़ता। लंबा नाम … के साथ छोटा दिखता है; mouse उस पर रखें तो पूरा नाम दिखेगा। बिल पर नाम पहले की तरह पूरा छपता है।","en":"In half a screen or a small window, the company name no longer lies on the REJOBAHI name. A long name is shortened with …; rest the mouse on it to see it in full. Bills print the full name as before.","help":["स्क्रीन की पहचान","Know the screen"]}] },
   { v:'2026-12-31', show:'1.1.2', add:[
