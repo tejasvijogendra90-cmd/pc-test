@@ -1,19 +1,19 @@
 {
- "v": "2027-01-02",
- "show": "1.1.4",
+ "v": "2027-01-03",
+ "show": "1.1.5",
  "date": "2026-12-25",
  "data": 1,
  "hi": [
-  "ऐप खुलते समय आने वाली \"मदद गाइड ज़रूर पढ़ें\" सूचना में अब \"मैंने पढ़ लिया, फिर न दिखाएँ\" बटन है। एक बार दबाने पर यह सूचना इस कंप्यूटर पर दोबारा नहीं आती। गाइड हमेशा मदद → गाइड में मिलेगी।"
+  "जिन साथियों के खाते पर चाबी लगी है, उन्हें अब दो नंबर दिखते हैं: सब ग्राहकों के पास अभी कौन सा वर्शन है, और जल्द सबके पास कौन सा आएगा, साथ में उसमें क्या नया या ठीक होगा। इससे वे ग्राहक को पहले ही बता सकते हैं। देखने की जगह: सेटिंग्स → ऐप का वर्शन, और मेरा खाता। बाकी सबके लिए ऐप पहले जैसा है।"
  ],
  "en": [
-  "The \"please read the help guide\" notice shown when the app opens now has a button \"I have read it, don't show again\". Press it once and the notice does not come back on this computer. The guide is always in Help → Guide."
+  "Partners whose account has a key now see two numbers: the version all customers have now, and the one that comes to all soon, with what it adds or fixes. So they can tell a customer beforehand. Where: Settings → App version, and My account. For everybody else the app is as before."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1782114,
-   "sha": "22c7768cfc1e2c92b0ad71056b1597f9a349798d28de003caa227eaea1a49c8b"
+   "size": 1785508,
+   "sha": "6355924936643de7d18b2da56a95361e3c00f4caae3de711f0237f38ec5d1ac6"
   },
   {
    "p": "manifest.json",
@@ -52,13 +52,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3379668,
-   "sha": "00da5c96c78c8901a2007d0bc6800aa9037fc750ca6a3f4ee25d81580bab2447"
+   "size": 3380574,
+   "sha": "8edd17e7aab1bc627ef08eec7269f716108c49516b88056e19869f047e26a6cb"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3240624,
-   "sha": "932e0f137304ac18fc9bbe05237f71c461ba758fb63795305ba9dd26dcc4f7d7"
+   "size": 3242064,
+   "sha": "68e45af86ba5f569611277292a8ed39eb2195bb9119066dd282c8be86afc0add"
   },
   {
    "p": "privacy-policy.html",
