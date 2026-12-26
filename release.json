@@ -1,19 +1,19 @@
 {
- "v": "2027-01-04",
- "show": "1.1.6",
- "date": "2026-12-25",
+ "v": "2027-01-05",
+ "show": "1.1.7",
+ "date": "2026-12-26",
  "data": 1,
  "hi": [
-  "नया या पुराना, हर कंप्यूटर पर अब वही वर्शन खुलता है जो पूरी जाँच के बाद सबके लिए पक्का किया गया है। जो वर्शन अभी परखा जा रहा है, वह किसी नए कंप्यूटर पर अपने-आप नहीं आता। आपको कुछ नहीं करना है।"
+  "कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।"
  ],
  "en": [
-  "Every computer, new or old, now opens the version that was passed for everybody after full checks. A version still being tried does not come to a new computer by itself. You need not do anything."
+  "The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1788100,
-   "sha": "11cb24c846fe427eac65876b0d44904ace6842c6a42a343f99a9d53c3553057f"
+   "size": 1794063,
+   "sha": "73a506ab0447f661b4da1d09f2dc82a8b84f239d1cf7d9a861d6ff6e84337ebe"
   },
   {
    "p": "manifest.json",
@@ -52,33 +52,33 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3381278,
-   "sha": "2cc71848ed8ecbbf9d15c0d3dd240903d96a3e48530decb040b6e8b15325aa4d"
+   "size": 3460074,
+   "sha": "5b54fb7fb3efd78f114b448aaa1667eaa4a672647407cb21e7271b4341bf6d0e"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3242651,
-   "sha": "fad1b4d38473a620150b022a41a29e948b3c5d3d972e8efee03b9e7094ad12c2"
+   "size": 3320072,
+   "sha": "35d47a156823e93a4987d6f3055ea00173db39f7c5bb453a1d98457286956bd9"
   },
   {
    "p": "privacy-policy.html",
-   "size": 13356,
-   "sha": "37b6118dfa8f8a0ac6d7309d09bb7b31563de711350ff9c2871efc6c9522278b"
+   "size": 13414,
+   "sha": "0c9dd58e7f94dbbf9f847955041b420d879264572bd4babe5839ee5d4e104ad3"
   },
   {
    "p": "terms.html",
-   "size": 18338,
-   "sha": "1dc7c795d1d605f80e8af8fc229e96dbc9b16fb69f962046575801bb3206c341"
+   "size": 18364,
+   "sha": "cc2bc8d734cc9f928e00b8fffd5209fdbdc466d5766266ac950e77c243bc5320"
   },
   {
    "p": "refund-policy.html",
-   "size": 5457,
-   "sha": "e1b14b3a5ce9eeb1f96c3ca16cb7b2f16a88b6bfcc542f706c09ae0fe8c3b7fa"
+   "size": 5486,
+   "sha": "e9686dc04a1cecf4ec89177e15b50c2c9b68588d57ddfeab230977090f7e6944"
   },
   {
    "p": "contact.html",
-   "size": 3270,
-   "sha": "d592c15d7922c8975e2c7ef31f14be7dbd9d27ef51c5a52fa7a230010c350767"
+   "size": 3339,
+   "sha": "2e208ea3e4c24df3864a985caa7dd8531a9e8571c5cbf64d0f1817b953d05c34"
   }
  ]
 }
