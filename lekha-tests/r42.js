@@ -1,4 +1,4 @@
-// BROWSER=<path> PORT=<n> node lekha-tests/r42.js : version 1.0.0 shown, backup folder per company (asked once, old folder kept), first day of use. Invented data only.
+// BROWSER=<path> PORT=<n> node lekha-tests/r42.js : this version shown, backup folder per company (asked once, old folder kept), first day of use. Invented data only.
 // The folder picker is replaced by folders in the browser's private storage, so files can be read back.
 process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.message || e)); process.exit(1); });
 const two = require('../pr3-tests/two.js');
@@ -10,6 +10,8 @@ const two = require('../pr3-tests/two.js');
   const files = async d => J(`const r = await navigator.storage.getDirectory(); try{ const h = await r.getDirectoryHandle('${d}'); const a = []; for await(const k of h.keys()) a.push(k); return a.sort(); }catch(e){ return []; }`);
   const box = () => J(`const b = document.getElementById('bkAskBox'); return !!b && document.getElementById('modal').style.display === 'block'`);
 
+  // the question waits for an account with a plan; here that screen is taken as passed
+  await W.send('Page.addScriptToEvaluateOnNewDocument', { source:`setInterval(() => { try{ SUB_OK = true; localStorage.setItem('rejobahi-guide-seen', '1'); document.getElementById('subWall').style.display = 'none'; const g = document.getElementById('welcomeBox'); if(g) g.remove(); }catch(e){} }, 200)` });
   // 1. a new shop is asked once where to keep the backup
   await open(true); await W.ev(`localStorage.setItem('rejobahi-bk-ask','1'); location.reload(); 0`); await T.wait(2200); await W.ev(PICK); await W.ev(`document.getElementById('lamp').classList.remove('show'); 0`);
   let seen = false; for(let i = 0; i < 20 && !seen; i++){ await T.wait(500); seen = await box(); } say('a shop with no folder is asked where to keep its backup', seen);
@@ -56,14 +58,14 @@ const two = require('../pr3-tests/two.js');
   await W.ev(`localStorage.setItem(CO_KEY, '${samp}'); location.reload(); 0`); await T.wait(6000);
   say('the sample shop is not asked', !(await box()) && (await J(`return CO`)) === samp);
   await W.ev(`localStorage.setItem(CO_KEY, 'main'); location.reload(); 0`); await T.wait(4000);
-  // 7. version shown as 1.0.0
+  // 7. version shown
   for(const l of ['hi', 'en']){
     const v = await J(`db.settings.lang = '${l}'; openSet('ver'); await new Promise(r => setTimeout(r, 900)); await verDraw(); return { cur:(document.getElementById('verCur') || {}).innerText, build:(document.getElementById('verBuild') || {}).innerText }`);
-    say(l + ' the version box shows 1.0.0 and the build', v.cur === await J(`return PC_SHOW`) && /^1\.0\.\d+$/.test(v.cur) && v.build && v.build.includes(await J(`return PC_VER`)), v); await W.ev(`document.getElementById('modal').style.display === 'block' && closePreview(); 0`);
+    say(l + ' the version box shows this version and the build', v.cur === await J(`return PC_SHOW`) && /^1\.\d+\.\d+$/.test(v.cur) && v.build && v.build.includes(await J(`return PC_VER`)), v); await W.ev(`document.getElementById('modal').style.display === 'block' && closePreview(); 0`);
     const n = await J(`newsOpen(true); await new Promise(r => setTimeout(r, 400)); return document.getElementById('newsBox').innerText`);
-    say(l + ' "What is new" names version 1.0.0 and no date-like version', n.includes(await J(`return PC_SHOW`)) && !/2026-12-2\d/.test(n), n.slice(0, 160)); await W.ev(`closePreview(); 0`);
+    say(l + ' "What is new" names this version and no date-like version', n.includes(await J(`return PC_SHOW`)) && !/2026-12-2\d/.test(n), n.slice(0, 160)); await W.ev(`closePreview(); 0`);
   }
   const mail = await J(`const o = verMail.toString(); const f = new Function('location', 'L', 'PC_VER', 'PC_SHOW', 'return (' + o + ')()'); const loc = {}; f(loc, L, PC_VER, PC_SHOW); return decodeURIComponent(loc.href)`);
-  say('the problem email names 1.0.0 and the build', mail.includes(await J(`return PC_SHOW`)) && mail.includes(await J(`return PC_VER`)), mail.slice(0, 120));
+  say('the problem email names this version and the build', mail.includes(await J(`return PC_SHOW`)) && mail.includes(await J(`return PC_VER`)), mail.slice(0, 120));
   say('no page errors', !W.log.length, W.log.slice(0, 3)); await T.close(); console.log(bad ? bad + ' FAILED' : 'ALL PASSED'); process.exit(bad ? 1 : 0);
 })();

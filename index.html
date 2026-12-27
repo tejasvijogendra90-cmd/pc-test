@@ -11370,7 +11370,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-05', PC_SHOW = '1.1.7';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-06', PC_SHOW = '1.1.8';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12075,9 +12075,10 @@ async function subApi(method, p, body){
 const SUB_ERR = {
   wrong: ['', 'The number, password or code is wrong'], exists: ['', 'This number already has an account. Log in instead'], locked: ['', 'Too many wrong tries. Try again after 15 minutes'],
   key: ['', 'The master key (recovery code) is wrong'], other_device: ['', 'This account is in use on another computer'], trial_used: ['', 'The trial was already used'], gateway_not_connected: ['', 'Payment is not open yet'],
+  mail_many: ['', 'Many emails were sent just now. Try again after an hour, or save the key as a file'],
   key_needed: ['', 'This account is on at another computer. Type the master key too to open it here'], free_device: ['', 'Your key works on one computer. To open it on another one, first ask the company. Your first computer is still on.'],
   otp_wrong: ['कोड गलत है। ईमेल में आया 6 अंकों का कोड देखकर लिखें', 'Wrong code. Type the 6-digit code from the email'], otp_old: ['यह कोड अब नहीं चलेगा। फिर से लॉगिन करके नया कोड लें', 'This code no longer works. Log in again to get a new one'],
-  otp_many: ['एक घंटे में 5 कोड भेजे जा चुके हैं। थोड़ी देर बाद कोशिश करें', 'Five codes were sent in the last hour. Try again later'], mail: ['कोड का ईमेल नहीं जा सका। थोड़ी देर बाद कोशिश करें', 'The email with the code could not be sent. Try again later'],
+  otp_many: ['एक घंटे में 5 कोड भेजे जा चुके हैं। थोड़ी देर बाद कोशिश करें', 'Five codes were sent in the last hour. Try again later'], mail: ['ईमेल नहीं जा सका। थोड़ी देर बाद कोशिश करें', 'The email could not be sent. Try again later'],
   owner_full: ['', 'The owner\'s computers are all in use. Remove an old one on the admin page first'], owner: ['मालिक के खाते पर चाबी की ज़रूरत नहीं', 'The owner\'s account needs no key'],
   no_key: ['यह चाबी नहीं मिली। अक्षर दोबारा जाँचें', 'This key was not found. Check the characters again'], key_closed: ['यह चाबी बंद कर दी गई है। मदद के लिए हमें ईमेल करें', 'This key has been closed. Email us for help'],
   key_used: ['यह चाबी पहले से किसी और जगह लगी है। एक चाबी एक ही कंप्यूटर पर चलती है', 'This key is already in use elsewhere. One key works on one computer only'], has_plan: ['इस खाते में पहले से चलता हुआ प्लान है, इसलिए चाबी नहीं लगी', 'This account already has a running plan, so the key was not used'],
@@ -12309,6 +12310,8 @@ function subWall(view, note){
         <li>${L('password और यह चाबी, दोनों खो गए, तो खाता वापस नहीं खुलेगा, और इसी मोबाइल नंबर से नया खाता या नई चाबी भी नहीं बनेगी।', 'If both the password and this key are lost, the account will not open again, and no new account or key can be made with this mobile number.')}</li>
         <li>${L('इससे खाता 365 दिन में 3 बार ही वापस खुलता है। हर बार नई चाबी मिलती है और पुरानी बंद हो जाती है।', 'It opens the account again only 3 times in 365 days. Each time you get a new key and the old one stops working.')}</li></ul></details>
       <button style="width:100%;padding:9px;margin:4px 0" onclick="subSaveCode('${esc(code)}')">💾 ${L('key फ़ाइल में सहेजें', 'Save the key as a file')}</button>
+      <button id="subMailBtn" style="width:100%;padding:9px;margin:4px 0" onclick="subMailOpen('${esc(code)}')">📧 ${L('अपने ईमेल पर भेजें', 'Send to my email')}</button>
+      <div id="subMailBox"></div>
       <p style="font-size:14px;margin:8px 0 2px">${L('ऊपर दिखी <b>key</b> के आख़िरी 4 अक्षर लिखें (password के नहीं):', 'Type the last 4 characters of the <b>key</b> shown above (not of your password):')}</p>
       <input id="subTail" maxlength="4" autocomplete="off" oninput="document.getElementById('subGo').disabled = this.value.trim().toUpperCase() !== '${tail}'" style="width:100%;box-sizing:border-box;font-size:20px;letter-spacing:4px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;background:#eef2ff;padding:10px;border-radius:10px;margin-top:10px;cursor:pointer"><input type="checkbox" id="subObk" ${obkOffV() === 'ask1' ? '' : 'checked'} style="margin-top:3px;width:18px;height:18px;flex:none"><span><b>☁️ ${L('ऑनलाइन बैकअप अपने-आप चले', 'Run the online backup by itself')}</b><br>${L('दुकान की ताला लगी प्रति हर 6 घंटे में हमारे सर्वर पर जाएगी, जिसे हम भी नहीं खोल सकते। PC ख़राब हो तो हिसाब यहीं से वापस आएगा। नहीं चाहिए तो टिक हटा दें।', 'A copy of your shop, locked with this key, goes to our server every 6 hours when something has changed. We cannot open it. If the PC breaks, your books come back from it. Untick if you do not want it.')}</span></label>
@@ -12376,13 +12379,47 @@ function subNotices(){
   let ok = 0; try{ ok = Number(localStorage.getItem(SUB_KEYOK)) || 0; if(!ok) localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){ return; }
   if(ok && Date.now() - ok > SUB_KEYCHK && !seen){ try{ sessionStorage.setItem(SUB_EARLY_SEEN, 'k'); }catch(e){} subWall('keycheck'); }
 }
-function subRecDone(){ obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); try{ localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){} setTimeout(obkTick, 3000);
+/* ---- the number and master key to the person's own email ----
+   A code goes to the address first, so a mistyped address never gets the key. The password is never sent and the address is not kept. */
+let SUB_ML = null;
+function subMailOpen(key){
+  const b = document.getElementById('subMailBox'); if(!b) return; if(b.innerHTML){ b.innerHTML = ''; return; }
+  const s = subLoad() || {}, mob = s.mobile || (SUB_RST || {}).mobile || (SUB_OTP || {}).mobile || ''; SUB_ML = { key, mobile:mob };
+  b.innerHTML = `<div style="background:#f1f5f9;border-radius:10px;padding:10px;margin:4px 0;font-size:14px">
+    <input id="subMail" type="email" maxlength="100" autocomplete="email" placeholder="${L('आपका ईमेल पता', 'Your email address')}" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px">
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" id="subMailOk" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मेरा मोबाइल नंबर और मुख्य key इस पते पर भेजें। इनसे खाता खुल सकता है, इसलिए यह ईमेल खाता सुरक्षित रखना मेरी ज़िम्मेदारी है। (password नहीं भेजा जाता।)', 'Send my mobile number and master key to this address. They can open the account, so keeping this mailbox safe is my responsibility. (The password is not sent.)')}</span></label>
+    <button id="subMailGo" class="green" style="width:100%;padding:9px" onclick="subMailCode()">${L('पहले कोड भेजें', 'First send me a code')}</button>
+    <div id="subMailStep"></div><p id="subMailMsg" style="margin:6px 0 0;min-height:18px"></p></div>`;
+  document.getElementById('subMail').focus();
+}
+function subMailSay(t, ok){ const m = document.getElementById('subMailMsg'); if(m){ m.textContent = t; m.style.color = ok ? '#166534' : '#b91c1c'; } }
+const subMailErr = e => e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.');
+async function subMailCode(){
+  const x = SUB_ML, i = document.getElementById('subMail'), go = document.getElementById('subMailGo'); if(!x || !i || go.disabled) return; const mail = i.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ subMailSay(L('ईमेल पता सही लिखें', 'Type a correct email address')); return; }
+  if(!document.getElementById('subMailOk').checked){ subMailSay(L('पहले ऊपर टिक लगाएँ', 'First tick the box above')); return; }
+  go.disabled = true; subMailSay('⏳', true);
+  try{
+    const r = await subApi('POST', '/api/key-mail/code', { mobile:x.mobile, key:x.key, email:mail }); if(SUB_ML !== x) return; x.id = r.id; x.mail = mail;
+    document.getElementById('subMailStep').innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="subMailC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${L('6 अंकों का कोड', '6-digit code')}" style="flex:1;min-width:0;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px"><button id="subMailSend" class="green" onclick="subMailSend()">${L('key भेजें', 'Send the key')}</button></div>`;
+    subMailSay(L('कोड भेज दिया: ', 'Code sent to: ') + mail + L('। न दिखे तो Spam भी देखें।', '. If you do not see it, look in Spam.'), true); document.getElementById('subMailC').focus(); setTimeout(() => { go.disabled = false; go.textContent = L('नया कोड भेजें', 'Send a new code'); }, 30000);
+  }catch(e){ go.disabled = false; subMailSay(subMailErr(e)); }
+}
+async function subMailSend(){
+  const x = SUB_ML, c = document.getElementById('subMailC'), b = document.getElementById('subMailSend'); if(!x || !x.id || !c || b.disabled) return;
+  if(!/^\d{6}$/.test(c.value.trim())){ subMailSay(L('6 अंकों का पूरा कोड लिखें', 'Type all 6 digits of the code')); return; }
+  b.disabled = true; subMailSay('⏳', true);
+  try{ const r = await subApi('POST', '/api/key-mail/send', { mobile:x.mobile, key:x.key, email:x.mail, id:x.id, code:c.value.trim() }); if(SUB_ML !== x) return; SUB_ML = null;
+    document.getElementById('subMailBox').innerHTML = `<p id="subMailDone" style="background:#dcfce7;color:#166534;padding:9px;border-radius:10px;margin:4px 0;font-size:14px">✅ ${L('मोबाइल नंबर और key भेज दी: ', 'Mobile number and key sent to: ')}${esc(r.sentTo)}. ${L('अपना Gmail खोलकर देख लें।', 'Open your Gmail and check.')}</p>`; document.getElementById('subMailBtn').style.display = 'none';
+  }catch(e){ b.disabled = false; subMailSay(subMailErr(e)); }
+}
+function subRecDone(){ SUB_ML = null; obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); try{ localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){} setTimeout(obkTick, 3000);
   if(SUB_AFTERRESET){ SUB_AFTERRESET = false; SUB_RECLEFT = null; subWall('login', L('password बदल गया और नई मुख्य चाबी मिल गई। अब नए password से लॉगिन करें।', 'The password is changed and you have a new master key. Now log in with the new password.')); return; }
   SUB_FK = ''; if(SUB_FKBAD && !SUB_OK){ const m = SUB_FKBAD; SUB_FKBAD = ''; subWall('key', L('खाता बन गया, पर key नहीं लगी: ', 'The account is made, but the key was not accepted: ') + m); return; } SUB_FKBAD = '';
   if(SUB_OTP) subWall('otp'); else if(SUB_OK){ subClose(); setTimeout(subNotices, 300); } else subWall('plans'); }
 function subClose(){ document.getElementById('subWall').style.display = 'none'; clearInterval(SUB_POLL); }
 
-const SUB_TERMS = '2026-12-26';   /* the date of the terms the person accepts at sign-up */
+const SUB_TERMS = '2026-12-27';   /* the date of the terms the person accepts at sign-up */
 /* ---- the account on another computer ----
    NEWPC: this computer has just taken the account over with the master key, and its online backup has not been brought (or refused) yet.
    Till then nothing is uploaded from here, so an empty shop cannot push the good backups out. */
@@ -12820,8 +12857,12 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-06', show:'1.1.8', must:1, add:[
+      {"hi":"पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।","en":"Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
+      {"hi":"अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।","en":"You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
+      {"hi":"मुख्य key वाली स्क्रीन पर नया बटन \"अपने ईमेल पर भेजें\": पहले आपके ईमेल पर कोड आता है, फिर मोबाइल नंबर और मुख्य key पहुँचती है। password नहीं भेजा जाता। नियम-शर्तों और गोपनीयता नीति में भी यह लिख दिया है।","en":"A new button on the master key screen, \"Send to my email\": first a code comes to your email, then your mobile number and master key. The password is not sent. The terms and the privacy policy now say this too.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2027-01-05', show:'1.1.7', add:[
-      {hi:"कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।",en:"The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills.",tab:"help",go:"showTab('help')",help:["ऐप कौन चलाता है","Who runs the app"]}], fix:[] },
+      {hi:"कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।",en:"The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills.",tab:"help",go:"showTab('help')",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2027-01-04', show:'1.1.6', add:[
       {hi:"नया या पुराना, हर कंप्यूटर पर अब वही वर्शन खुलता है जो पूरी जाँच के बाद सबके लिए पक्का किया गया है। जो वर्शन अभी परखा जा रहा है, वह किसी नए कंप्यूटर पर अपने-आप नहीं आता। आपको कुछ नहीं करना है।",en:"Every computer, new or old, now opens the version that was passed for everybody after full checks. A version still being tried does not come to a new computer by itself. You need not do anything.",tab:"settings",go:"openSet('ver')",help:["ऐप का वर्शन: अपडेट और पुराने पर लौटना","App version: updating and going back"]}], fix:[] },
   { v:'2027-01-03', show:'1.1.5', add:[
@@ -12996,7 +13037,7 @@ function verOpenWork(){
 }
 function verWorks(){
   const w = [], add = (c, hi, en) => { let y = true; try{ y = c(); }catch(e){ console.warn('unfinished work:', e); } if(y) w.push(L(hi, en)); }, m = $id('modal'), box = m && m.style.display === 'block';
-  add(() => { const s = $id('subWall'); return !!s && s.style.display === 'block' && (!/^(plans|login|account|key)$/.test(s.dataset.v || '') || !!SUB_OTP || Date.now() < Number(s.dataset.pay || 0) || [...s.querySelectorAll('input')].some(x => !['checkbox', 'radio', 'hidden'].includes(x.type) && x.value !== x.defaultValue)); }, 'खाते की खुली स्क्रीन', 'the open account screen');
+  add(() => { const s = $id('subWall'); return !!s && s.style.display === 'block' && (!/^(start|plans|login|account|key)$/.test(s.dataset.v || '') || !!SUB_OTP || Date.now() < Number(s.dataset.pay || 0) || [...s.querySelectorAll('input')].some(x => !['checkbox', 'radio', 'hidden'].includes(x.type) && x.value !== x.defaultValue)); }, 'खाते की खुली स्क्रीन', 'the open account screen');
   add(() => SAVING || PDF_SAVING || !!document.querySelector('.warnOv'), 'सेव से पहले का खुला सवाल', 'an open question before saving');
   add(() => [purchDraft].concat(PV.purch.stack || []).some(p => p && (p.edit || (Array.isArray(p.lines) && p.lines.some(wkLine)) || (p.bill || '').trim() || (p.supplier && !/^cash$/i.test(p.supplier.trim())))), 'अधूरी ख़रीद', 'an unfinished purchase');
   [['rcpt', 'अधूरी रसीद', 'an unfinished receipt'], ['pay', 'अधूरा भुगतान', 'an unfinished payment'], ['contra', 'अधूरी Contra एंट्री', 'an unfinished contra entry'], ['jv', 'अधूरा जर्नल', 'an unfinished journal']].forEach(([k, hi, en]) => add(() => (ST[k] || []).some(r => Number(r.amt) || (k !== 'contra' && r.a) || r.b || r.bill || (r.note || '').trim()), hi, en));
