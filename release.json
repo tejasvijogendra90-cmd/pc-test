@@ -1,24 +1,20 @@
 {
- "v": "2027-01-06",
- "show": "1.1.8",
+ "v": "2027-01-08",
+ "show": "1.1.10",
  "must": "2027-01-06",
  "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।",
-  "अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।",
-  "मुख्य key वाली स्क्रीन पर नया बटन \"अपने ईमेल पर भेजें\": पहले आपके ईमेल पर कोड आता है, फिर मोबाइल नंबर और मुख्य key पहुँचती है। password नहीं भेजा जाता। नियम-शर्तों और गोपनीयता नीति में भी यह लिख दिया है।"
+  "ऊपर बाईं तरफ़ REJOBAHI के नीचे अब छोटे अक्षरों में कंपनी का नाम और logo दिखता है: \"A product by REJOTEJ SOFTWARE\"। छोटी खिड़की में यह लाइन छिप जाती है। आपके बिल पर कुछ नहीं जुड़ा।"
  ],
  "en": [
-  "Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.",
-  "You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.",
-  "A new button on the master key screen, \"Send to my email\": first a code comes to your email, then your mobile number and master key. The password is not sent. The terms and the privacy policy now say this too."
+  "The company's name and logo now show in small letters under REJOBAHI at the top left: \"A product by REJOTEJ SOFTWARE\". In a small window the line is hidden. Nothing is added to your bills."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1820258,
-   "sha": "e897f7af8b5420d23155c48caf260693b29b237051a04d8c89798397116ab498"
+   "size": 1830279,
+   "sha": "cc37a783ab2176f73c717c8d0da1d7d7f613c8fbbb17c61fe300e31aadffe583"
   },
   {
    "p": "manifest.json",
@@ -57,23 +53,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3491876,
-   "sha": "dc2b49bdcb5c2278ae40bba8c3102d3e5de435006394358a40b2e2cfa483b185"
+   "size": 3739352,
+   "sha": "1904e0a8883692126787d2ad647d00179e1dd05e4d7b55eb689b6b03df6b345a"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3350042,
-   "sha": "e74e9fec4a8ec713940fbe25842252f1e82d3921dcbddfac3d2b67e65be21ee1"
+   "size": 3564487,
+   "sha": "d4b0dc65fba946af4797059446fd372c56977cbc906f691e33d130aab3a0dbea"
   },
   {
    "p": "privacy-policy.html",
-   "size": 14365,
-   "sha": "5248cc7e3897602614dd72fc7592f05dde2e316135251932fcc33ebfe92fff26"
+   "size": 14338,
+   "sha": "bab9807715fcfca6da7a771a0478826d9fde9049b4004203ffdaef3bbd33a935"
   },
   {
    "p": "terms.html",
-   "size": 20041,
-   "sha": "6ed5bdaab4654dea63d72380e2bfaabe220cd083353c691ac040da3616298122"
+   "size": 18771,
+   "sha": "771224c0848538039ec745258209b54b02301fc2d31eaf619c6388ad76d333f8"
   },
   {
    "p": "refund-policy.html",
