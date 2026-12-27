@@ -7,6 +7,8 @@ const a=n.add.concat(n.fix);if(!a.length||a.some(x=>!x.hi||!x.en))throw Error('t
 const api=(/const c = \{ api: '([^']*)'/.exec(h)||[])[1];if(api){const o=new URL(api).origin,csp=(/connect-src ([^;"]*)/.exec(h)||[])[1]||'';if(!csp.split(' ').includes(o))throw Error('connect-src in index.html does not allow '+o);for(const x of ['refund-policy.html','contact.html']){if(!fs.existsSync(p.join(R,x)))throw Error(x+' is missing');F.push(x)}}
 /* a new build must show a new number to people (1.0.0 -> 1.0.1): the previous release.json, when there is one, is compared */
 let old=null;try{old=JSON.parse(fs.readFileSync(p.join(R,'release.json'),'utf8'));}catch(e){}if(old&&old.v!==v&&old.show&&old.show===show)throw Error('PC_SHOW is still '+show+' for the new build '+v+': raise the number people see (e.g. 1.0.1) in index.html first');
+/* the guides must be made for this very version: g_pdf_pc.js writes the version into each PDF (RBVer) */
+for(const f of F.filter(x=>/^guide-pc-/.test(x))){const g=(/\/RBVer \(([^)]*)\)/.exec(fs.readFileSync(p.join(R,f),'latin1'))||[])[1];if(g!==show)throw Error(f+' was made for version '+(g||'?')+', this release is '+show+': make both guides again first')}
 const files=F.map(f=>{const b=fs.readFileSync(p.join(R,f));if(/\.(html|js|json)$/.test(f)&&b.includes('\r\n'))throw Error(f+' has CRLF line ends; the published file has LF');return{p:f,size:b.length,sha:c.createHash('sha256').update(b).digest('hex')}});
 /* must: the newest needed release up to this one (NEWS must:1); an app older than it puts this release on by itself */
 const must=news.filter(x=>x.must&&x.v<=v).map(x=>x.v).sort().pop();
