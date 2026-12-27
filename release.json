@@ -1,24 +1,20 @@
 {
- "v": "2027-01-07",
- "show": "1.1.9",
+ "v": "2027-01-08",
+ "show": "1.1.10",
  "must": "2027-01-06",
  "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "अब अपना मोबाइल नंबर और मुख्य key कभी भी अपने ईमेल पर मँगा सकते हैं: मेरा खाता → \"PIN से देखें\" → PIN डालें → key के नीचे \"अपने ईमेल पर भेजें\"। पहले ईमेल पर कोड आता है। password नहीं भेजा जाता।",
-  "मदद गाइड नई बनी: पन्ना 1 से ही मुख्य बातें छोटे कदमों में, \"परेशानी आए तो यहाँ देखें\" की सूची, और पूरी जानकारी उसके बाद। छूटी हुई बातें भी जोड़ी हैं।",
-  "गाइड में अब खोज है: मदद → हिन्दी गाइड → ऊपर के खाने में शब्द लिखें (जैसे बैकअप), सही पन्ना खुलेगा। गाइड के नीले लिंक भी दबाने पर उस पन्ने पर ले जाते हैं।"
+  "ऊपर बाईं तरफ़ REJOBAHI के नीचे अब छोटे अक्षरों में कंपनी का नाम और logo दिखता है: \"A product by REJOTEJ SOFTWARE\"। छोटी खिड़की में यह लाइन छिप जाती है। आपके बिल पर कुछ नहीं जुड़ा।"
  ],
  "en": [
-  "You can now send your mobile number and master key to your own email at any time: My account → \"Show with PIN\" → type the PIN → \"Send to my email\" below the key. A code comes to the email first. The password is not sent.",
-  "The Help guide is made anew: the main points in short steps from page 1, a list for \"A problem? Look here\", and the full details after that. Things that were missing are added too.",
-  "The guide can now be searched: Help → English guide → type a word (such as backup) in the box at the top and the right page opens. The blue links in the guide also take you to their page."
+  "The company's name and logo now show in small letters under REJOBAHI at the top left: \"A product by REJOTEJ SOFTWARE\". In a small window the line is hidden. Nothing is added to your bills."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1828754,
-   "sha": "7ae82b6baba6a34142f3f4fbccae3d8b6cc037018deaa9fda2b34fcb9363b859"
+   "size": 1830279,
+   "sha": "cc37a783ab2176f73c717c8d0da1d7d7f613c8fbbb17c61fe300e31aadffe583"
   },
   {
    "p": "manifest.json",
@@ -57,13 +53,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3738925,
-   "sha": "244bfbb8fb2bf21253e6d098677ceaecd4443d7619ba8ab29326cb20b0e4ad86"
+   "size": 3739352,
+   "sha": "1904e0a8883692126787d2ad647d00179e1dd05e4d7b55eb689b6b03df6b345a"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3564105,
-   "sha": "708c93b0c65ea65fc468804347f07c1d80fdbaa201633b6bcf5d36840f91e786"
+   "size": 3564487,
+   "sha": "d4b0dc65fba946af4797059446fd372c56977cbc906f691e33d130aab3a0dbea"
   },
   {
    "p": "privacy-policy.html",
