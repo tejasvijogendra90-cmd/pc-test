@@ -5,16 +5,20 @@
  "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "अब अपना मोबाइल नंबर और मुख्य key कभी भी अपने ईमेल पर मँगा सकते हैं: मेरा खाता → \"PIN से देखें\" → PIN डालें → key के नीचे \"अपने ईमेल पर भेजें\"। पहले ईमेल पर कोड आता है। password नहीं भेजा जाता।"
+  "अब अपना मोबाइल नंबर और मुख्य key कभी भी अपने ईमेल पर मँगा सकते हैं: मेरा खाता → \"PIN से देखें\" → PIN डालें → key के नीचे \"अपने ईमेल पर भेजें\"। पहले ईमेल पर कोड आता है। password नहीं भेजा जाता।",
+  "मदद गाइड नई बनी: पन्ना 1 से ही मुख्य बातें छोटे कदमों में, \"परेशानी आए तो यहाँ देखें\" की सूची, और पूरी जानकारी उसके बाद। छूटी हुई बातें भी जोड़ी हैं।",
+  "गाइड में अब खोज है: मदद → हिन्दी गाइड → ऊपर के खाने में शब्द लिखें (जैसे बैकअप), सही पन्ना खुलेगा। गाइड के नीले लिंक भी दबाने पर उस पन्ने पर ले जाते हैं।"
  ],
  "en": [
-  "You can now send your mobile number and master key to your own email at any time: My account → \"Show with PIN\" → type the PIN → \"Send to my email\" below the key. A code comes to the email first. The password is not sent."
+  "You can now send your mobile number and master key to your own email at any time: My account → \"Show with PIN\" → type the PIN → \"Send to my email\" below the key. A code comes to the email first. The password is not sent.",
+  "The Help guide is made anew: the main points in short steps from page 1, a list for \"A problem? Look here\", and the full details after that. Things that were missing are added too.",
+  "The guide can now be searched: Help → English guide → type a word (such as backup) in the box at the top and the right page opens. The blue links in the guide also take you to their page."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1822454,
-   "sha": "657aa7442b357ac071090752fa60f58de224a04712517f17e82f0f930d50e515"
+   "size": 1828137,
+   "sha": "9091a6c764124f3529e241c13d2a669dae9f8e3c37352ec9323a96295a423fdd"
   },
   {
    "p": "manifest.json",
@@ -53,13 +57,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3491978,
-   "sha": "99d4f96dfefd66d35db394728543be557362c3074b7f10198120da47cdd00a15"
+   "size": 3833396,
+   "sha": "42fc789aa695a89ceb0079b20b311f4bda03df74a30c2efbef5f843e803a2df7"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3350120,
-   "sha": "f1786cb5917c3bfc19026cd276ea278e914d5f3925004eec63f674b2cc95058e"
+   "size": 3661289,
+   "sha": "62781c62af02ab70c76ff92a2c35124857db83e5cb4f106ae00a9be4505e9d2c"
   },
   {
    "p": "privacy-policy.html",
