@@ -1,24 +1,20 @@
 {
- "v": "2027-01-06",
- "show": "1.1.8",
+ "v": "2027-01-07",
+ "show": "1.1.9",
  "must": "2027-01-06",
  "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।",
-  "अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।",
-  "मुख्य key वाली स्क्रीन पर नया बटन \"अपने ईमेल पर भेजें\": पहले आपके ईमेल पर कोड आता है, फिर मोबाइल नंबर और मुख्य key पहुँचती है। password नहीं भेजा जाता। नियम-शर्तों और गोपनीयता नीति में भी यह लिख दिया है।"
+  "अब अपना मोबाइल नंबर और मुख्य key कभी भी अपने ईमेल पर मँगा सकते हैं: मेरा खाता → \"PIN से देखें\" → PIN डालें → key के नीचे \"अपने ईमेल पर भेजें\"। पहले ईमेल पर कोड आता है। password नहीं भेजा जाता।"
  ],
  "en": [
-  "Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.",
-  "You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.",
-  "A new button on the master key screen, \"Send to my email\": first a code comes to your email, then your mobile number and master key. The password is not sent. The terms and the privacy policy now say this too."
+  "You can now send your mobile number and master key to your own email at any time: My account → \"Show with PIN\" → type the PIN → \"Send to my email\" below the key. A code comes to the email first. The password is not sent."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1820258,
-   "sha": "e897f7af8b5420d23155c48caf260693b29b237051a04d8c89798397116ab498"
+   "size": 1822454,
+   "sha": "657aa7442b357ac071090752fa60f58de224a04712517f17e82f0f930d50e515"
   },
   {
    "p": "manifest.json",
@@ -57,13 +53,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3491876,
-   "sha": "dc2b49bdcb5c2278ae40bba8c3102d3e5de435006394358a40b2e2cfa483b185"
+   "size": 3491978,
+   "sha": "99d4f96dfefd66d35db394728543be557362c3074b7f10198120da47cdd00a15"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3350042,
-   "sha": "e74e9fec4a8ec713940fbe25842252f1e82d3921dcbddfac3d2b67e65be21ee1"
+   "size": 3350120,
+   "sha": "f1786cb5917c3bfc19026cd276ea278e914d5f3925004eec63f674b2cc95058e"
   },
   {
    "p": "privacy-policy.html",

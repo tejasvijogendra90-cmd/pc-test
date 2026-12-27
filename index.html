@@ -11370,7 +11370,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-06', PC_SHOW = '1.1.8';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-07', PC_SHOW = '1.1.9';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12384,7 +12384,7 @@ function subNotices(){
 let SUB_ML = null;
 function subMailOpen(key){
   const b = document.getElementById('subMailBox'); if(!b) return; if(b.innerHTML){ b.innerHTML = ''; return; }
-  const s = subLoad() || {}, mob = s.mobile || (SUB_RST || {}).mobile || (SUB_OTP || {}).mobile || ''; SUB_ML = { key, mobile:mob };
+  const s = subLoad() || {}, mob = s.mobile || (s.status || {}).mobile || (SUB_RST || {}).mobile || (SUB_OTP || {}).mobile || ''; SUB_ML = { key, mobile:mob };
   b.innerHTML = `<div style="background:#f1f5f9;border-radius:10px;padding:10px;margin:4px 0;font-size:14px">
     <input id="subMail" type="email" maxlength="100" autocomplete="email" placeholder="${L('आपका ईमेल पता', 'Your email address')}" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px">
     <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" id="subMailOk" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मेरा मोबाइल नंबर और मुख्य key इस पते पर भेजें। इनसे खाता खुल सकता है, इसलिए यह ईमेल खाता सुरक्षित रखना मेरी ज़िम्मेदारी है। (password नहीं भेजा जाता।)', 'Send my mobile number and master key to this address. They can open the account, so keeping this mailbox safe is my responsibility. (The password is not sent.)')}</span></label>
@@ -12410,7 +12410,7 @@ async function subMailSend(){
   if(!/^\d{6}$/.test(c.value.trim())){ subMailSay(L('6 अंकों का पूरा कोड लिखें', 'Type all 6 digits of the code')); return; }
   b.disabled = true; subMailSay('⏳', true);
   try{ const r = await subApi('POST', '/api/key-mail/send', { mobile:x.mobile, key:x.key, email:x.mail, id:x.id, code:c.value.trim() }); if(SUB_ML !== x) return; SUB_ML = null;
-    document.getElementById('subMailBox').innerHTML = `<p id="subMailDone" style="background:#dcfce7;color:#166534;padding:9px;border-radius:10px;margin:4px 0;font-size:14px">✅ ${L('मोबाइल नंबर और key भेज दी: ', 'Mobile number and key sent to: ')}${esc(r.sentTo)}. ${L('अपना Gmail खोलकर देख लें।', 'Open your Gmail and check.')}</p>`; document.getElementById('subMailBtn').style.display = 'none';
+    document.getElementById('subMailBox').innerHTML = `<p id="subMailDone" style="background:#dcfce7;color:#166534;padding:9px;border-radius:10px;margin:4px 0;font-size:14px">✅ ${L('मोबाइल नंबर और key भेज दी: ', 'Mobile number and key sent to: ')}${esc(r.sentTo)}. ${L('अपना ईमेल खोलकर देख लें।', 'Open your mailbox and check.')}</p>`; document.getElementById('subMailBtn').style.display = 'none';
   }catch(e){ b.disabled = false; subMailSay(subMailErr(e)); }
 }
 function subRecDone(){ SUB_ML = null; obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); try{ localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){} setTimeout(obkTick, 3000);
@@ -12650,10 +12650,11 @@ const keyHasPin = () => !!(db.settings.pinOn && db.settings.pinHash);
 function keyLine(){
   return `<div id="keyBox" style="background:#f1f5f9;border-radius:10px;padding:8px 10px;margin:8px 0">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>🔑 ${L('मुख्य चाबी', 'Master key')}:</span><b id="keyTxt" style="font-size:18px;letter-spacing:2px;font-family:monospace">****-****-****</b>
-    <button class="light sm" id="keyBtn" onclick="keyForm()">👁️ ${L('PIN से देखें', 'Show with PIN')}</button></div><div id="keyForm"></div></div>`;
+    <button class="light sm" id="keyBtn" onclick="keyForm()">👁️ ${L('PIN से देखें', 'Show with PIN')}</button></div>
+    <p style="font-size:12px;color:#475569;margin:4px 0 0">${L('PIN डालने पर key दिखेगी और उसे अपने ईमेल पर भेजने का बटन भी आएगा।', 'After the PIN you see the key and a button to send it to your email.')}</p><div id="keyForm"></div><div id="keyMail"></div></div>`;
 }
 function keyForm(){
-  const el = document.getElementById('keyForm'); if(!el) return;
+  const el = document.getElementById('keyForm'); if(!el) return; clearTimeout(KEY_HIDE); keyMailOff(); document.getElementById('keyTxt').textContent = '****-****-****';
   if(!keyHasPin()){ el.innerHTML = `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:6px 8px;border-radius:8px;margin:6px 0 0">${L('चाबी देखने के लिए पहले सेटअप → PIN लॉक में PIN लगाएँ। 6 अंक का PIN ज़्यादा सुरक्षित है।', 'To see the key, first set a PIN in Setup → PIN Lock. A 6-digit PIN is safer.')}</p>`; return; }
   const need = !localStorage.getItem(KEY_SEALED) && !SUB_KEYMEM;
   el.innerHTML = `<input id="keyPin" type="password" inputmode="numeric" autocomplete="off" placeholder="${esc(L('ऐप का PIN', 'App PIN'))}" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;margin:6px 0 0;border:1px solid #cbd5e1;border-radius:8px">
@@ -12663,6 +12664,8 @@ function keyForm(){
   setTimeout(() => { const p = document.getElementById('keyPin'); if(p) p.focus(); }, 50);
 }
 let KEY_HIDE = 0;
+/* the email button under a key opened with the PIN. The key hides after 30 seconds; a form already opened stays up to 10 minutes, as long as the emailed code works */
+function keyMailOff(){ const m = document.getElementById('keyMail'); if(m) m.innerHTML = ''; SUB_ML = null; }
 async function keyShow(){
   const err = document.getElementById('keyErr'), pin = (document.getElementById('keyPin') || {}).value || '';
   try{ if(!await subPinOk(pin)){ err.textContent = L('PIN गलत है', 'Wrong PIN'); return; } }catch(e){ err.textContent = e.message; return; }
@@ -12676,7 +12679,13 @@ async function keyShow(){
     await keySeal(code, pin); SUB_KEYMEM = code;
   }
   document.getElementById('keyTxt').textContent = code; document.getElementById('keyForm').innerHTML = `<p style="font-size:12px;color:#475569;margin:6px 0 0">${L('30 सेकंड में फिर छिप जाएगी। किसी को न दिखाएँ।', 'It hides again in 30 seconds. Do not show it to anyone.')}</p>`;
-  clearTimeout(KEY_HIDE); KEY_HIDE = setTimeout(() => { const t = document.getElementById('keyTxt'); if(t) t.textContent = '****-****-****'; const f = document.getElementById('keyForm'); if(f) f.innerHTML = ''; }, 30000);
+  document.getElementById('keyMail').innerHTML = `<button id="subMailBtn" style="width:100%;padding:9px;margin:6px 0 0" onclick="subMailOpen('${esc(code)}')">📧 ${L('अपने ईमेल पर भेजें', 'Send to my email')}</button><div id="subMailBox"></div>`;
+  const box = document.getElementById('keyMail');
+  clearTimeout(KEY_HIDE); KEY_HIDE = setTimeout(() => {
+    if(!box.isConnected) return;
+    const t = document.getElementById('keyTxt'), f = document.getElementById('keyForm'), b = document.getElementById('subMailBox'); if(t) t.textContent = '****-****-****'; if(f) f.innerHTML = '';
+    if(b && b.innerHTML) KEY_HIDE = setTimeout(() => { if(box.isConnected) keyMailOff(); }, 570000); else keyMailOff();
+  }, 30000);
 }
 
 /* ---------- Devices: one computer and one phone on the same account. Hidden until the phone app is ready. ---------- */
@@ -12857,6 +12866,8 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-07', show:'1.1.9', add:[
+      {"hi":"अब अपना मोबाइल नंबर और मुख्य key कभी भी अपने ईमेल पर मँगा सकते हैं: मेरा खाता → \"PIN से देखें\" → PIN डालें → key के नीचे \"अपने ईमेल पर भेजें\"। पहले ईमेल पर कोड आता है। password नहीं भेजा जाता।","en":"You can now send your mobile number and master key to your own email at any time: My account → \"Show with PIN\" → type the PIN → \"Send to my email\" below the key. A code comes to the email first. The password is not sent.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2027-01-06', show:'1.1.8', must:1, add:[
       {"hi":"पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।","en":"Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
       {"hi":"अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।","en":"You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
