@@ -1,19 +1,24 @@
 {
- "v": "2027-01-05",
- "show": "1.1.7",
- "date": "2026-12-26",
+ "v": "2027-01-06",
+ "show": "1.1.8",
+ "must": "2027-01-06",
+ "date": "2026-12-27",
  "data": 1,
  "hi": [
-  "कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।"
+  "पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।",
+  "अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।",
+  "मुख्य key वाली स्क्रीन पर नया बटन \"अपने ईमेल पर भेजें\": पहले आपके ईमेल पर कोड आता है, फिर मोबाइल नंबर और मुख्य key पहुँचती है। password नहीं भेजा जाता। नियम-शर्तों और गोपनीयता नीति में भी यह लिख दिया है।"
  ],
  "en": [
-  "The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills."
+  "Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.",
+  "You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.",
+  "A new button on the master key screen, \"Send to my email\": first a code comes to your email, then your mobile number and master key. The password is not sent. The terms and the privacy policy now say this too."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1794063,
-   "sha": "73a506ab0447f661b4da1d09f2dc82a8b84f239d1cf7d9a861d6ff6e84337ebe"
+   "size": 1820258,
+   "sha": "e897f7af8b5420d23155c48caf260693b29b237051a04d8c89798397116ab498"
   },
   {
    "p": "manifest.json",
@@ -52,23 +57,23 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3460074,
-   "sha": "5b54fb7fb3efd78f114b448aaa1667eaa4a672647407cb21e7271b4341bf6d0e"
+   "size": 3491876,
+   "sha": "dc2b49bdcb5c2278ae40bba8c3102d3e5de435006394358a40b2e2cfa483b185"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3320072,
-   "sha": "35d47a156823e93a4987d6f3055ea00173db39f7c5bb453a1d98457286956bd9"
+   "size": 3350042,
+   "sha": "e74e9fec4a8ec713940fbe25842252f1e82d3921dcbddfac3d2b67e65be21ee1"
   },
   {
    "p": "privacy-policy.html",
-   "size": 13414,
-   "sha": "0c9dd58e7f94dbbf9f847955041b420d879264572bd4babe5839ee5d4e104ad3"
+   "size": 14365,
+   "sha": "5248cc7e3897602614dd72fc7592f05dde2e316135251932fcc33ebfe92fff26"
   },
   {
    "p": "terms.html",
-   "size": 18364,
-   "sha": "cc2bc8d734cc9f928e00b8fffd5209fdbdc466d5766266ac950e77c243bc5320"
+   "size": 20041,
+   "sha": "6ed5bdaab4654dea63d72380e2bfaabe220cd083353c691ac040da3616298122"
   },
   {
    "p": "refund-policy.html",

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#fffdf9">
 <link rel="icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://khata.tejsoftware.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://khata.tejsoftware.com; media-src 'self' https://khata.tejsoftware.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <script src="qrcode.js"></script>
 <script src="xlsx.full.min.js"></script>
@@ -2085,6 +2085,7 @@ async function bkRestoreGo(){
     }
     const secs = ((performance.now() - t0) / 1000).toFixed(1); RS_RUN = false; logAct(L('बैकअप वापस लाया', 'Backup brought back'), f.name + ' · ' + secs + ' s' + (part.length ? ' · ' + L('अधूरा', 'incomplete') : '')); closePreview();
     if(part.length){ alert('⚠️ ' + L('वर्ष वापस आया, पर ये बातें पूरी नहीं मिलीं (इसलिए पूरी सफलता नहीं):\n', 'The year is back, but these did not match (so this is not a full success):\n') + part.slice(0, 10).join('\n') + (part.length > 10 ? '\n…' : '')); applyLang(); showTab('home'); return; }
+    if(man.scope === 'all' && typeof newPc === 'function' && newPc()) newPcDone();
     alert('✅ ' + L('बैकअप वापस आया और जाँच में पूरा मिला: गिनती, रक़म, हर भुगतान का पार्टी व बिल से जुड़ाव, वर्ष और फ़ाइलें। समय: ', 'The backup is back and fully checked: counts, amounts, every payment\'s link to party and bill, years and files. Time: ') + secs + ' s'); applyLang(); showTab('home');
   }catch(e){ RS_RUN = false; let back = true;
     /* the last write failed: the earlier book goes back in, and only when it is read back the new store is removed */
@@ -2281,7 +2282,21 @@ function renderData(){
 const CO_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAACXBIWXMAAAAAAAAAAQCEeRdzAAADAFBMVEUAAAAAAAAAAAMAAFQAAQEAAQEAAQEBAA8BACEBAEQBAQEBASsBATEBATYCAgECA00CA1MFBBMGBhUICBgJCRoJClEKChsPD2gTE0cZGnseH0klJJInJ34oKFMuLpQyMmc2NHw5NKk7NaQ7N5c8O4c9ObE+OK8+OatAPLRBPbdCPrFEQLlEQLlFQLxFQbdHQr9HRL9JRapJRb1JRsJJR8RKSLdLScZMSsFMSslNTKdOTM1OTctQT9BRTrpRT8hSUdJUU6lUU9RVVNZVVNdVVtpWVtJWVtpXVb9XWN1YWdpaW+FcXNdcXuRfW8NfW8hfX+dfYOlgXrxiWJpjY91jZK5jZe9pZ9BqaMZsbN5uVoFvV4BxcuR6YoR7dLWBgLiGh9KLd62Ne7KVXG2WgayXmNmqq96xs+C+bFnAwujBi4LCk47HgGrV1/bf4/nk6Pvm6frpZyHp7v/sYhbu8v/vcSfw9P/yfjT2j0b2nVf3+///sFv/tGb/tGf/tGn/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWb/tWYA/wBAw31yAAABAHRSTlP///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AU/cHJQAACFxJREFUeJztWVtvG8cV/nZ2l1dJJEM6ksw4rus4EWLXDRwEaeAKKVoUhiHkwS/5rwX60hZF2rox2lyd2JEhObYpWxJJKySXuzuzwVx2d/ZGkbL0lvNALnd3vu/Muc2ZoRHgbMU6Y3z8QnDaBDerGH12dgS3l89RVO8c/fVsCG52rRHA4Nqf9O6ePsH1y+dG8orAeX1r+9tTJvjksiu+mRjk4te3/nKaBH9uQcMHI5iaW4N/nhbBRxfqyjoKH4BJvaWtx1+cBsG771wYgbAkPiiI73VvPdh+ZYKtaxOXIIsPwJhgY/Mfr0bwx449gcLXhP8OEBCMzVsH/z05wQeXGpOU6j4PUxYIfHF3vPSnx9+fjODtq5cEvBKO71sdHFIzwmegoN4bm7s7JyDYes+dmMLWoQMYGhWKc85AxwfIFJc/uLsoweZ6aWIm8f1GhQ4cVJbPHY3FOxKfP5qU/vD8m0UIrm+sT0wzGs/FL3VMZ2CYcJxmc/kgjCz5nGDa3nyyPTfBnQ0XpopFplA6Jn1B5c1Do9X2Dj2pQBhgPut++O/5CG4vwzUCHZ+hXqF9l5jytxHsl9qrR8OYX3y5ZHP4xfEEN7vLrsHxo4FgVgPOEEQlWAAQ98fGcr0/4re0aTr137/4bjbBu9e6LgwRImIC4JWtaToj32JxgnGjD4eN9spenCHCFb732oe9nRkEd655gSF0jA3UNOmBb0l8LQFM2h+unh/1mZyFMqXh4fx7/ysk+NT2YMhLhc/qFfRdy5JKJhIMBM/s1Xr/iMdDVKuMwLE++qyA4FNPfscOJi04I/5ODj43nre73Gr1nNAVYqxJfT2cNIKPV1P4ZMmkg9gAGr66yUCORp0157lPIgfxsezyD3kELU/HZ1gx0U9XaIUfJwBhPbv9Zr8vVww11lvKnQEV10oHVCvcOkn8IIPPJ+E9ra21eiMVHPwzivKcPFD49hKcCdPWMZbCVyJ7gPF2a83puabQQ1iykEA9WjHpS0YkvhDpYCl6hZKuIOgP137lPFH4jPi5BExCULAWhixax1huAIVDIlfslle7u0nl0wSafk6Ym5gPnwGWM2gGwvg8uooJYvsuhg9eAfIkRRAXIE0LIu4bQYgfNzEavrhSEyBFBHK4Bs2YHBRwcC4mZcyHRXLwhXcTo3NNlGghGMraA9cF9ctvlG1v/8AMIqBY/8S0Cgl0/WlzPf5lOF9aeGfZrgClH5eiKAjxo9mnpqAThHUmfsUul+LHU9botuH7rCRHad2eCO5pYn0rNpF8RVgzYH7s7BKMCy1XrGuwTKrhh9UxBvdyCQJRg/Q3TRAJKNPwNy2X5HhK4AsvMJmcCSMlZqCFvtTckHORYtqpF5VeET6PI/mQzBlFOhLxq1Y8gfhpjK95cEY1FXGglUvEHFayBuQEaPRlzNX8Un2myKZQHKCJZS4laQI1SWHOgoMYloTS8JW/EmVJJ4izxJEVLiMlvj8o5QRQyJZyQH4UScnFP3JcBCU7wHQm/owVTbylMj9cISMh+weH/Md0pTLN4PO6qG4mpChMs2+yysFXa6L4lccuNXICNG+UTuCLRIpVTr1LnEl5LNsk7gmtQCjfMTdv0dHbFlvH5waSu/twAkePy4PQIKI/5mZMVdBgFoGpe0u1NoFWKlw6ETcJU/13Fl9pWlQq8jIJ2dTJJJjMAbHyiReMwJ0VpuJNqXdqwk5Vt0Q2QMMJGEU+4DbSEiyjeuK2FqBZ/PxaJEu6qrkz8YO8CqpUTOGn80DXP13sEg4gwooeYITb0Tz75PemccOQmUdYIODzHjjqQOXFuGJk8VN9EX8sKkTUYyUkLBAB3aipS00MHGprcX6Y8sGyA5anCJoka0G7k2jfhFBSvSv2zvr2INldR+P1FM4KJZYe6ZHQ5vW/k2OKnexxvfbelKQt4IulRFYIK4MjhFZs3sS6dhFBWMr3l1aPhrwgII0TBqhfsNqVx4a0cfEMhH/7P3Xqo34KJJBaqnzJgyeTKZ8AvKJFPxpK6LN6q97nLksV+jDBcgkOvy2P05PWCcLNhTjGGo1arSoMcYQg7luRWsxkL15GvwJDHuIB02cYZ+JDIxi3WGKTejBoY6jpM62M1HZhWnsh6ha/LHfADkWCABhKfNvJJfjPbdEwRglAaK9VM/cjfIsPloRTPlCgNDq0F8FF+u/km+jBlWnimAtkMG6uYjCuYczf9GSrxJUYm1P4YKX12s4AdqiUgrd1M+kED/GxLSYbr4DTZ+brzfKeZ/O6FuFzfzH41sXSYIeaYdAor9j+d8Vh+rcbddtLtG4keGquXRzuBVa8AitZa7o7/Ogw0oYz2J77aFYe3MONlWSvAJPtrjTf7g3j2OZPgloXCj6soIbLjbV9XF90D7+reHInES481ujlylpzbxzvLZm9Xno+FG1CAt+Pj3EKCYB/XelYvPBoC5s5HHUuDnsiyvg++M3SYFdu6zX8jHWKCPAAN6pqEYFawSz6dL97cSBO6Fin6e6EJ5PKnryPyVinkEC4oiqaTRa1EKb/qLbaeDJBtYsn4/Dgk8rYMYrgizcg9/B+xY8WFVGByPhRs+uiNNgPwsZLxqYRMJo1/jEEwOdXXhOu0Hvo/cF5bFMjwpcOYIaXY/xjCbgrymK7FrdAhO3qTYlcw8EenvQfkHv4bc3TEoxvULWFVeIXW+d4AuD/eN/yMy1WjB+Q9Fn1ggTA528tc1ewPPwAwf1X/x/tITYq8EkW/xjjz00A3MdVO9yCxX0AcWcbfwEC4OsrZWWnOAGc4tBcnAAP8FYtrB5CvDmsswgBuCtKYTwZ7sOz+Ef8Pq5aPl9W2Lx/Vi9IAHx9idjw6HzGPwkBFoI+CcEJ5BeCY+VnAampBkZ7Q5kAAAAASUVORK5CYII=';
 function coLine(css = ''){ return `<div class="coLine" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;line-height:1.3;${css}"><span>A product by</span><img src="${CO_LOGO}" style="width:22px;height:22px" alt=""><b style="white-space:nowrap">REJOTEJ SOFTWARE</b></div>`; }
 /* ---------- Help hub ---------- */
+let TR_GOT = null;
+/* training videos: the server gives the list only to people with a key from the company and to its agents; nobody else sees anything */
+async function trLoad(){
+  const el = document.getElementById('trBox'), s = typeof subLoad === 'function' && subLoad(); if(!el || !s || !s.token || !SUB_OK) return;
+  if(!TR_GOT || TR_GOT.tok !== s.token || Date.now() - TR_GOT.at > 3600000){ try{ TR_GOT = { ...(await subApi('GET', '/api/training')), tok:s.token, at:Date.now() }; }catch(e){ return; } }
+  const box = document.getElementById('trBox'), a = TR_GOT.items || []; if(!box || !a.length) return;
+  box.innerHTML = `<div class="card"><h3>🎓 ${L('ट्रेनिंग वीडियो', 'Training videos')}</h3><p style="font-size:13px;color:#666;margin-top:0">${L('ये वीडियो सिर्फ़ आपके लिए हैं, किसी को आगे न भेजें। चलाने के लिए इंटरनेट चाहिए।', 'These videos are only for you; please do not pass them on. They need the internet.')}</p><div class="segs" style="flex-wrap:wrap">${a.map(v => `<button class="light" onclick="trPlay(${Number(v.id)})">▶ <b>${L('दिन', 'Day')} ${Number(v.day)}</b> · ${esc(v.title)}</button>`).join('')}</div></div>`;
+}
+function trPlay(id){
+  const v = ((TR_GOT || {}).items || []).find(x => x.id === id); if(!v) return;
+  openWin(`<h3 style="margin:0 0 6px">🎓 ${L('दिन', 'Day')} ${Number(v.day)}: ${esc(v.title)}</h3><video id="trVid" controls autoplay controlslist="nodownload" oncontextmenu="return false" style="width:100%;max-height:70vh;background:#000;border-radius:10px" src="${SUB.api}/api/training/file?id=${Number(id)}&t=${encodeURIComponent(TR_GOT.ticket || '')}"></video><p id="trErr" class="due"></p>`);
+  document.getElementById('trVid').onerror = () => { TR_GOT = null; const e = document.getElementById('trErr'); if(e) e.textContent = L('वीडियो नहीं चला। इंटरनेट देखें और मदद पन्ना फिर खोलें।', 'The video did not play. Check the internet and open the Help page again.'); };
+}
 function renderHelp(){
+  setTimeout(trLoad, 0);
   document.getElementById('helpView').innerHTML = viewHead('❓', L('मदद', 'Help'), L('कोई दिक़्क़त हो तो हमसे संपर्क करें', 'Contact us if you need help')) + `
   <div class="hub">
     <button class="hubCard" style="--hc:#b45309" onclick="openGuide('hi')"><span class="hubIc">📘</span><b>हिन्दी गाइड</b><small>${L('हर विकल्प का पूरा तरीका', 'Every option in Hindi')}</small></button>
@@ -2293,6 +2308,7 @@ function renderHelp(){
     ${typeof SUB !== 'object' || !SUB.api ? '' : `<a class="hubCard" style="--hc:#475569" href="refund-policy.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">💸</span><b>${L('पैसा वापसी नीति', 'Refund Policy')}</b><small>Refunds</small></a>
     <a class="hubCard" style="--hc:#475569" href="contact.html" target="_blank" rel="noopener noreferrer"><span class="hubIc">📞</span><b>${L('संपर्क', 'Contact')}</b><small>Contact</small></a>`}
   </div>
+  <div id="trBox"></div>
   <div class="card" id="helpDaily"><h3>📋 ${L('रोज़ के काम — एक पन्ने पर', 'Daily tasks — on one page')}</h3>${HELP_DAY.map(([ic, h, e, sh, se, go]) => '<div class="kv" style="align-items:flex-start;gap:10px"><span><b>' + ic + ' ' + L(h, e) + '</b><br><small>' + L(sh, se) + '</small></span><button class="light sm" data-hd="' + esc(go) + '" onclick="' + go + '">' + L('खोलें', 'Open') + '</button></div>').join('')}<p class="hint2">${L('पूरे उदाहरण नीचे गाइड के अध्यायों में हैं।', 'Full examples are in the guide chapters below.')}</p></div>
   <div class="card"><h3>📍 ${L('सीधे गाइड का सही पन्ना खोलें', 'Open the guide at the right page')}</h3><div class="segs" style="flex-wrap:wrap">${HELP_GO.map(([ic, h, e], i) => !gxOn() && /^(GSTR|E-way)/.test(e) ? '' : `<button class="light sm" onclick="helpGo(${i})">${ic} ${L(h, e)}</button>`).join('')}</div>
     <p class="hint2" style="margin-top:8px">${L('ऐप संस्करण', 'App version')}: <b>${esc(typeof PC_SHOW === 'string' ? PC_SHOW : '')}</b> · ${L('गाइड', 'Guide')}: <b>${GUIDE_VER}</b></p>${coLine('margin-top:8px')}</div>
@@ -5668,7 +5684,7 @@ function openPreviewNo(no){ const inv = db.invoices.find(i=>i.no===no); if(inv) 
 function closePreview(fromHistory){
   const m = document.getElementById('modal');
   if(m.style.display !== 'block') return;
-  m.style.display = 'none'; if(camTimer || camStream) stopCam(); PDF_RUN++;
+  m.style.display = 'none'; if(camTimer || camStream) stopCam(); PDF_RUN++; { const v = m.querySelector('video#trVid'); if(v){ v.onerror = null; v.pause(); v.removeAttribute('src'); v.load(); } }
   if(!fromHistory && history.state && history.state.modal){ modalClosing = true; history.back(); }
 }
 let modalClosing = false, PDF_RUN = 0;
@@ -8715,7 +8731,7 @@ function bkBanner(){
   return `<div class="card" style="border-left:4px solid #dc2626;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:22px">💾</span><div style="flex:1 1 220px"><b>${d < 0 ? L('अभी तक कोई बैकअप नहीं लिया', 'No backup taken yet') : L(`${d} दिन से बैकअप नहीं लिया`, `No backup for ${d} days`)}</b><br><small>${L('कंप्यूटर ख़राब या चोरी होने पर सारा हिसाब जा सकता है। अभी बैकअप लें।', 'If the computer breaks or is stolen, all the books can be lost. Take a backup now.')}</small></div>
     <button class="green sm" onclick="showTab('data')">💾 ${L('अभी बैकअप लें', 'Back up now')}</button></div>`;
 }
-setTimeout(() => { try{ const d = bkDue(); if(d && sessionStorage.getItem('bk-told') !== today()){ sessionStorage.setItem('bk-told', today()); toast('💾 ' + (d < 0 ? L('अभी तक कोई बैकअप नहीं लिया — डेटा सँभाल में बैकअप लें', 'No backup yet — take one under Data') : L(`${d} दिन से बैकअप नहीं — डेटा सँभाल में बैकअप लें`, `No backup for ${d} days — take one under Data`))); } }catch(e){} }, 20000);
+setTimeout(() => { try{ const d = bkDue(); if(d && !subNew() && $id("subWall").style.display !== "block" && sessionStorage.getItem('bk-told') !== today()){ sessionStorage.setItem('bk-told', today()); toast('💾 ' + (d < 0 ? L('अभी तक कोई बैकअप नहीं लिया — डेटा सँभाल में बैकअप लें', 'No backup yet — take one under Data') : L(`${d} दिन से बैकअप नहीं — डेटा सँभाल में बैकअप लें`, `No backup for ${d} days — take one under Data`))); } }catch(e){} }, 20000);
 
 /* ---------- Owner dashboard: the day, the month, money, stock, orders, staff and safety on one page ---------- */
 function renderDash(){
@@ -10853,7 +10869,9 @@ async function pcEnter(){
 }
 $id('cord').onclick = () => { const c = $id('cord'); c.classList.add('pull'); setTimeout(() => { c.classList.remove('pull'); if($id('lamp').classList.toggle('lit')) setTimeout(pcLampFocus, 500); }, 170); };
 $id('lform').addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id !== 'lgo'){ e.preventDefault(); pcEnter(); } });
-startZip = function(){ try{ sessionStorage.removeItem('bepctest_nozip'); }catch(e){} if(pcNeed()) pcLamp(WAS_REFRESH); else if(!WAS_REFRESH && db.settings.zipOn) pcLamp(); };
+/* true = nobody has made or opened an account on this PC yet: the first screen asks "new" or "have an account", and the lamp waits */
+function subNew(){ try{ return !['rejobahi-acc-seen', 'rejobahi-key-ok', 'rejobahi-sub'].some(k => localStorage.getItem(k)); }catch(e){ return false; } }
+startZip = function(){ try{ sessionStorage.removeItem('bepctest_nozip'); }catch(e){} if(pcNeed()) pcLamp(WAS_REFRESH); else if(!WAS_REFRESH && db.settings.zipOn && !subNew()) pcLamp(); };
 let pcWas = '';
 const pcWatch = new MutationObserver(() => { const n = pcNeed(); if(n && n !== pcWas && !$id('lamp').classList.contains('show')) pcLamp(true); pcWas = n; });
 pcWatch.observe($id('lock'), { attributes:true, attributeFilter:['style'] });
@@ -11352,7 +11370,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-05', PC_SHOW = '1.1.7';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-06', PC_SHOW = '1.1.8';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12025,7 +12043,7 @@ const subPlanName = p => p === 'owner' ? L('मालिक का खाता'
 
 function todayYMD(){ return ymd(new Date()); }
 function subLoad(){ try{ return JSON.parse(localStorage.getItem(SUB_KEY) || 'null'); }catch(e){ return null; } }
-function subStore(v){ try{ v ? localStorage.setItem(SUB_KEY, JSON.stringify(v)) : localStorage.removeItem(SUB_KEY); }catch(e){} }
+function subStore(v){ try{ if(v && v.token) localStorage.setItem('rejobahi-acc-seen', '1'); v ? localStorage.setItem(SUB_KEY, JSON.stringify(v)) : localStorage.removeItem(SUB_KEY); }catch(e){} }
 /* ---- the PC's clock ----
    off: how far this PC's clock is from the server's, noted at every online check. seen: the latest time this app has known.
    A clock set back by more than 6 hours is noticed, so a wrong date cannot stretch a plan or the offline days. */
@@ -12057,8 +12075,10 @@ async function subApi(method, p, body){
 const SUB_ERR = {
   wrong: ['', 'The number, password or code is wrong'], exists: ['', 'This number already has an account. Log in instead'], locked: ['', 'Too many wrong tries. Try again after 15 minutes'],
   key: ['', 'The master key (recovery code) is wrong'], other_device: ['', 'This account is in use on another computer'], trial_used: ['', 'The trial was already used'], gateway_not_connected: ['', 'Payment is not open yet'],
+  mail_many: ['', 'Many emails were sent just now. Try again after an hour, or save the key as a file'],
+  key_needed: ['', 'This account is on at another computer. Type the master key too to open it here'], free_device: ['', 'Your key works on one computer. To open it on another one, first ask the company. Your first computer is still on.'],
   otp_wrong: ['कोड गलत है। ईमेल में आया 6 अंकों का कोड देखकर लिखें', 'Wrong code. Type the 6-digit code from the email'], otp_old: ['यह कोड अब नहीं चलेगा। फिर से लॉगिन करके नया कोड लें', 'This code no longer works. Log in again to get a new one'],
-  otp_many: ['एक घंटे में 5 कोड भेजे जा चुके हैं। थोड़ी देर बाद कोशिश करें', 'Five codes were sent in the last hour. Try again later'], mail: ['कोड का ईमेल नहीं जा सका। थोड़ी देर बाद कोशिश करें', 'The email with the code could not be sent. Try again later'],
+  otp_many: ['एक घंटे में 5 कोड भेजे जा चुके हैं। थोड़ी देर बाद कोशिश करें', 'Five codes were sent in the last hour. Try again later'], mail: ['ईमेल नहीं जा सका। थोड़ी देर बाद कोशिश करें', 'The email could not be sent. Try again later'],
   owner_full: ['', 'The owner\'s computers are all in use. Remove an old one on the admin page first'], owner: ['मालिक के खाते पर चाबी की ज़रूरत नहीं', 'The owner\'s account needs no key'],
   no_key: ['यह चाबी नहीं मिली। अक्षर दोबारा जाँचें', 'This key was not found. Check the characters again'], key_closed: ['यह चाबी बंद कर दी गई है। मदद के लिए हमें ईमेल करें', 'This key has been closed. Email us for help'],
   key_used: ['यह चाबी पहले से किसी और जगह लगी है। एक चाबी एक ही कंप्यूटर पर चलती है', 'This key is already in use elsewhere. One key works on one computer only'], has_plan: ['इस खाते में पहले से चलता हुआ प्लान है, इसलिए चाबी नहीं लगी', 'This account already has a running plan, so the key was not used'],
@@ -12098,7 +12118,7 @@ async function subCheckOld(mobile){
 async function subRefresh(){
   if(!SUB.api) return;
   const s = subLoad();
-  if(!s || !s.token){ subWall('login'); return; }
+  if(!s || !s.token){ subWall(subNew() ? 'start' : 'login'); return; }
   try{
     const st = await subApi('GET', '/api/status');
     const was = (s.status || {}).version, upWas = ((s.status || {}).up || {}).next;
@@ -12189,37 +12209,63 @@ function subGuard(){
   window[n] = function(){ if(subGuard()) return; return f.apply(this, arguments); };
 });
 
+/* the three steps of a new account, shown on top so the person knows how much is left */
+function subSteps(n){
+  return `<div id="subSteps" style="display:flex;gap:6px;margin:0 0 12px">${[L('खाता', 'Account'), L('मुख्य key', 'Master key'), L('शुरू', 'Start')].map((x, i) => `<div style="flex:1;text-align:center;font-size:13px;padding:5px 2px;border-radius:8px;${i + 1 === n ? 'background:#0f3d6e;color:#fff;font-weight:700' : i + 1 < n ? 'background:#dcfce7;color:#14532d' : 'background:#eef2f7;color:#475569'}">${i + 1 < n ? '✓' : i + 1} ${x}</div>`).join('')}</div>`;
+}
+function subLang(l){ setLang(l); subWall('start'); }
+function subEye(b){ const p = document.getElementById('subPass'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; b.textContent = on ? L('छिपाएँ', 'Hide') : L('दिखाएँ', 'Show'); p.focus(); }
+let SUB_FK = '';   /* a key typed on the first screen: used as soon as the account is made */
+function subFkOf(){ const raw = ((document.getElementById('subFk') || {}).value || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); return raw.length === 16 ? raw.match(/.{4}/g).join('-') : ''; }
 function subWall(view, note){
   if(!SUB.api) return;
   if(view === 'recovery' && obkNorm(note)){ if(!/^ask/.test(obkOffV())) obkOffSet(obkOffV() ? 'ask1' : 'ask'); obkSetKey(note); try{ localStorage.removeItem('rejobahi-key-sealed'); }catch(e){} SUB_KEYMEM = obkNorm(note); }
   const w = document.getElementById('subWall'), c = document.getElementById('subCard'), s = subLoad(), st = s && s.status;
-  w.dataset.v = view === 'register' || view === 'forgot' ? 'login' : (view || 'plans');
+  w.dataset.v = view === 'register' || view === 'forgot' || view === 'start' ? 'login' : (view || 'plans');
   if(view !== 'otp' && view !== 'recovery') SUB_OTP = null;
+  w.scrollTop = 0; if(view === 'start' || view === 'login') SUB_FK = '';
   const closable = !!(s && s.token && st && st.state !== 'new');
   const head = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="icon-192.png" width="40" height="40" style="border-radius:10px" alt=""><div style="flex:1"><b style="font-size:20px">REJOBAHI™</b>${coLine()}</div>${closable ? `<button onclick="subClose()" style="padding:4px 10px">✕</button>` : ''}</div>` + (note && view !== 'recovery' ? `<p style="background:#fff4cc;padding:8px;border-radius:8px">${esc(note)}</p>` : '');
   const inp = (id, ph, type = 'text', extra = '') => `<input id="${id}" type="${type}" placeholder="${esc(ph)}" ${extra} style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px">`;
   const trust = `<p style="font-size:12px;color:#475569;margin-top:12px">🔒 ${L('आपके बिल और हिसाब आपके कंप्यूटर में रहते हैं। online बैकअप ताला लगकर ही जाता है, जिसे हम भी नहीं खोल सकते।', 'Your bills and books stay on your computer. The online backup is locked before it is sent, and even we cannot open it.')}</p><p style="font-size:13px;margin:6px 0 0">📘 ${L('पहले गाइड पढ़ें', 'Read the guide first')}: <a href="#" onclick="subGuide('hi');return false">हिन्दी</a> · <a href="#" onclick="subGuide('en');return false">English</a></p><p style="font-size:12px;margin:6px 0 0">📜 <a href="terms.html" target="_blank" rel="noopener">${L('नियम-शर्तें', 'Terms')}</a> · <a href="privacy-policy.html" target="_blank" rel="noopener">${L('गोपनीयता', 'Privacy')}</a> · <a href="refund-policy.html" target="_blank" rel="noopener">${L('पैसा वापसी', 'Refunds')}</a> · <a href="contact.html" target="_blank" rel="noopener">${L('संपर्क', 'Contact')}</a></p>`;
-  if(view === 'login' || view === 'register'){
-    const reg = view === 'register';
-    c.innerHTML = head + `<h3 style="margin:0 0 6px">${reg ? L('नया खाता बनाएँ', 'Create your account') : L('लॉगिन करें', 'Log in')}</h3>
+  if(view === 'start'){
+    const hi = db.settings.lang === 'hi', lb = (l, x) => `<button onclick="subLang('${l}')" aria-pressed="${hi === (l === 'hi')}" style="flex:1;margin:0;padding:10px;font-size:17px;border-radius:10px;cursor:pointer;${hi === (l === 'hi') ? 'background:#0f3d6e;color:#fff;border:2px solid #0f3d6e;font-weight:700' : 'background:#fff;color:#1b2333;border:2px solid #cbd5e1'}">${x}</button>`;
+    const big = (a, b) => `<b style="font-size:19px">${L(a, b)}</b><br><span style="font-size:13px">${L(b, a)}</span>`;
+    c.innerHTML = head + `<div id="subStart"><h2 style="margin:2px 0 4px;font-size:23px;text-align:center">🙏 ${L('आपका स्वागत है', 'Welcome')}</h2>
+      <p style="font-size:14px;color:#475569;margin:0 0 6px;text-align:center">भाषा चुनें / Choose your language</p>
+      <div style="display:flex;gap:10px;margin:0 0 16px">${lb('hi', 'हिन्दी')}${lb('en', 'English')}</div>
+      <button id="subIsNew" class="green" style="width:100%;padding:12px;margin:0 0 10px;border-radius:12px" onclick="subWall('register')">${big('मैं नया हूँ, शुरू करें', 'I am new, start')}</button>
+      <button id="subHasAcc" style="width:100%;padding:12px;margin:0;border-radius:12px;background:#fff;color:#1b2333;border:2px solid #0f3d6e" onclick="subWall('login')">${big('मेरा खाता है, लॉगिन करें', 'I have an account, log in')}</button>
+      <button id="subHasKey" style="width:100%;padding:12px;margin:10px 0 0;border-radius:12px;background:#fff;color:#1b2333;border:2px solid #0f3d6e" onclick="subWall('key')">🔑 ${big('मेरे पास key है', 'I have a key')}</button></div>` + trust;
+  } else if(view === 'login'){
+    c.innerHTML = head + `<h3 style="margin:0 0 6px">${L('लॉगिन करें', 'Log in')}</h3>
       ${inp('subMob', L('मोबाइल नंबर (10 अंक)', 'Mobile number (10 digits)'), 'tel', 'maxlength="10" inputmode="numeric" autocomplete="username"')}
-      ${reg ? inp('subName', L('दुकान / आपका नाम', 'Shop / your name')) : ''}
-      ${inp('subPass', L('password (कम से कम 8 अक्षर)', 'Password (at least 8 characters)'), 'password', `autocomplete="${reg ? 'new-password' : 'current-password'}"`)}
-      ${reg ? inp('subPass2', L('password फिर से', 'Password again'), 'password', 'autocomplete="new-password"') : ''}
-      ${reg ? inp('subPcode', L('जोड़ने वाले का code (हो तो लिखें, नहीं तो ख़ाली छोड़ें)', 'Code of the person who told you about the app (leave empty if none)'), 'text', 'maxlength="12" autocomplete="off" autocapitalize="characters" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, \'\')"') + `<p id="subPcodeNote" style="font-size:12px;color:#475569;margin:0 0 6px">${L('किसी ने आपको यह ऐप बताया हो तो उनका code यहाँ लिखें। इसके लिए उन्हें हमारी ओर से रकम मिल सकती है; आपकी कीमत वही रहती है।', 'If someone told you about this app, type their code here. They may be paid by us for it; your price stays the same.')}</p>` : ''}
-      ${reg ? subDutyBox() : ''}
-      ${reg ? `<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" onchange="document.getElementById('subGoReg').disabled = !this.checked" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>` : ''}
-      ${reg ? `<p id="subObkNote" style="font-size:13px;background:#eef2ff;padding:8px;border-radius:8px;margin:6px 0">☁️ ${L('ऑनलाइन बैकअप: योजना या चाबी चालू होने पर ऐप आपकी दुकान की ताला लगी प्रति अपने-आप हमारे सर्वर पर रखता है। अगली स्क्रीन पर इसे बंद कर सकते हैं, और बाद में "मेरा खाता" से कभी भी।', 'Online backup: once a plan or key is on, the app keeps a locked copy of your shop on our server by itself. You can switch it off on the next screen, and any time later in "My account".')}</p>` : ''}
+      ${inp('subPass', 'password', 'password', 'autocomplete="current-password"')}
+      <div id="subKeyBox" style="display:none;background:#fff7ed;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;margin:6px 0;color:#7c2d12"><b style="font-size:14px">🔑 ${L('आपका खाता दूसरे कंप्यूटर पर चालू है', 'Your account is on at another computer')}</b>
+        <p style="font-size:13px;margin:4px 0">${L('यहाँ खोलने के लिए अपनी मुख्य key लिखें। यहाँ खुलते ही वह कंप्यूटर लॉगआउट हो जाएगा, उसका डेटा वहीं सुरक्षित रहेगा। हो सके तो पहले वहाँ "मेरा खाता" में "अभी बैकअप लें" दबा दें, ताकि आख़िरी बिल भी यहाँ आ जाएँ।', 'To open it here, type your master key. That computer is then logged out; its data stays safe there. If you can, first press "Back up now" in "My account" there, so the latest bills come here too.')}</p>
+        ${inp('subKey2', L('मुख्य key (जैसे AB12-CD34-EF56)', 'Master key (like AB12-CD34-EF56)'), 'text', 'maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"')}
+        <details style="font-size:12px"><summary style="cursor:pointer">${L('key खो गई?', 'Lost the key?')}</summary>${L('पुराने कंप्यूटर पर "मेरा खाता" खोलकर नई key बना लें। वह कंप्यूटर भी न चले, तो support@tejsoftware.com पर लिखें।', 'Open "My account" on the old computer and make a new key. If that computer does not work either, write to support@tejsoftware.com.')}</details></div>
       <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
-      <button class="green" ${reg ? 'id="subGoReg" disabled' : ''} style="width:100%;font-size:17px;padding:11px" onclick="subAuth(${reg})">${reg ? L('सहमत हूँ, खाता बनाएँ', 'I agree, create the account') : L('लॉगिन', 'Log in')}</button>
-      <p style="text-align:center;margin:10px 0 0">${reg ? `<a href="#" onclick="subWall('login');return false">${L('खाता है? लॉगिन करें', 'Have an account? Log in')}</a>` : `<a href="#" onclick="subWall('register');return false">${L('नया खाता बनाएँ', 'Create a new account')}</a> · <a href="#" onclick="subWall('forgot');return false">${L('password भूल गए', 'Forgot password')}</a>`}</p>
-      <p style="font-size:13px;text-align:center;color:#475569;margin:8px 0 0">🔑 ${L('चाबी मिली है? पहले खाता बनाएँ या लॉगिन करें, फिर "मेरे पास चाबी है" दबाएँ।', 'Were you given a key? First create an account or log in, then press "I have a key".')}</p>` + trust;
+      <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subAuth(false)">${L('लॉगिन', 'Log in')}</button>
+      <p style="text-align:center;margin:10px 0 14px"><a href="#" onclick="subWall('forgot');return false">${L('password भूल गए?', 'Forgot password?')}</a></p>
+      <button id="subIsNew" style="width:100%;padding:10px;background:#fff;color:#1b2333;border:2px solid #0f3d6e;border-radius:10px;font-size:16px" onclick="subWall('register')">${L('खाता नहीं है? नया खाता बनाएँ', 'No account? Create a new one')}</button>` + trust;
+  } else if(view === 'register'){
+    c.innerHTML = head + (SUB_FK ? `<p id="subFkOn" style="background:#dcfce7;color:#14532d;padding:8px 10px;border-radius:8px;margin:0 0 10px;font-size:14px">🔑 ${L('आपकी key', 'Your key')}: <b>${esc(SUB_FK)}</b><br>${L('नीचे की जानकारी भरते ही ऐप खुल जाएगा। कोई भुगतान नहीं।', 'Fill this in and the app opens. Nothing to pay.')}</p>` : subSteps(1)) + `<h3 style="margin:0 0 4px">${L('नया खाता बनाएँ', 'Create your account')}</h3>
+      ${inp('subMob', L('मोबाइल नंबर (10 अंक)', 'Mobile number (10 digits)'), 'tel', 'maxlength="10" inputmode="numeric" autocomplete="username"')}
+      ${inp('subName', L('दुकान / आपका नाम', 'Shop / your name'))}
+      <div style="position:relative">${inp('subPass', L('नया password (कम से कम 8 अक्षर)', 'New password (at least 8 characters)'), 'password', 'autocomplete="new-password"')}<button type="button" onclick="subEye(this)" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;padding:5px 10px;font-size:13px;background:#eef2ff;color:#1b2333;border:0;border-radius:6px">${L('दिखाएँ', 'Show')}</button></div>
+      ${SUB_FK ? '' : inp('subPcode', L('Agent code (ज़रूरी नहीं)', 'Agent code (optional)'), 'text', 'maxlength="12" autocomplete="off" autocapitalize="characters" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, \'\')"')}
+      ${subDutyShort()}
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0"><input type="checkbox" id="subTerms" onchange="document.getElementById('subGoReg').disabled = !this.checked" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मैंने <a href="terms.html" target="_blank" rel="noopener">नियम-शर्तें</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">गोपनीयता नीति</a> और <a href="refund-policy.html" target="_blank" rel="noopener">पैसा वापसी नीति</a> पढ़ ली हैं और मानता/मानती हूँ।', 'I have read and accept the <a href="terms.html" target="_blank" rel="noopener">Terms</a>, <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="refund-policy.html" target="_blank" rel="noopener">Refund Policy</a>.')}</span></label>
+      <div id="subErr" style="color:#b91c1c;min-height:18px;font-size:14px"></div>
+      <button class="green" id="subGoReg" disabled style="width:100%;font-size:17px;padding:11px" onclick="subAuth(true)">${L('सहमत हूँ, खाता बनाएँ', 'I agree, create the account')}</button>
+      <p style="text-align:center;margin:10px 0 0;font-size:14px"><a href="#" onclick="subWall(SUB_FK ? 'key' : subNew() ? 'start' : 'login');return false">← ${L('वापस', 'Back')}</a> · <a href="#" onclick="subWall('login');return false">${L('खाता है? लॉगिन करें', 'Have an account? Log in')}</a></p>`;
   } else if(view === 'early'){   /* the first 3 days of an early customer: shown big at every opening */
     const u = st && st.until;
     c.innerHTML = head + `<div id="subEarly"><h2 style="margin:0 0 6px;font-size:24px;color:#15803d">🎉 ${L('आप हमारे शुरुआती ग्राहक हैं', 'You are one of our early customers')}</h2>
       <p style="font-size:18px;font-weight:700;margin:6px 0">${L('पूरा ऐप ' + subDate(u) + ' तक बिना भुगतान चलेगा।', 'The whole app runs without payment until ' + subDate(u) + '.')}</p>
       <p style="font-size:16px;margin:6px 0">${L('उसके बाद अपनी मर्ज़ी से ₹449 महीना या ₹3,999 साल का plan लें। अपने-आप पैसा नहीं कटेगा।', 'After that, take the ₹449 a month or ₹3,999 a year plan if you wish. Nothing is charged automatically.')}</p>
-      ${subDutyBox()}
+      ${subDutyShort()}
       <p style="font-size:13px;color:#475569">${L('यह सूचना खाता बनने के बाद 3 दिन तक हर बार ऐप खुलने पर दिखेगी।', 'This notice shows each time the app opens for 3 days after the account is made.')}</p>
       <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subEarlySeen()">${L('मैंने पढ़ लिया', 'I have read it')}</button></div>`;
     w.style.display = 'block'; return;
@@ -12239,13 +12285,13 @@ function subWall(view, note){
       <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subOtpGo()">${L('कोड जाँचें और खोलें', 'Check the code and open')}</button>
       <p style="text-align:center;margin:10px 0 0"><a href="#" onclick="subWall('login');return false">${L('कोड नहीं आया? फिर से लॉगिन करें', 'No code? Log in again')}</a></p>`;
   } else if(view === 'key'){
-    c.innerHTML = head + `<h3 style="margin:0 0 6px">🔑 ${L('चाबी डालें', 'Enter your key')}</h3>
-      <p style="font-size:14px;margin:0 0 6px">${L('जो चाबी आपको दी गई है, उसे वैसे ही लिखें। चाबी इसी कंप्यूटर से जुड़ जाएगी और दूसरे कंप्यूटर पर नहीं चलेगी।', 'Type the key you were given, just as it is. It will be tied to this computer and will not work on another one.')}</p>
+    c.innerHTML = head + `<h3 style="margin:0 0 6px">🔑 ${L('कंपनी से मिली key लिखें', 'Type the key you got from the company')}</h3>
+      <p style="font-size:14px;margin:0 0 6px">${L('जैसी मिली है, वैसी ही लिखें। यह key इसी कंप्यूटर पर चलेगी।', 'Type the key you were given, just as it is. It will be tied to this computer and will not work on another one.')}</p>
       <input id="subFk" autocomplete="off" spellcheck="false" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX" onkeydown="if(event.key === 'Enter') subKeyGo()" style="width:100%;box-sizing:border-box;font-size:19px;letter-spacing:2px;text-align:center;text-transform:uppercase;padding:10px;border:1px solid #cbd5e1;border-radius:8px">
-      <p style="font-size:13px;color:#475569;margin:6px 0 0">🌐 ${L('चाबी के साथ ऐप को हर दिन एक बार इंटरनेट से जुड़ना ज़रूरी है, नहीं तो नए बिल रुक जाएँगे। पुराना डेटा खुला रहता है।', 'With a key the app must connect to the internet once every day, or new bills will stop. Old data stays open.')}</p>
+      <p style="font-size:13px;color:#475569;margin:6px 0 0">🌐 ${L('key के साथ ऐप को हर दिन एक बार इंटरनेट से जुड़ना ज़रूरी है, नहीं तो नए बिल रुक जाएँगे। पुराना डेटा खुला रहता है।', 'With a key the app must connect to the internet once every day, or new bills will stop. Old data stays open.')}</p>
       <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
-      <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subKeyGo()">${L('चाबी लगाएँ', 'Use this key')}</button>
-      <p style="text-align:center;margin:10px 0 0"><a href="#" onclick="subWall('plans');return false">${L('वापस', 'Back')}</a></p>`;
+      <button class="green" style="width:100%;font-size:17px;padding:11px" onclick="subKeyGo()">${s && s.token ? L('key लगाएँ', 'Use this key') : L('आगे बढ़ें', 'Continue')}</button>
+      <p style="text-align:center;margin:10px 0 0"><a href="#" onclick="${s && s.token ? 'subAccount()' : "subWall(subNew() ? 'start' : 'login')"};return false">← ${L('वापस', 'Back')}</a></p>`; if(SUB_FK) document.getElementById('subFk').value = SUB_FK;
   } else if(view === 'forgot'){
     c.innerHTML = head + `<h3 style="margin:0 0 6px">${L('नया password', 'New password')}</h3><p style="font-size:14px">${L('खाता बनाते समय मिला वापसी कोड लिखें।', 'Enter the recovery code you got when you made the account.')}</p>
       ${inp('subMob', L('मोबाइल नंबर', 'Mobile number'), 'tel', 'maxlength="10" inputmode="numeric"')}${inp('subRec', L('वापसी कोड (जैसे AB12-CD34-EF56)', 'Recovery code (like AB12-CD34-EF56)'))}${inp('subPass', L('नया password (8+ अक्षर)', 'New password (8+ characters)'), 'password', 'autocomplete="new-password"')}
@@ -12253,21 +12299,23 @@ function subWall(view, note){
       <p style="text-align:center"><a href="#" onclick="subWall('login');return false">${L('वापस', 'Back')}</a></p>`;
   } else if(view === 'recovery'){
     const code = String(note || ''), tail = code.replace(/-/g, '').slice(-4);
-    c.innerHTML = head + `<h3 style="margin:0 0 6px">✅ ${SUB_NEWKEY || (st && st.state !== 'new') ? L('नई मुख्य चाबी बन गई', 'New master key made') : L('खाता बन गया', 'Account created')}</h3>
-      <p style="background:#fde2e1;color:#8a1c1c;padding:10px;border-radius:10px;margin:6px 0;font-weight:700">🔑 ${L('यह आपकी मुख्य चाबी (वापसी कोड) है। इसे बहुत सँभालकर रखें।', 'This is your master key (recovery code). Keep it very safe.')}</p>
-      <p style="font-size:28px;font-weight:800;letter-spacing:3px;text-align:center;background:#eef2ff;padding:12px;border-radius:10px;margin:8px 0;user-select:all">${esc(code)}</p>
+    c.innerHTML = head + (SUB_FK || SUB_NEWKEY || (st && st.state !== 'new' && !SUB_SIGNUP) ? '' : subSteps(2)) + `<h3 style="margin:0 0 6px">✅ ${SUB_NEWKEY || (st && st.state !== 'new' && !SUB_SIGNUP) ? L('नई मुख्य चाबी बन गई', 'New master key made') : L('खाता बन गया', 'Account created')}</h3>
+      <p style="background:#fde2e1;color:#8a1c1c;padding:10px;border-radius:10px;margin:6px 0;font-weight:700">🔑 ${L('यह आपकी मुख्य key है। इसे सँभालकर रखें।', 'This is your master key. Keep it very safe.')}</p>
+      <p style="font-size:26px;font-weight:800;letter-spacing:3px;text-align:center;background:#eef2ff;padding:6px;border-radius:10px;margin:6px 0;user-select:all">${esc(code)}</p>
       <ul style="font-size:14px;padding-left:18px;margin:6px 0">
-        <li>${L('password भूल जाएँ या नया PC लें, तो इसी कोड से आपका खाता वापस खुलेगा।', 'If you forget your password or get a new PC, this code opens your account again.')}</li>
-        <li><b>${L('password और यह कोड, दोनों खो गए, तो खाता वापस नहीं खुलेगा, और इसी मोबाइल नंबर से नया खाता या नई चाबी भी नहीं बनेगी।', 'If both the password and this code are lost, the account will not open again, and no new account or key can be made with this mobile number.')}</b></li>
-        <li>${L('इस कोड से खाता 365 दिन में 3 बार ही वापस खुलता है। हर बार नया कोड मिलता है और पुराना बंद हो जाता है।', 'This code opens the account again only 3 times in 365 days. Each time you get a new code and the old one stops working.')}${SUB_RECLEFT !== null ? ' <b>' + L('इस साल बाकी: ', 'Left this year: ') + SUB_RECLEFT + '</b>' : ''}</li>
-        <li>${L('यह कोड दोबारा नहीं दिखेगा। कागज़ पर लिखें या फ़ाइल सहेजकर pendrive/फ़ोन में रखें।', 'It will not be shown again. Write it on paper, or save the file to a pendrive or phone.')}</li>
-        <li>${L('किसी को न बताएँ। REJOBAHI कभी भी फ़ोन या संदेश पर यह कोड नहीं माँगेगा।', 'Never share it. REJOBAHI will never ask for this code by phone or message.')}</li>
-      </ul>
-      <button style="width:100%;padding:9px;margin:4px 0" onclick="subSaveCode('${esc(code)}')">💾 ${L('कोड फ़ाइल में सहेजें', 'Save the code as a file')}</button>
-      <p style="font-size:14px;margin:8px 0 2px">${L('पक्का करने के लिए कोड के आख़िरी 4 अक्षर लिखें:', 'To confirm, type the last 4 characters of the code:')}</p>
+        <li>${L('password भूलने या नया PC लेने पर इसी से खाता वापस खुलेगा।', 'It opens your account again if you forget the password or get a new PC.')}</li>
+        <li><b>${L('यह दोबारा नहीं दिखेगी। अभी कागज़ पर लिखें या फ़ाइल सहेजें।', 'It will not be shown again. Write it down or save the file now.')}</b></li>
+        <li>${L('किसी को न बताएँ। हम भी कभी नहीं माँगेंगे।', 'Never share it. We will never ask for it either.')}</li></ul>
+      <details style="font-size:13px;margin:4px 0 8px;color:#334155"><summary style="cursor:pointer">${L('और जानें', 'Know more')}${SUB_RECLEFT !== null ? ' · ' + L('इस साल बाकी: ', 'Left this year: ') + SUB_RECLEFT : ''}</summary><ul style="padding-left:18px;margin:4px 0">
+        <li>${L('password और यह चाबी, दोनों खो गए, तो खाता वापस नहीं खुलेगा, और इसी मोबाइल नंबर से नया खाता या नई चाबी भी नहीं बनेगी।', 'If both the password and this key are lost, the account will not open again, and no new account or key can be made with this mobile number.')}</li>
+        <li>${L('इससे खाता 365 दिन में 3 बार ही वापस खुलता है। हर बार नई चाबी मिलती है और पुरानी बंद हो जाती है।', 'It opens the account again only 3 times in 365 days. Each time you get a new key and the old one stops working.')}</li></ul></details>
+      <button style="width:100%;padding:9px;margin:4px 0" onclick="subSaveCode('${esc(code)}')">💾 ${L('key फ़ाइल में सहेजें', 'Save the key as a file')}</button>
+      <button id="subMailBtn" style="width:100%;padding:9px;margin:4px 0" onclick="subMailOpen('${esc(code)}')">📧 ${L('अपने ईमेल पर भेजें', 'Send to my email')}</button>
+      <div id="subMailBox"></div>
+      <p style="font-size:14px;margin:8px 0 2px">${L('ऊपर दिखी <b>key</b> के आख़िरी 4 अक्षर लिखें (password के नहीं):', 'Type the last 4 characters of the <b>key</b> shown above (not of your password):')}</p>
       <input id="subTail" maxlength="4" autocomplete="off" oninput="document.getElementById('subGo').disabled = this.value.trim().toUpperCase() !== '${tail}'" style="width:100%;box-sizing:border-box;font-size:20px;letter-spacing:4px;text-align:center;padding:8px;border:1px solid #cbd5e1;border-radius:8px">
-      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;background:#eef2ff;padding:10px;border-radius:10px;margin-top:10px;cursor:pointer"><input type="checkbox" id="subObk" ${obkOffV() === 'ask1' ? '' : 'checked'} style="margin-top:3px;width:18px;height:18px;flex:none"><span><b>☁️ ${L('ऑनलाइन बैकअप अपने-आप चले', 'Run the online backup by itself')}</b><br>${L('दुकान की एक प्रति इसी चाबी से ताला लगकर हमारे सर्वर पर जाएगी, बदलाव होने पर हर 6 घंटे में। हम उसे नहीं खोल सकते। PC ख़राब हो जाए तो हिसाब यहीं से वापस आता है। नहीं चाहिए तो टिक हटा दें।', 'A copy of your shop, locked with this key, goes to our server every 6 hours when something has changed. We cannot open it. If the PC breaks, your books come back from it. Untick if you do not want it.')}</span></label>
-      <button id="subGo" class="green" disabled style="width:100%;padding:11px;margin-top:10px" onclick="subRecDone()">${L('मैंने कोड सँभाल लिया, आगे बढ़ें', 'I have kept the code safe, continue')}</button>`;
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;background:#eef2ff;padding:10px;border-radius:10px;margin-top:10px;cursor:pointer"><input type="checkbox" id="subObk" ${obkOffV() === 'ask1' ? '' : 'checked'} style="margin-top:3px;width:18px;height:18px;flex:none"><span><b>☁️ ${L('ऑनलाइन बैकअप अपने-आप चले', 'Run the online backup by itself')}</b><br>${L('दुकान की ताला लगी प्रति हर 6 घंटे में हमारे सर्वर पर जाएगी, जिसे हम भी नहीं खोल सकते। PC ख़राब हो तो हिसाब यहीं से वापस आएगा। नहीं चाहिए तो टिक हटा दें।', 'A copy of your shop, locked with this key, goes to our server every 6 hours when something has changed. We cannot open it. If the PC breaks, your books come back from it. Untick if you do not want it.')}</span></label>
+      <button id="subGo" class="green" disabled style="width:100%;padding:11px;margin-top:10px" onclick="subRecDone()">${L('मैंने key सँभाल ली, आगे बढ़ें', 'I have kept the key safe, continue')}</button>`;
     w.style.display = 'block'; setTimeout(() => { const t = document.getElementById('subTail'); if(t) t.focus(); }, 50); return;
   } else {
     const pr = (st && st.prices) || { trial:{ paise:100, days:7 }, month:{ paise:44900, days:30 }, year:{ paise:399900, days:365 } };
@@ -12275,7 +12323,7 @@ function subWall(view, note){
       <b style="font-size:17px">${title}</b>${best ? ` <span style="background:#15803d;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px">${L('सबसे फ़ायदेमंद', 'Best value')}</span>` : ''}<br><span style="font-size:14px;color:#475569">${sub}</span></button>`;
     const left = st && st.until && st.until > Date.now() ? `<p>${L('अभी', 'Now')}: <b>${subPlanName(st.plan)}</b>${subNoEnd(st.until) ? '' : ` ${L('तक', 'until')} <b>${subDate(st.until)}</b>`}</p>` : '';
     const keyOn = st && st.plan === 'free' && st.state === 'active';
-    c.innerHTML = head + `<h3 style="margin:0 0 4px">${st && st.trialAllowed ? L('शुरू करें', 'Get started') : L('सदस्यता चुनें', 'Choose a plan')}</h3>${left}
+    c.innerHTML = head + (st && st.state === 'new' ? subSteps(3) : '') + `<h3 style="margin:0 0 4px">${st && st.trialAllowed ? L('शुरू करें', 'Get started') : L('सदस्यता चुनें', 'Choose a plan')}</h3>${left}
       ${st && st.trialAllowed ? opt('trial', rs(pr.trial.paise) + ' ' + L('में ' + pr.trial.days + ' दिन का ट्रायल', 'for a ' + pr.trial.days + '-day trial'), L('पूरा ऐप, हर सुविधा। ₹1 वापस नहीं होता।', 'The whole app, every feature. The ₹1 is not refunded.'), false) : ''}
       ${opt('month', rs(pr.month.paise) + L(' / महीना', ' / month'), L(pr.month.days + ' दिन के लिए', 'for ' + pr.month.days + ' days'), false)}
       ${opt('year', rs(pr.year.paise) + L(' / साल', ' / year'), L('करीब ' + rs(Math.round(pr.year.paise / 12)) + ' महीना पड़ता है', 'about ' + rs(Math.round(pr.year.paise / 12)) + ' a month'), true)}
@@ -12285,15 +12333,20 @@ function subWall(view, note){
         <li>${L('सदस्यता ख़त्म होने पर भी पुराना डेटा, रिपोर्ट और बैकअप खुले रहते हैं।', 'Even after a plan ends, your old data, reports and backups stay open.')}</li>
         <li><b>${L('ऐप बिना इंटरनेट 7 दिन तक चलता है। हर 7 दिन में कम से कम एक बार इंटरनेट से जोड़ें, नहीं तो नए बिल रुक जाएँगे।', 'The app works without internet for up to 7 days. Connect to the internet at least once every 7 days, or new bills will stop.')}</b></li>
       </ul>
-      ${subDutyBox()}
+      ${st && st.state === 'new' ? '' : subDutyBox()}
       <div id="subErr" style="color:#b91c1c;min-height:20px"></div>
-      ${keyOn || (st && /^(active|trial|owner)$/.test(st.state)) ? '' : `<button style="width:100%;padding:10px;margin:0 0 10px" onclick="subWall('key')">🔑 ${L('मेरे पास चाबी है', 'I have a key')}</button>`}
       ${s && s.status ? `<p style="font-size:13px;margin:0">${L('खाता', 'Account')}: ${esc(s.status.name)} · ${esc(s.status.mobile)} · <a href="#" onclick="subAccount();return false">${L('रसीदें और खाता', 'Receipts and account')}</a></p>` : ''}` + trust;
   }
   show();
   function show(){ w.style.display = 'block'; const f = c.querySelector('input'); if(f) setTimeout(() => f.focus(), 50); }
 }
 /* shown under the plans and on the sign-up form: what the customer must look after, in both languages at once */
+function subDutyShort(){
+  return `<div id="subDuty" style="background:#fff7ed;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;margin:8px 0;color:#7c2d12;font-size:13px"><b>🛡️ ${L('ध्यान रखें', 'Please note')}</b>
+    <ul style="padding-left:18px;margin:4px 0 0"><li>${L('खाता बनते ही <b>मुख्य key</b> मिलेगी, उसे सँभालकर रखें।', 'You will get a <b>master key</b> with the account. Keep it safe.')}</li>
+    <li>${L('password और मुख्य key दोनों खो गए, तो खाता वापस नहीं खुलेगा, और इसी नंबर से नया भी नहीं बनेगा।', 'If both the password and the key are lost, the account cannot be opened again, and this number cannot make a new one.')}</li>
+    <li>${L('हिसाब आपके अपने कंप्यूटर में रहता है, इसलिए अपना बैकअप भी रखें।', 'Your books stay on your own computer, so keep your own backup too.')}</li></ul></div>`;
+}
 function subDutyBox(){
   const pts = [['खाता बनते ही मिलने वाली मुख्य चाबी (वापसी कोड) बहुत सँभालकर रखें: कागज़ पर लिखें या फ़ाइल pendrive/फ़ोन में रखें।', 'Keep the master key (recovery code) you get when the account is made very safe: write it on paper or keep the file on a pendrive or phone.'],
     ['अपना बैकअप ख़ुद बनाते रहें। आपका हिसाब आपके अपने कंप्यूटर में रहता है।', 'Keep making your own backup. Your books stay on your own computer.'],
@@ -12309,7 +12362,7 @@ function subSaveCode(code){
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
 /* the choice on the master key screen: nothing is sent until this button is pressed */
-let SUB_AFTERRESET = false, SUB_RECLEFT = null;
+let SUB_SIGNUP = false, SUB_AFTERRESET = false, SUB_RECLEFT = null;
 const SUB_KEYOK = 'rejobahi-key-ok', SUB_FIRST = 'rejobahi-first-use', SUB_EARLY_SEEN = 'rejobahi-early-seen', SUB_KEYCHK = 90 * 86400000;
 /* the earliest day the app was used on this PC, over all its companies (sent once, at sign-up) */
 function subFirstUse(){ let g = ''; try{ g = localStorage.getItem(SUB_FIRST) || ''; }catch(e){} const d = db.settings.firstUse || ''; return [g, d].filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort()[0] || ''; }
@@ -12320,34 +12373,108 @@ function subKeyFine(){ try{ localStorage.setItem(SUB_KEYOK, String(Date.now()));
 let SUB_NTC = 0;
 function subNotices(){
   const st = SUBS, now = subNow(subLoad()); if(!SUB_OK || !st || st.owner || $id('subWall').style.display === 'block') return;
+  if(newPc()){ let l = ''; try{ l = sessionStorage.getItem(NEWPC); }catch(e){} if(!l && !RS_RUN && $id('modal').style.display !== 'block') subBring(); return; }
   let seen = ''; try{ seen = sessionStorage.getItem(SUB_EARLY_SEEN) || ''; }catch(e){}
   if(st.plan === 'early' && st.created && now - st.created < 3 * 86400000){ if(!seen) subWall('early'); return; }
   let ok = 0; try{ ok = Number(localStorage.getItem(SUB_KEYOK)) || 0; if(!ok) localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){ return; }
   if(ok && Date.now() - ok > SUB_KEYCHK && !seen){ try{ sessionStorage.setItem(SUB_EARLY_SEEN, 'k'); }catch(e){} subWall('keycheck'); }
 }
-function subRecDone(){ obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); try{ localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){} setTimeout(obkTick, 3000);
+/* ---- the number and master key to the person's own email ----
+   A code goes to the address first, so a mistyped address never gets the key. The password is never sent and the address is not kept. */
+let SUB_ML = null;
+function subMailOpen(key){
+  const b = document.getElementById('subMailBox'); if(!b) return; if(b.innerHTML){ b.innerHTML = ''; return; }
+  const s = subLoad() || {}, mob = s.mobile || (SUB_RST || {}).mobile || (SUB_OTP || {}).mobile || ''; SUB_ML = { key, mobile:mob };
+  b.innerHTML = `<div style="background:#f1f5f9;border-radius:10px;padding:10px;margin:4px 0;font-size:14px">
+    <input id="subMail" type="email" maxlength="100" autocomplete="email" placeholder="${L('आपका ईमेल पता', 'Your email address')}" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px">
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer"><input type="checkbox" id="subMailOk" style="margin-top:3px;width:18px;height:18px;flex:none"><span>${L('मेरा मोबाइल नंबर और मुख्य key इस पते पर भेजें। इनसे खाता खुल सकता है, इसलिए यह ईमेल खाता सुरक्षित रखना मेरी ज़िम्मेदारी है। (password नहीं भेजा जाता।)', 'Send my mobile number and master key to this address. They can open the account, so keeping this mailbox safe is my responsibility. (The password is not sent.)')}</span></label>
+    <button id="subMailGo" class="green" style="width:100%;padding:9px" onclick="subMailCode()">${L('पहले कोड भेजें', 'First send me a code')}</button>
+    <div id="subMailStep"></div><p id="subMailMsg" style="margin:6px 0 0;min-height:18px"></p></div>`;
+  document.getElementById('subMail').focus();
+}
+function subMailSay(t, ok){ const m = document.getElementById('subMailMsg'); if(m){ m.textContent = t; m.style.color = ok ? '#166534' : '#b91c1c'; } }
+const subMailErr = e => e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.');
+async function subMailCode(){
+  const x = SUB_ML, i = document.getElementById('subMail'), go = document.getElementById('subMailGo'); if(!x || !i || go.disabled) return; const mail = i.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ subMailSay(L('ईमेल पता सही लिखें', 'Type a correct email address')); return; }
+  if(!document.getElementById('subMailOk').checked){ subMailSay(L('पहले ऊपर टिक लगाएँ', 'First tick the box above')); return; }
+  go.disabled = true; subMailSay('⏳', true);
+  try{
+    const r = await subApi('POST', '/api/key-mail/code', { mobile:x.mobile, key:x.key, email:mail }); if(SUB_ML !== x) return; x.id = r.id; x.mail = mail;
+    document.getElementById('subMailStep').innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="subMailC" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="${L('6 अंकों का कोड', '6-digit code')}" style="flex:1;min-width:0;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px"><button id="subMailSend" class="green" onclick="subMailSend()">${L('key भेजें', 'Send the key')}</button></div>`;
+    subMailSay(L('कोड भेज दिया: ', 'Code sent to: ') + mail + L('। न दिखे तो Spam भी देखें।', '. If you do not see it, look in Spam.'), true); document.getElementById('subMailC').focus(); setTimeout(() => { go.disabled = false; go.textContent = L('नया कोड भेजें', 'Send a new code'); }, 30000);
+  }catch(e){ go.disabled = false; subMailSay(subMailErr(e)); }
+}
+async function subMailSend(){
+  const x = SUB_ML, c = document.getElementById('subMailC'), b = document.getElementById('subMailSend'); if(!x || !x.id || !c || b.disabled) return;
+  if(!/^\d{6}$/.test(c.value.trim())){ subMailSay(L('6 अंकों का पूरा कोड लिखें', 'Type all 6 digits of the code')); return; }
+  b.disabled = true; subMailSay('⏳', true);
+  try{ const r = await subApi('POST', '/api/key-mail/send', { mobile:x.mobile, key:x.key, email:x.mail, id:x.id, code:c.value.trim() }); if(SUB_ML !== x) return; SUB_ML = null;
+    document.getElementById('subMailBox').innerHTML = `<p id="subMailDone" style="background:#dcfce7;color:#166534;padding:9px;border-radius:10px;margin:4px 0;font-size:14px">✅ ${L('मोबाइल नंबर और key भेज दी: ', 'Mobile number and key sent to: ')}${esc(r.sentTo)}. ${L('अपना Gmail खोलकर देख लें।', 'Open your Gmail and check.')}</p>`; document.getElementById('subMailBtn').style.display = 'none';
+  }catch(e){ b.disabled = false; subMailSay(subMailErr(e)); }
+}
+function subRecDone(){ SUB_ML = null; obkOffSet((document.getElementById('subObk') || {}).checked ? '' : '1'); try{ localStorage.setItem(SUB_KEYOK, String(Date.now())); }catch(e){} setTimeout(obkTick, 3000);
   if(SUB_AFTERRESET){ SUB_AFTERRESET = false; SUB_RECLEFT = null; subWall('login', L('password बदल गया और नई मुख्य चाबी मिल गई। अब नए password से लॉगिन करें।', 'The password is changed and you have a new master key. Now log in with the new password.')); return; }
+  SUB_FK = ''; if(SUB_FKBAD && !SUB_OK){ const m = SUB_FKBAD; SUB_FKBAD = ''; subWall('key', L('खाता बन गया, पर key नहीं लगी: ', 'The account is made, but the key was not accepted: ') + m); return; } SUB_FKBAD = '';
   if(SUB_OTP) subWall('otp'); else if(SUB_OK){ subClose(); setTimeout(subNotices, 300); } else subWall('plans'); }
 function subClose(){ document.getElementById('subWall').style.display = 'none'; clearInterval(SUB_POLL); }
 
-const SUB_TERMS = '2026-12-26';   /* the date of the terms the person accepts at sign-up */
+const SUB_TERMS = '2026-12-27';   /* the date of the terms the person accepts at sign-up */
+/* ---- the account on another computer ----
+   NEWPC: this computer has just taken the account over with the master key, and its online backup has not been brought (or refused) yet.
+   Till then nothing is uploaded from here, so an empty shop cannot push the good backups out. */
+const NEWPC = 'rejobahi-bring', NEWPC_DIR = 'rejobahi-ask-folder';
+let SUB_RST = null;   /* the new key just given after "forgot password": used once, so it is not asked for again */
+const newPc = () => { try{ return localStorage.getItem(NEWPC) === '1'; }catch(e){ return false; } };
+function newPcDone(){ try{ localStorage.removeItem(NEWPC); }catch(e){} setTimeout(bkAskStart, 1500); }
+async function subBring(){
+  if(!newPc() || !SUB_OK) return; let items; try{ items = (await subApi('GET', '/api/backup')).items || []; }catch(e){ return; }   /* no internet: asked at the next opening */
+  const c = document.getElementById('subCard'), w = document.getElementById('subWall'), b = items[0], n = db.invoices.length + db.purchases.length;
+  const head = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="icon-192.png" width="40" height="40" style="border-radius:10px" alt=""><div><b style="font-size:20px">REJOBAHI™</b>${coLine()}</div></div>`;
+  c.innerHTML = head + `<div id="subBring"><h3 style="margin:0 0 6px">✅ ${L('खाता इस कंप्यूटर पर खुल गया', 'The account is open on this computer')}</h3>` + (b ? `
+    <p style="font-size:15px;margin:0 0 8px">${L('आपका हिसाब ऑनलाइन बैकअप में है। इसे यहाँ लाएँ?', 'Your books are in the online backup. Bring them here?')}</p>
+    <p style="background:#eef2ff;padding:10px;border-radius:10px;margin:0 0 8px">☁️ <b>${new Date(b.at).toLocaleString('en-IN')}</b> · ${b.size < 1048576 ? Math.ceil(b.size / 1024) + " KB" : (b.size / 1048576).toFixed(1) + " MB"}<br><span style="font-size:13px">${L('इसके बाद पुराने कंप्यूटर पर बने बिल इसमें नहीं हैं।', 'Bills made on the old computer after this are not in it.')}</span></p>
+    ${n ? `<p style="font-size:13px;background:#fff4cc;color:#7a4b00;padding:8px;border-radius:8px">${L('इस कंप्यूटर में पहले से ' + n + ' बिल हैं। बैकअप लाने पर उनकी जगह बैकअप वाला हिसाब आएगा; लाने से पहले पूरा मिलान दिखेगा।', 'This computer already has ' + n + ' bills. The books in the backup take their place; you see a full comparison first.')}</p>` : ''}
+    <div id="obkMsg" style="font-size:13px;min-height:18px"></div>
+    <button class="green" style="width:100%;font-size:17px;padding:11px;margin:4px 0" onclick="obkGet(${Number(b.id)})">♻️ ${L('हाँ, मेरा हिसाब यहाँ लाएँ', 'Yes, bring my books here')}</button>
+    <button style="width:100%;padding:10px;margin:4px 0" onclick="subBringLater()">${L('बाद में, अगली बार पूछें', 'Later, ask next time')}</button>
+    <p style="text-align:center;margin:8px 0 0"><a href="#" style="font-size:13px" onclick="subBringNo();return false">${L('पुराना हिसाब नहीं चाहिए', 'I do not need the old books')}</a></p></div>` : `
+    <p style="font-size:15px;margin:0 0 8px">${L('इस खाते का कोई ऑनलाइन बैकअप नहीं मिला। पुराने कंप्यूटर की बैकअप फ़ाइल हो, तो उससे हिसाब यहाँ ला सकते हैं।', 'No online backup was found for this account. If you have a backup file from the old computer, you can bring the books from it.')}</p>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;background:#eef2ff;padding:10px;border-radius:10px;margin:0 0 8px"><input type="checkbox" id="subObk2" checked style="margin-top:3px;width:18px;height:18px;flex:none"><span>☁️ ${L('अब से इस कंप्यूटर का ऑनलाइन बैकअप अपने-आप चले', 'From now on, run the online backup of this computer by itself')}</span></label>
+    <button class="green" style="width:100%;padding:11px;margin:4px 0" onclick="subBringFile()">📂 ${L('बैकअप फ़ाइल से लाएँ', 'Bring from a backup file')}</button>
+    <button style="width:100%;padding:10px;margin:4px 0" onclick="subBringStart()">${L('ऐसे ही शुरू करें', 'Start as it is')}</button></div>`);
+  w.dataset.v = 'bring'; w.scrollTop = 0; w.style.display = 'block';
+}
+function subBringLater(){ try{ sessionStorage.setItem(NEWPC, '1'); }catch(e){} subClose(); toast(L('ठीक है। अगली बार ऐप खुलने पर पूछेंगे। तब तक ऑनलाइन बैकअप रुका रहेगा।', 'Fine. We will ask when the app opens next. Till then the online backup waits.')); }
+function subBringNo(){ if(!confirm(L('पुराना हिसाब यहाँ नहीं लाना है?\n\nइसके बाद इसी कंप्यूटर के बैकअप ऊपर जाने लगेंगे और पुराने बैकअप धीरे-धीरे हट जाएँगे।', 'Do not bring the old books?\n\nAfter this, backups of this computer will be sent, and the older ones will go away one by one.'))) return; subClose(); newPcDone(); }
+function subBringOpt(){ obkOffSet((document.getElementById('subObk2') || {}).checked ? '' : '1'); subClose(); newPcDone(); }
+function subBringStart(){ subBringOpt(); }
+function subBringFile(){ subBringOpt(); bkRestoreOpen(); }
 async function subAuth(reg){
   const v = id => (document.getElementById(id) || {}).value || '', err = document.getElementById('subErr');
   const mobile = v('subMob').replace(/\D/g, ''), password = v('subPass');
   if(!/^[6-9]\d{9}$/.test(mobile)){ err.textContent = L('10 अंकों का सही मोबाइल नंबर लिखें', 'Enter a correct 10-digit mobile number'); return; }
   if(password.length < 8){ err.textContent = L('password कम से कम 8 अक्षर का हो', 'Password must be at least 8 characters'); return; }
-  if(reg && password !== v('subPass2')){ err.textContent = L('दोनों password एक जैसे नहीं हैं', 'The two passwords do not match'); return; }
   if(reg && v('subName').trim().length < 2){ err.textContent = L('नाम लिखें', 'Enter a name'); return; }
   if(reg && !(document.getElementById('subTerms') || {}).checked){ err.textContent = L('खाता बनाने के लिए नियम-शर्तें मानने का टिक लगाएँ', 'Tick to accept the terms to create the account'); return; }
+  const kb = document.getElementById('subKeyBox'), kOn = !reg && kb && kb.style.display !== 'none', key = kOn ? obkNorm(v('subKey2')) : !reg && SUB_RST && SUB_RST.mobile === mobile ? obkNorm(SUB_RST.key) : ''; SUB_RST = null;
+  if(kOn && !key){ err.textContent = L('मुख्य key पूरी लिखें (12 अक्षर)', 'Type the whole master key (12 characters)'); return; }
   err.textContent = '⏳';
   try{
-    const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined, partnerCode: reg ? v('subPcode').trim().toUpperCase() || undefined : undefined, firstUse: reg ? subFirstUse() : undefined });
+    const r = await subApi('POST', reg ? '/api/register' : '/api/login', { mobile, password, keyAsk: reg ? undefined : 1, recoveryCode: key || undefined, name: v('subName').trim(), deviceId: subDevice(), deviceKind: 'pc', acceptTerms: reg ? SUB_TERMS : undefined, partnerCode: reg ? v('subPcode').trim().toUpperCase() || undefined : undefined, firstUse: reg ? subFirstUse() : undefined });
     if(r.otpNeeded){ SUB_OTP = { id:r.otpId, sentTo:r.sentTo, mobile }; subWall(reg ? 'recovery' : 'otp', reg ? r.recoveryCode : ''); return; }   /* the owner's account on a new computer */
     SUB_ISS = 0; subStore(subStamp({ token: r.token, mobile, status: r.status, licence: r.status.licence || '' }, r.status));
+    if(reg && SUB_FK){
+      try{ const k = await subApi('POST', '/api/free-key/redeem', { code:SUB_FK }), z = subLoad(); z.status = k.status; z.licence = k.status.licence || ''; SUB_ISS = 0; subStore(subStamp(z, k.status)); }
+      catch(e){ SUB_FKBAD = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
+    }
+    if(key){ await obkSetKey(key); try{ localStorage.setItem(NEWPC, '1'); localStorage.setItem(NEWPC_DIR, '1'); sessionStorage.removeItem(NEWPC); }catch(e){} }
     await subApply();
-    if(reg) subWall('recovery', r.recoveryCode);
-    else if(SUB_OK) subClose(); else subWall('plans');
-  }catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
+    if(reg){ SUB_SIGNUP = true; subWall('recovery', r.recoveryCode); SUB_SIGNUP = false; }
+    else if(SUB_OK){ subClose(); if(key) await subBring(); } else subWall('plans');
+  }catch(e){
+    if(e.code === 'key_needed' && kb){ kb.style.display = 'block'; err.textContent = ''; const i = document.getElementById('subKey2'); if(i) i.focus(); return; }
+    err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
 }
 /* the owner's one-time code from the email: only then this computer gets a login */
 async function subOtpGo(){
@@ -12365,13 +12492,14 @@ async function subOtpGo(){
   }
 }
 /* a key given by the owner: the server ties it to this computer and sends back a sealed licence */
-let SUB_FKRUN = false;
+let SUB_FKRUN = false, SUB_FKBAD = '';
 async function subKeyGo(){
-  const err = document.getElementById('subErr'), raw = ((document.getElementById('subFk') || {}).value || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-  if(raw.length !== 16){ err.textContent = L('चाबी पूरी लिखें (16 अक्षर और अंक)', 'Type the whole key (16 letters and digits)'); return; }
+  const err = document.getElementById('subErr'), code = subFkOf(), me = subLoad();
+  if(!code){ err.textContent = L('key पूरी लिखें (16 अक्षर और अंक)', 'Type the whole key (16 letters and digits)'); return; }
+  if(!me || !me.token){ SUB_FK = code; subWall('register'); return; }   /* a new person: the account comes next */
   if(SUB_FKRUN) return; SUB_FKRUN = true; err.textContent = '⏳';
   try{
-    const r = await subApi('POST', '/api/free-key/redeem', { code:raw.match(/.{4}/g).join('-') }), s = subLoad();
+    const r = await subApi('POST', '/api/free-key/redeem', { code }), s = subLoad();
     s.status = r.status; s.licence = r.status.licence || ''; SUB_ISS = 0; subStore(subStamp(s, r.status));
     await subApply(); if(SUB_OK){ subClose(); toast('✅ ' + L('चाबी लग गई। ऐप इस कंप्यूटर पर चालू है।', 'The key is on. The app is open on this computer.')); }
   }catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए। इंटरनेट देखें।', 'Could not reach the server. Check the internet.'); }
@@ -12380,8 +12508,8 @@ async function subKeyGo(){
 async function subReset(){
   const v = id => (document.getElementById(id) || {}).value || '', err = document.getElementById('subErr');
   err.textContent = '⏳';
-  try{ const r = await subApi('POST', '/api/reset-password', { mobile: v('subMob').replace(/\D/g, ''), recoveryCode: v('subRec'), newPassword: v('subPass') }); await obkSetKey(v('subRec'));
-    if(r.recoveryCode){ SUB_AFTERRESET = true; SUB_RECLEFT = typeof r.recoverLeft === 'number' ? r.recoverLeft : null; SUB_NEWKEY = true; subWall('recovery', r.recoveryCode); SUB_NEWKEY = false; }
+  try{ const mob = v('subMob').replace(/\D/g, ''), r = await subApi('POST', '/api/reset-password', { mobile: mob, recoveryCode: v('subRec'), newPassword: v('subPass') }); await obkSetKey(v('subRec'));
+    if(r.recoveryCode){ SUB_RST = { mobile:mob, key:r.recoveryCode }; SUB_AFTERRESET = true; SUB_RECLEFT = typeof r.recoverLeft === 'number' ? r.recoverLeft : null; SUB_NEWKEY = true; subWall('recovery', r.recoveryCode); SUB_NEWKEY = false; }
     else subWall('login', L('password बदल गया। अब लॉगिन करें।', 'Password changed. Now log in.')); }
   catch(e){ err.textContent = e.status ? e.message : L('सर्वर से जुड़ नहीं पाए।', 'Could not reach the server.'); }
 }
@@ -12420,6 +12548,7 @@ async function subAccount(){
     ${list.length ? `<table style="width:100%;font-size:13px">${list.map(p => `<tr><td>${subDate(p.paid_at)}</td><td>${esc(name[p.kind] || p.kind)}</td><td style="text-align:right">${rs(p.paise)}</td><td style="font-size:11px;color:#64748b">${esc(p.order_id)}</td></tr>`).join('')}</table>` : `<p>${L('अभी कोई भुगतान नहीं।', 'No payments yet.')}</p>`}
     ${own ? '' : `<button class="green" style="width:100%;margin-top:10px" onclick="subWall('plans')">${L('सदस्यता लें / बढ़ाएँ', 'Subscribe / extend')}</button>`}
     ${keyLine()}
+    ${own || keyed || (st && /^(active|trial)$/.test(st.state)) ? '' : `<p style="text-align:center;margin:10px 0 0"><a href="#" id="subKeyLater" onclick="subWall('key');return false">🔑 ${L('कंपनी से मिली key डालें', 'Type a key you got from the company')}</a></p>`}
     ${SUB_MULTI ? '<div id="devBox"></div>' : ''}
     <div id="obkBox"></div>
     ${own ? '' : `<details style="margin-top:12px"><summary>${L('PC चोरी या खो गया?', 'PC stolen or lost?')}</summary><p style="font-size:13px">${L('इस नए PC पर लॉगिन करते ही पुराना PC बंद हो चुका है। चाहें तो पुराना PC इंटरनेट से जुड़ते ही अपना डेटा मिटा देगा।', 'Logging in on this new PC has already switched the old PC off. If you want, the old PC will erase its data as soon as it goes online.')}</p>
@@ -12584,7 +12713,7 @@ async function obkUpload(manual){
 /* runs by itself: when the shop changed, the plan is on, the internet is on and 6 hours have passed */
 async function obkTick(){
   try{
-    if(!SUB.api || !SUB_OK || !navigator.onLine || !obkPass() || obkOffV() || BK_RUN || RS_RUN) return;
+    if(!SUB.api || !SUB_OK || !navigator.onLine || !obkPass() || obkOffV() || BK_RUN || RS_RUN || newPc()) return;
     if(!localStorage.getItem(OBK_DIRTY)) return;
     const d = Date.now() - Number(localStorage.getItem(OBK_LAST) || 0); if(d >= 0 && d < OBK_EVERY) return;
     await obkUpload(false);
@@ -12672,6 +12801,7 @@ function subGuide(l){
 
 /* First open on this PC: ask to read the help guide first, in both languages. Shown on each open until a guide is opened or the user says it is read. */
 const GUIDE_SEEN = 'rejobahi-guide-seen';
+function welcomeWait(){ const w = document.getElementById('subWall'); if(!SUB_OK || (w && w.style.display === 'block') || $id('lamp').classList.contains('show')){ setTimeout(welcomeWait, 800); return; } welcomeGuide(); }
 function welcomeGuide(){
   try{ if(localStorage.getItem(GUIDE_SEEN)) return; }catch(e){ return; }
   if(document.getElementById('welcomeBox')) return;
@@ -12708,9 +12838,11 @@ function welcomeOpen(l){
 
 applyDesign();
 if(SUB.api){
-  SUB_OK = false; setTimeout(welcomeGuide, 1200); window.addEventListener('online', () => subRefresh());
+  SUB_OK = false; setTimeout(welcomeWait, 1200); window.addEventListener('online', () => subRefresh());
   subApply().then(subRefresh);
   setInterval(subRefresh, 6 * 3600000);
+  { let at = Date.now(); const look = () => { const s = subLoad(); if(!s || !s.token || !navigator.onLine || document.hidden || Date.now() - at < 60000 || $id('subWall').style.display === 'block') return; at = Date.now(); subRefresh(); };
+    setInterval(look, 3 * 60000); window.addEventListener('focus', look); document.addEventListener('visibilitychange', look); }   /* opened on another computer: this one learns it in about 3 minutes */
   setInterval(() => { if(subSlip() !== SUB_BACK) subApply(); }, 60000);   /* watches the PC's clock */
 } else {
   const tg = document.getElementById('tagline'); tg.textContent = tg.textContent.split(' · ')[0];
@@ -12725,8 +12857,12 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-06', show:'1.1.8', must:1, add:[
+      {"hi":"पहली बार ऐप खोलना आसान हुआ: भाषा चुनें, फिर \"मैं नया हूँ\", \"मेरा खाता है\" या \"मेरे पास key है\" में से एक दबाएँ। खाता छोटे फ़ॉर्म से तीन कदम में बनता है।","en":"Opening the app for the first time is easier: choose the language, then press \"I am new\", \"I have an account\" or \"I have a key\". The account is made with a short form in three steps.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
+      {"hi":"अब आप अपना खाता जितनी बार चाहें, दूसरे कंप्यूटर पर खोल सकते हैं: मोबाइल नंबर, password और मुख्य key से। खुलते ही पहला कंप्यूटर अपने-आप लॉगआउट हो जाता है, उसका डेटा वहीं सुरक्षित रहता है, और नया कंप्यूटर पूछता है कि ऑनलाइन बैकअप से आपका हिसाब यहाँ लाना है या नहीं। हमारी दी हुई key वाला खाता हमारी अनुमति से ही दूसरे कंप्यूटर पर खुलता है।","en":"You can now open your account on another computer as often as you like, with your mobile number, password and master key. The first computer is then logged out by itself, its data stays safe there, and the new computer asks whether to bring your books from the online backup. An account with a key given by us opens on another computer only with our permission.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]},
+      {"hi":"मुख्य key वाली स्क्रीन पर नया बटन \"अपने ईमेल पर भेजें\": पहले आपके ईमेल पर कोड आता है, फिर मोबाइल नंबर और मुख्य key पहुँचती है। password नहीं भेजा जाता। नियम-शर्तों और गोपनीयता नीति में भी यह लिख दिया है।","en":"A new button on the master key screen, \"Send to my email\": first a code comes to your email, then your mobile number and master key. The password is not sent. The terms and the privacy policy now say this too.","help":["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2027-01-05', show:'1.1.7', add:[
-      {hi:"कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।",en:"The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills.",tab:"help",go:"showTab('help')",help:["ऐप कौन चलाता है","Who runs the app"]}], fix:[] },
+      {hi:"कंपनी का नाम और logo अब साफ़ दिखता है: \"A product by REJOTEJ SOFTWARE\"। यह स्वागत, लॉगिन, PIN और मदद के पन्ने पर है। संपर्क, शर्तों और दोनों नीतियों में भी कंपनी का नाम पहले और मालिक का नाम उसके बाद है। नियम वही हैं। आपके बिल पर कुछ नहीं जुड़ा।",en:"The company's name and logo now show clearly: \"A product by REJOTEJ SOFTWARE\". They are on the welcome, login, PIN and Help screens. The contact page, the terms and both policies also give the company's name first and the owner's name after it. The rules are the same. Nothing is added to your bills.",tab:"help",go:"showTab('help')",help:["सबसे पहले पढ़ें: सदस्यता, मुख्य चाबी और सुरक्षा","Read first: plan, master key and safety"]}], fix:[] },
   { v:'2027-01-04', show:'1.1.6', add:[
       {hi:"नया या पुराना, हर कंप्यूटर पर अब वही वर्शन खुलता है जो पूरी जाँच के बाद सबके लिए पक्का किया गया है। जो वर्शन अभी परखा जा रहा है, वह किसी नए कंप्यूटर पर अपने-आप नहीं आता। आपको कुछ नहीं करना है।",en:"Every computer, new or old, now opens the version that was passed for everybody after full checks. A version still being tried does not come to a new computer by itself. You need not do anything.",tab:"settings",go:"openSet('ver')",help:["ऐप का वर्शन: अपडेट और पुराने पर लौटना","App version: updating and going back"]}], fix:[] },
   { v:'2027-01-03', show:'1.1.5', add:[
@@ -12825,11 +12961,12 @@ setTimeout(newsStart, 2500);
 /* ---- the one backup question ----
    A company that has not answered it (a new one, or one from before folders were asked) is asked once where to keep its backup.
    Picking a folder turns the automatic copy on. "Not now" is remembered; the folder can be chosen any time in Settings → Backup. */
-const bkAskSkip = () => SAVE_OFF || db.settings.bkAsked || !window.showDirectoryPicker || COS.some(c => c.id === CO && c.sample) || (navigator.webdriver && localStorage.getItem('rejobahi-bk-ask') !== '1');
+const bkAskNew = () => { try{ return localStorage.getItem('rejobahi-ask-folder') === '1'; }catch(e){ return false; } }, bkAskOk = () => { try{ localStorage.removeItem('rejobahi-ask-folder'); }catch(e){} };   /* a new computer: the old folder is not here */
+const bkAskSkip = () => SAVE_OFF || newPc() || (db.settings.bkAsked && !bkAskNew()) || !window.showDirectoryPicker || COS.some(c => c.id === CO && c.sample) || (navigator.webdriver && localStorage.getItem('rejobahi-bk-ask') !== '1');
 function bkAskStart(){
   if(bkAskSkip()) return;
   if(backupDir && db.settings.backupMode === 'auto'){ db.settings.bkAsked = true; save(); return; }   /* already set up before this question existed */
-  let n = 0; const go = () => { if(bkAskSkip() || n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
+  let n = 0; const go = () => { if(bkAskSkip()) return; if($id('subWall').style.display === 'block' || document.getElementById('welcomeBox')){ setTimeout(go, 1000); return; } if(n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
     if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } bkAskOpen(); }; go();
 }
 function bkAskOpen(){
@@ -12838,8 +12975,8 @@ function bkAskOpen(){
     <p class="hint2">${L('अच्छा: D: drive या pen drive में नया फ़ोल्डर, जैसे D:\\REJOBAHI-बैकअप। बाद में सेटिंग्स → बैकअप से फ़ोल्डर बदल सकते हैं; पुराने फ़ोल्डर की फ़ाइलें वहीं सुरक्षित रहती हैं।', 'Good choice: a new folder on the D: drive or a pen drive, such as D:\\REJOBAHI-backup. You can change it later in Settings → Backup; the files in the old folder stay safe there.')}</p>
     <button class="green" onclick="bkAskPick()">📁 ${L('फ़ोल्डर चुनें', 'Choose folder')}</button> <button class="light" onclick="bkAskLater()">${L('अभी नहीं', 'Not now')}</button></div>`);
 }
-async function bkAskPick(){ if(await pickBackupFolder()) closePreview(); }
-function bkAskLater(){ db.settings.bkAsked = true; save(); closePreview(); toast(L('बाद में चुनना हो तो: सेटिंग्स → बैकअप → फ़ोल्डर चुनें', 'To choose it later: Settings → Backup → Choose folder')); }
+async function bkAskPick(){ if(await pickBackupFolder()){ bkAskOk(); closePreview(); } }
+function bkAskLater(){ bkAskOk(); db.settings.bkAsked = true; save(); closePreview(); toast(L('बाद में चुनना हो तो: सेटिंग्स → बैकअप → फ़ोल्डर चुनें', 'To choose it later: Settings → Backup → Choose folder')); }
 setTimeout(bkAskStart, 4000);
 /* what was typed on the open screen or in the open box since it was opened or last saved */
 const WK = { tab:'', box:false, skip:/TX\.R\.|ItemRows|BillRows|StockSum|CustRows|accRows|BC_SEL|POS\.q|BTSN_|SAL\.m=|SAL\.mode|itemDraft|cur\.|impFile/, ids:['acF', 'itemList', 'supPdf', 'smf', 'smt', 'ccf', 'cct', 'ss_q', 'au_q', 'md_q', 'md_f', 'md_t', 'fyQ', 'ppre', 'psp', 'posQ', 'btsnQ', 'bc_new', 'bc_price', 'qtItem', 'puItem', 'cq_p', 'rg_f', 'rg_t'],
@@ -12900,7 +13037,7 @@ function verOpenWork(){
 }
 function verWorks(){
   const w = [], add = (c, hi, en) => { let y = true; try{ y = c(); }catch(e){ console.warn('unfinished work:', e); } if(y) w.push(L(hi, en)); }, m = $id('modal'), box = m && m.style.display === 'block';
-  add(() => { const s = $id('subWall'); return !!s && s.style.display === 'block' && (!/^(plans|login|account|key)$/.test(s.dataset.v || '') || !!SUB_OTP || Date.now() < Number(s.dataset.pay || 0) || [...s.querySelectorAll('input')].some(x => !['checkbox', 'radio', 'hidden'].includes(x.type) && x.value !== x.defaultValue)); }, 'खाते की खुली स्क्रीन', 'the open account screen');
+  add(() => { const s = $id('subWall'); return !!s && s.style.display === 'block' && (!/^(start|plans|login|account|key)$/.test(s.dataset.v || '') || !!SUB_OTP || Date.now() < Number(s.dataset.pay || 0) || [...s.querySelectorAll('input')].some(x => !['checkbox', 'radio', 'hidden'].includes(x.type) && x.value !== x.defaultValue)); }, 'खाते की खुली स्क्रीन', 'the open account screen');
   add(() => SAVING || PDF_SAVING || !!document.querySelector('.warnOv'), 'सेव से पहले का खुला सवाल', 'an open question before saving');
   add(() => [purchDraft].concat(PV.purch.stack || []).some(p => p && (p.edit || (Array.isArray(p.lines) && p.lines.some(wkLine)) || (p.bill || '').trim() || (p.supplier && !/^cash$/i.test(p.supplier.trim())))), 'अधूरी ख़रीद', 'an unfinished purchase');
   [['rcpt', 'अधूरी रसीद', 'an unfinished receipt'], ['pay', 'अधूरा भुगतान', 'an unfinished payment'], ['contra', 'अधूरी Contra एंट्री', 'an unfinished contra entry'], ['jv', 'अधूरा जर्नल', 'an unfinished journal']].forEach(([k, hi, en]) => add(() => (ST[k] || []).some(r => Number(r.amt) || (k !== 'contra' && r.a) || r.b || r.bill || (r.note || '').trim()), hi, en));
