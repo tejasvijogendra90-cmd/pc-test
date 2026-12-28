@@ -9,7 +9,7 @@ const PRE = `(() => { const f = () => { try{ if(typeof SUB !== 'undefined'){ SUB
 module.exports = async function(name, opt = {}){
   process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.stack || e)); process.exit(1); });
   const T = await two(1), W = T.W[0], url = 'http://127.0.0.1:' + (process.env.PORT || 8771) + '/app/index.html', res = []; let bad = 0;
-  await W.send('Network.enable'); await W.send('Network.setBlockedURLs', { urls:['*tejsoftware*'] }); await W.send('Page.addScriptToEvaluateOnNewDocument', { source:PRE });
+  if(process.env.SLOW) await W.send('Emulation.setCPUThrottlingRate', { rate:Number(process.env.SLOW) }); await W.send('Network.enable'); await W.send('Network.setBlockedURLs', { urls:['*tejsoftware*'] }); await W.send('Page.addScriptToEvaluateOnNewDocument', { source:PRE });
   const K = { T, W, res, wait:T.wait,
     say:(n, c, x) => { if(!c) bad++; const l = (c ? 'PASS ' : 'FAIL ') + n + (x === undefined ? '' : ' :: ' + (typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 500)); res.push(l); console.log(l); return !!c; },
     ev:async c => { const r = await W.ev('await (async()=>{ ' + c + ' })()'); if(typeof r === 'string' && r.startsWith('ERR')) throw Error(r + '\n in: ' + c.slice(0, 200)); return r; },
@@ -32,7 +32,7 @@ module.exports = async function(name, opt = {}){
   return K;
 };
 /* a middle-sized shop: 2 customers and suppliers, a few items, accounts */
-module.exports.SHOP = `normalize({ settings:{ name:'Keyboard Test Shop', st:'08', lang:'hi', next:1, ro:true, zipOn:false }, obs:{ 'sys:cash':50000, 'sys:bank':100000 },
+module.exports.SHOP = `normalize({ settings:{ name:'Keyboard Test Shop', st:'08', lang:'hi', next:1, ro:true, zipOn:false, bkAsked:true }, obs:{ 'sys:cash':50000, 'sys:bank':100000 },
   customers:[{ id:'C1', name:'Mohan Kirana', phone:'9000000301', st:'08' }, { id:'C2', name:'सीता जनरल स्टोर', phone:'9000000302', st:'08' }], suppliers:[{ id:'S1', name:'Gita Traders', phone:'9000000401', st:'08' }, { id:'S2', name:'गणेश सप्लायर', phone:'9000000402', st:'08' }],
   accounts:[{ id:'RENT', name:'Shop Rent', group:'Indirect Expenses' }, { id:'CAP', name:'Capital', group:'Capital Account' }], godowns:[{ id:'G2', name:'Back Store' }],
   items:[...Array(25)].map((_, i) => ({ id:'I' + (i + 1), name:['Almond', 'Biscuit', 'Cashew', 'Daliya', 'Elaichi', 'Fennel', 'Ghee', 'Haldi', 'Imli', 'Jeera', 'Kesar', 'Laung', 'Mustard', 'Noodles', 'Oats', 'Papad', 'Quinoa', 'Rajma', 'Sugar', 'Tea', 'Urad', 'Vinegar', 'Wheat', 'Yeast', 'चावल बासमती'][i], hsn:String(1001 + i), bc:'89000000' + (100 + i), unit:'pcs', sale:100 + i * 10, buy:70 + i * 8, stock:500, openingCost:70 + i * 8, gst:[0, 5, 12, 18][i % 4] })) })`;
