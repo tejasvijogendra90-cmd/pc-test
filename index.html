@@ -10955,7 +10955,7 @@ function qSelOpen(sel, first){
   const old = $id('qSel'); if(old) old.remove(); const r = sel.getBoundingClientRect(), box = document.body.appendChild(Object.assign(document.createElement('input'), { id:'qSel', value:first, autocomplete:'off' })); Object.assign(box.style, { left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' });
   const opts = [...sel.options].filter(o => o.value !== '' || o.textContent.trim()), done = back => { pkClose(); box.remove(); if(back && document.contains(sel)) sel.focus(); };
   const now = Math.max(0, opts.indexOf(sel.selectedOptions[0])), at0 = Math.max(0, now - 100), draw = () => { drawList(); if(!box.value.trim() && pk.el === box && pk.opts[now - at0]){ pk.i = now - at0; pkDraw(); } }, drawList = () => pkOpen(box, (box.value.trim() ? qFind(opts, o => o.textContent.replace(/\s*\([^)]*\)\s*$/, ''), box.value).slice(0, 60) : opts.slice(at0, at0 + 400)).map(o => ({ a:o.textContent.trim(), o })), o => { const id = sel.id; sel.value = o.o.value; done(false); sel.dispatchEvent(new Event('input', { bubbles:true })); sel.dispatchEvent(new Event('change', { bubbles:true })); const s2 = document.contains(sel) ? sel : id && $id(id); if(s2) s2.focus(); });
-  box.oninput = draw; box.onkeydown = e => { e.stopPropagation(); if(e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); done(true); return; } if(e.key === 'Enter' && !pk.opts.length){ e.preventDefault(); return; } pkKey(e); }; box.onblur = () => setTimeout(() => { if(document.activeElement !== box){ pkClose(); box.remove(); } }, 120);
+  box.oninput = draw; box.onkeydown = e => { e.stopPropagation(); if(e.key === 'Escape' || e.key === 'Tab'){ e.preventDefault(); done(true); return; } if(e.key === 'Enter' && !pk.opts.length){ e.preventDefault(); return; } pkKey(e); }; box.onblur = () => setTimeout(() => { if(document.activeElement !== box){ if(pk.el === box) pkClose(); box.remove(); } }, 120);
   box.focus(); box.setSelectionRange(first.length, first.length); draw();
 }
 
@@ -11372,7 +11372,7 @@ function rmRain(g, t, o, near){
   const up = () => { if(!down) return; down = false; if(LR.drag){ LR.drag = null; LR.av += (LR.rope[LR.rope.length - 1].x - lrAnchor().x) * -.00004; if(far > 22) lrToggle(); } };
   c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   document.addEventListener('keydown', e => { if(e.key === 'Enter' && l.classList.contains('show') && !l.classList.contains('lit') && !e.repeat && !document.querySelector('.warnOv')){ e.preventDefault(); e.stopPropagation(); lrPull(); } }, true);
-  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-08', PC_SHOW = '1.1.10';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
+  new MutationObserver(() => { if(l.classList.contains('show')) lrStart(); }).observe(l, { attributes:true, attributeFilter:['class'] }); if(l.classList.contains('show')) lrStart(); }const PC_VER = '2027-01-09', PC_SHOW = '1.1.11';   /* PC_VER: inner order of releases; PC_SHOW: the number people see */
 
 /* ===== Only in the trial copy: install, sample data and feedback. Nothing is sent anywhere by itself. ===== */
 let pcIns = null;
@@ -12874,6 +12874,12 @@ const NEWS_GX = [
       { hi:'E-way bill और E-invoice की फ़ाइल चुने हुए बिलों से बनती है (180 दिन और 30 दिन की सीमा पहले जाँची जाती है), और GSTIN जाँच से नंबर की बनावट देखकर सरकारी पन्ना खुलता है। ऐप portal पर ख़ुद कुछ नहीं भेजता और उसका password नहीं माँगता।', en:'The e-way bill and e-invoice files are made from the bills you tick (the 180-day and 30-day limits are checked first), and the GSTIN check looks at how the number is formed and opens the government page. The app sends nothing to the portal by itself and never asks for its password.', tab:'gstr', go:"GX.tab='ewb';showTab('gstr')", help:['E-way bill, E-invoice', 'E-way bill, E-invoice'] },
       { hi:'GST की सुरक्षा और कड़ी हुई: दूसरी दुकान, बिना GSTIN या बिना महीने वाली GSTR-2B फ़ाइल जोड़ी ही नहीं जाती, और तिमाही की फ़ाइल अकेले एक महीने में नहीं गिनी जाती। आपका फैसला उसी बिल से बँधा रहता है; GSTIN, तारीख़, रकम या कोई टैक्स बदले तो बिल फिर समीक्षा में आता है। सप्लायर का नोट किताब की वापसी तभी छुड़ाता है जब आप दोनों को जोड़ें। 0% बिक्री का प्रकार (nil, exempt, non-GST) एक बार चुनें। लंबी सूची में खोज और पन्ने हैं। GSTR-2B में हूबहू दोहराई पंक्ति एक ही बार गिनी जाती है; वही नंबर अलग तारीख़ या रकम के साथ हो तो समीक्षा में जाता है।', en:'GST is safer now: a GSTR-2B file of another shop, or without a GSTIN or a month, is not taken at all, and a quarter file is never counted for one month alone. Your decision stays tied to its bill; if the GSTIN, date, amount or any tax changes, the bill comes back to review. A supplier note releases a return in your books only when you link the two. Choose once the kind of 0% sales (nil, exempt, non-GST). Long lists have search and pages. A row written twice exactly alike in the GSTR-2B is counted once; the same number with another date or amount goes to review.', tab:'gstr', go:"GX.tab='b2';showTab('gstr')", help:['GSTR-2B मिलान', 'GSTR-2B matching'] }];
 const NEWS = [
+  { v:'2027-01-09', show:'1.1.11', add:[
+      {"hi":"अब पूरा काम सिर्फ़ keyboard से: ↑ ↓ ← → से चलें, Enter से खोलें या अगले खाने पर जाएँ, Shift + Enter से पिछले खाने पर, Esc से एक क़दम वापस। चुनी हुई चीज़ पर मोटी नारंगी रेखा दिखती है।","en":"All work with the keyboard alone: move with ↑ ↓ ← →, open or go to the next box with Enter, go to the box before with Shift + Enter, one step back with Esc. The chosen thing has a thick orange border.","help":["keyboard के बटन","Keyboard keys"]},
+      {"hi":"रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।","en":"Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.","help":["keyboard के बटन","Keyboard keys"]},
+      {"hi":"Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।","en":"Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.","help":["keyboard के बटन","Keyboard keys"]}], fix:[
+      {"hi":"अधूरा बिल, एंट्री या फ़ॉर्म छोड़कर जाने पर ऐप पहले पूछता है।","en":"The app asks before you leave an unfinished bill, entry or form.","help":["keyboard के बटन","Keyboard keys"]},
+      {"hi":"Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।","en":"When Enter stays pressed, no button or save runs a second time.","help":["keyboard के बटन","Keyboard keys"]}] },
   { v:'2027-01-08', show:'1.1.10', add:[
       {"hi":"ऊपर बाईं तरफ़ REJOBAHI के नीचे अब छोटे अक्षरों में कंपनी का नाम और logo दिखता है: \"A product by REJOTEJ SOFTWARE\"। छोटी खिड़की में यह लाइन छिप जाती है। आपके बिल पर कुछ नहीं जुड़ा।","en":"The company's name and logo now show in small letters under REJOBAHI at the top left: \"A product by REJOTEJ SOFTWARE\". In a small window the line is hidden. Nothing is added to your bills.","help":["स्क्रीन की पहचान","Know the screen"]}], fix:[] },
   { v:'2027-01-07', show:'1.1.9', add:[
@@ -13180,14 +13186,17 @@ setTimeout(verBoot, 1200);
    One place that moves the selection. The window sees every key first (knFirst): the topmost window, shortcuts, Escape, Shift+Enter and held keys are settled there.
    The screens' own handlers (bill table, name lists, calculator, questions) come next; what none of them used reaches knLast, which moves between fields, rows and buttons.
    One key does one thing: whoever uses it stops it. Exactly three key listeners are added here, once, when the app opens. */
-const KN = { on:false, ed:null, last:null, tabs:{}, win:[], org:null, ack:'', press:null, rec:'', buf:'', bufT:0, row:null, runs:0 };
+const KN = { on:false, ed:null, last:null, lay:{}, tabs:{}, win:[], org:null, ack:'', press:null, rec:'', buf:'', bufT:0, row:null, runs:0 };
 const KN_ROW = 'tr,.dayRow,.osRow,.docRow,.bsr', KN_CTL = 'button,input,select,textarea,summary,a[href],a[onclick]', KN_LS = 'tb_keys';
 const KN_LIST = ['daybook', 'list', 'cash', 'bank', 'ledger', 'aled', 'outs', 'stocksum', 'tb', 'pl', 'bs', 'gstr', 'audit', 'btsn', 'reord', 'intr', 'ana', 'cflow', 'dash', 'help', 'home', 'videos', 'share'];
-const knVis = e => !!e && e.isConnected && e.getClientRects().length > 0 && !e.disabled && getComputedStyle(e).visibility !== 'hidden';
+/* a button that is a label around a hidden file box */
+const KN_FILE = 'label:has(input[type=file])', knFile = e => !!e && e.tagName === 'LABEL' && e.matches(KN_FILE);
+const knFiles = () => document.querySelectorAll(KN_FILE).forEach(l => { const i = l.querySelector('input[type=file]'); if(l.tabIndex < 0 && !i.getClientRects().length) l.tabIndex = 0; });
+const knVis = e => !!e && e.isConnected && e.getClientRects().length > 0 && !e.disabled && (e.checkVisibility ? e.checkVisibility({ visibilityProperty:true }) : getComputedStyle(e).visibility !== 'hidden');
 const knText = e => !!e && ((e.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit', 'range', 'color', 'date', 'time', 'month'].includes(e.type)) || e.tagName === 'TEXTAREA');
-const knBtn = e => !!e && /^(BUTTON|SUMMARY|A)$/.test(e.tagName);
+const knBtn = e => !!e && (/^(BUTTON|SUMMARY|A)$/.test(e.tagName) || knFile(e));
 /* a table line with boxes to type in is a grid; every other line is one row to choose */
-const knGrid = tr => !!tr && tr.tagName === 'TR' && (!!tr.closest('.pvT') || !!tr.querySelector('input:not([type=checkbox]):not([type=hidden]),select,textarea'));
+const knGrid = tr => !!tr && tr.tagName === 'TR' && (!!tr.closest('.pvT') || !!tr.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea'));
 const knIsRow = e => !!e && e.nodeType === 1 && e.matches(KN_ROW) && (e.tagName !== 'TR' || (!!e.querySelector('td') && !e.matches('.tbG') && !knGrid(e)));
 const knRowOf = e => { let r = e && e.closest && e.closest(KN_ROW); while(r && !knIsRow(r)) r = r.parentElement && r.parentElement.closest(KN_ROW); return r || null; };
 /* the window on top: everything under it is left alone */
@@ -13201,7 +13210,7 @@ const knView = () => $id(tab + 'View');
 const knZone = e => e.closest('#rail') ? 'rail' : e.closest('#pcTabs') ? 'tabs' : e.closest('header') ? 'head' : 'view';
 const knZoneBox = z => z === 'rail' ? [$id('rail')] : z === 'tabs' ? [$id('pcTabs')] : z === 'head' ? [document.querySelector('header')] : [$id('vbar'), knView()];
 function knAll(boxes){
-  const out = []; boxes.forEach(b => { if(!b) return; b.querySelectorAll(KN_CTL + ',[tabindex="0"],' + KN_ROW).forEach(e => { const row = knIsRow(e);
+  const out = []; knFiles(); boxes.forEach(b => { if(!b) return; b.querySelectorAll(KN_CTL + ',[tabindex="0"],' + KN_ROW).forEach(e => { const row = knIsRow(e);
     if(!row && (e.matches(KN_ROW) || e.tabIndex < 0 || e.type === 'hidden')) return; const up = row ? knRowOf(e.parentElement) : knRowOf(e); if(up && up !== e) return; if(knVis(e)) out.push(e); }); }); return out;
 }
 const knCtls = row => [...row.querySelectorAll(KN_CTL)].filter(e => e.tabIndex >= 0 && e.type !== 'hidden' && knVis(e));
@@ -13214,11 +13223,12 @@ function knFocus(e, o){
 function knSee(e){ e.scrollIntoView({ block:'nearest', inline:'nearest', behavior:'instant' }); }
 /* a screen drawn again gives new boxes; the same one is found by what it carries */
 const knKey = e => e.id ? '#' + e.id : e.tagName + '|' + ['r', 'f', 'h', 'si', 'sf', 'no', 'n', 'dk', 'go', 'do', 'a', 't', 'x'].map(k => e.dataset[k] === undefined ? '' : k + e.dataset[k]).join() + '|' + (e.getAttribute('onclick') || e.getAttribute('onchange') || e.getAttribute('oninput') || '') + '|' + (knIsRow(e) || knBtn(e) ? e.textContent.slice(0, 200) : '');
-function knMark(e){ const r = e.getBoundingClientRect(); return { e, k:null, tab, y:r.top, x:r.left, row:e.dataset && e.dataset.no ? 'no' : '' }; }
+function knMark(e){ const r = e.getBoundingClientRect(); return { e, k:null, isR:knIsRow(e), tab, y:r.top, x:r.left, row:e.dataset && e.dataset.no ? 'no' : '' }; }
 function knFind(m, box){
   if(!m) return null; if(m.e.isConnected && knVis(m.e) && (!box || box.contains(m.e))) return m.e; if(!box) return null; if(!m.k) m.k = knKey(m.e);
   if(m.k[0] === '#'){ const x = $id(m.e.id); return x && box.contains(x) && knVis(x) ? x : null; }
   const same = [...box.querySelectorAll(m.e.tagName)].filter(x => knKey(x) === m.k && knVis(x)); if(!same.length && m.e.dataset.no){ const x = [...box.querySelectorAll('tr.row')].find(q => q.dataset.no === m.e.dataset.no); return x || null; }
+  if(!same.length && m.isR){ const R = [...box.querySelectorAll(KN_ROW)].filter(x => knIsRow(x) && knVis(x)).map(x => [Math.abs(x.getBoundingClientRect().top - m.y), x]).sort((a, b) => a[0] - b[0])[0]; return R && R[0] < 70 ? R[1] : null; } /* its words changed (ticked, corrected): the line at the same place */
   if(same.length < 2) return same[0] || null; const d = x => { const r = x.getBoundingClientRect(); return Math.abs(r.top - m.y) + Math.abs(r.left - m.x); }; return same.sort((a, b) => d(a) - d(b))[0];
 }
 /* where a screen starts */
@@ -13236,7 +13246,8 @@ const knLastRow = b => { const r = [...b.querySelectorAll('tr.row')]; return r[r
 /* after a redraw, or when a window closes, the selection goes back to its place */
 function knSettle(){
   if(!KN.on || LIVE.quiet) return; const a = document.activeElement; if(a && a !== document.body && a.isConnected && knVis(a)) return; const b = knBox();
-  if(b){ if(b.id === 'lamp' || b.classList.contains('warnOv')) return; const m = KN.last && KN.last.box === b.id ? knFind(KN.last, b) : null; knFocus(m || knBoxStart(b)); return; }
+  if(b){ if(b.id === 'lamp' || b.classList.contains('warnOv')) return; knFocus(knFind(KN.lay[b.id], b) || knBoxStart(b)); return; }
+  const l = KN.last; if(l && !l.box && l.z !== 'view'){ const q = knFind(l, knZoneBox(l.z)[0]); if(q){ knFocus(q); return; } }
   const m = KN.tabs[tab], v = knView(); let e = m && m.sel ? knFind(m.sel, document.body) : null; if(e && e.matches('button.green') && !KN_LIST.includes(tab) && !LIST[tab] && !m.back && v.contains(e)) e = null; knFocus(e || knStart(v));
 }
 /* ---------- which one lies next on that side ---------- */
@@ -13250,7 +13261,7 @@ function knNear(e, dir, list){
 }
 /* "Show more" under a long list is pressed by the arrows themselves */
 function knMore(row){ const v = row.closest('.view,#modal,#acBox') || document.body; return [...v.querySelectorAll('button')].filter(knVis).find(b => /^(और दिखाएँ|Show more)/.test(b.textContent.trim()) && (row.compareDocumentPosition(b) & 4)) || null; }
-const knSib = (r, s) => { let n = r; do n = s > 0 ? n.nextElementSibling : n.previousElementSibling; while(n && !(knIsRow(n) && knVis(n))); return n; };
+const knSib = (r, s) => { let n = r; do n = s > 0 ? n.nextElementSibling : n.previousElementSibling; while(n && !((knIsRow(n) || (knGrid(n) && knCtls(n).length)) && knVis(n))); return n; };
 function knRows(r){ return [...r.parentElement.children].filter(x => knIsRow(x) && knVis(x)); }
 function knStep(row, s){
   let n = knSib(row, s); if(n || s < 0) return n; const b = knMore(row); if(!b) return null; const m = knMark(row), i = knRows(row).indexOf(row), v = row.closest('.view,#modal,#acBox') || document.body, par = row.parentElement; b.click();
@@ -13261,11 +13272,11 @@ function knMove(e, dir){
   const H = dir === 'ArrowLeft' || dir === 'ArrowRight', s = dir === 'ArrowDown' || dir === 'ArrowRight' ? 1 : -1, box = knBox(), tr = e.closest('tr');
   if(knGrid(tr) && e !== tr){ const cs = knCtls(tr), i = cs.indexOf(e);
     if(H){ const n = cs[i + s]; if(n) return knFocus(n); if(!box && s < 0) return knMenu(); return true; }
-    let t2 = tr; while((t2 = s > 0 ? t2.nextElementSibling : t2.previousElementSibling)){ if(!knGrid(t2)) continue; const c2 = knCtls(t2); if(!c2.length) continue; const f = e.dataset.f || e.dataset.sf, k = e.dataset.sf ? 'sf' : 'f'; return knFocus((f && c2.find(x => x.dataset[k] === f)) || (f ? c2[0] : c2[Math.min(i, c2.length - 1)])); } }
+    let t2 = tr; while((t2 = s > 0 ? t2.nextElementSibling : t2.previousElementSibling)){ if(!knGrid(t2) && !knIsRow(t2)) continue; const c2 = knCtls(t2); if(!c2.length){ if(knIsRow(t2) && knVis(t2)) return knFocus(t2); continue; } const f = e.dataset.f || e.dataset.sf, k = e.dataset.sf ? 'sf' : 'f'; return knFocus((f && c2.find(x => x.dataset[k] === f)) || (f ? c2[0] : c2[Math.min(i, c2.length - 1)])); } }
   const row = knRowOf(e);
   if(row){ const cs = knCtls(row), i = cs.indexOf(e);
     if(H){ if(e === row && s > 0 && cs.length && !row.hasAttribute('onclick')) return knFocus(cs[0]); if(e === row && s > 0 && cs.length > 1) return knFocus(cs[0]); if(e !== row){ const n = cs[i + s]; if(n) return knFocus(n); if(s < 0) return knFocus(row); return true; } }
-    else { const n = knStep(row, s); if(n){ const c2 = e === row ? [] : knCtls(n); return knFocus(c2[Math.min(i, c2.length - 1)] || n); } } }
+    else { const n = knStep(row, s); if(n){ const c2 = e === row && knIsRow(n) ? [] : knCtls(n); return knFocus(c2[Math.min(i, c2.length - 1)] || n); } } }
   const from = row || e, z = box ? '' : knZone(from), list = knAll(box ? [box.id === 'modal' ? box.querySelector('.box') : box] : knZoneBox(z));
   let n = knNear(from, dir, list);
   const cd = from.closest('.card'); if(!n && H && row && s > 0 && cd) n = list.find(x => !knIsRow(x) && cd.parentElement.contains(x) && !cd.contains(x) && x.getBoundingClientRect().left >= from.getBoundingClientRect().right - 4); /* the panel beside a list */
@@ -13311,16 +13322,16 @@ function knPrim(row){
   return row.querySelector('input[type=checkbox]:not([disabled])') || b.find(x => !x.classList.contains('red')) || null;
 }
 function knOpen(row){
-  const p = knPrim(row); if(!p) return false; const body = $id('modalBody'), inBox = $id('modal').contains(row);
+  const p = knPrim(row); if(!p){ const c = knCtls(row)[0]; return c ? knFocus(c) : false; } const body = $id('modalBody'), inBox = $id('modal').contains(row);
   if(inBox){ const kids = [...body.childNodes], bx = $id('modal').querySelector('.box'), keep = { kids, m:knMark(row), y:bx.scrollTop, cls:$id('modal').className }; p.click(); setTimeout(() => { if($id('modal').style.display === 'block' && kids[0] && !kids[0].isConnected) KN.win.push(keep); }, 0); return true; }
   p.click(); return true;
 }
 /* ---------- typing on a list: the search box of the screen, or the line that starts with the letters ---------- */
 function knType(e, ch){
-  const row = knRowOf(e); if(!row || ch === ' ') return false; const box = knBox() || knView(), f = [...box.querySelectorAll('input')].find(x => knVis(x) && liveFind(x) && !x.closest('header'));
+  const mn = e.closest('#fly,#rail'), row = mn ? e.closest('button') : knRowOf(e); if(!row || ch === ' ') return false; const box = knBox() || knView(), f = !mn && [...box.querySelectorAll('input')].find(x => knVis(x) && liveFind(x) && !x.closest('header'));
   if(f){ f.focus(); try{ f.setSelectionRange(f.value.length, f.value.length); }catch(x){} return 'pass'; }
-  const now = Date.now(); KN.buf = now - KN.bufT > 900 ? ch : KN.buf + ch; KN.bufT = now; const w = KN.buf.toLowerCase(), L0 = knRows(row), i = L0.indexOf(row), order = L0.slice(KN.buf.length > 1 ? i : i + 1).concat(L0.slice(0, KN.buf.length > 1 ? i : i + 1));
-  const tx = r => r.textContent.trim().toLowerCase(), hit = order.find(r => tx(r).startsWith(w) || [...r.querySelectorAll('td,b')].some(c => c.textContent.trim().toLowerCase().startsWith(w))) || order.find(r => tx(r).split(/[\s·,/()-]+/).some(p => p.startsWith(w))) || (w.length > 1 && order.find(r => [...r.querySelectorAll('td,b')].some(c => qHit(c.textContent, KN.buf)))); if(hit) knFocus(hit); return true;
+  const now = Date.now(); KN.buf = now - KN.bufT > 900 ? ch : KN.buf + ch; KN.bufT = now; const w = KN.buf.toLowerCase(), L0 = mn ? [...mn.querySelectorAll('button')].filter(knVis) : knRows(row), i = L0.indexOf(row), order = L0.slice(KN.buf.length > 1 ? i : i + 1).concat(L0.slice(0, KN.buf.length > 1 ? i : i + 1));
+  const tx = r => (mn ? r.textContent.replace(/^[^\p{L}\p{N}]+/u, '') : r.textContent).trim().toLowerCase(), hit = order.find(r => tx(r).startsWith(w) || [...r.querySelectorAll('td,b')].some(c => c.textContent.trim().toLowerCase().startsWith(w))) || order.find(r => tx(r).split(/[\s·,/()-]+/).some(p => p.startsWith(w))) || (w.length > 1 && order.find(r => [...r.querySelectorAll('td,b')].some(c => qHit(c.textContent, KN.buf)))); if(hit) knFocus(hit); return true;
 }
 /* ---------- Escape: one step back ---------- */
 const knAct = () => document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
@@ -13402,9 +13413,9 @@ document.addEventListener('click', e => { const x = e.target.closest && e.target
 const knTabGo = x => { if(tab === x && !LIST[x] && !fkModal()) return knFocus(knStart()); knGo(x); };
 function knGo(x, f){ const go = () => { pkClose(); if(LIST[x]) LIST[x] = false; showTab(x); const s = knStart(); if((KN.on || f) && s) knFocus(s); }; const g2 = () => tab === x ? go() : knLeave(go); if(fkModal()) knShut(g2); else g2(); }
 const KN_BIND = [
-  ...['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'].map(k => [k, k, FK[k][0], FK[k][1], () => fkRun(k)]), ['F12', 'F12', 'शॉर्टकट की पट्टी, फिर एक अक्षर', 'Shortcut bar, then a letter', () => { kbToggle(); KSEQ = 1; kbDraw(); clearTimeout(kbToggle.t); kbToggle.t = setTimeout(() => { KSEQ = 0; kbDraw(); }, 5000); }],
+  ...['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11'].map(k => [k, k, FK[k][0], FK[k][1], () => ['F7', 'F9', 'F10', 'F11'].includes(k) && fkModal() && knBoxDirty() ? knShut(() => fkRun(k)) : fkRun(k)]), ['F12', 'F12', 'शॉर्टकट की पट्टी, फिर एक अक्षर', 'Shortcut bar, then a letter', () => { kbToggle(); KSEQ = 1; kbDraw(); clearTimeout(kbToggle.t); kbToggle.t = setTimeout(() => { KSEQ = 0; kbDraw(); }, 5000); }],
   ['calc', 'Alt+=', 'कैलकुलेटर', 'Calculator', () => calcOpen()], ['save', 'Ctrl+S', 'सेव', 'Save', () => { const b = fkModalSave(); if(b) b.click(); else if(!fkModal()){ if(fkVch()) pvSave(pvKind()); else if(stKey() && !LIST[stKey()]) stSave(stKey()); else { const g = [...knView().querySelectorAll('button.green')].filter(x => knVis(x) && /💾|सेव|Save/.test(x.textContent)); if(g.length === 1) g[0].click(); } } }],
-  ['print', 'Ctrl+P', 'प्रिंट', 'Print', () => { const b = fkModal() && [...$id('modalBody').querySelectorAll('button')].find(x => knVis(x) && /printInv|printHTML|window\.print/.test(x.getAttribute('onclick') || '')); if(b) b.click(); else if(!fkModal()) fkRun('F10'); }],
+  ['print', 'Ctrl+P', 'प्रिंट', 'Print', () => { const b = fkModal() && [...$id('modalBody').querySelectorAll('button')].find(x => knVis(x) && /printInv|printHTML|window\.print/.test(x.getAttribute('onclick') || '')); if(b) b.click(); else if(!fkModal()){ if(fkOk('F10')) fkRun('F10'); else window.print(); } }],
   ['find', 'Ctrl+K', 'कुछ भी खोजें', 'Search anything', () => { if(!fkModal()) knFocus($id('gsq')); }], ['menu', 'Alt+Q', 'बाईं मेनू पर जाएँ', 'Go to the menu', () => { if(!fkModal()) knMenu(); }],
   ['new', 'Alt+N', 'नया बिल', 'New bill', () => knTabGo('new')], ['list', 'Alt+R', 'बिक्री रजिस्टर', 'Sales register', () => knTabGo('list')], ['home', 'Alt+H', 'होम', 'Home', () => knTabGo('home')],
   ...[['1', 'new', 'बिक्री', 'Sale'], ['2', 'purch', 'ख़रीद', 'Purchase'], ['3', 'rcpt', 'रसीद', 'Receipt'], ['4', 'pay', 'पेमेंट', 'Payment'], ['5', 'contra', 'Contra', 'Contra'], ['6', 'jv', 'Journal', 'Journal'], ['7', 'cn', 'क्रेडिट नोट', 'Credit note'], ['8', 'dn', 'डेबिट नोट', 'Debit note']].map(x => ['alt' + x[0], 'Alt+' + x[0], x[2], x[3], () => knTabGo(x[1])]),
@@ -13474,6 +13485,7 @@ function knFirst(e){
   if(e.isComposing || e.keyCode === 229){ e.stopImmediatePropagation(); return; } /* Hindi and other words being put together: every key belongs to the typing */
   if(/^(Control|Alt|Shift|Meta)$/.test(e.key)) return; knMode(true); const k = e.key, a = e.target, box = knBox();
   if(KN.rec && $id('knHelp')){ knStop(e); const id = KN.rec, c = knCombo(e); if(!c || e.repeat) return; if(k === 'Escape'){ KN.rec = ''; $id('knMsg').textContent = ''; return; } const why = knSet(id, c); if(why){ $id('knMsg').textContent = '⚠️ ' + c + ': ' + why; return; } knHelp(L('बदल गया: ', 'Changed: ') + c); knFocus($id('knHelp').querySelector('[data-knc="' + id + '"]')); return; }
+  if(k !== 'Enter') KN.press = null; /* other work came in between: the next Save is a new one */
   const calc = CALC && $id('calcBox').contains(a), busy = box && ['lamp', 'subWall', 'ulock', 'lock', 'welcomeBox'].includes(box.id), warn = box && box.classList.contains('warnOv');
   if(k === 'Enter'){ if(e.repeat && a.tagName !== 'TEXTAREA'){ knStop(e); return; } /* a held Enter counts once */
     if(knBtn(a) && a.matches('.green,[data-do="save"],[data-sd="save"]')){ const s = tab + knKey(a), n = Date.now(); if(KN.press && KN.press.s === s && n - KN.press.t < 450){ KN.press.t = n; knStop(e); return; } KN.press = { s, t:n }; } }
@@ -13484,7 +13496,8 @@ function knFirst(e){
   if(k === 'Escape'){ if(KSEQ || warn || $id('qSel') || (pk.el && pk.el === document.activeElement) || busy) return; pkClose(); if(e.repeat){ knStop(e); return; } if(knEsc()) knStop(e); return; }
   if(e.ctrlKey || e.altKey || e.metaKey){ if(e.altKey && k === 'ArrowDown' && a.tagName === 'SELECT'){ knStop(e); qSelOpen(a, ''); } return; }
   if((k === 'ArrowDown' || k === 'ArrowUp') && pk.el === a) pk.moved = true;
-  if(warn || (KSEQ && k.length === 1)) return; if(box && box.id !== 'lamp' && !box.contains(a) && !a.closest('#qSel')){ if(k === 'Tab' || k === 'Enter' || k.startsWith('Arrow') || k.length === 1){ knStop(e); knFocus((KN.last && KN.last.box === box.id && knFind(KN.last, box)) || knBoxStart(box)); } return; } /* nothing happens behind a window */
+  if(warn || (KSEQ && k.length === 1)) return; if(box && box.id !== 'lamp' && !box.contains(a) && !a.closest('#qSel')){ if(k === 'Tab' || k === 'Enter' || k.startsWith('Arrow') || k.length === 1){ knStop(e); knFocus(knFind(KN.lay[box.id], box) || knBoxStart(box)); } return; } /* nothing happens behind a window */
+  if(k === 'Tab') knFiles();
   if(k === 'Tab' && box && ['modal', 'acBox', 'fly'].includes(box.id)){ const L0 = knAll([box.id === 'modal' ? box.querySelector('.box') : box]).flatMap(x => knIsRow(x) ? [x, ...knCtls(x)] : [x]), i = L0.indexOf(a); if(L0.length && (i < 0 || (e.shiftKey ? i === 0 : i === L0.length - 1))){ knStop(e); knFocus(e.shiftKey ? L0[L0.length - 1] : L0[0]); } return; }
   if(k === 'Enter' && e.shiftKey && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.matches('button.green'))){ knStop(e); pkClose(); knPrev(a); return; }
   if(k === 'Enter' && pk.el === a && !pk.moved && !a.value.trim()){ if(a.dataset.qlist){ knStop(e); pkClose(); knNext(a); return; } if(a.dataset.sf === 'a' && Number(a.dataset.si) > 0){ knStop(e); pkClose(); knFocus(knView().querySelector('[data-sd="save"]')); return; } }
@@ -13495,11 +13508,12 @@ function knLast(e){
   if(!box && (a === document.body || a === document.documentElement || !knVis(a))){ if(nav || k === 'Tab'){ e.preventDefault(); KN.on = true; knSettle(); } return; } /* the first key after the mouse, or after the app opened */
   if(box && !box.contains(a)) return; if(box && box.id === 'lamp' && !a.closest('#lform')) return;
   const used = r => { if(r) e.preventDefault(); return r; }, text = knText(a);
+  if((k === 'Enter' || k === ' ') && knFile(a)){ a.querySelector('input[type=file]').click(); return used(true); }
   if(k === 'Enter'){ if(a.tagName === 'TEXTAREA' || knBtn(a) || a.id === 'gsq' || /Enter/.test(a.getAttribute('onkeydown') || '')) return; const row = knIsRow(a) ? a : null; if(row) return used(knOpen(row) || true); if(a.type === 'file'){ a.click(); return used(true); }
     if(!/^(INPUT|SELECT)$/.test(a.tagName)) return; if(liveFind(a) && a.type !== 'checkbox'){ const v = knScope(a), r = knAll([v]).find(x => knIsRow(x) && (a.compareDocumentPosition(x) & 4)); if(r) return used(knFocus(r)); } return used(knNext(a)); }
   if(k === ' '){ if(a.tagName === 'SELECT'){ e.preventDefault(); qSelOpen(a, ''); } else if(knIsRow(a)){ e.preventDefault(); const c = a.querySelector('input[type=checkbox]:not([disabled])'); if(c){ const m = knMark(a); c.click(); const n = knFind(m, document.body); if(n && n !== document.activeElement) knFocus(n); } } else if(a.type === 'date' && a.showPicker){ e.preventDefault(); try{ a.showPicker(); }catch(x){} } return; }
   if(a.type === 'date' && KN.ed !== a && /^\d$/.test(k)) KN.ed = a;
-  if(k.length === 1){ if(knIsRow(a)){ const r = knType(a, k); if(r && r !== 'pass') e.preventDefault(); } return; }
+  if(k.length === 1){ if(knIsRow(a) || a.closest('#fly,#rail')){ const r = knType(a, k); if(r && r !== 'pass') e.preventDefault(); } return; }
   if(!nav) return; const H = k === 'ArrowLeft' || k === 'ArrowRight', AR = k.startsWith('Arrow');
   if(a.type === 'date' || a.type === 'time' || a.type === 'month'){ if(KN.ed === a || !AR) return; return used(knMove(a, k)); }
   if(text){ if(!AR){ if(k.startsWith('Page')) used(knJump(a, k)); return; } let s = null, z = null; try{ s = a.selectionStart; z = a.selectionEnd; }catch(x){} const n = a.value.length, all = s === null ? KN.ed !== a : s === 0 && z === n, back = k === 'ArrowLeft' || k === 'ArrowUp';
@@ -13508,7 +13522,7 @@ function knLast(e){
   if(a.type === 'range' || a.type === 'color') return; if(AR) return used(knMove(a, k)); used(knJump(a, k));
 }
 /* what was chosen last on every screen, so that coming back finds it */
-function knIn(e){ const a = e.target; if(!a || !a.closest) return; if(KN.ed !== a) KN.ed = null; if(a.id === 'qSel' || a.closest('#calcBox') || a.closest('.warnOv')) return; const b = knBox(); KN.last = Object.assign(knMark(a), { box:b ? b.id : '' }); if(!b && a.closest('.view,#vbar')){ const o = KN.tabs[tab] = KN.tabs[tab] || {}; o.sel = KN.last; o.back = false; } const r = knIsRow(a); if(r){ a.classList.add('knR'); KN.row = a; } if(KN.on) knHint(); }
+function knIn(e){ const a = e.target; if(!a || !a.closest) return; if(KN.ed !== a) KN.ed = null; if(a.id === 'qSel' || a.closest('#calcBox') || a.closest('.warnOv')) return; const b = knBox(); KN.last = Object.assign(knMark(a), { box:b ? b.id : '', z:b ? '' : knZone(a) }); if(b && b.contains(a)) KN.lay[b.id] = KN.last; if(!b && a.closest('.view,#vbar')){ const o = KN.tabs[tab] = KN.tabs[tab] || {}; o.sel = KN.last; o.back = false; } const r = knIsRow(a); if(r){ a.classList.add('knR'); KN.row = a; } if(KN.on) knHint(); }
 window.addEventListener('keydown', knFirst, true); window.addEventListener('keydown', knLast); document.addEventListener('focusin', knIn);
 document.addEventListener('input', e => { KN.ed = e.target; }, true);
 /* the mouse takes over at once; the next key goes on from what was clicked */
@@ -13516,7 +13530,7 @@ window.addEventListener('pointerdown', () => knMode(false), true);
 document.addEventListener('click', e => { if(KN.pass || !e.isTrusted || !e.target.closest || knBox() && knBox().id !== 'fly') return; const x = e.target.closest('#rail [data-r],#pcTabs [data-t],#fly .mi'); if(!x) return; const to = x.dataset.r || x.dataset.t || x.dataset.k || ''; if(!to || to === tab || /^[#@]/.test(to)) return; const w = knWork(); if(!w || KN.ack === tab + w) return;
   e.preventDefault(); e.stopImmediatePropagation(); pcFlyClose(); knLeave(() => { KN.pass = true; try{ if(x.isConnected && x.getClientRects().length) x.click(); else showTab(to); } finally { KN.pass = false; } }); }, true);
 /* screens and windows that are drawn again or closed */
-{ let q = 0; const soon = () => { if(q || !KN.on) return; q = 1; setTimeout(() => { q = 0; knSettle(); }, 0); }; new MutationObserver(soon).observe(document.querySelector('.wrap'), { childList:true, subtree:true }); new MutationObserver(soon).observe($id('modalBody'), { childList:true }); new MutationObserver(soon).observe($id('acBox'), { childList:true, attributes:true, attributeFilter:['class'] });
+{ let q = 0; const soon = () => { if(q || !KN.on) return; q = 1; setTimeout(() => { q = 0; knSettle(); }, 0); }; new MutationObserver(soon).observe(document.querySelector('.wrap'), { childList:true, subtree:true }); new MutationObserver(soon).observe($id('modalBody'), { childList:true }); ['rail', 'pcTabs'].forEach(i => new MutationObserver(soon).observe($id(i), { childList:true, subtree:true })); new MutationObserver(soon).observe($id('acBox'), { childList:true, attributes:true, attributeFilter:['class'] });
   let fly = false; new MutationObserver(() => { const on = $id('fly').classList.contains('on'); if(on === fly) return; fly = on; if(KN.on) setTimeout(() => { if(on && $id('fly').classList.contains('on')){ if(!$id('fly').contains(document.activeElement)) knFocus(knBoxStart($id('fly'))); } else knSettle(); }, 0); }).observe($id('fly'), { attributes:true, attributeFilter:['class'] });
   let was = false; new MutationObserver(() => { const on = $id('modal').style.display === 'block'; if(on === was) return; was = on; if(!on) KN.win = []; if(!KN.on) return; setTimeout(() => { if(on){ const m = $id('modal'); if(m.style.display === 'block' && !m.contains(document.activeElement) && !document.querySelector('.warnOv')) knFocus(knBoxStart(m)); } else { const a = document.activeElement; if(!knBox() && a && $id('modal').contains(a)) a.blur(); knSettle(); } }, 0); }).observe($id('modal'), { attributes:true, attributeFilter:['style'] }); }
 { const o = showTab; showTab = function(x){ const from = tab, S = KN.tabs[from] = KN.tabs[from] || {}; S.y = scrollY; S.in = [...(knView() || document.body).querySelectorAll('.scroll,.dayList,[style*="overflow"]')].map(e => e.scrollTop); const r = o.apply(this, arguments);
@@ -13527,7 +13541,7 @@ document.addEventListener('click', e => { if(KN.pass || !e.isTrusted || !e.targe
 /* closing the app with an entry half typed: the browser asks. A sale is kept as a draft by itself */
 window.addEventListener('beforeunload', e => { if(VR.go) return; const w = [purchDraft].concat(PV.purch.stack || []).some(p => p && Array.isArray(p.lines) && p.lines.some(wkLine)) || Object.values(ST).some(R => R.some(r => Number(r.amt))) || (qDraft && qDraft.lines.length) || POS.lines.length; if(w){ e.preventDefault(); e.returnValue = ''; } });
 knLoad();
-(() => { const st = document.createElement('style'); st.textContent = 'html{scroll-padding:104px 0 calc(var(--kbH,0px) + 44px)}.pvScroll,.scroll,.acTb,.pdfTb{scroll-padding:36px 0 6px}.knR{outline:0}body.kn .knR:focus{outline:2px solid var(--acc);outline-offset:-2px;background:var(--acc2);box-shadow:inset 4px 0 0 var(--acc)}body.kn :is(button,summary,a,[tabindex="0"]):focus{outline:3px solid var(--acc);outline-offset:1px}body.kn #rail button:focus,body.kn #fly .mi:focus,body.kn #pcTabs button:focus,body.kn .pcK button:focus,body.kn .todo button:focus{outline-offset:-3px;background:var(--acc2)!important}body.kn :is(input,select,textarea):focus{outline:2px solid var(--acc);outline-offset:0}body.kn #lamp :focus{outline-color:#ffd27a}.tapRow,[data-dk]{cursor:pointer}#knHint{color:var(--txt);flex:none}.knT td:nth-child(2){white-space:nowrap}.knT td:last-child{text-align:right}#knMsg{min-height:20px;color:var(--bad);font-weight:600;margin:4px 0}.warnOv.knAsk .warnBtns{flex-wrap:wrap}'; document.head.append(st); })();
+(() => { const st = document.createElement('style'); st.textContent = 'html{scroll-padding:104px 0 calc(var(--kbH,0px) + 44px)}.pvScroll,.scroll,.acTb,.pdfTb{scroll-padding:36px 0 6px}.knR{outline:0}body.kn .knR:focus{outline:2px solid var(--acc);outline-offset:-2px;background:var(--acc2);box-shadow:inset 4px 0 0 var(--acc)}body.kn :is(button,summary,a,label,[tabindex="0"]):focus{outline:3px solid var(--acc);outline-offset:1px}body.kn #rail button:focus,body.kn #fly .mi:focus,body.kn #pcTabs button:focus,body.kn .pcK button:focus,body.kn .todo button:focus{outline-offset:-3px;background:var(--acc2)!important}body.kn :is(input,select,textarea):focus{outline:2px solid var(--acc);outline-offset:0}body.kn #lamp :focus{outline-color:#ffd27a}.tapRow,[data-dk]{cursor:pointer}#knHint{color:var(--txt);flex:none}.knT td:nth-child(2){white-space:nowrap}.knT td:last-child{text-align:right}#knMsg{min-height:20px;color:var(--bad);font-weight:600;margin:4px 0}.warnOv.knAsk .warnBtns{flex-wrap:wrap}'; document.head.append(st); })();
 /* ===== end of the keyboard engine ===== */
 </script>
 </body>

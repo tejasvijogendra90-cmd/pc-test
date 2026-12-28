@@ -1,20 +1,28 @@
 {
- "v": "2027-01-08",
- "show": "1.1.10",
+ "v": "2027-01-09",
+ "show": "1.1.11",
  "must": "2027-01-06",
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "data": 1,
  "hi": [
-  "ऊपर बाईं तरफ़ REJOBAHI के नीचे अब छोटे अक्षरों में कंपनी का नाम और logo दिखता है: \"A product by REJOTEJ SOFTWARE\"। छोटी खिड़की में यह लाइन छिप जाती है। आपके बिल पर कुछ नहीं जुड़ा।"
+  "अब पूरा काम सिर्फ़ keyboard से: ↑ ↓ ← → से चलें, Enter से खोलें या अगले खाने पर जाएँ, Shift + Enter से पिछले खाने पर, Esc से एक क़दम वापस। चुनी हुई चीज़ पर मोटी नारंगी रेखा दिखती है।",
+  "रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।",
+  "Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।",
+  "अधूरा बिल, एंट्री या फ़ॉर्म छोड़कर जाने पर ऐप पहले पूछता है।",
+  "Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।"
  ],
  "en": [
-  "The company's name and logo now show in small letters under REJOBAHI at the top left: \"A product by REJOTEJ SOFTWARE\". In a small window the line is hidden. Nothing is added to your bills."
+  "All work with the keyboard alone: move with ↑ ↓ ← →, open or go to the next box with Enter, go to the box before with Shift + Enter, one step back with Esc. The chosen thing has a thick orange border.",
+  "Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.",
+  "Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.",
+  "The app asks before you leave an unfinished bill, entry or form.",
+  "When Enter stays pressed, no button or save runs a second time."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1830279,
-   "sha": "cc37a783ab2176f73c717c8d0da1d7d7f613c8fbbb17c61fe300e31aadffe583"
+   "size": 1893755,
+   "sha": "ee8c6e6f0ce7325aa1d80cf1f2e92ffc0a796cc639862e53154efd55e6de3f33"
   },
   {
    "p": "manifest.json",
@@ -53,13 +61,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3739352,
-   "sha": "1904e0a8883692126787d2ad647d00179e1dd05e4d7b55eb689b6b03df6b345a"
+   "size": 3757845,
+   "sha": "03bd01ddc54c831362e6f03a816be7fefdac92d8d424d20b1c1ef38db1c0bee0"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3564487,
-   "sha": "d4b0dc65fba946af4797059446fd372c56977cbc906f691e33d130aab3a0dbea"
+   "size": 3580582,
+   "sha": "59e1e519a70b5855ba18a916308583b3dca29f86271b421bbb3bada119d9495d"
   },
   {
    "p": "privacy-policy.html",

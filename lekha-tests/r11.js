@@ -38,7 +38,7 @@ const KEY = { F1:112, F2:113, F3:114, F4:115, F5:116, F6:117, F7:118, F8:119, F9
     /* 1. the bar: button, F12, remembered after opening again */
     say(P + 'bar hidden at first; the button says ' + (lang === 'hi' ? '"⌨ शॉर्टकट दिखाएँ"' : '"⌨ Show shortcuts"'), JSON.parse(await ev(`return JSON.stringify(!document.body.classList.contains('kbOn') && $id('kbTog').textContent === '⌨ ' + L('शॉर्टकट दिखाएँ', 'Show shortcuts'))`)));
     await click('#kbTog');
-    say(P + 'button opens the bar with all 13 keys and the 8 F12 letters in ' + (lang === 'hi' ? 'Hindi' : 'English'), JSON.parse(await ev(`const b = $id('kbBar'); return JSON.stringify(document.body.classList.contains('kbOn') && getComputedStyle(b).display === 'flex' && b.querySelectorAll('[data-kb]').length === 21 && b.innerText.includes(L('नई बिक्री', 'New sale')) && b.innerText.includes(L('कैलकुलेटर', 'Calculator')))`)));
+    say(P + 'button opens the bar with all 13 keys and the 9 F12 letters in ' + (lang === 'hi' ? 'Hindi' : 'English'), JSON.parse(await ev(`const b = $id('kbBar'); return JSON.stringify(document.body.classList.contains('kbOn') && getComputedStyle(b).display === 'flex' && b.querySelectorAll('[data-kb]').length === 22 && b.innerText.includes(L('नई बिक्री', 'New sale')) && b.innerText.includes(L('कैलकुलेटर', 'Calculator')))`)));
     await open();
     say(P + 'opened again: the bar is still shown (choice remembered)', JSON.parse(await ev(`return JSON.stringify(document.body.classList.contains('kbOn'))`)));
     await key('F12'); await key('Escape');
