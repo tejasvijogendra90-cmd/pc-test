@@ -200,7 +200,7 @@ const H = String.raw`
     ok('7f no total on the paper ("not found") is told apart from a printed total of ₹0 (compared, differs)', miss && zero, { miss, zero });
     const P = db.purchases.slice(p0).find(p => p.bill === 'B-101'), pi = purchAsInv(P.pno), html = invoiceHTML(pi), txt = shareText(pi);
     ok('7g purchase B-101: preview/print page and the shared text show the supplier bill number B-101, never the internal ' + P.pno, !/PUR-/.test(html) && !/PUR-/.test(txt) && /B-101/.test(html) && /B-101/.test(txt) && billDocNo(pi) === 'B-101', { pno:P.pno, doc:billDocNo(pi) });
-    const k = B.findIndex(x => !x._ph && x._pg > 1); await pdfPageOpen(k, B[k]._pg); await sleep(800); ok('7i a bill from page ' + B[k]._pg + ' opens its own original page beside it', pdfAt === B[k]._pg && !!document.querySelector('#pdfPage canvas'), { pg:B[k]._pg, at:pdfAt });
+    const k = B.findIndex(x => !x._ph && x._pg > 1); await pdfPageOpen(k, B[k]._pg); for(let n = 0; n < 50 && !document.querySelector('#pdfPage canvas'); n++) await sleep(200); /* a busy computer draws the page later */ await sleep(800); ok('7i a bill from page ' + B[k]._pg + ' opens its own original page beside it', pdfAt === B[k]._pg && !!document.querySelector('#pdfPage canvas'), { pg:B[k]._pg, at:pdfAt });
     closePreview(); await stored();
   `);
   await open(W);

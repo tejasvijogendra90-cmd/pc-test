@@ -2810,7 +2810,7 @@ window.addEventListener('pagehide', () => { if(tab === 'new') saveDraft(); });
 document.addEventListener('visibilitychange', () => { if(document.hidden && tab === 'new') saveDraft(); });
 window.addEventListener('popstate', e => {
   if(modalClosing){ modalClosing = false; return; }
-  if(document.getElementById('modal').style.display === 'block'){ closePreview(true); return; }
+  if(document.getElementById('modal').style.display === 'block'){ if(knPop()) return; closePreview(true); return; }
   const x = (e.state && e.state.tab) || 'home';
   showTab(x, true);
 });
@@ -10726,7 +10726,7 @@ function fkJvHTML(j){ return '<div class="bill" style="max-width:520px;margin:au
   '<table style="width:100%"><tr><th style="text-align:left">' + L('खाता', 'Account') + '</th><th>Dr</th><th>Cr</th></tr><tr><td>' + esc(accName(j.dr)) + '</td><td class="num">' + money(j.amt) + '</td><td></td></tr><tr><td>' + esc(accName(j.cr)) + '</td><td></td><td class="num">' + money(j.amt) + '</td></tr></table>' + (j.note ? '<p>' + esc(j.note) + '</p>' : '') + '</div>'; }
 /* ---------- the bar at the bottom ---------- */
 function kbDraw(){
-  let b = $id('kbBar'); if(!b){ b = document.createElement('div'); b.id = 'kbBar'; document.body.appendChild(b); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', e => { const x = e.target.closest('[data-kb]'); if(x && !x.classList.contains('off')) fkRun(x.dataset.kb); }); }
+  let b = $id('kbBar'); if(!b){ b = document.createElement('div'); b.id = 'kbBar'; document.body.appendChild(b); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', e => { const x = e.target.closest('[data-kb]'); if(x && !x.classList.contains('off')) knBar(x.dataset.kb); }); }
   let t = $id('kbTog'); if(!t){ t = document.createElement('button'); t.id = 'kbTog'; document.body.appendChild(t); t.addEventListener('mousedown', e => e.preventDefault()); t.addEventListener('click', () => kbToggle()); }
   const on = document.body.classList.contains('kbOn'), bt = (k, lab, cls) => '<button type="button" tabindex="-1" data-kb="' + k + '" class="' + (cls || '') + (fkOk(k) ? '' : ' off') + '"' + (fkOk(k) ? '' : ' aria-disabled="true"') + '><kbd>' + (k.length === 1 ? k.toUpperCase() : typeof knLoad === 'function' ? knKeyOf(k === 'Alt+=' ? 'calc' : k) : k) + '</kbd>' + L(lab[0], lab[1]) + '</button>';
   b.innerHTML = Object.keys(FK).map(k => bt(k, FK[k])).join('') + '<span class="kbSep">F12 +</span>' + Object.keys(FL).map(k => bt(k, FL[k], 'kbL')).join('') + (KSEQ ? '<span class="kbSep">⌨ ' + L('अब अक्षर दबाएँ (Esc रद्द)', 'Now press a letter (Esc cancels)') + '</span>' : '');
@@ -10745,7 +10745,7 @@ document.addEventListener('keydown', e => {
   /* a held Enter never presses a button by itself, and the Enter that closed the calculator does not run on */
   if(e.key === 'Enter' && (e.repeat || Date.now() - CALC_SHUT < 400) && (e.target.tagName === 'BUTTON' || e.target.closest && e.target.closest('#newView, #purchView, #rcptView, #payView, #contraView, #jvView'))){ e.preventDefault(); e.stopPropagation(); return; }
   if(KSEQ){ KSEQ = 0; clearTimeout(kbToggle.t); const k = e.key.toLowerCase(); if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); kbDraw(); return; }
-    if(FL[k] && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); fkRun(k); return; } kbDraw(); }
+    if(FL[k] && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); knSeq(k); return; } kbDraw(); }
 }, true);
 /* ---------- calculator ---------- */
 const calcNumField = el => el && el.tagName === 'INPUT' && !['date', 'checkbox', 'radio', 'file', 'hidden'].includes(el.type) && !el.readOnly && !el.disabled && (el.type === 'number' || /decimal|numeric/.test(el.inputMode || el.getAttribute('inputmode') || '') || /^(q|fq|r|dp|da|amt|rate|disc)$/.test(el.dataset.f || el.dataset.sf || ''));
@@ -12879,7 +12879,9 @@ const NEWS = [
       {"hi":"रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।","en":"Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.","help":["keyboard के बटन","Keyboard keys"]},
       {"hi":"Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।","en":"Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.","help":["keyboard के बटन","Keyboard keys"]}], fix:[
       {"hi":"अधूरा बिल, एंट्री या फ़ॉर्म छोड़कर जाने पर ऐप पहले पूछता है।","en":"The app asks before you leave an unfinished bill, entry or form.","help":["keyboard के बटन","Keyboard keys"]},
-      {"hi":"Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।","en":"When Enter stays pressed, no button or save runs a second time.","help":["keyboard के बटन","Keyboard keys"]}] },
+      {"hi":"Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।","en":"When Enter stays pressed, no button or save runs a second time.","help":["keyboard के बटन","Keyboard keys"]},
+      {"hi":"खिड़की खुली हो तो पीछे का बिल या एंट्री किसी शॉर्टकट से नहीं बदलती; आधी भरी खिड़की बंद करने से पहले ऐप पूछता है।","en":"While a window is open no shortcut changes the bill or entry behind it; the app asks before a half filled window is closed.","help":["keyboard के बटन","Keyboard keys"]},
+      {"hi":"शॉर्टकट या स्टाफ़ लॉगिन तभी \"हो गया\" बताया जाता है जब वह सच में सेव होकर दोबारा पढ़ लिया गया हो; लॉगिन पन्ने से Tab पीछे की स्क्रीन पर नहीं जाता।","en":"A shortcut or staff login is called done only after it is really stored and read back; on the login page Tab does not go to the screen behind.","help":["keyboard के बटन","Keyboard keys"]}] },
   { v:'2027-01-08', show:'1.1.10', add:[
       {"hi":"ऊपर बाईं तरफ़ REJOBAHI के नीचे अब छोटे अक्षरों में कंपनी का नाम और logo दिखता है: \"A product by REJOTEJ SOFTWARE\"। छोटी खिड़की में यह लाइन छिप जाती है। आपके बिल पर कुछ नहीं जुड़ा।","en":"The company's name and logo now show in small letters under REJOBAHI at the top left: \"A product by REJOTEJ SOFTWARE\". In a small window the line is hidden. Nothing is added to your bills.","help":["स्क्रीन की पहचान","Know the screen"]}], fix:[] },
   { v:'2027-01-07', show:'1.1.9', add:[
@@ -13185,7 +13187,7 @@ setTimeout(verBoot, 1200);
 /* ===== PC: KEYBOARD ENGINE =====
    One place that moves the selection. The window sees every key first (knFirst): the topmost window, shortcuts, Escape, Shift+Enter and held keys are settled there.
    The screens' own handlers (bill table, name lists, calculator, questions) come next; what none of them used reaches knLast, which moves between fields, rows and buttons.
-   One key does one thing: whoever uses it stops it. Exactly three key listeners are added here, once, when the app opens. */
+   One key does one thing: whoever uses it stops it. Exactly four key listeners are added here, once, when the app opens. */
 const KN = { on:false, ed:null, last:null, lay:{}, tabs:{}, win:[], org:null, ack:'', press:null, rec:'', buf:'', bufT:0, row:null, runs:0 };
 const KN_ROW = 'tr,.dayRow,.osRow,.docRow,.bsr', KN_CTL = 'button,input,select,textarea,summary,a[href],a[onclick]', KN_LS = 'tb_keys';
 const KN_LIST = ['daybook', 'list', 'cash', 'bank', 'ledger', 'aled', 'outs', 'stocksum', 'tb', 'pl', 'bs', 'gstr', 'audit', 'btsn', 'reord', 'intr', 'ana', 'cflow', 'dash', 'help', 'home', 'videos', 'share'];
@@ -13332,7 +13334,7 @@ function knPrim(row){
 }
 function knOpen(row){
   const p = knPrim(row); if(!p){ const c = knCtls(row)[0]; return c ? knFocus(c) : false; } const body = $id('modalBody'), inBox = $id('modal').contains(row);
-  if(inBox){ const kids = [...body.childNodes], bx = $id('modal').querySelector('.box'), keep = { kids, m:knMark(row), y:bx.scrollTop, cls:$id('modal').className }; p.click(); setTimeout(() => { if($id('modal').style.display === 'block' && kids[0] && !kids[0].isConnected) KN.win.push(keep); }, 0); return true; }
+  if(inBox){ const kids = [...body.childNodes], bx = $id('modal').querySelector('.box'), keep = { kids, m:knMark(row), y:bx.scrollTop, cls:$id('modal').className, box:WK.box }; p.click(); setTimeout(() => { if($id('modal').style.display === 'block' && kids[0] && !kids[0].isConnected){ KN.win.push(keep); WK.box = false; } }, 0); return true; }
   p.click(); return true;
 }
 /* ---------- typing on a list: the search box of the screen, or the line that starts with the letters ---------- */
@@ -13344,16 +13346,16 @@ function knType(e, ch){
 }
 /* ---------- Escape: one step back ---------- */
 const knAct = () => document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
-function knBoxDirty(){ const m = $id('modal'); return WK.box || [...m.querySelectorAll('input,textarea')].some(x => !['checkbox', 'radio', 'file', 'hidden', 'search'].includes(x.type) && !WK.ids.includes(x.id) && !liveFind(x) && x.value !== x.defaultValue && x.getClientRects().length); }
-function knShut(then){ /* closes the window on top, asking first when something was typed in it */
-  const m = $id('modal'); if(PDF_SAVING) return; const go = () => { WK.box = false; closePreview(); if(then) setTimeout(then, 160); }; if(!knBoxDirty()) return go(); const g = fkModalSave();
+function knBoxDirty(){ const m = $id('modal'); if($id('bkGo') || $id('rsOut') || $id('fyTo')) return false; /* only a password or a date is typed there */ return WK.box || [...m.querySelectorAll('input,textarea')].some(x => !['checkbox', 'radio', 'file', 'hidden', 'search', 'password'].includes(x.type) && !WK.ids.includes(x.id) && !liveFind(x) && x.value !== x.defaultValue && x.getClientRects().length); }
+function knShut(then, how){ /* closes the window on top, asking first when something was typed in it */
+  const m = $id('modal'); if(PDF_SAVING) return; const go = how || (() => { WK.box = false; closePreview(); if(then) setTimeout(then, 160); }); if(!knBoxDirty()) return go(); const g = fkModalSave();
   knAsk(L('यह जानकारी अभी सेव नहीं हुई', 'This is not saved yet'), L('खिड़की बंद करने पर इसमें लिखा हुआ हट जाएगा।', 'Closing the window drops what was typed in it.'), [['stay', L('यहीं रहें', 'Stay here'), 'green'], ...(g ? [['save', L('सेव करें', 'Save'), 'light']] : []), ['drop', L('छोड़कर बंद करें', 'Close without saving'), 'gray']]).then(a => { if(a === 'drop') go(); else if(a === 'save' && g.isConnected) g.click(); else if(m.style.display === 'block') knSettleSoon(); });
 }
 function knEsc(){
   if(CALC){ calcClose(false); return true; } const b = knBox();
   if($id('gsr').innerHTML || document.activeElement === $id('gsq')){ if($id('gsr').innerHTML || $id('gsq').value){ $id('gsr').innerHTML = ''; $id('gsq').value = ''; } $id('gsq').blur(); knSettle(); return true; }
   if(b && b.id === 'fly'){ const g = b.dataset.g; pcFlyClose(); knFocus($id('rail').querySelector('[data-r="#' + g + '"]')); return true; }
-  if(b && b.id === 'modal'){ const w = KN.win.pop(); if(w){ $id('modal').className = w.cls; $id('modalBody').replaceChildren(...w.kids); WK.box = false; $id('modal').querySelector('.box').scrollTop = w.y; knFocus(knFind(w.m, $id('modalBody')) || knBoxStart(b)); return true; } knShut(); return true; }
+  if(b && b.id === 'modal'){ if(KN.win.length) knShut(null, () => { const w = KN.win.pop(); if(!w) return; $id('modal').className = w.cls; $id('modalBody').replaceChildren(...w.kids); WK.box = w.box; $id('modal').querySelector('.box').scrollTop = w.y; knFocus(knFind(w.m, $id('modalBody')) || knBoxStart(b)); }); else knShut(); return true; }
   if(b && b.id === 'acBox'){ acClose(); knSettle(); return true; } if(b) return false;
   if(PV.more && fkVch()){ pvDo(pvKind(), 'more'); knFocus(pvView(pvKind()).querySelector('.pvFoot [data-do="more"]')); return true; }
   const a = knAct(); if(a && knZone(a) !== 'view'){ knFocus(knFind((KN.tabs[tab] || {}).sel, knView()) || knStart()); return true; }
@@ -13434,21 +13436,69 @@ const KN_BIND = [
   ['stack', 'Alt+G', 'एक पार्टी, कई बिल', 'One party, many bills', () => fkVch() && pvDo(pvKind(), 'stack'), 'v'], ['more', 'Alt+M', 'ख़र्च, ट्रांसपोर्ट, दूसरी जानकारी', 'Charges, transport, more', () => { if(!fkVch()) return; pvDo(pvKind(), 'more'); const m = pvView(pvKind()).querySelector('#pvMore'); knFocus(PV.more ? knFields(m)[0] || m.querySelector('button') : pvView(pvKind()).querySelector('.pvFoot [data-do="more"]')); }, 'v'],
   ['item', 'Alt+I', 'नया सामान', 'New item', () => fkVch() && pvNewItem(document.activeElement && document.activeElement.dataset.f === 'item' ? document.activeElement.value : ''), 'v'], ['party', 'Alt+P', 'ग्राहक की पूरी जानकारी', 'Customer details', () => fkVch() && pvKind() === 'sale' && openCustWin(), 'v'],
   ['detail', 'Ctrl+Enter', 'जुड़ी जानकारी / अगला बिल', 'Related details / next bill', () => knDetail(), 'v'], ['delrow', 'Ctrl+Delete', 'पंक्ति हटाएँ', 'Delete the row', () => knDel(), 'v'], ['addrow', 'Insert', 'नई पंक्ति', 'New row', () => knAdd(), 'v'], ['help', 'Ctrl+/', 'कीबोर्ड मदद', 'Keyboard help', () => knHelp()] ];
+/* ---------- where a shortcut may work. The thing on top decides; what is not named here does nothing there, and never reaches the screen behind ----------
+   screen: no window is open · menu: a group of the menu · view: a window that only shows something · form: a window with boxes to fill · sheet: the account window
+   pick: an open list · calc: the calculator · ask: a question · lock: login and first pages. In pick, calc, ask and lock no shortcut works. */
+const KN_MOVE = ['F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F11', 'F12', 'new', 'list', 'home', ...[1, 2, 3, 4, 5, 6, 7, 8].map(n => 'alt' + n)], KN_ROWK = ['detail', 'delrow', 'addrow', 'item', 'party', 'more', 'stack', 'dup'];
+const KN_MAY = { screen:() => true, menu:id => !KN_ROWK.includes(id), view:id => ['F1', 'save', 'print', 'calc'].includes(id) || KN_MOVE.includes(id), form:id => ['F1', 'save', 'print', 'calc'].includes(id), sheet:id => ['acc', 'calc'].includes(id), pick:() => false, calc:() => false, ask:() => false, lock:() => false };
+function knCtx(){
+  const b = knBox(); if(b && b.classList.contains('warnOv')) return 'ask'; if(b && ['lamp', 'subWall', 'ulock', 'lock', 'welcomeBox'].includes(b.id)) return 'lock'; const a = document.activeElement;
+  if(CALC && ($id('calcBox').contains(a) || !a || a === document.body)) return 'calc'; if($id('qSel')) return 'pick'; if(!b) return 'screen'; if(b.id === 'acBox') return 'sheet'; if(b.id === 'fly') return 'menu';
+  if($id('modalBody').querySelector('.bill') && !fkModalSave() && !knBoxDirty()) return 'view';
+  return [...$id('modalBody').querySelectorAll('input,select,textarea')].some(x => x.type !== 'hidden' && !x.readOnly && !['fkfQ', 'gsq'].includes(x.id) && !liveFind(x) && (x.type === 'file' || knVis(x))) ? 'form' : 'view';
+}
+let KN_TOLD = 0;
+function knNo(){ if(Date.now() - KN_TOLD < 2500) return; KN_TOLD = Date.now(); toast(L('पहले खुली हुई खिड़की पूरी करें या Esc से बंद करें', 'First finish the open window, or close it with Esc')); }
+/* the letter after F12, and the bar at the foot, follow the same table */
+function knSeq(k){ const c = knCtx(); if(!['screen', 'menu', 'view'].includes(c)) return knNo(); if('qod'.includes(k) && tab !== 'qt') return knLeave(() => fkRun(k)); fkRun(k); }
+function knBar(k){ const c = knCtx(), id = k === 'Alt+=' ? 'calc' : k, b = KN_BIND.find(x => x[0] === id), run = () => b ? b[4]() : knSeq(k); if(c === 'form' && !KN_MAY.form(id)) return knShut(run); if(c === 'sheet' && !KN_MAY.sheet(id)){ acClose(); return run(); } if(b ? !KN_MAY[c](id) : !['screen', 'menu', 'view'].includes(c)) return knNo(); run(); }
 const KN_SPECIAL = ['detail', 'delrow', 'addrow']; /* these act on the row in hand; elsewhere the key keeps its usual work */
 let KN_MAP = {}, KN_USER = {};
-/* keys that belong to typing, copying or the browser itself */
-const KN_NO = /^(Ctrl\+(A|C|V|X|Y|Z|N|T|W|R|\+|-|0|Tab|Home|End|Shift\+.*)|Alt\+(F4|Tab|Space|ArrowLeft|ArrowRight)|Shift\+.*|Enter|Escape|Tab|Backspace|Delete|Home|End|PageUp|PageDown|Arrow.*|.)$/;
-function knLoad(){ KN_USER = {}; try{ const o = JSON.parse(localStorage.getItem(KN_LS) || '{}'); KN_BIND.forEach(b => { if(typeof o[b[0]] === 'string' && !knBad(o[b[0]])) KN_USER[b[0]] = o[b[0]]; }); }catch(e){} KN_MAP = {}; KN_BIND.forEach(b => { if(KN_USER[b[0]]) KN_MAP[KN_USER[b[0]]] = b; }); KN_BIND.forEach(b => { if(!KN_USER[b[0]] && !KN_MAP[b[1]]) KN_MAP[b[1]] = b; }); }
-const knKeyOf = id => { const b = KN_BIND.find(x => x[0] === id); return b ? KN_USER[id] || b[1] : id; };
-const knBad = c => KN_NO.test(c) || !/^(F([1-9]|1[0-2])|Insert|(Ctrl\+|Alt\+|Ctrl\+Alt\+)(Shift\+)?.+)$/.test(c);
-function knCombo(e){ let k = e.key; if(/^(Control|Alt|Shift|Meta|AltGraph|Dead|Process|Unidentified)$/.test(k) || e.metaKey) return ''; if(k === ' ') k = 'Space'; if((e.ctrlKey || e.altKey) && k.length === 1){ if(/^Key[A-Z]$/.test(e.code || '') && !/[a-z]/i.test(k)) k = e.code.slice(3); else if(/^Digit\d$/.test(e.code || '')) k = e.code.slice(5); else if(e.code === 'Equal') k = '='; else if(e.code === 'Slash') k = '/'; k = k.toUpperCase(); }
-  return (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && (k.length > 1 || e.ctrlKey || e.altKey) ? 'Shift+' : '') + k; }
-function knSet(id, c){ /* '' = done, otherwise why not */
-  if(knBad(c)) return L('यह key लिखने, कॉपी करने या ब्राउज़र के काम की है। F1–F12, Alt या Ctrl के साथ कोई और key चुनें।', 'This key is used for typing, copying or by the browser. Choose F1–F12, or another key with Alt or Ctrl.');
-  const o = KN_BIND.find(b => b[0] !== id && knKeyOf(b[0]) === c); if(o) return L('यह key पहले से इस काम की है: ', 'This key already does: ') + L(o[2], o[3]);
-  const u = Object.assign({}, KN_USER), b = KN_BIND.find(x => x[0] === id); if(c === b[1]) delete u[id]; else u[id] = c; try{ localStorage.setItem(KN_LS, JSON.stringify(u)); }catch(e){} knLoad(); try{ kbDraw(); }catch(e){} return '';
+/* A key is accepted only when it is known to reach the app on every computer. The rest belong to typing and editing, the browser or Windows, or to letters typed with AltGr or Alt and the number pad. */
+const KN_WHY = [
+  [/^(Alt\+(F\d+|Tab|Space|Escape|Enter|Shift\+.*)|Ctrl\+(Escape|Space|Alt\+.*)|Ctrl\+Shift\+Escape|Shift\+F10)$/, 'यह key Windows की है', 'Windows uses this key'],
+  [/^Ctrl\+(Shift\+)?(Backspace|Delete|Insert|Home|End|Arrow.*|[ACVXYZ])$/, 'यह key लिखने, कॉपी या सुधारने के काम की है', 'This key is for typing, copying or correcting'],
+  [/^(Ctrl\+(Shift\+)?(.|F\d+|Tab|PageUp|PageDown|Enter)|Alt\+(Arrow.*|Home|[DEF]))$/, 'यह key ब्राउज़र की है, ऐप तक हर बार नहीं पहुँचती', 'The browser uses this key; it does not always reach the app'],
+  [/^/, 'यह key लिखने या चलने के काम की है', 'This key is for typing or moving'] ];
+const KN_OK = /^(F([1-9]|1[0-2])|Insert|Alt\+[A-CG-Z0-9])$/, knBad = c => !KN_OK.test(c) && !KN_BIND.some(b => b[1] === c);
+const knWhy = c => { const x = KN_WHY.find(y => y[0].test(c)); return L(x[1], x[2]); };
+/* a few keys that can be used right now */
+function knFree(){ return [...'KBJUWXYZCATVOES90'].map(x => 'Alt+' + x).filter(c => !knBad(c) && !KN_MAP[c] && !Object.values(KN_ALSO).includes(c)).slice(0, 3); }
+/* a second key for the two that a browser may keep for itself: F11 (in full screen) and Alt+D (address bar). It gives way when the person puts something else on it */
+const KN_ALSO = { F11:'Alt+B', dup:'Alt+C' };
+/* ---------- the person's own keys: kept on this computer, and called saved only after they are read back ---------- */
+let KN_LOST = [];
+function knRead(){ try{ return { ok:true, raw:localStorage.getItem(KN_LS) }; }catch(e){ return { ok:false, e }; } }
+/* what is stored may be damaged, old or made by hand: only sound choices come out, and no two of them share a key */
+function knClean(raw){
+  let o = null; const u = {}, lost = []; try{ o = JSON.parse(raw || '{}'); }catch(e){ return { u, lost, bad:true }; } if(!o || typeof o !== 'object' || Array.isArray(o)) return { u, lost, bad:true };
+  KN_BIND.forEach(b => { const c = Object.prototype.hasOwnProperty.call(o, b[0]) ? o[b[0]] : undefined; if(c === undefined || c === b[1]) return; if(typeof c !== 'string' || knBad(c) || Object.values(u).includes(c)) lost.push([b[0], String(c).slice(0, 30)]); else u[b[0]] = c; });
+  for(let again = true; again;){ again = false; for(const id of Object.keys(u)){ const own = KN_BIND.find(b => b[1] === u[id]); if(own && !u[own[0]]){ lost.push([id, u[id]]); delete u[id]; again = true; } } } /* that key is another shortcut's own key again */
+  return { u, lost, bad:false };
 }
-function knReset(){ try{ localStorage.removeItem(KN_LS); }catch(e){} knLoad(); try{ kbDraw(); }catch(e){} }
+function knUse(u){ KN_USER = u; KN_MAP = {}; KN_BIND.forEach(b => { KN_MAP[u[b[0]] || b[1]] = b; }); Object.keys(KN_ALSO).forEach(id => { if(!KN_MAP[KN_ALSO[id]]) KN_MAP[KN_ALSO[id]] = KN_BIND.find(b => b[0] === id); }); try{ kbDraw(); knHint(); }catch(e){} }
+function knLoad(){ const r = knRead(); if(!r.ok){ if(!Object.keys(KN_MAP).length) knUse({}); return false; } const c = knClean(r.raw); KN_LOST = c.lost; KN_LOST.bad = c.bad; knUse(c.u); return true; }
+const knKeyOf = id => { const b = KN_BIND.find(x => x[0] === id); return b ? KN_USER[id] || b[1] : id; };
+function knCombo(e){ let k = e.key; if(/^(Control|Alt|Shift|Meta|AltGraph|Dead|Process|Unidentified)$/.test(k) || e.metaKey) return ''; if(e.getModifierState && e.getModifierState('AltGraph')) return ''; if(e.altKey && /^Numpad\d$/.test(e.code || '')) return ''; /* a letter made with AltGr, or with Alt and the number pad */
+  if(k === ' ') k = 'Space'; if((e.ctrlKey || e.altKey) && k.length === 1){ if(/^Key[A-Z]$/.test(e.code || '') && !/[a-z]/i.test(k)) k = e.code.slice(3); else if(/^Digit\d$/.test(e.code || '')) k = e.code.slice(5); else if(e.code === 'Equal') k = '='; else if(e.code === 'Slash') k = '/'; k = k.toUpperCase(); }
+  return (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && (k.length > 1 || e.ctrlKey || e.altKey) ? 'Shift+' : '') + k; }
+/* writes, reads back, and puts the old choice back when it did not stay. '' = kept, otherwise the reason in plain words */
+function knStore(raw){
+  const old = knRead(), keep = L(' पुराना शॉर्टकट वैसा ही है।', ' The old shortcut is as it was.'); if(!old.ok) return L('ब्राउज़र ने इस कंप्यूटर पर कुछ रखने से रोका है, इसलिए बदलाव सेव नहीं हुआ। ब्राउज़र की सेटिंग में इस साइट को डेटा रखने दें।', 'The browser does not let the app keep anything on this computer, so the change was not saved. Allow this site to keep data in the browser settings.') + keep;
+  let err = null; try{ if(raw === null) localStorage.removeItem(KN_LS); else localStorage.setItem(KN_LS, raw); }catch(e){ err = e; } const now = knRead(); if(!err && now.ok && now.raw === raw) return '';
+  if(now.ok && now.raw !== old.raw) try{ if(old.raw === null) localStorage.removeItem(KN_LS); else localStorage.setItem(KN_LS, old.raw); }catch(e){}
+  if(err && (/quota/i.test(err.name + ' ' + err.message) || err.code === 22)) return L('इस कंप्यूटर पर ब्राउज़र की जगह भर गई है, इसलिए बदलाव सेव नहीं हुआ। थोड़ी जगह ख़ाली करके फिर करें।', 'The browser has no room left on this computer, so the change was not saved. Clear some space and try again.') + keep;
+  if(err && /security|denied|access/i.test(err.name + ' ' + err.message)) return L('ब्राउज़र ने सेव करने से रोका, इसलिए बदलाव सेव नहीं हुआ। ब्राउज़र की सेटिंग में इस साइट को डेटा रखने दें।', 'The browser refused to save, so the change was not kept. Allow this site to keep data in the browser settings.') + keep;
+  return L('बदलाव लिखा गया पर दोबारा पढ़ने पर नहीं मिला: यहाँ सिर्फ़ पढ़ने की अनुमति है। बदलाव सेव नहीं हुआ।', 'The change was not there when read back: this place can only be read. It was not saved.') + keep;
+}
+function knSet(id, c){ /* '' = done and kept, otherwise why not */
+  const b = KN_BIND.find(x => x[0] === id); if(!b) return L('यह शॉर्टकट नहीं मिला', 'This shortcut was not found'); const free = () => { const f = knFree(); return f.length ? L(' ये ख़ाली हैं: ', ' You can use: ') + f.join(', ') : ''; };
+  if(knBad(c)) return knWhy(c) + L('।', '.') + free(); const r = knRead(), u = r.ok ? knClean(r.raw).u : Object.assign({}, KN_USER); /* another window may have changed something */
+  const o = KN_BIND.find(x => x[0] !== id && (u[x[0]] || x[1]) === c); if(o) return L('यह key पहले से इस काम की है: ', 'This key already does: ') + L(o[2], o[3]) + L('।', '.') + free();
+  if(c === b[1]) delete u[id]; else u[id] = c; const why = knStore(Object.keys(u).length ? JSON.stringify(u) : null); if(why) return why; knLoad(); return '';
+}
+function knReset(){ const why = knStore(null); if(!why) knLoad(); return why; }
+window.addEventListener('storage', e => { if(e.key === KN_LS || e.key === null) knLoad(); }); /* changed in another window of the app */
 /* rows of the table in hand */
 const knInGrid = e => !!e && (e.dataset.f !== undefined || e.dataset.sf !== undefined || (knGrid(e.closest('tr')) && ['qt', 'pos', 'bom'].includes(tab)));
 function knDel(){
@@ -13470,14 +13520,14 @@ function knHere(){
   if(fkVch() || (stKey() && !LIST[stKey()])) a.push([knKeyOf('addrow'), L('नई पंक्ति', 'New row')], [knKeyOf('delrow'), L('पंक्ति हटाएँ', 'Delete the row')], [knKeyOf('save') + ' / ' + knKeyOf('F1'), L('सेव', 'Save')], ['Space', L('सूची खोलें या टिक लगाएँ', 'Open a list or tick')]); else a.push(['Home / End', L('पहली / आख़िरी पंक्ति', 'First / last row')], ['Page Up / Page Down', L('एक पन्ना ऊपर / नीचे', 'One page up / down')], [L('अक्षर', 'Letters'), L('सूची में खोजें', 'Search in the list')], ['Space', L('टिक लगाएँ / हटाएँ', 'Tick / untick')]); return a;
 }
 function knHelp(msg){
-  KN.rec = ''; const box = (h, rows) => `<div class="secT">${h}</div><table class="knT">${rows}</table>`, k = x => `<kbd>${esc(x)}</kbd>`, u = Object.keys(KN_USER).length;
-  const rows = bs => bs.map(b => `<tr class="line" data-kn="${b[0]}"><td>${L(b[2], b[3])}</td><td>${k(knKeyOf(b[0]))}${KN_USER[b[0]] ? ' <small>' + L('पहले: ', 'was: ') + b[1] + '</small>' : ''}</td><td><button class="light sm" data-knc="${b[0]}">${L('बदलें', 'Change')}</button></td></tr>`).join('');
-  const html = `<div id="knHelp"><h3>⌨ ${L('कीबोर्ड मदद', 'Keyboard help')}</h3><p class="hint2">${L('अभी की स्क्रीन', 'This screen')}: <b>${esc(pcName(tab))}</b></p><p id="knMsg" role="status">${esc(msg || '')}</p>${box(L('इस स्क्रीन पर', 'On this screen'), knHere().map(x => `<tr class="line"><td>${esc(x[1])}</td><td>${k(x[0])}</td><td></td></tr>`).join(''))}
+  KN.rec = ''; const box = (h, rows) => `<div class="secT">${h}</div><table class="knT">${rows}</table>`, k = x => `<kbd>${esc(x)}</kbd>`, u = Object.keys(KN_USER).length, lost = KN_LOST.bad ? L('सेव किए हुए शॉर्टकट पढ़े नहीं जा सके, इसलिए पहले वाले चल रहे हैं।', 'The saved shortcuts could not be read, so the defaults are in use.') : KN_LOST.length ? L('ये पुराने बदलाव अब नहीं चलते, इनकी जगह पहले वाली key है: ', 'These earlier choices no longer work; the default key is used: ') + KN_LOST.map(x => { const b = KN_BIND.find(y => y[0] === x[0]); return x[1] + ' (' + L(b[2], b[3]) + ')'; }).join(', ') : '';
+  const rows = bs => bs.map(b => `<tr class="line" data-kn="${b[0]}"><td>${L(b[2], b[3])}</td><td>${k(knKeyOf(b[0]))}${KN_USER[b[0]] ? ' <small>' + L('पहले: ', 'was: ') + b[1] + '</small>' : ''}${KN_ALSO[b[0]] && KN_MAP[KN_ALSO[b[0]]] === b ? ' ' + L('या', 'or') + ' ' + k(KN_ALSO[b[0]]) + ' <small>' + (b[0] === 'F11' ? L('पूरी स्क्रीन में F11 ब्राउज़र ले सकता है', 'in full screen the browser may keep F11') : L('Alt+D कहीं-कहीं ब्राउज़र ले लेता है', 'some browsers keep Alt+D')) + '</small>' : ''}</td><td><button class="light sm" data-knc="${b[0]}">${L('बदलें', 'Change')}</button></td></tr>`).join('');
+  const html = `<div id="knHelp"><h3>⌨ ${L('कीबोर्ड मदद', 'Keyboard help')}</h3><p class="hint2">${L('अभी की स्क्रीन', 'This screen')}: <b>${esc(pcName(tab))}</b></p><p id="knMsg" role="status">${esc(msg || lost)}</p>${box(L('इस स्क्रीन पर', 'On this screen'), knHere().map(x => `<tr class="line"><td>${esc(x[1])}</td><td>${k(x[0])}</td><td></td></tr>`).join(''))}
     ${u ? box(L('आपके बदले हुए', 'Changed by you'), rows(KN_BIND.filter(b => KN_USER[b[0]]))) : ''}${box(L('हर जगह', 'Everywhere'), rows(KN_BIND.filter(b => b[5] !== 'v' && !KN_USER[b[0]])))}${box(L('बिल और एंट्री में', 'In bills and entries'), rows(KN_BIND.filter(b => b[5] === 'v' && !KN_USER[b[0]])))}
     ${box(L('पहले ', 'First ') + knKeyOf('F12') + L(', फिर अक्षर', ', then a letter'), Object.keys(FL).map(x => `<tr class="line"><td>${L(FL[x][0], FL[x][1])}</td><td>${k(x.toUpperCase())}</td><td></td></tr>`).join(''))}
-    <div style="margin-top:12px"><button class="light" id="knDef" ${u ? '' : 'disabled'}>↩️ ${L('सब पहले जैसा करें', 'Restore defaults')}</button> <button class="gray" onclick="closePreview()">${t('close')}</button></div></div>`;
+    <div style="margin-top:12px"><button class="light" id="knDef" ${u || knRead().raw ? '' : 'disabled'}>↩️ ${L('सब पहले जैसा करें', 'Restore defaults')}</button> <button class="gray" onclick="closePreview()">${t('close')}</button></div></div>`;
   const h = $id('knHelp'); if(h && fkModal()) h.outerHTML = html; else { if(fkModal()) return; openWin(html); }
-  $id('knHelp').onclick = e => { const b = e.target.closest('[data-knc]'); if(b){ KN.rec = b.dataset.knc; $id('knMsg').textContent = L('नई key दबाएँ (Esc रद्द)', 'Press the new key (Esc cancels)'); $id('knMsg').scrollIntoView({ block:'center' }); return; } if(e.target.closest('#knDef')){ knReset(); knHelp(L('सारे शॉर्टकट पहले जैसे हो गए', 'All shortcuts are back to the defaults')); knFocus($id('knHelp').querySelector('[data-knc]')); } };
+  $id('knHelp').onclick = e => { const b = e.target.closest('[data-knc]'); if(b){ KN.rec = b.dataset.knc; $id('knMsg').textContent = L('नई key दबाएँ (Esc रद्द)', 'Press the new key (Esc cancels)'); $id('knMsg').scrollIntoView({ block:'center' }); return; } if(e.target.closest('#knDef')){ const why = knReset(); knHelp(why ? '⚠️ ' + why : L('सारे शॉर्टकट पहले जैसे हो गए', 'All shortcuts are back to the defaults')); knFocus($id('knHelp').querySelector('[data-knc]')); } };
 }
 /* the line at the foot says what the keys do at this very place */
 function knHintTxt(e){
@@ -13491,19 +13541,30 @@ function knHint(){ const f = $id('pcFoot'); if(!f) return; let s = $id('knHint')
 /* ---------- the three listeners ---------- */
 function knMode(on){ if(KN.on === on) return; KN.on = on; document.body.classList.toggle('kn', on); knHint(); }
 const knStop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+/* Tab goes round inside a small box */
+function knRound(e, L0){ if(!L0.length) return; const i = L0.indexOf(document.activeElement); knStop(e); L0[(i + (e.shiftKey ? (i < 0 ? 0 : L0.length - 1) : 1)) % L0.length].focus(); }
+function knAsks(b){ if(!knBtn(b)) return false; if(b.matches('.red')) return true; const m = /([\w$]+)\(/.exec(b.getAttribute('onclick') || ''), f = m && window[m[1]]; return typeof f === 'function' && /[^.\w]confirm\(/.test(Function.prototype.toString.call(f)); }
 function knFirst(e){
   if(e.isComposing || e.keyCode === 229){ e.stopImmediatePropagation(); return; } /* Hindi and other words being put together: every key belongs to the typing */
   NEWS_ACT = Date.now(); if(/^(Control|Alt|Shift|Meta)$/.test(e.key)) return; knMode(true); const k = e.key, a = e.target, box = knBox();
   if(KN.rec && $id('knHelp')){ knStop(e); const id = KN.rec, c = knCombo(e); if(!c || e.repeat) return; if(k === 'Escape'){ KN.rec = ''; $id('knMsg').textContent = ''; return; } const why = knSet(id, c); if(why){ $id('knMsg').textContent = '⚠️ ' + c + ': ' + why; return; } knHelp(L('बदल गया: ', 'Changed: ') + c); knFocus($id('knHelp').querySelector('[data-knc="' + id + '"]')); return; }
   if(k !== 'Enter') KN.press = null; /* other work came in between: the next Save is a new one */
-  const calc = CALC && $id('calcBox').contains(a), busy = box && ['lamp', 'subWall', 'ulock', 'lock', 'welcomeBox'].includes(box.id), warn = box && box.classList.contains('warnOv');
+  const ctx = knCtx(), calc = ctx === 'calc', busy = ctx === 'lock', warn = ctx === 'ask'; if(k === 'Escape' && e.repeat){ knStop(e); return; } /* a held Esc is one step */
+  if(busy){ /* login and first pages: Tab goes round inside, and no key reaches the screen behind */
+    const L0 = [...box.querySelectorAll('input,select,textarea,button,a[href],[tabindex="0"]')].filter(x => !x.disabled && x.type !== 'hidden' && knVis(x)); if(L0.length && !box.contains(a) && !a.closest('#qSel')){ knStop(e); (L0.find(x => x.id === 'lpin') || L0[0]).focus(); return; } if(L0.length && k === 'Tab' && box.contains(a)) return knRound(e, L0); }
+  if(warn && !box.contains(a)){ knStop(e); const f = box.querySelector('[data-no]') || box.querySelector('button'); if(f) f.focus(); return; } /* a question has opened: the first key only goes to its safe answer */
   if(k === 'Enter'){ if(e.repeat && a.tagName !== 'TEXTAREA'){ knStop(e); return; } /* a held Enter counts once */
     if(knBtn(a) && a.matches('.green,[data-do="save"],[data-sd="save"]')){ const s = tab + knKey(a), n = Date.now(); if(KN.press && KN.press.s === s && n - KN.press.t < 450){ KN.press.t = n; knStop(e); return; } KN.press = { s, t:n }; } }
-  if(calc) return; const c = knCombo(e), b = KN_MAP[c];
-  if(/^F([1-9]|1[0-2])$/.test(c)) e.preventDefault(); /* a free F key never reloads or closes anything */
-  if(b && !(KN_SPECIAL.includes(b[0]) && !(b[0] === 'detail' ? !!a.dataset && (fkVch() || knInGrid(a) || knRowOf(a)) : b[0] === 'delrow' ? knInGrid(a) : fkVch() || (stKey() && !LIST[stKey()]) || tab === 'qt' || tab === 'pos'))){
-    knStop(e); if(e.repeat || warn || busy) return; if(box && box.id === 'acBox' && !['acc', 'calc'].includes(b[0])) return; if(box && box.id === 'fly') pcFlyClose(); if(KSEQ && b[0] !== 'F12'){ KSEQ = 0; } KN.runs++; b[4](); return; }
-  if(k === 'Escape'){ if(KSEQ || warn || $id('qSel') || (pk.el && pk.el === document.activeElement) || busy) return; pkClose(); if(e.repeat){ knStop(e); return; } if(knEsc()) knStop(e); return; }
+  const c = knCombo(e), b = KN_MAP[c];
+  if(calc){ /* the calculator keeps every key to itself */
+    if(!$id('calcBox').contains(a)){ knStop(e); $id('calcIn').focus(); return; } if(k === 'Tab') return knRound(e, [...$id('calcBox').querySelectorAll('input,select,button')].filter(knVis));
+    if(/F\d+$/.test(c) || (b && b[0] !== 'delrow') || /^Ctrl\+[^ACVXYZ]$/.test(c)) knStop(e); return; }
+  if(k === 'Enter' && knAsks(a) && !c.includes('+')){ knStop(e); KN.red = a; return; } /* buttons that delete, or that ask a question of the browser, act when the key is let go (knUp): a held Enter can not answer the question that follows */
+  if(/^F([1-9]|1[0-2])$/.test(c)) e.preventDefault(); /* an unused F key never reloads or closes anything */
+  if(b && !(ctx === 'screen' && KN_SPECIAL.includes(b[0]) && !(b[0] === 'detail' ? !!a.dataset && (fkVch() || knInGrid(a) || knRowOf(a)) : b[0] === 'delrow' ? knInGrid(a) : fkVch() || (stKey() && !LIST[stKey()]) || tab === 'qt' || tab === 'pos'))){
+    if(!KN_MAY[ctx](b[0])){ if(b[0] === 'delrow' && knText(a)) e.stopImmediatePropagation(); else { knStop(e); if(!e.repeat && ['form', 'view', 'sheet'].includes(ctx)) knNo(); } return; }
+    knStop(e); if(e.repeat) return; if(ctx === 'menu') pcFlyClose(); if(KSEQ && b[0] !== 'F12'){ KSEQ = 0; } KN.runs++; b[4](); return; }
+  if(k === 'Escape'){ if(KSEQ || warn || $id('qSel') || (pk.el && pk.el === document.activeElement) || busy) return; pkClose(); if(knEsc()) knStop(e); return; }
   if(e.ctrlKey || e.altKey || e.metaKey){ if(e.altKey && k === 'ArrowDown' && a.tagName === 'SELECT'){ knStop(e); qSelOpen(a, ''); } return; }
   if((k === 'ArrowDown' || k === 'ArrowUp') && pk.el === a) pk.moved = true;
   if(warn || (KSEQ && k.length === 1)) return; if(box && box.id !== 'lamp' && !box.contains(a) && !a.closest('#qSel')){ if(k === 'Tab' || k === 'Enter' || k.startsWith('Arrow') || k.length === 1){ knStop(e); knFocus(knFind(KN.lay[box.id], box) || knBoxStart(box)); } return; } /* nothing happens behind a window */
@@ -13539,7 +13600,8 @@ function knLast(e){
 }
 /* what was chosen last on every screen, so that coming back finds it */
 function knIn(e){ const a = e.target; if(!a || !a.closest) return; if(KN.ed !== a) KN.ed = null; if(a.id === 'qSel' || a.closest('#calcBox') || a.closest('.warnOv')) return; const b = knBox(); KN.last = Object.assign(knMark(a), { box:b ? b.id : '', z:b ? '' : knZone(a) }); if(b && b.contains(a)) KN.lay[b.id] = KN.last; if(!b && a.closest('.view,#vbar')){ const o = KN.tabs[tab] = KN.tabs[tab] || {}; o.sel = KN.last; o.back = false; } const r = knIsRow(a); if(r){ a.classList.add('knR'); KN.row = a; } if(KN.on) knHint(); }
-window.addEventListener('keydown', knFirst, true); window.addEventListener('keydown', knLast); document.addEventListener('focusin', knIn);
+function knUp(e){ const r = KN.red; if(!r || e.key !== 'Enter') return; KN.red = null; if(document.activeElement === r && knVis(r)){ knStop(e); r.click(); } }
+window.addEventListener('keydown', knFirst, true); window.addEventListener('keydown', knLast); window.addEventListener('keyup', knUp, true); document.addEventListener('focusin', knIn);
 document.addEventListener('input', e => { KN.ed = e.target; }, true);
 /* the mouse takes over at once; the next key goes on from what was clicked */
 window.addEventListener('pointerdown', () => knMode(false), true);
@@ -13560,6 +13622,16 @@ document.addEventListener('click', e => { if(KN.pass || !e.isTrusted || !e.targe
 { const o = editPurch; editPurch = function(){ const from = tab, l = LIST[tab]; const r = o.apply(this, arguments); if(tab === 'purch' && purchDraft && purchDraft.edit) KN.org = { tab:'purch', from, list:l, snap:wkBare(purchDraft) }; return r; }; }
 /* closing the app with an entry half typed: the browser asks. A sale is kept as a draft by itself */
 window.addEventListener('beforeunload', e => { if(VR.go) return; const w = [purchDraft].concat(PV.purch.stack || []).some(p => p && Array.isArray(p.lines) && p.lines.some(wkLine)) || Object.values(ST).some(R => R.some(r => Number(r.amt))) || (qDraft && qDraft.lines.length) || POS.lines.length; if(w){ e.preventDefault(); e.returnValue = ''; } });
+/* a staff login is called made only after it is stored and read back; otherwise it is taken out again and the reason is told */
+addUser = (o => async function(){
+  const n = db.users.length, cu = CUR_USER, tt = toast, held = []; toast = m => { held.push(m); }; try{ await o.apply(this, arguments); }finally{ toast = tt; }
+  if(db.users.length > n){ const u = db.users[db.users.length - 1]; if(!(await bookConfirmIds2([u.id]))){ db.users = db.users.filter(x => x !== u); CUR_USER = cu; saveDirty = true; renderUsers(); renderSide(); renderMenu(); alert(L('स्टाफ़ नहीं जुड़ा: इस कंप्यूटर पर सेव नहीं हो पाया। जगह ख़ाली करके फिर से जोड़ें।', 'The staff login was not added: it could not be stored on this computer. Clear some space and add it again.')); return; } } held.forEach(m => toast(m));
+})(addUser);
+/* the calculator gives the place back, also when it was opened from a button or a line, or the box was drawn again meanwhile */
+{ let m = null; const o = calcOpen, c = calcClose; calcOpen = function(){ const a = document.activeElement; if(!CALC) m = a && a !== document.body ? knMark(a) : null; return o.apply(this, arguments); }; calcClose = function(){ const org = CALC && CALC.origin, r = c.apply(this, arguments); if(m && !(org && document.contains(org))){ const e = knFind(m, knBox() || knView()); if(e) knFocus(e, { keep:1 }); } m = null; return r; }; }
+/* a half filled window asks before it is dropped, also by its own Close button and by the Back of the browser */
+document.addEventListener('click', e => { const b = e.isTrusted && e.target.closest && e.target.closest('#modal button[onclick="closePreview()"]'); if(!b || !knBoxDirty()) return; e.preventDefault(); e.stopImmediatePropagation(); knShut(); }, true);
+function knPop(){ if(!knBoxDirty()) return false; try{ history.pushState({ tab, modal:1 }, ''); }catch(x){} if(!document.querySelector('.warnOv')) knShut(); return true; }
 knLoad();
 (() => { const st = document.createElement('style'); st.textContent = 'html{scroll-padding:104px 0 calc(var(--kbH,0px) + 44px)}.pvScroll,.scroll,.acTb,.pdfTb{scroll-padding:36px 0 6px}.knR{outline:0}body.kn .knR:focus{outline:2px solid var(--acc);outline-offset:-2px;background:var(--acc2);box-shadow:inset 4px 0 0 var(--acc)}body.kn :is(button,summary,a,label,[tabindex="0"]):focus{outline:3px solid var(--acc);outline-offset:1px}body.kn #rail button:focus,body.kn #fly .mi:focus,body.kn #pcTabs button:focus,body.kn .pcK button:focus,body.kn .todo button:focus{outline-offset:-3px;background:var(--acc2)!important}body.kn :is(input,select,textarea):focus{outline:2px solid var(--acc);outline-offset:0}body.kn #lamp :focus{outline-color:#ffd27a}.tapRow,[data-dk]{cursor:pointer}#knHint{color:var(--txt);flex:none}.knT td:nth-child(2){white-space:nowrap}.knT td:last-child{text-align:right}#knMsg{min-height:20px;color:var(--bad);font-weight:600;margin:4px 0}.warnOv.knAsk .warnBtns{flex-wrap:wrap}'; document.head.append(st); })();
 /* ===== end of the keyboard engine ===== */

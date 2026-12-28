@@ -9,20 +9,24 @@
   "रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।",
   "Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।",
   "अधूरा बिल, एंट्री या फ़ॉर्म छोड़कर जाने पर ऐप पहले पूछता है।",
-  "Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।"
+  "Enter दबा रह जाने पर कोई बटन या सेव दोबारा नहीं चलता।",
+  "खिड़की खुली हो तो पीछे का बिल या एंट्री किसी शॉर्टकट से नहीं बदलती; आधी भरी खिड़की बंद करने से पहले ऐप पूछता है।",
+  "शॉर्टकट या स्टाफ़ लॉगिन तभी \"हो गया\" बताया जाता है जब वह सच में सेव होकर दोबारा पढ़ लिया गया हो; लॉगिन पन्ने से Tab पीछे की स्क्रीन पर नहीं जाता।"
  ],
  "en": [
   "All work with the keyboard alone: move with ↑ ↓ ← →, open or go to the next box with Enter, go to the box before with Shift + Enter, one step back with Esc. The chosen thing has a thick orange border.",
   "Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.",
   "Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.",
   "The app asks before you leave an unfinished bill, entry or form.",
-  "When Enter stays pressed, no button or save runs a second time."
+  "When Enter stays pressed, no button or save runs a second time.",
+  "While a window is open no shortcut changes the bill or entry behind it; the app asks before a half filled window is closed.",
+  "A shortcut or staff login is called done only after it is really stored and read back; on the login page Tab does not go to the screen behind."
  ],
  "files": [
   {
    "p": "index.html",
-   "size": 1897272,
-   "sha": "dccefd886c871a39f0db6574e7119b72b3501f46f41349c8943386bd47c087a3"
+   "size": 1911776,
+   "sha": "7132c608423821f173f6b0a1b6c0c05082a88e18e1b1217bbfa263e6e0f3abd7"
   },
   {
    "p": "manifest.json",
@@ -61,13 +65,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3758014,
-   "sha": "b267553f5d3282b55b795f6717fe6fd63d9afe1154388b74feacf64c130f33d6"
+   "size": 3761715,
+   "sha": "adfec8bd862f13f5a7f0d9ebacfaadcc9f32a83bcda2145466780c833f51b558"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3581487,
-   "sha": "265a430fb84543c99b03f3386ab2dbf098f645807aa88f696d7646a77a52a11f"
+   "size": 3583643,
+   "sha": "e19827a97871bd0fafb32886c5e4b276afc5574ed07c79627f1e794c3f54690d"
   },
   {
    "p": "privacy-policy.html",

@@ -2,7 +2,7 @@
 const kb = require('./kb.js');
 (async () => {
   const K = await kb('r53'), { say, ev, j, key, type, at } = K; await K.open(kb.SHOP); let a;
-  const row = async (alt, acc, amt, steps) => { await key(alt, { alt:true }); await K.wait(60); a = await at(); return a; };
+  const row = async (alt, acc, amt, steps) => { await key(alt, { alt:true }); await K.wait(60); a = await at(); for(let n = 0; n < 30 && a.d.go; n++){ await K.wait(50); a = await at(); } /* a busy computer takes the key later */ return a; };
   /* T9 receipt, two rows, one with a correction */
   a = await row('3'); say('receipt: account box ready', a.tab === 'rcpt' && a.d.sf === 'a', a.d); await type('mohan'); await key('Enter'); a = await at(); say('account chosen, next box', a.d.sf === 'bill', a.d); await key('Enter'); a = await at(); say('then the amount', a.d.sf === 'amt', a.d); await type('1500', { np:1 }); await key('Enter', { np:1 }); a = await at(); say('then the way of payment', a.d.sf === 'mode', a.d);
   const m0 = await ev(`return ST.rcpt[0].mode`); await key('ArrowDown'); say('Down does not change a closed list', (await ev(`return ST.rcpt[0].mode`)) === m0); await key('ArrowUp'); await ev(`document.querySelector('#rcptView [data-si="0"][data-sf="mode"]').focus(); return 1`); await key('Enter'); a = await at(); say('note box', a.d.sf === 'note', a.d); await type('kal ka'); await key('Enter'); a = await at(); say('Enter at the end: a new row', a.d.si === '1' && (a.d.sf === 'a' || a.d.sf === 'date'), a.d);
