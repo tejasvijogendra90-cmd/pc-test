@@ -13313,7 +13313,7 @@ function knJump(e, k){
 /* ---------- Enter: the next box, or open the chosen line ---------- */
 const knScope = e => knBox() || knView();
 const knFields = (box, all) => [...box.querySelectorAll('input,select,textarea' + (all ? ',button.green' : ''))].filter(x => !x.readOnly && x.tabIndex >= 0 && (x.tagName === 'BUTTON' || !['hidden', 'file', 'button', 'submit'].includes(x.type)) && knVis(x));
-function knNext(e){ const L0 = knFields(knScope(e), true), n = L0.find(x => e.compareDocumentPosition(x) & 4 && !(x.type === 'checkbox' && knRowOf(x))); return n ? knFocus(n) : true; }
+function knNext(e){ const L0 = knFields(knScope(e), true), n = L0.find(x => e.compareDocumentPosition(x) & 4 && !(x.type === 'checkbox' && knRowOf(x))); const b = n || !e.parentElement ? null : [...e.parentElement.querySelectorAll('button:not(.red):not(.gray):not(.light):not([disabled])')].find(x => knVis(x) && (e.compareDocumentPosition(x) & 4)); /* a last box with its own button beside it */ return n || b ? knFocus(n || b) : true; }
 function knPrev(e){
   const x = e.dataset, k = pvKind(), v = pvView(k);
   if(v.contains(e) && (tab === 'new' || (tab === 'purch' && !LIST.purch)) && !e.closest('#pvMore')){ const seq = ['item', 'q', 'r', 'dp', 'gst'].concat(k === 'purch' ? ['batch', 'exp'] : []), r = Number(x.r), hs = [...v.querySelectorAll('.pvHead [data-h]:not([disabled])')], n = pvDoc(k).lines.length;
@@ -13510,6 +13510,12 @@ function knFirst(e){
   if(k === 'Enter' && e.shiftKey && (/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.matches('button.green'))){ knStop(e); pkClose(); knPrev(a); return; }
   if(k === 'Enter' && pk.el === a && !pk.moved && !a.value.trim()){ if(a.dataset.qlist){ knStop(e); pkClose(); knNext(a); return; } if(a.dataset.sf === 'a' && Number(a.dataset.si) > 0){ knStop(e); pkClose(); knFocus(knView().querySelector('[data-sd="save"]')); return; } }
 }
+/* quotation, orders and challan: Enter on a chosen item adds it and goes to its quantity; after the last box of the last line comes the next item; an empty item box goes on to the note */
+function knQt(a){
+  const L = () => { const l = [...$id('qtView').querySelectorAll('tr.line')]; return l[l.length - 1]; }, tr = a.closest('tr.line');
+  if(a.id === 'qtItem'){ if(a.value){ qtAdd(); return knFocus(L().querySelectorAll('input')[1]); } return qDraft.lines.length ? knFocus($id('qtView').querySelector('[oninput="qDraft.note=this.value"]')) : false; }
+  if(tr && tr === L()){ const i = [...tr.querySelectorAll('input')]; if(i[i.length - 1] === a) return knFocus($id('qtItem')); } return false;
+}
 function knLast(e){
   if(e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return; const k = e.key; let a = e.target; if(!a || !a.closest || a.id === 'qSel' || a.closest('.warnOv') || (CALC && $id('calcBox').contains(a))) return; const box = knBox();
   const nav = /^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown|Enter)$/.test(k);
@@ -13518,7 +13524,7 @@ function knLast(e){
   const used = r => { if(r) e.preventDefault(); return r; }, text = knText(a);
   if((k === 'Enter' || k === ' ') && knFile(a)){ a.querySelector('input[type=file]').click(); return used(true); }
   if(k === 'Enter'){ if(a.tagName === 'TEXTAREA' || knBtn(a) || a.id === 'gsq' || /Enter/.test(a.getAttribute('onkeydown') || '')) return; const row = knIsRow(a) ? a : null; if(row) return used(knOpen(row) || true); if(a.type === 'file'){ a.click(); return used(true); }
-    if(!/^(INPUT|SELECT)$/.test(a.tagName)) return; if(liveFind(a) && a.type !== 'checkbox'){ const v = knScope(a), r = knAll([v]).find(x => knIsRow(x) && (a.compareDocumentPosition(x) & 4)); if(r) return used(knFocus(r)); } return used(knNext(a)); }
+    if(!/^(INPUT|SELECT)$/.test(a.tagName)) return; if(!box && tab === 'qt' && !LIST.qt && knQt(a)) return used(true); if(liveFind(a) && a.type !== 'checkbox'){ const v = knScope(a), r = knAll([v]).find(x => knIsRow(x) && (a.compareDocumentPosition(x) & 4)); if(r) return used(knFocus(r)); } return used(knNext(a)); }
   if(k === ' '){ if(a.tagName === 'SELECT'){ e.preventDefault(); qSelOpen(a, ''); } else if(knIsRow(a)){ e.preventDefault(); const c = a.querySelector('input[type=checkbox]:not([disabled])'); if(c){ const m = knMark(a); c.click(); const n = knFind(m, document.body); if(n && n !== document.activeElement) knFocus(n); } } else if(a.type === 'date' && a.showPicker){ e.preventDefault(); try{ a.showPicker(); }catch(x){} } return; }
   if(a.type === 'date' && KN.ed !== a && /^\d$/.test(k)) KN.ed = a;
   if(k.length === 1){ if(knIsRow(a) || a.closest('#fly,#rail')){ const r = knType(a, k); if(r && r !== 'pass') e.preventDefault(); } return; }
