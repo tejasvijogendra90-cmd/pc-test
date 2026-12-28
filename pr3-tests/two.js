@@ -1,7 +1,7 @@
 // starts a headless browser with a new empty profile and serves this repository at http://127.0.0.1:8771/app/ (another port: set PORT)
 // the browser is given by its full path: set BROWSER=<path of the browser program> before running a test
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os'), http = require('http'); const wait = ms => new Promise(r => setTimeout(r, ms));
-const ROOT = path.join(__dirname, '..'), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.pdf':'application/pdf', '.webmanifest':'application/manifest+json' };
+const ROOT = process.env.APP_ROOT || path.join(__dirname, '..'), TYPES = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.png':'image/png', '.pdf':'application/pdf', '.webmanifest':'application/manifest+json' };
 const serve = () => new Promise(res => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if(!u.startsWith('/app/') || u.includes('..')){ r.writeHead(404); return r.end(); }
   const f = path.join(ROOT, u.slice(5) || 'index.html'); if(!fs.existsSync(f) || fs.statSync(f).isDirectory()){ r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'Content-Type':TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control':'no-store' }); fs.createReadStream(f).pipe(r); }); s.on('error', () => res(null)); s.listen(+(process.env.PORT || 8771), '127.0.0.1', () => res(s)); });

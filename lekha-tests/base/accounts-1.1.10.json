@@ -1,0 +1,207 @@
+{
+ "sales": 20240,
+ "purchase": 38367,
+ "cash": 39361,
+ "bank": 101604.5,
+ "customers": [
+  [
+   "Cash",
+   0
+  ],
+  [
+   "Mohan Kirana",
+   4082
+  ],
+  [
+   "Sita General",
+   2626.5
+  ],
+  [
+   "Punjab Store",
+   4654
+  ]
+ ],
+ "suppliers": [
+  [
+   "Cash",
+   0
+  ],
+  [
+   "Gita Traders",
+   10105
+  ],
+  [
+   "Delhi Mills",
+   19720
+  ]
+ ],
+ "stockQty": [
+  [
+   "Item A",
+   31
+  ],
+  [
+   "Item B",
+   44
+  ],
+  [
+   "Item C",
+   57
+  ],
+  [
+   "Item D",
+   71.5
+  ],
+  [
+   "Item E",
+   85
+  ],
+  [
+   "Item F",
+   103
+  ],
+  [
+   "Item G",
+   107
+  ],
+  [
+   "Item H",
+   93
+  ],
+  [
+   "Item I",
+   78
+  ],
+  [
+   "Item J",
+   65.5
+  ],
+  [
+   "Item K",
+   48
+  ],
+  [
+   "Item L",
+   32
+  ]
+ ],
+ "stockValue": 63497.63,
+ "gstOut": 1556.91,
+ "gstIn": 3053.83,
+ "cgst": 465.77,
+ "sgst": 465.77,
+ "igst": 625.37,
+ "discount": 574.96,
+ "gross": -19072.46,
+ "net": -23442.45,
+ "trial": [
+  [
+   "कैश (हाथ में)",
+   "Cash-in-hand",
+   39361
+  ],
+  [
+   "बैंक (UPI / चेक / ट्रांसफ़र)",
+   "Bank Accounts",
+   101604.5
+  ],
+  [
+   "Shop Rent",
+   "Indirect Expenses",
+   5000
+  ],
+  [
+   "Commission",
+   "Indirect Incomes",
+   -750
+  ],
+  [
+   "Capital",
+   "Capital Account",
+   -20000
+  ],
+  [
+   "Mohan Kirana",
+   "Cash-in-hand",
+   4082
+  ],
+  [
+   "Sita General",
+   "Cash-in-hand",
+   2626.5
+  ],
+  [
+   "Punjab Store",
+   "Cash-in-hand",
+   4654
+  ],
+  [
+   "Gita Traders",
+   "Sundry Creditors",
+   -10105
+  ],
+  [
+   "Delhi Mills",
+   "Sundry Creditors",
+   -19720
+  ],
+  [
+   "बिक्री खाता (Sales)",
+   "Sale Accounts",
+   -18683.09
+  ],
+  [
+   "ख़रीद खाता (Purchases)",
+   "Purchase Accounts",
+   35313.17
+  ],
+  [
+   "GST (बिक्री पर वसूला − ख़रीद पर दिया)",
+   "Duties & Taxes",
+   1496.92
+  ],
+  [
+   "शुरुआती स्टॉक",
+   "Stock-in-hand",
+   65940
+  ],
+  [
+   "शुरुआती स्टॉक (मालिक का लगाया)",
+   "Capital Account",
+   -65940
+  ],
+  [
+   "कैश बुक के ख़र्चे",
+   "Indirect Expenses",
+   120
+  ],
+  [
+   "शुरुआती बाक़ी का अंतर",
+   "Suspense Account",
+   -125000
+  ]
+ ],
+ "bsL": 239268.08,
+ "bsA": 239268.08,
+ "invoices": 14,
+ "billNos": [
+  "INV-0001",
+  "INV-0002",
+  "INV-0003",
+  "INV-0004",
+  "INV-0005",
+  "INV-0006",
+  "INV-0007",
+  "INV-0008",
+  "INV-0009",
+  "INV-0010",
+  "INV-0011",
+  "INV-0012",
+  "INV-0013",
+  "INV-0014"
+ ],
+ "purchases": 6,
+ "payments": 9,
+ "journals": 5,
+ "cashbook": 1
+}
