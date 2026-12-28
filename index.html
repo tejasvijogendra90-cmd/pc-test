@@ -13312,8 +13312,10 @@ function knJump(e, k){
 }
 /* ---------- Enter: the next box, or open the chosen line ---------- */
 const knScope = e => knBox() || knView();
+/* the small "new group" form is a side road: Enter goes in only when the person is already there */
+const knSide = (e, x) => !!x.closest('.newg') && !e.closest('.newg');
 const knFields = (box, all) => [...box.querySelectorAll('input,select,textarea' + (all ? ',button.green' : ''))].filter(x => !x.readOnly && x.tabIndex >= 0 && (x.tagName === 'BUTTON' || !['hidden', 'file', 'button', 'submit'].includes(x.type)) && knVis(x));
-function knNext(e){ const L0 = knFields(knScope(e), true), n = L0.find(x => e.compareDocumentPosition(x) & 4 && !(x.type === 'checkbox' && knRowOf(x))); const b = n || !e.parentElement ? null : [...e.parentElement.querySelectorAll('button:not(.red):not(.gray):not(.light):not([disabled])')].find(x => knVis(x) && (e.compareDocumentPosition(x) & 4)); /* a last box with its own button beside it */ return n || b ? knFocus(n || b) : true; }
+function knNext(e){ const L0 = knFields(knScope(e), true).filter(x => !knSide(e, x)), n = L0.find(x => e.compareDocumentPosition(x) & 4 && !(x.type === 'checkbox' && knRowOf(x))); const b = n || !e.parentElement ? null : [...e.parentElement.querySelectorAll('button:not(.red):not(.gray):not(.light):not([disabled])')].find(x => knVis(x) && (e.compareDocumentPosition(x) & 4)); /* a last box with its own button beside it */ return n || b ? knFocus(n || b) : true; }
 function knPrev(e){
   const x = e.dataset, k = pvKind(), v = pvView(k);
   if(v.contains(e) && (tab === 'new' || (tab === 'purch' && !LIST.purch)) && !e.closest('#pvMore')){ const seq = ['item', 'q', 'r', 'dp', 'gst'].concat(k === 'purch' ? ['batch', 'exp'] : []), r = Number(x.r), hs = [...v.querySelectorAll('.pvHead [data-h]:not([disabled])')], n = pvDoc(k).lines.length;
@@ -13321,7 +13323,7 @@ function knPrev(e){
     if(x.h && hs.includes(e)){ if(hs.indexOf(e) > 0) knFocus(hs[hs.indexOf(e) - 1]); return true; } if(x.do === 'save'){ pvFocus(k, n, 'item'); return true; } }
   if(x.sf){ const c = knCtls(e.closest('tr')).filter(q => q.dataset.sf), i = c.indexOf(e); if(i > 0) return knFocus(c[i - 1]); const p = e.closest('tr').previousElementSibling, c2 = p ? knCtls(p).filter(q => q.dataset.sf) : []; return c2.length ? knFocus(c2[c2.length - 1]) : true; }
   if(x.sd === 'save'){ const c = [...knView().querySelectorAll('[data-sf="a"]')]; return c.length ? knFocus(c[c.length - 1]) : true; }
-  const L0 = knFields(knScope(e)), p = L0.filter(q => e.compareDocumentPosition(q) & 2 && !(q.type === 'checkbox' && knRowOf(q))); return p.length ? knFocus(p[p.length - 1]) : true;
+  const L0 = knFields(knScope(e)).filter(q => !knSide(e, q)), p = L0.filter(q => e.compareDocumentPosition(q) & 2 && !(q.type === 'checkbox' && knRowOf(q))); return p.length ? knFocus(p[p.length - 1]) : true;
 }
 /* what a line opens: its own action, else its Open / Edit button, else its tick */
 function knPrim(row){
