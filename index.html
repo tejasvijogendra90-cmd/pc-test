@@ -1226,7 +1226,7 @@ function unitSelect(sel, onchange){
   return `<select onchange="${onchange}">${UNITS.map(u => `<option value="${u}" ${u===sel?'selected':''}>${uLabel(u)}</option>`).join('')}</select>`;
 }
 function blankInv(){
-  return { cid:'CASH', cn:'Cash', cp:'', cgstin:'', cemail:'', caddr:'', cextra:{}, cgroup:'Cash-in-hand', cd:ymd(new Date()), lines:[], paid:false, pmode:'', tv:1, ro:!!(db && db.settings && db.settings.ro) };
+  return { gd:gdFirst() || undefined, cid:'CASH', cn:'Cash', cp:'', cgstin:'', cemail:'', caddr:'', cextra:{}, cgroup:'Cash-in-hand', cd:ymd(new Date()), lines:[], paid:false, pmode:'', tv:1, ro:!!(db && db.settings && db.settings.ro) };
 }
 function blankItem(){
   return { id:null, name:'', photo:'', hsn:'', gst:db.settings.gst||0, unit:'pcs', sale:0, buy:0, stock:0, bc:'', minQty:0, stockDate:'' };
@@ -2639,7 +2639,7 @@ function renderNew(){
     <div style="display:flex;gap:6px"><input id="scanIn" placeholder="${t('scanHint')}" onkeydown="if(event.key==='Enter'){scanCode(this.value);}"><button class="light" onclick="openCamScan()">${t('camScan')}</button></div>
     <div class="segs" style="margin-top:8px"><button class="${cur.rl === 'w' ? 'light' : 'on'}" onclick="setRateLevel('r')">🏷️ ${L('खुदरा रेट', 'Retail rate')}</button>
       <button class="${cur.rl === 'w' ? 'on' : 'light'}" onclick="setRateLevel('w')">📦 ${L('थोक रेट', 'Wholesale rate')}</button></div>
-    ${db.godowns.length ? `<label>🏬 ${L('किस गोदाम से', 'From godown')}</label><select onchange="cur.gd=this.value||undefined">${gdOpts(cur.gd)}</select>` : ''}
+    <label>🏬 ${L('किस गोदाम से', 'From godown')}</label><select onchange="cur.gd=this.value||undefined">${gdOpts(cur.gd)}</select>
     <label>${t('findItem')} <span class="t3">${L('3 बार टैप: नया सामान बनाएँ', 'Tap 3 times: new item')}</span></label>
     <input id="itemSearch" placeholder="${t('search')}" autocomplete="off" oninput="updateItemSugg()" onfocus="updateItemSugg()" onclick="updateItemSugg()" onpointerup="tap3(event, openItemWin)">
     <div id="itemSugg" class="sugg"></div>
@@ -4867,7 +4867,7 @@ function importFile(input){
 }
 
 /* ---------- Purchase voucher: many items, GST, batch and expiry (stock in) ---------- */
-const blankPurch = () => ({ supplier:'Cash', date:today(), bill:'', lines:[], paid:false, pmode:'', ro:!!db.settings.ro });
+const blankPurch = () => ({ gd:gdFirst() || undefined, supplier:'Cash', date:today(), bill:'', lines:[], paid:false, pmode:'', ro:!!db.settings.ro });
 function purchLineTot(l){ return (Number(l.q) || 0) * (Number(l.r) || 0) * (1 + (Number(l.gst) || 0) / 100); }
 /* the purchase being typed, in the same shape as a sale bill, so discounts, charges, round off and CGST / SGST / IGST work the same way */
 function purchPos(d){ return stCode(d.sst) || stCode((d.sgstin || '').slice(0, 2)) || db.settings.st || ''; }
@@ -4915,7 +4915,7 @@ function renderPurch(){
       <div><label>${L('सप्लायर का राज्य', 'Supplier state')}</label><select id="pu_st" onchange="purchDraft.sst=this.value;renderPurch()">${stateOpts(d.sst || db.settings.st)}</select></div>
       <div><label>${L('बिल नंबर', 'Bill no.')}</label><input value="${esc(d.bill)}" placeholder="${L('सप्लायर के बिल का नंबर (ख़ाली छोड़ें तो अपने-आप)', 'Supplier bill no. (blank = automatic)')}" oninput="purchDraft.bill=this.value"></div>
       <div><label>${t('date')}</label><input type="date" value="${d.date}" onchange="purchDraft.date=this.value"></div>
-      ${db.godowns.length ? `<div style="grid-column:1/-1"><label>🏬 ${L('किस गोदाम में', 'Into godown')}</label><select onchange="purchDraft.gd=this.value||undefined">${gdOpts(d.gd)}</select></div>` : ''}
+      ${true ? `<div style="grid-column:1/-1"><label>🏬 ${L('किस गोदाम में', 'Into godown')}</label><select onchange="purchDraft.gd=this.value||undefined">${gdOpts(d.gd)}</select></div>` : ''}
     </div>
     <div class="secT">📦 ${t('lines')}</div>
     ${db.items.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><select id="puItem" style="flex:1 1 180px"><option value="">${L('सामान चुनें…', 'Choose item…')}</option>
@@ -5413,6 +5413,7 @@ function renderNote(ty){
       <div style="grid-column:1/-1"><label>${t('desc')}</label><select onchange="noteDraft.${ty}.iid=this.value;noteDraft.${ty}.pr='';noteDraft.${ty}.r=(itemById(this.value)||{}).${isCn ? 'sale' : 'buy'}||0;noteDraft.${ty}.gst=(itemById(this.value)||{}).gst||0;noteDraft.${ty}.inv='';renderNote('${ty}')">
         <option value="">—</option>${db.items.map(i => `<option value="${i.id}" ${i.id === d.iid ? 'selected' : ''}>${esc(i.name)} (${t('stock')}: ${fmtQty(i.stock)})</option>`).join('')}</select></div>
       ${isCn ? noteBillBox(d) : noteBuyBox(d)}
+      <div><label>🏬 ${isCn ? L('माल किस गोदाम में आया', 'Goods came into') : L('माल किस गोदाम से गया', 'Goods went from')}</label><select id="nt_gd" onchange="noteDraft.${ty}.gd=this.value"><option value="">${L('अपने-आप: बिल वाला गोदाम', 'Auto: the godown of the bill')}</option>${gdOpts(d.gd === undefined ? '-' : d.gd === 'main' ? '' : d.gd).replace('value=""', 'value="main"')}</select></div>
       <div><label>${t('qty')}</label>${amtBox(d.q, `noteDraft.${ty}.q=numIn(this);ntCalc('${ty}')`)}</div>
       ${isCn && d.inv && d.fqMax > 0 ? `<div><label>${L('ऑफ़र मात्रा भी वापस', 'Extra (scheme) qty returned')}</label>${amtBox(d.fq || 0, `noteDraft.${ty}.fq=numIn(this)`)}</div>` : ''}
       <div><label>${t('rate')}</label>${amtBox(d.r, `noteDraft.${ty}.r=numIn(this);ntCalc('${ty}')`)}</div>
@@ -5473,8 +5474,8 @@ function saveNote0(ty){
   n.tx = taxOn(r2p(q * r), gst, bi ? isInter(bi.pos) : noteInter(ty, d.pid));
   if(fq) n.fq = fq; if(bi) n.inv = d.inv;
   if(!isCn){ const pr = dnRow(d, q); if(pr === false) return; if(pr) Object.assign(n, { pr:pr.id, inv:pr.pno || pr.id }, pr.gd ? { gd:pr.gd } : {}, pr.batch ? { bt:pr.batch } : {}); }
-  noteCost(n);
-  if(btNoteFix(n) === false) return; db.notes.push(n); db.settings[k]++;
+  noteCost(n); const gd1 = d.gd && (d.gd === 'main' || db.godowns.some(g => g.id === d.gd)) ? d.gd : ''; if(gd1 && !n.pr) n.gd = gd1 === 'main' ? undefined : gd1; else if(!gd1 && !n.pr && !n.inv) n.gd = gdFirst() || undefined;
+  if(btNoteFix(n) === false) return; if(gd1 && !(n.sn && !isCn)) n.gd = gd1 === 'main' ? undefined : gd1; if(!isCn && !gdNoteOk(n)) return; db.notes.push(n); db.settings[k]++;
   it.stock = (Number(it.stock) || 0) + (isCn ? noteQ(n) : -noteQ(n));
   if(d.refund && nAmt(n) > 0) db.payments.push({ id:'Y' + nowId(), ty:isCn ? 'c' : 's', pid:d.pid, amt:-r2p(nAmt(n)), date:n.date,
     mode:d.mode || t('mCash'), note:n.no, note2:n.id });
@@ -6692,7 +6693,7 @@ function datalistCustomers(){ return `<datalist id="dlCust">${db.customers.map(c
 /* ---------- Quotation / Sale order / Delivery challan ---------- */
 const QT = { qt:['🧾', () => L('कोटेशन', 'Quotation'), 'QT-', 'nextQt'], so:['📝', () => L('सेल ऑर्डर', 'Sale Order'), 'SO-', 'nextSo'], dc:['🚚', () => L('डिलीवरी चालान', 'Delivery Challan'), 'DC-', 'nextDc'], po:['📮', () => L('ख़रीद ऑर्डर', 'Purchase Order'), 'PO-', 'nextPo'] };
 let qDraft = null;
-const blankQ = ty => ({ ty:ty || 'qt', cn:'', date:today(), note:'', lines:[] });
+const blankQ = ty => ({ gd:gdFirst() || undefined, ty:ty || 'qt', cn:'', date:today(), note:'', lines:[] });
 function qTotal(q){ return totals({ lines:q.lines }); }
 function renderQt(){
   const v = document.getElementById('qtView'); if(!qDraft) qDraft = blankQ();
@@ -6718,7 +6719,7 @@ function renderQt(){
     <div class="grid2">
       <div><label>${L('नंबर', 'Number')}</label><input value="${vno(QT[d.ty][2], QT[d.ty][3])}" disabled></div>
       <div><label>${t('date')}</label><input type="date" value="${d.date}" onchange="qDraft.date=this.value"></div>
-      <div style="grid-column:1/-1"><label>${d.ty === 'po' ? L('सप्लायर', 'Supplier') : t('cname')}</label><input list="${d.ty === 'po' ? 'dlSupQ' : 'dlCust'}" value="${esc(d.cn)}" placeholder="Cash" oninput="qDraft.cn=this.value">${datalistCustomers()}<datalist id="dlSupQ">${db.suppliers.map(x => `<option value="${esc(x.name)}">`).join('')}</datalist></div>
+      <div style="grid-column:1/-1"><label>🏬 ${d.ty === 'po' ? L('माल किस गोदाम में आएगा', 'Goods will come into') : L('माल किस गोदाम से जाएगा', 'Goods will go from')}</label><select id="qt_gd" onchange="qDraft.gd=this.value||undefined">${gdOpts(d.gd)}</select></div><div style="grid-column:1/-1"><label>${d.ty === 'po' ? L('सप्लायर', 'Supplier') : t('cname')}</label><input list="${d.ty === 'po' ? 'dlSupQ' : 'dlCust'}" value="${esc(d.cn)}" placeholder="Cash" oninput="qDraft.cn=this.value">${datalistCustomers()}<datalist id="dlSupQ">${db.suppliers.map(x => `<option value="${esc(x.name)}">`).join('')}</datalist></div>
     </div>
     <div class="secT">📦 ${t('lines')}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="qtItem" style="flex:1 1 180px"><option value="">${L('सामान चुनें…', 'Choose item…')}</option>${db.items.map(i => `<option value="${i.id}">${esc(i.name)} · ${money(d.ty === 'po' ? i.buy : i.sale)}</option>`).join('')}</select>
@@ -6744,7 +6745,7 @@ function saveQt(){
   if(d.ty === 'dc' && d.so && !d.id){ const m = ordOver(lines, db.quotes.find(x => x.id === d.so), 'sl'); if(m && !confirm(L('यह मात्रा ऑर्डर में बाक़ी से ज़्यादा है:\n', 'This is more than is left in the order:\n') + m.replace(/<br>/g, '\n') + '\n' + L('फिर भी सेव करें?', 'Save anyway?'))) return; }
   const c = d.ty === 'po' ? null : db.customers.find(x => x.name.trim().toLowerCase() === (d.cn || '').trim().toLowerCase());
   const k = QT[d.ty][3], oq = d.id && db.quotes.find(x => x.id === d.id), q = { id:oq ? oq.id : 'Q' + nowId(), ty:d.ty, no:oq && oq.ty === d.ty ? oq.no : vno(QT[d.ty][2], k), date:d.date || today(), cid:c ? c.id : null, cn:(d.cn || '').trim() || 'Cash',
-    cp:c ? c.phone || '' : '', note:d.note.trim(), status:'open', lines, so:d.so || (oq && oq.so) || undefined };
+    cp:c ? c.phone || '' : '', note:d.note.trim(), status:'open', lines, gd:d.gd || undefined, so:d.so || (oq && oq.so) || undefined };
   if(oq) db.quotes[db.quotes.indexOf(oq)] = q; else db.quotes.push(q);
   if(!oq || oq.ty !== d.ty) db.settings[k]++;
   qDraft = blankQ(d.ty);
@@ -6762,7 +6763,7 @@ function qtToBill(id){
   const c = q.cid && db.customers.find(x => x.id === q.cid);
   if(c){ cur.cid = c.id; cur.cn = c.name; cur.cp = c.phone || ''; cur.cgstin = c.gstin || ''; cur.caddr = c.address || ''; cur.cgroup = c.group || ''; }
   else if(!isCashName(q.cn)){ cur.cid = null; cur.cn = q.cn; cur.cgroup = 'Sundry Debtors'; }
-  cur.lines = q.lines.map(l => Object.assign({}, l)); pendingQt = id; pendingQtCur = cur;
+  cur.gd = q.gd; cur.lines = q.lines.map(l => Object.assign({}, l)); pendingQt = id; pendingQtCur = cur;
   showTab('new'); toast(L('बिल तैयार है, जाँचकर सेव करें', 'Bill is ready, check it and save'));
 }
 function qtPdf(id){
@@ -6870,7 +6871,7 @@ function renderSadj(){
     ${db.items.length ? `<div class="grid2">
       <div style="grid-column:1/-1"><label>${t('desc')}</label><select id="sa_item">${db.items.map(i => `<option value="${i.id}">${esc(i.name)} (${t('stock')}: ${fmtQty(i.stock)} ${uLabel(i.unit)})</option>`).join('')}</select></div>
       <div><label>${t('qty')}</label><input id="sa_q" type="text" inputmode="decimal" autocomplete="off" oninput="numIn(this)"></div>
-      <div><label>${t('date')}</label><input id="sa_date" type="date" value="${today()}"></div>
+      <div><label>${t('date')}</label><input id="sa_date" type="date" value="${today()}"></div><div style="grid-column:1/-1"><label>🏬 ${L('किस गोदाम का', 'Which godown')}</label><select id="sa_gd">${gdOpts(gdFirst())}</select></div>
       <div style="grid-column:1/-1"><label>${L('सीरियल / IMEI (सीरियल वाले सामान पर, कॉमा से)', 'Serial / IMEI (for serial items, comma separated)')}</label><input id="sa_s" autocomplete="off"></div>
       <div style="grid-column:1/-1"><label>${L('कारण', 'Reason')}</label><select id="sa_r">${(saDir === 'less' ? [L('टूट-फूट / ख़राब', 'Damaged'), L('गिनती में कम', 'Shortage'), L('ख़ुद के काम में लिया', 'Own use'), L('एक्सपायर', 'Expired'), L('सैंपल / मुफ़्त दिया', 'Sample / free')]
         : [L('गिनती में ज़्यादा', 'Excess found'), L('ग्राहक ने लौटाया (बिना बिल)', 'Returned without bill'), L('दूसरा', 'Other')]).map(x => `<option>${x}</option>`).join('')}</select></div>
@@ -6883,9 +6884,9 @@ function saveSadj(){
   const it = itemById(document.getElementById('sa_item').value), q = parseNum(document.getElementById('sa_q').value);
   if(!it){ toast(t('pickItem')); return; } if(!(q > 0)){ alert(t('badAmt')); return; }
   const sq = saDir === 'less' ? -q : q, S = snList((document.getElementById('sa_s') || {}).value || '');
-  if(it.srl || S.length){ const all = snAll(it.id), e = sq < 0 ? snCheck(S, q, snInStock(it.id), it.id) : snCheck(S, q, S.filter(x => !snInStock(it.id).includes(x) && !snActiveSale(x) && !(snWhere(x).it && snWhere(x).it !== it.id) && !(all.includes(x) && snWhere(x).st === 'in')), it.id);
+  if(it.srl || S.length){ const all = snAll(it.id), e = sq < 0 ? snCheck(S, q, snInStock(it.id, valOf('sa_gd') || 'main'), it.id) : snCheck(S, q, S.filter(x => !snInStock(it.id).includes(x) && !snActiveSale(x) && !(snWhere(x).it && snWhere(x).it !== it.id) && !(all.includes(x) && snWhere(x).st === 'in')), it.id);
     if(e){ alert(L('सीरियल / IMEI ठीक नहीं, स्टॉक नहीं बदला:', 'Serial / IMEI not right, stock not changed:') + '\n' + e); return; } }
-  db.stockadj.push({ id:'X' + nowId(), date:document.getElementById('sa_date').value || today(), iid:it.id, q:sq, reason:document.getElementById('sa_r').value, sn:S.join(', ') || undefined });
+  db.stockadj.push({ id:'X' + nowId(), date:document.getElementById('sa_date').value || today(), iid:it.id, q:sq, reason:document.getElementById('sa_r').value, gd:valOf('sa_gd') || undefined, sn:S.join(', ') || undefined });
   it.stock = (Number(it.stock) || 0) + sq; save(); toast(L('स्टॉक बदल गया', 'Stock updated')); renderSadj(); renderBar();
 }
 function delSadj(id){
@@ -7170,15 +7171,15 @@ saveInv = function(){
   post(); if(r && r.then) r.then(post, () => {}); return r;
 };
 /* ================= Godowns, stock transfer, purchase order hook, bank reconciliation ================= */
-const gdName = id => !id || id === 'main' ? L('मुख्य गोदाम', 'Main godown') : ((db.godowns.find(g => g.id === id) || {}).name || '?');
+const gdName = id => !id || id === 'main' ? L('मुख्य गोदाम', 'Main Store') : ((db.godowns.find(g => g.id === id) || {}).name || '?');
 function gdOpts(sel){ return [{ id:'' }, ...db.godowns].map(g => `<option value="${g.id}" ${(sel || '') === g.id ? 'selected' : ''}>🏬 ${esc(gdName(g.id || 'main'))}</option>`).join(''); }
 /* stock of one item in one godown; everything without a godown belongs to the main godown */
 function gdQty(it, gid){
-  const M = g => (g || 'main') === gid; let q = 0;
+  const M = g => (g || 'main') === gid; let q = 0; if(it.svc) return 0;
   if(gid === 'main'){
     q += stockAt(it, '', true);
-    (db.prods || []).forEach(p => { if(p.iid === it.id) q += p.q; p.parts.forEach(x => { if(x.iid === it.id) q -= x.q; }); });
   }
+  (db.prods || []).forEach(p => { if(p.iid === it.id && M(p.gd)) q += p.q; if(M(p.rgd)) p.parts.forEach(x => { if(x.iid === it.id) q -= x.q; }); });
   db.purchases.forEach(p => { if(p.iid === it.id && M(p.gd)) q += p.q + (p.fq || 0); });
   db.invoices.forEach(i => { if(M(i.gd)) i.lines.forEach(l => { if(l.iid === it.id) q -= outQ(l); }); });
   db.transfers.forEach(x => { if(x.iid === it.id){ if(x.to === gid) q += x.q; if(x.from === gid) q -= x.q; } });
@@ -7204,7 +7205,7 @@ function addGd(){
   db.godowns.push({ id:'G' + nowId(), name:n }); save(); toast(L('गोदाम जुड़ गया', 'Godown added')); renderGd();
 }
 function delGd(id){
-  const used = db.purchases.some(p => p.gd === id) || db.invoices.some(i => i.gd === id) || db.transfers.some(x => x.from === id || x.to === id) || db.notes.some(n => n.gd === id) || db.stockadj.some(a => a.gd === id);
+  const used = db.purchases.some(p => p.gd === id) || db.invoices.some(i => i.gd === id) || db.transfers.some(x => x.from === id || x.to === id) || db.notes.some(n => n.gd === id) || db.stockadj.some(a => a.gd === id) || db.quotes.some(q => q.gd === id) || db.prods.some(p => p.gd === id || p.rgd === id) || db.counts.some(c => c.rows.some(r => r.gd === id)) || cur.gd === id || (purchDraft || {}).gd === id;
   if(used){ alert(L('इस गोदाम में एंट्री हैं, इसे हटाया नहीं जा सकता।', 'This godown has entries and cannot be removed.')); return; }
   if(!confirm(t('confDel'))) return; db.godowns = db.godowns.filter(g => g.id !== id); save(); renderGd();
 }
@@ -7552,7 +7553,7 @@ async function doLogin(){
   const wait = guardWait('ulogin'); if(wait){ err.textContent = L('बहुत बार ग़लत PIN। ', 'Too many wrong PINs. ') + wait + 's'; return; }
   const pin = document.getElementById('ul_pin').value.trim();
   if(!u || await pbkdf2hex(pin, u.salt) !== u.hash){ guardFail('ulogin'); err.textContent = t('pinWrong'); return; }
-  guardOk('ulogin'); CUR_USER = u; el.style.display = 'none'; document.getElementById('ul_pin').value = '';
+  guardOk('ulogin'); CUR_USER = u; gdFresh(); el.style.display = 'none'; document.getElementById('ul_pin').value = '';
   logAct(L('लॉगिन', 'Login'), u.name); renderSide(); renderMenu(); restoreTab();
 }
 function logout(){ CUR_USER = null; startLogin(); }
@@ -9221,7 +9222,7 @@ function renderBom(){
     <div><button class="green" onclick="saveBom()">💾 ${L('BOM सेव करें', 'Save BOM')}</button></div></div>
   ${db.boms.length ? `<div class="card"><h3>⚙️ ${L('उत्पादन करें', 'Make production')}</h3>
     <div class="grid3"><div><label>BOM</label><select id="pr_b">${db.boms.map(b => `<option value="${b.id}">${esc(nm(b.iid))} × ${fmtQty(b.q)}</option>`).join('')}</select></div>
-      <div><label>${L('कितनी बार (बैच)', 'How many batches')}</label><input id="pr_n" type="number" min="0" step="any" value="1"></div><div><label>${t('date')}</label>${dIn('pr_d', today())}</div></div>
+      <div><label>${L('कितनी बार (बैच)', 'How many batches')}</label><input id="pr_n" type="number" min="0" step="any" value="1"></div><div><label>${t('date')}</label>${dIn('pr_d', today())}</div><div><label>${L('कच्चा माल किस गोदाम से', 'Raw material from')}</label><select id="pr_rgd">${gdOpts(gdFirst())}</select></div><div><label>${L('तैयार माल किस गोदाम में', 'Finished goods into')}</label><select id="pr_gd">${gdOpts(gdFirst())}</select></div></div>
     <button class="green" onclick="saveProd()">🏭 ${L('उत्पादन सेव करें', 'Save production')}</button>
     <div style="overflow-x:auto;margin-top:8px"><table><tr><th>${L('तैयार माल', 'Finished')}</th><th>${L('कच्चा माल', 'Raw material')}</th><th></th></tr>
       ${db.boms.map(b => `<tr class="line"><td>${esc(nm(b.iid))} × ${fmtQty(b.q)}</td><td>${b.parts.map(p => esc(nm(p.iid)) + ' × ' + fmtQty(p.q)).join(', ')}</td><td><button class="light sm" onclick="bomEdit('${b.id}')">✎</button> <button class="light sm" onclick="bomEdit('${b.id}',1)">⧉</button> <button class="red sm" onclick="db.boms=db.boms.filter(x=>x.id!=='${b.id}');save();renderBom()">✕</button></td></tr>`).join('')}</table></div></div>` : ''}
@@ -9238,9 +9239,9 @@ function saveBom(){
 }
 function saveProd(){
   const b = db.boms.find(x => x.id === valOf('pr_b')), n = Number(valOf('pr_n')) || 0; if(!b || !(n > 0)){ alert(t('badAmt')); return; }
-  const parts = b.parts.map(p => ({ iid:p.iid, q:p.q * n })), short = parts.filter(p => (Number((itemById(p.iid) || {}).stock) || 0) < p.q);
+  const parts = b.parts.map(p => ({ iid:p.iid, q:p.q * n })), rg = valOf('pr_rgd') || 'main', short = parts.filter(p => { const it = itemById(p.iid) || {}; return !it.svc && Math.min(Number(it.stock) || 0, db.godowns.length && it.id ? gdQty(it, rg) : Infinity) < p.q; });
   if(short.length && !confirm(L('कुछ कच्चे माल का स्टॉक कम है: ', 'Some raw stock is short: ') + short.map(p => (itemById(p.iid) || {}).name).join(', ') + L('\nफिर भी सेव करें?', '\nSave anyway?'))) return;
-  const p = { id:newId('M'), date:valOf('pr_d') || today(), bom:b.id, iid:b.iid, q:b.q * n, parts };
+  const p = { id:newId('M'), date:valOf('pr_d') || today(), bom:b.id, iid:b.iid, q:b.q * n, parts, gd:valOf('pr_gd') || undefined, rgd:valOf('pr_rgd') || undefined };
   p.uc = prodCost(p); db.prods.push(p); const fin = itemById(b.iid); if(fin) fin.stock = (Number(fin.stock) || 0) + p.q;
   parts.forEach(x => { const it = itemById(x.iid); if(it) it.stock = (Number(it.stock) || 0) - x.q; });
   save(); toast(L('उत्पादन सेव हो गया, स्टॉक बदल गया', 'Production saved, stock updated')); renderBom();
@@ -9773,7 +9774,7 @@ function entEdit(k, id){
   if(k === 'inv'){ if(db.invoices.some(i => i.no === id)) afterClose(() => editInv(id)); return; }
   if(!mayChange()) return;
   if(k === 'pur'){ afterClose(() => editPurch(id)); return; }
-  if(k === 'qt'){ const q = db.quotes.find(x => x.id === id); if(!q) return; if(q.status !== 'open'){ toast(L('इसका बिल बन चुका है। बिल को बदलें या नकल बनाएँ।', 'A bill is already made from this. Change the bill, or duplicate it.')); return; } afterClose(() => { qDraft = Object.assign(blankQ(q.ty), { id:q.id, cn:q.cn, date:q.date, note:q.note, lines:q.lines.map(l => Object.assign({}, l)) }); LIST.qt = false; showTab('qt'); }); return; }
+  if(k === 'qt'){ const q = db.quotes.find(x => x.id === id); if(!q) return; if(q.status !== 'open'){ toast(L('इसका बिल बन चुका है। बिल को बदलें या नकल बनाएँ।', 'A bill is already made from this. Change the bill, or duplicate it.')); return; } afterClose(() => { qDraft = Object.assign(blankQ(q.ty), { id:q.id, gd:q.gd, cn:q.cn, date:q.date, note:q.note, lines:q.lines.map(l => Object.assign({}, l)) }); LIST.qt = false; showTab('qt'); }); return; }
   let h = '', del = '';
   if(k === 'pay'){ const p = db.payments.find(x => x.id === id); if(!p) return; const list = (p.ty === 'c' ? db.customers : db.suppliers).map(x => [x.id, x.name]);
     h = `<h3>${p.ty === 'c' ? L('रसीद बदलें', 'Edit receipt') : L('पेमेंट बदलें', 'Edit payment')} ${esc(p.rno || '')}</h3><div class="grid2">${eF(L('खाता', 'Account'), eS('en_p', list, p.pid).replace('<select', `<select onchange="const b=document.getElementById('en_b');if(b)b.innerHTML=billOpts(this.value,'').map(x=>'<option value=&quot;'+esc(x[0])+'&quot;>'+esc(x[1])+'</option>').join('')"`), 1)}${eF(t('date'), dIn('en_d', p.date))}${eF(t('payAmt'), eN('en_a', p.amt))}${eF(t('payMode'), eS('en_m', modeList(p.mode), p.mode))}${p.ty === 'c' ? eF(L('किस बिल का', 'Against bill'), eS('en_b', billOpts(p.pid, p.inv), p.inv || '')) : ''}${eF(L('विवरण', 'Note'), eI('en_n', p.note), 1)}</div>`; del = `delPayment('${id}')`; }
@@ -9782,13 +9783,13 @@ function entEdit(k, id){
   else if(k === 'cash'){ const c = db.cashbook.find(x => x.id === id); if(!c) return;
     h = `<h3>💵 ${L('कैश एंट्री बदलें', 'Edit cash entry')}</h3><div class="grid2">${eF(L('आया / गया', 'In / out'), eS('en_dir', [['in', L('कैश आया', 'Cash in')], ['out', L('कैश गया / ख़र्चा', 'Cash out / expense')]], c.dir))}${eF(t('date'), dIn('en_d', c.date))}${eF(t('payAmt'), eN('en_a', c.amt))}${eF(L('विवरण', 'Note'), eI('en_n', c.note), 1)}${db.ccs.length ? eF('Cost Centre', eS('en_cc', [['', '—'], ...db.ccs.map(x => [x.name, x.name])], c.cc || '')) : ''}</div>`; del = `delCash('${id}')`; }
   else if(k === 'note'){ const n = db.notes.find(x => x.id === id); if(!n) return; const rp = db.payments.find(p => p.note2 === id), list = (n.ty === 'cn' ? db.customers : db.suppliers).map(x => [x.id, x.name]);
-    h = `<h3>${esc(n.no)} · ${L('बदलें', 'Edit')}</h3><div class="grid2">${eF(L('खाता', 'Account'), eS('en_p', list, n.pid), 1)}${eF(t('desc'), eS('en_i', itemList2(), n.iid), 1)}${eF(t('qty'), eN('en_q', n.q))}${eF(t('rate'), eN('en_r', n.r))}${eF('GST %', eI('en_g', n.gst, 'type="number" min="0" step="any"'))}${eF(t('date'), dIn('en_d', n.date))}${eF(L('कारण', 'Reason'), eI('en_n', n.reason), 1)}${eF(L('पैसा लौटाया / मिला', 'Refunded'), eS('en_rf', [['', L('नहीं', 'No')], ...modeList(rp && rp.mode)], rp ? rp.mode : ''))}</div>`; del = `delNote('${id}')`; }
+    h = `<h3>${esc(n.no)} · ${L('बदलें', 'Edit')}</h3><div class="grid2">${eF(L('खाता', 'Account'), eS('en_p', list, n.pid), 1)}${eF(t('desc'), eS('en_i', itemList2(), n.iid), 1)}${eF(t('qty'), eN('en_q', n.q))}${eF(t('rate'), eN('en_r', n.r))}${eF('GST %', eI('en_g', n.gst, 'type="number" min="0" step="any"'))}${eF(t('date'), dIn('en_d', n.date))}${n.iid ? eF(L('गोदाम', 'Godown'), gdSel('en_gd', n.gd)) : ''}${eF(L('कारण', 'Reason'), eI('en_n', n.reason), 1)}${eF(L('पैसा लौटाया / मिला', 'Refunded'), eS('en_rf', [['', L('नहीं', 'No')], ...modeList(rp && rp.mode)], rp ? rp.mode : ''))}</div>`; del = `delNote('${id}')`; }
   else if(k === 'sadj'){ const a = db.stockadj.find(x => x.id === id); if(!a) return;
-    h = `<h3>⚖️ ${L('स्टॉक घट-बढ़ बदलें', 'Edit stock adjustment')}</h3><div class="grid2">${eF(t('desc'), eS('en_i', itemList2(), a.iid), 1)}${eF(t('qty') + ' (+ / −)', `<input id="en_q" type="text" inputmode="text" value="${fmtIn(a.q)}" oninput="numIn(this,true)">`)}${eF(t('date'), dIn('en_d', a.date))}${eF(L('कारण', 'Reason'), eI('en_n', a.reason), 1)}</div>`; del = `delSadj('${id}')`; }
+    h = `<h3>⚖️ ${L('स्टॉक घट-बढ़ बदलें', 'Edit stock adjustment')}</h3><div class="grid2">${eF(t('desc'), eS('en_i', itemList2(), a.iid), 1)}${eF(t('qty') + ' (+ / −)', `<input id="en_q" type="text" inputmode="text" value="${fmtIn(a.q)}" oninput="numIn(this,true)">`)}${eF(t('date'), dIn('en_d', a.date))}${eF(L('गोदाम', 'Godown'), gdSel('en_gd', a.gd))}${eF(L('कारण', 'Reason'), eI('en_n', a.reason), 1)}</div>`; del = `delSadj('${id}')`; }
   else if(k === 'trf'){ const x = db.transfers.find(y => y.id === id); if(!x) return; const gl = [['main', gdName('main')], ...db.godowns.map(g => [g.id, g.name])];
     h = `<h3>🔀 ${L('ट्रांसफ़र बदलें', 'Edit transfer')}</h3><div class="grid2">${eF(t('desc'), eS('en_i', itemList2(), x.iid), 1)}${eF(L('कहाँ से', 'From'), eS('en_f', gl, x.from))}${eF(L('कहाँ', 'To'), eS('en_t', gl, x.to))}${eF(t('qty'), eN('en_q', x.q))}${eF(t('date'), dIn('en_d', x.date))}${eF(L('विवरण', 'Note'), eI('en_n', x.note), 1)}</div>`; }
   else if(k === 'prod'){ const x = db.prods.find(y => y.id === id); if(!x) return;
-    h = `<h3>🏭 ${L('उत्पादन बदलें', 'Edit production')} · ${esc((itemById(x.iid) || {}).name || '')}</h3><div class="grid2">${eF(L('कितना बना', 'Quantity made'), eN('en_q', x.q))}${eF(t('date'), dIn('en_d', x.date))}</div><p class="hint2">${L('कच्चा माल इसी हिसाब से बदलेगा।', 'Raw material changes in the same proportion.')}</p>`; del = `delProd('${id}')`; }
+    h = `<h3>🏭 ${L('उत्पादन बदलें', 'Edit production')} · ${esc((itemById(x.iid) || {}).name || '')}</h3><div class="grid2">${eF(L('कितना बना', 'Quantity made'), eN('en_q', x.q))}${eF(t('date'), dIn('en_d', x.date))}${eF(L('कच्चा माल किस गोदाम से', 'Raw material from'), gdSel('en_rgd', x.rgd))}${eF(L('तैयार माल किस गोदाम में', 'Finished goods into'), gdSel('en_gd', x.gd))}</div><p class="hint2">${L('कच्चा माल इसी हिसाब से बदलेगा।', 'Raw material changes in the same proportion.')}</p>`; del = `delProd('${id}')`; }
   else return;
   openWin(h + `<div style="margin-top:14px"><button class="green" onclick="entSave('${k}','${esc(id)}')">💾 ${t('save')}</button><button class="light" onclick="dupOpen('${k}','${esc(id)}')">⧉ ${L('नकल', 'Duplicate')}</button>${del ? `<button class="red" onclick="${del};if(!entFind('${k}','${esc(id)}'))afterClose(reDraw)">${t('del')}</button>` : ''}<button class="gray" onclick="closePreview()">${t('close')}</button></div>`);
 }
@@ -9802,11 +9803,11 @@ function entSave(k, id){
   else if(k === 'jr'){ const dr = valOf('en_dr'), cr = valOf('en_cr'); if(!dr || !cr || dr === cr){ alert(L('दोनों खाते अलग होने चाहिए', 'The two accounts must be different')); return; } Object.assign(o, { dr, cr, date:d, amt:a, note:n, cc }); }
   else if(k === 'cash') Object.assign(o, { dir:valOf('en_dir'), date:d, amt:a, note:n, cc });
   else if(k === 'note'){ const it = itemById(valOf('en_i')), r = parseNum(valOf('en_r')); if(!it || !(q > 0)){ alert(t('badAmt')); return; } const s = o.ty === 'cn' ? 1 : -1; if(o.inv && it.id === o.iid && q + (o.fq || 0) > retLeft(o.inv, o.iid, o.id) + 0.0005){ alert(L('इस बिल की इतनी मात्रा वापसी के लिए नहीं बची: ', 'Not so much of this bill is left to return: ') + fmtQty(retLeft(o.inv, o.iid, o.id))); return; } mv(o.iid, -s * noteQ(o)); if(it.id !== o.iid || valOf('en_p') !== o.pid){ delete o.inv; delete o.li; delete o.sc; delete o.sce; }
-    Object.assign(o, { pid:valOf('en_p'), pname:partyName(o.ty === 'cn' ? 'c' : 's', valOf('en_p')), iid:it.id, n:it.name, unit:it.unit, q, r, gst:Number(valOf('en_g')) || 0, date:d, reason:n }); o.tx = taxOn(r2p(q * r), o.gst, noteInter(o.ty, o.pid)); noteCost(o); mv(it.id, s * noteQ(o));
+    Object.assign(o, { pid:valOf('en_p'), pname:partyName(o.ty === 'cn' ? 'c' : 's', valOf('en_p')), iid:it.id, n:it.name, unit:it.unit, q, r, gst:Number(valOf('en_g')) || 0, date:d, reason:n }); o.tx = taxOn(r2p(q * r), o.gst, noteInter(o.ty, o.pid)); noteCost(o); if($id('en_gd')) o.gd = valOf('en_gd') || undefined; mv(it.id, s * noteQ(o));
     db.payments = db.payments.filter(p => p.note2 !== id); if(valOf('en_rf') && nAmt(o) > 0) db.payments.push({ id:'Y' + nowId(), ty:o.ty === 'cn' ? 'c' : 's', pid:o.pid, amt:-nAmt(o), date:d, mode:valOf('en_rf'), note:o.no, note2:id }); }
-  else if(k === 'sadj'){ const it = itemById(valOf('en_i')); if(!it || !q){ alert(t('badAmt')); return; } mv(o.iid, -o.q); Object.assign(o, { iid:it.id, q, date:d, reason:n }); mv(it.id, q); }
+  else if(k === 'sadj'){ const it = itemById(valOf('en_i')); if(!it || !q){ alert(t('badAmt')); return; } mv(o.iid, -o.q); Object.assign(o, { iid:it.id, q, date:d, reason:n }); if($id('en_gd')) o.gd = valOf('en_gd') || undefined; mv(it.id, q); }
   else if(k === 'trf'){ const it = itemById(valOf('en_i')), f = valOf('en_f'), to = valOf('en_t'); if(!it || !(q > 0) || f === to){ alert(f === to ? L('दोनों गोदाम अलग होने चाहिए', 'Pick two different godowns') : t('badAmt')); return; } Object.assign(o, { iid:it.id, q, from:f, to, date:d, note:n }); }
-  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; if(prodUc(o)) o.uc = prodCostOf(o); }
+  else if(k === 'prod'){ if(!(q > 0)){ alert(t('badAmt')); return; } const f = q / o.q; mv(o.iid, q - o.q); o.parts.forEach(p => { const nq = Math.round(p.q * f * 1e6) / 1e6; mv(p.iid, p.q - nq); p.q = nq; }); o.q = q; o.date = d; if($id('en_gd')){ o.gd = valOf('en_gd') || undefined; o.rgd = valOf('en_rgd') || undefined; } if(prodUc(o)) o.uc = prodCostOf(o); }
   logAct(L('एंट्री बदली', 'Entry edited'), (o.rno || o.vno || o.no || DUP_N[k]()) + ' · ' + fmtDate(d) + auditAmt(wasA, entAmt(k, o))); entDone(L('बदलाव सेव हो गया', 'Change saved'));
 }
 
@@ -10208,7 +10209,7 @@ function pvHTML(k){
     <label>${t('date')}<input data-h="date" type="date" value="${P ? d.date : d.cd}"></label>
     ${P ? `<label>${L('सप्लायर बिल नं.', 'Supplier bill no.')}<input data-h="bill" value="${esc(d.bill || '')}"></label><label>GSTIN<input data-h="sgstin" id="pu_g" value="${esc(d.sgstin || '')}"></label><label>${L('राज्य', 'State')}<select data-h="sst" id="pu_st">${stateOpts(d.sst || db.settings.st)}</select></label>`
       : `${db.settings.billNoMode === 'manual' && !editingNo ? `<label>${t('billNo')}<input data-h="no" value="${esc(d.no || '')}"></label>` : ''}<label>${L('रेट', 'Rate')}<select data-h="rl"><option value="r">${L('खुदरा', 'Retail')}</option><option value="w" ${d.rl === 'w' ? 'selected' : ''}>${L('थोक', 'Wholesale')}</option></select></label><label>${L('आख़िरी तारीख़', 'Due date')}<input data-h="due" type="date" value="${d.due || ''}"></label>`}
-    ${db.godowns.length ? `<label>${L('गोदाम', 'Godown')}<select data-h="gd">${gdOpts(d.gd)}</select></label>` : ''}</div>
+    <label>${L('गोदाम', 'Godown')}<select data-h="gd" title="${L('माल किस जगह का', 'Where the goods are')}">${gdOpts(d.gd)}</select></label></div>
     <div class="pvScroll"><table class="pvT"><thead><tr><th class="sn">#</th><th>${t('desc')}</th><th>HSN</th><th>${t('unit')}</th><th class="num">${t('qty')}</th><th class="num">${L('स्कीम', 'Scheme')}</th><th class="num">${t('rate')}</th><th class="num">${L('छूट %', 'Disc %')}</th><th class="num">${L('छूट ₹', 'Disc ₹')}</th><th class="num">GST %</th>${P ? `<th>${L('बैच', 'Batch')}</th><th>${L('एक्सपायरी', 'Expiry')}</th>` : ''}<th class="num">${L('कुल', 'Total')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="pvFoot"><label>${L('पूरे बिल पर छूट %', 'Bill discount %')}<input data-h="bdp" class="num" value="${pvNum(d.bdp)}"></label><label class="ck"><input type="checkbox" data-h="ro" ${d.ro ? 'checked' : ''}> Round off</label>
       <label class="ck"><input type="checkbox" data-h="paid" ${d.paid ? 'checked' : ''}> ${P ? L('पैसा दे दिया', 'Paid now') : L('पैसा मिल गया', 'Paid now')}</label>${d.paid ? `<select data-h="pmode">${modeOpts(d.pmode || t('mCash'))}</select>` : ''}
@@ -10230,7 +10231,7 @@ function pvInfo(k, r){
   let h = '';
   if(it){
     const last = P ? db.purchases.filter(p => p.iid === it.id && p.sid === pid).slice(-3).reverse().map(p => [p.date, p.q, p.r]) : [...db.invoices].reverse().filter(i => i.cid === pid && pid !== 'CASH').flatMap(i => i.lines.filter(x => x.iid === it.id).map(x => [i.cd, x.q, x.r])).slice(0, 3);
-    h += `<h4>${esc(it.name)}</h4>${kv(L('स्टॉक', 'Stock'), fmtQty(it.stock) + ' ' + uLabel(it.unit))}${kv(L('बिक्री रेट', 'Sale rate'), money(it.sale))}${can('rep') ? kv(L('ख़रीद रेट', 'Purchase rate'), money(it.buy)) : ''}${it.sch ? kv(L('स्कीम', 'Scheme'), fmtQty(it.sch.b) + '+' + fmtQty(it.sch.f)) : ''}
+    h += `<h4>${esc(it.name)}</h4>${it.svc ? kv(L('क़िस्म', 'Type'), L('सेवा, स्टॉक नहीं', 'Service, no stock')) : gdLines(it, d.gd)}${kv(L('बिक्री रेट', 'Sale rate'), money(it.sale))}${can('rep') ? kv(L('ख़रीद रेट', 'Purchase rate'), money(it.buy)) : ''}${it.sch ? kv(L('स्कीम', 'Scheme'), fmtQty(it.sch.b) + '+' + fmtQty(it.sch.f)) : ''}
       ${it.alt && it.conv > 0 ? `<button class="light sm" data-alt="${r}">+1 ${esc(it.alt)} (${fmtQty(it.conv)})</button> <label>₹ / ${esc(it.alt)}<input data-altr="${r}" type="text" inputmode="decimal" value="${l.r ? fmtIn(Math.round(l.r * it.conv * 100) / 100) : ''}" autocomplete="off"></label>${l.q && Math.abs(l.q) >= it.conv ? `<div class="hint2">= ${altQty(it, Math.abs(l.q))}</div>` : ''}` : ''}${it.mrp || it.size || it.clr ? kv(L('MRP / साइज़ / रंग', 'MRP / size / colour'), [it.mrp ? money(it.mrp) : '', it.size || '', it.clr || ''].filter(Boolean).join(' · ')) : ''}${!P && it.qr ? kv(L('मात्रा पर रेट', 'Rate by qty'), it.qr.map(x => fmtQty(x.q) + '+ @ ' + money(x.r)).join(', ')) : ''}${!P && it.off ? kv(L('ऑफ़र', 'Offer'), money(it.off.r) + (it.off.f || it.off.t ? ' (' + [it.off.f ? fmtDate(it.off.f) : '', it.off.t ? fmtDate(it.off.t) : ''].join(' – ') + ')' : '')) : ''}${it.srl || l.sn ? `<label>${L('सीरियल / IMEI', 'Serial / IMEI')}${P ? ' (' + L('कॉमा से अलग', 'comma separated') + ')' : ''}<input data-sn="${r}" value="${esc(l.sn || '')}"></label>` : ''}${btSideBox(k, r)}
       <button class="light sm" data-ited="${esc(it.id)}">✎ ${L('सामान बदलें', 'Edit item')}</button> <button class="light sm" data-itcp="${esc(it.id)}">⧉</button>${L('<p>वापसी के लिए मात्रा के आगे − लगाएँ</p>', '<p>Type − before qty for a return</p>')}
       <h5>${L('इसी पार्टी के पिछले रेट', 'Last rates with this party')}</h5>${last.length ? last.map(x => kv(fmtDate(x[0]) + ' · ' + fmtQty(x[1]), money(x[2]))).join('') : `<p>${L('पहली बार', 'First time')}</p>`}`;
@@ -11572,7 +11573,7 @@ function ordToDc(id){
   const q = db.quotes.find(x => x.id === id); if(!q) return; const s = ordState(q);
   const lines = q.lines.map((l, i) => Object.assign({}, l, { q:s[i].left, sl:i, cx:undefined })).filter(l => l.q > 0);
   if(!lines.length){ toast(L('इस ऑर्डर में कुछ बाक़ी नहीं', 'Nothing is left in this order')); return; }
-  qDraft = Object.assign(blankQ('dc'), { cn:q.cn, so:q.id, lines }); LIST.qt = false; showTab('qt'); renderQt(); toast(L('चालान तैयार है, भेजी गई मात्रा लिखकर सेव करें', 'Challan is ready: type the quantity sent and save'));
+  qDraft = Object.assign(blankQ('dc'), { gd:q.gd, cn:q.cn, so:q.id, lines }); LIST.qt = false; showTab('qt'); renderQt(); toast(L('चालान तैयार है, भेजी गई मात्रा लिखकर सेव करें', 'Challan is ready: type the quantity sent and save'));
 }
 function ordCancel(id){
   const q = db.quotes.find(x => x.id === id); if(!q) return; const s = ordState(q), n = s.filter(o => o.left > 0).length;
@@ -11588,14 +11589,14 @@ function ordToBill(id){
   const q = db.quotes.find(x => x.id === id); if(!q) return; const s = ordState(q);
   const take = q.lines.map((l, i) => ({ l, i, q:s[i].left })).filter(x => x.q > 0);
   if(!take.length){ toast(L('इस ऑर्डर में कुछ बाक़ी नहीं', 'Nothing is left in this order')); return; }
-  if(q.ty === 'po'){ purchDraft = blankPurch(); purchDraft.supplier = q.cn || 'Cash';
+  if(q.ty === 'po'){ purchDraft = blankPurch(); purchDraft.gd = q.gd; purchDraft.supplier = q.cn || 'Cash';
     purchDraft.lines = take.filter(x => itemById(x.l.iid)).map(x => ({ iid:x.l.iid, n:x.l.n, unit:x.l.unit, q:x.q, r:x.l.r, gst:x.l.gst || 0, batch:'', exp:'', po:q.id, pl:x.i }));
     pendingPo = id; pendingPoD = purchDraft; LIST.purch = false; showTab('purch'); toast(L('ख़रीद तैयार है: जितना माल आया उतनी मात्रा रखकर सेव करें', 'Purchase is ready: keep the quantity that came and save')); return; }
   editingNo = null; cur = blankInv();
   const c = q.cid && db.customers.find(x => x.id === q.cid);
   if(c){ cur.cid = c.id; cur.cn = c.name; cur.cp = c.phone || ''; cur.cgstin = c.gstin || ''; cur.caddr = c.address || ''; cur.cgroup = c.group || ''; }
   else if(!isCashName(q.cn)){ cur.cid = null; cur.cn = q.cn; cur.cgroup = 'Sundry Debtors'; }
-  cur.lines = take.map(x => { const o = Object.assign({}, x.l, { q:x.q, ol:x.i }); delete o.sl; delete o.cx; return o; });
+  cur.gd = q.gd; cur.lines = take.map(x => { const o = Object.assign({}, x.l, { q:x.q, ol:x.i }); delete o.sl; delete o.cx; return o; });
   if(q.ty === 'dc') cur.qdc = q.id; else cur.qso = q.id;
   pendingQt = id; pendingQtCur = cur; showTab('new'); toast(L('बिल तैयार है, जाँचकर सेव करें', 'Bill is ready, check it and save'));
 }
@@ -11625,7 +11626,7 @@ function btRows(iid, upto){
   db.notes.forEach(n => { if(n.iid !== iid || !U(n.date)) return; if(n.ty === 'cn') row(n.gd, n.bt).inQ += noteQ(n); else row(n.gd, n.bt).outQ += noteQ(n); });
   db.transfers.forEach(x => { if(x.iid !== iid || !U(x.date)) return; row(x.from, x.bt).outQ += x.q; row(x.to, x.bt).inQ += x.q; });
   db.stockadj.forEach(a => { if(a.iid !== iid || !U(a.date)) return; if(a.q > 0) row(a.gd, a.bt).inQ += a.q; else row(a.gd, a.bt).outQ -= a.q; });
-  (db.prods || []).forEach(p => { if(!U(p.date)) return; if(p.iid === iid) row('main', '').inQ += p.q; p.parts.forEach(x => { if(x.iid === iid) row('main', '').outQ += x.q; }); });
+  (db.prods || []).forEach(p => { if(!U(p.date)) return; if(p.iid === iid) row(p.gd, '').inQ += p.q; p.parts.forEach(x => { if(x.iid === iid) row(p.rgd, '').outQ += x.q; }); });
   return [...M.values()].map(r => Object.assign(r, { left:r2p(r.inQ - r.outQ) })).sort((a, b) => (a.exp || '9999').localeCompare(b.exp || '9999') || a.bt.localeCompare(b.bt));
 }
 const btLeft = (iid, gd, bt, skipNo) => { let q = (btRows(iid).find(r => r.gd === (gd || 'main') && r.bt === (bt || '')) || { left:0 }).left;
@@ -11735,7 +11736,7 @@ function btNoteFix(n){
     if(has && pick(ok, L('कौन-से सीरियल / IMEI वापस आए? (कॉमा से अलग)', 'Which serials / IMEIs came back? (comma separated)')) === false) return false; }
   if(n.ty === 'dn'){ const p = n.pr && db.purchases.find(x => x.id === n.pr), inS = p ? snList(p.sn).filter(x => snInStock(n.iid).includes(x)) : snInStock(n.iid);
     if((srl || (p && p.sn)) && pick(inS, L('कौन-से सीरियल / IMEI सप्लायर को लौटाए? (कॉमा से अलग)', 'Which serials / IMEIs went back to the supplier? (comma separated)')) === false) return false; }
-  if(n.ty === 'dn' && !n.bt){ const b = btRows(n.iid).filter(r => r.gd === 'main' && r.bt && r.left > 0.0005); if(b.length){ const v = b.length === 1 ? b[0].bt : (window.prompt(L('किस बैच का माल वापस गया? ', 'Which batch went back? ') + b.map(r => r.bt + ' (' + fmtQty(r.left) + ')').join(', '), b[0].bt) || '').trim(); if(b.some(r => r.bt === v)) n.bt = v; } }
+  if(n.ty === 'dn' && !n.bt){ const b = btRows(n.iid).filter(r => r.gd === (n.gd || 'main') && r.bt && r.left > 0.0005); if(b.length){ const v = b.length === 1 ? b[0].bt : (window.prompt(L('किस बैच का माल वापस गया? ', 'Which batch went back? ') + b.map(r => r.bt + ' (' + fmtQty(r.left) + ')').join(', '), b[0].bt) || '').trim(); if(b.some(r => r.bt === v)) n.bt = v; } }
 }
 /* goods on a challan stay in the book stock until the bill: shown apart so they are not sold twice */
 function btDcBox(it, rows){
@@ -11947,11 +11948,13 @@ function lxAdj(){
 }
 function lxGot(ty, ok){ let v = 0; lxAdj().forEach(a => { if(a.ty === ty && a.inv && ok(a)) v += a.amt; }); return v; }
 /* the extra fields and lists of phase 2: kept when data is read back, restored or brought from a backup. Only known fields of known kinds come through */
-function lxRawOf(d){ const by = a => { const m = new Map(); (Array.isArray(a) ? a : []).forEach(x => { if(x && typeof x === 'object' && (x.gp || x.xs || x.fc || x.rt)) m.set(String(x.id), x); }); return m; }; return { j:by(d.journals), p:by(d.payments), b:by(d.purchases), lx:d.lx, xn:lxXCount(d) }; }
+function lxRawOf(d){ const by = a => { const m = new Map(); (Array.isArray(a) ? a : []).forEach(x => { if(x && typeof x === 'object' && (x.gp || x.xs || x.fc || x.rt)) m.set(String(x.id), x); }); return m; }; return { j:by(d.journals), p:by(d.payments), b:by(d.purchases), lx:d.lx, xn:lxXCount(d), x:lxXRaw(d) }; }
+function lxXRaw(d){ const F = lxXF(), R = {}; Object.keys(F).forEach(k => { const m = R[k] = new Map(), f = Object.keys(F[k]); if(Array.isArray(d[k])) d[k].forEach(x => { if(x && typeof x === 'object' && f.some(z => x[z] !== undefined)) m.set(lxXKey(k, x), lxClean(x, F[k])); }); }); return R; }
 /* the fields that an older app drops from its rows when it saves: they are counted at each save, so the loss is noticed, and kept apart, so they can be put back */
-function lxXF(){ return { journals:['gp', 'xs'], payments:['gp', 'xs'], items:['svc', 'ia', 'xa'] }; }
+function lxXF(){ return { journals:{ gp:'i', xs:'s' }, payments:{ gp:'i', xs:'s' }, items:{ svc:'b', ia:'i', xa:'i' }, quotes:{ gd:'i' }, prods:{ gd:'i', rgd:'i' }, users:{ gd:'i' } }; }
+function gdFirst(){ if(typeof db === 'undefined' || !db || !Array.isArray(db.godowns) || !db.godowns.length) return ''; let pc = ''; try{ pc = localStorage.getItem('bepctest-godown:' + DB_KEY) || ''; }catch(e){} let me = null; try{ me = CUR_USER; }catch(e){} for(const g of [me && me.gd, pc, db.settings.gdDef]){ if(g === 'main') return ''; if(g && db.godowns.some(x => x.id === g)) return g; } return ''; }
 function lxXKey(k, x){ return String(k === 'invoices' ? x.no : x.id); }
-function lxXCount(d){ const F = lxXF(); let n = 0; Object.keys(F).forEach(k => { if(Array.isArray(d[k])) d[k].forEach(x => { if(x && F[k].some(f => x[f] !== undefined && x[f] !== null && x[f] !== '' && x[f] !== false)) n++; }); }); return n; }
+function lxXCount(d){ const F = lxXF(); let n = 0; Object.keys(F).forEach(k => { if(Array.isArray(d[k])) d[k].forEach(x => { if(x && Object.keys(F[k]).some(f => x[f] !== undefined && x[f] !== null && x[f] !== '' && x[f] !== false)) n++; }); }); return n; }
 function lxShape(){ const L = { k:'k', a:'m', i:'s', c:'s', n:'s' }, H = { t:'n', u:'s', x:'s' }, LT = { rate:'n', nn:'n', emi:'m', em:'s', way:'s', d:'d' };
   return { vt:{ n:'s', b:'s', ser:'i' }, cl:{ n:'s', vt:'s', m:'k', mode:'s', note:'l', txp:'n', txk:'k', l:[{ k:'k', way:'s', v:'n', s:'s' }] }, nar:{ t:'l', b:'s', f:'b', c:'n', ts:'n' }, sr:{ n:'s', ty:'s', pre:'s', suf:'s', next:'n', len:'n', fy:'b', man:'b', ls:'n', lf:'s' },
     pv:{ rd:'d', ser:'i', st:'s', s:'s', b:'s', xt:'i', cl:'i', no:'s', d:'d', e:'d', m:'k', mode:'s', l:[L], note:'l', who:'s', est:'m', sp:'m', bk:'m', adv:'b', ak:'b', need:'b', gp:'i', gp2:'i', rauto:'b', why:'s', er:'s', by:'s', ts:'n', h:[H], set:[{ id:'i', d:'d', sp:'m', bk:'m', k:'k', gp:'i' }] },
@@ -11973,6 +11976,7 @@ function lxNorm(d, R){
   const src = R.lx && typeof R.lx === 'object' && !Array.isArray(R.lx) ? R.lx : {}, sh = lxShape();
   d.journals.forEach(j => { const r = R.j.get(String(j.id)); if(!r) return; if(r.gp) j.gp = safeId(r.gp); if(r.xs) j.xs = safeTxt(r.xs, 90); });
   d.payments.forEach(p => { const r = R.p.get(String(p.id)); if(!r) return; if(r.gp) p.gp = safeId(r.gp); if(r.xs) p.xs = safeTxt(r.xs, 90); });
+  Object.keys(R.x).forEach(k => { const m = R.x[k]; if(m.size) (d[k] || []).forEach(x => { const y = m.get(lxXKey(k, x)); if(y) Object.keys(y).forEach(f => { if(x[f] === undefined) x[f] = y[f]; }); }); });
   if(safeNum(src.v) > 1){ d.lx = src; return d; } /* made by a newer version of the app: left exactly as it is */
   const o = { v:1 }; Object.keys(sh).forEach(k => { const seen = new Set(); o[k] = arr(src[k]).map(x => { const y = lxClean(x, sh[k]); y.id = k === 'fxb' ? safeTxt(x.id, 90) : safeId(x.id) || ('L' + randHex()); return y; }).filter(y => y.id && !seen.has(y.id) && seen.add(y.id)); });
   ['use', 'acc'].forEach(k => { o[k] = {}; const m = src[k]; if(m && typeof m === 'object') Object.keys(m).forEach(z => { if(/^[a-z]{1,6}$/.test(z) && safeId(m[z])) o[k][z] = safeId(m[z]); }); });
@@ -14228,9 +14232,9 @@ let LX_KEEP_T = 0, LX_KEEP_S = ''; const LX_KEEP = () => 'lx-keep:' + DB_KEY;
 function lxKeepNow(){ if(SAVE_OFF || BIG.view || !db.lx || db.lx.v !== 1 || db.settings.lxLost) return Promise.resolve(false); const s = JSON.stringify({ lx:db.lx, x:lxExtra(db) }); if(s === LX_KEEP_S) return Promise.resolve(true); return idbOp('readwrite', st => st.put(JSON.stringify({ at:Date.now(), s }), LX_KEEP())).then(() => { LX_KEEP_S = s; return true; }, () => false); }
 { const o = flushSave; flushSave = function(){ const r = o.apply(this, arguments); clearTimeout(LX_KEEP_T); LX_KEEP_T = setTimeout(lxKeepNow, 500); return r; }; }
 /* extra fields of bills and purchases that an older app would drop */
-function lxExtra(d){ const F = lxXF(), X = {}; Object.keys(F).forEach(k => { const o = {}; (d[k] || []).forEach(x => { const y = {}; let n = 0; F[k].forEach(f => { if(x[f] !== undefined && x[f] !== '' && x[f] !== false){ y[f] = x[f]; n++; } }); if(n){ if(x.amt !== undefined) y._ = [x.amt, x.date, x.dr, x.cr, x.pid].join('|'); o[lxXKey(k, x)] = y; } }); X[k] = o; }); return X; }
+function lxExtra(d){ const F = lxXF(), X = {}; Object.keys(F).forEach(k => { const o = {}; (d[k] || []).forEach(x => { const y = {}; let n = 0; Object.keys(F[k]).forEach(f => { if(x[f] !== undefined && x[f] !== '' && x[f] !== false){ y[f] = x[f]; n++; } }); if(n){ if(x.amt !== undefined) y._ = [x.amt, x.date, x.dr, x.cr, x.pid].join('|'); o[lxXKey(k, x)] = y; } }); X[k] = o; }); return X; }
 /* put back on the rows that are still there; a row whose money was changed in the older app is told */
-function lxExtraBack(d, X){ const F = lxXF(); let ch = 0; Object.keys(F).forEach(k => { const o = X[k] || {}; (d[k] || []).forEach(x => { const y = o[lxXKey(k, x)]; if(!y) return; F[k].forEach(f => { if(x[f] === undefined && y[f] !== undefined) x[f] = JSON.parse(JSON.stringify(y[f])); }); if(x.amt !== undefined && y._ !== [x.amt, x.date, x.dr, x.cr, x.pid].join('|')) ch++; if(k === 'items' && x.svc) x.stock = 0; }); }); return ch; }
+function lxExtraBack(d, X){ const F = lxXF(); let ch = 0; Object.keys(F).forEach(k => { const o = X[k] || {}; (d[k] || []).forEach(x => { const y = o[lxXKey(k, x)]; if(!y) return; Object.keys(F[k]).forEach(f => { if(x[f] === undefined && y[f] !== undefined) x[f] = JSON.parse(JSON.stringify(y[f])); }); if(x.amt !== undefined && y._ !== [x.amt, x.date, x.dr, x.cr, x.pid].join('|')) ch++; if(k === 'items' && x.svc) x.stock = 0; }); }); return ch; }
 { const o = markSave; markSave = function(){ if(db && db.settings && !lxNewer(db)) db.settings.lxX = lxXCount(db); return o.apply(this, arguments); }; }
 async function lxLostBack(){ if(!lxMayDo()) return false; let k = null; try{ k = JSON.parse(await idbOp('readonly', st => st.get(LX_KEEP())) || 'null'); k = k && JSON.parse(k.s); }catch(e){ k = null; } if(!k || !k.lx){ alert(L('इन सूचियों की अलग कॉपी इस डिवाइस पर नहीं मिली। अपनी बैकअप फ़ाइल से वापस लाएँ।', 'No separate copy of these lists was found on this device. Bring them back from your backup file.')); return false; }
   let gone = 0, chg = 0; const ok = await udSave(() => { const d = JSON.parse(JSON.stringify(db)), now = d.lx || {}; d.lx = JSON.parse(JSON.stringify(k.lx)); Object.keys(lxShape()).forEach(f => { const h = new Set((d.lx[f] || []).map(x => x.id)); d.lx[f] = (d.lx[f] || []).concat((now[f] || []).filter(x => !h.has(x.id))); }); ['acc', 'use'].forEach(f => { d.lx[f] = Object.assign({}, now[f], d.lx[f]); }); chg = lxExtraBack(d, k.x || {}); d.settings.lxX = lxXCount(d); delete d.settings.lxLost; db = normalize(d);
@@ -14244,6 +14248,31 @@ function lxNewAsk(){ if(!$id('lxNewB')) document.body.insertAdjacentHTML('afterb
 (function lxBoot(n){ if(!lxNewer(db) && !db.settings.lxLost){ if(n < 6) setTimeout(() => lxBoot(n + 1), 1000); return; } if(fkModal() || document.querySelector('.warnOv')){ setTimeout(() => lxBoot(0), 1500); return; } if(lxNewer(db)){ SAVE_OFF = true; lxNewAsk(); } else if(isAdmin()) lxLostAsk(); })(0);
 { const o = lxTodo; lxTodo = function(){ const R = o.apply(this, arguments); if(db.settings.lxLost) R.push([1, L('पुराने version में हटी सूचियाँ वापस लानी हैं', 'lists dropped by an older version to bring back'), 'vset']); return R; }; }
 { const o = renderVset; renderVset = function(){ o.apply(this, arguments); if(db.settings.lxLost) $id('vsetView').insertAdjacentHTML('beforeend', `<div class="card"><p class="due">⚠️ ${L('यह किताब पुराने version में खुली थी और वाउचर की सूचियाँ हट गईं।', 'This book was opened in an older version and the voucher lists were dropped.')}</p><button class="green" onclick="lxLostBack()">↩️ ${L('सूचियाँ वापस लाएँ', 'Bring the lists back')}</button></div>`); }; }
+
+
+/* ================= phase 2.1: the place of the goods ================= */
+/* the place already chosen on a new entry: this user's, else this computer's, else the company's, else the main store */
+const GD_PC = () => 'bepctest-godown:' + DB_KEY;
+const gdSel = (id, v) => `<select id="${id}">${gdOpts(v)}</select>`;
+/* a new empty bill of a person who has just logged in starts at their place */
+function gdFresh(){ const g = gdFirst() || undefined; if(!editingNo && !wkSale(cur)) cur.gd = g; if(purchDraft && !purchDraft.edit && !(purchDraft.lines || []).length) purchDraft.gd = g; }
+/* the stock of an item, the place of this bill first, then the others that have any */
+function gdLines(it, gd){ const kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`, u = ' ' + uLabel(it.unit), g0 = gd || 'main';
+  if(!db.godowns.length) return kv(L('स्टॉक', 'Stock') + ' · ' + esc(gdName('main')), fmtQty(it.stock) + u);
+  const rest = ['main', ...db.godowns.map(g => g.id)].filter(g => g !== g0).map(g => [g, gdQty(it, g)]).filter(x => Math.abs(x[1]) > 0.0005).slice(0, 6);
+  return kv('🏬 ' + esc(gdName(g0)), fmtQty(gdQty(it, g0)) + u) + rest.map(x => kv(esc(gdName(x[0])), fmtQty(x[1]) + u)).join('') + kv(L('कुल स्टॉक', 'Total stock'), fmtQty(it.stock) + u); }
+/* goods that are not in the chosen place while another place has them */
+{ const o = saleWarnings; saleWarnings = function(){ const out = o.apply(this, arguments); if(!db.godowns.length || !warnCfg().negStock) return out; const gd = cur.gd || 'main', need = {}, was = {}, old = editingNo && db.invoices.find(i => i.no === editingNo);
+  cur.lines.forEach(l => { if(l.iid && Number(l.q) > 0) need[l.iid] = (need[l.iid] || 0) + outQ(l); }); if(old && (old.gd || 'main') === gd) old.lines.forEach(l => { if(l.iid) was[l.iid] = (was[l.iid] || 0) + outQ(l); });
+  const bad = Object.keys(need).map(id => { const it = itemById(id); if(!it || it.svc) return ''; const have = gdQty(it, gd) + (was[id] || 0); if(need[id] <= have + 0.0005) return ''; const at = ['main', ...db.godowns.map(g => g.id)].filter(g => g !== gd && gdQty(it, g) > 0.0005); return at.length ? `${esc(it.name)}: ${esc(gdName(gd))} <b>${fmtQty(have)}</b> · ` + at.map(g => esc(gdName(g)) + ' <b>' + fmtQty(gdQty(it, g)) + '</b>').join(', ') : ''; }).filter(Boolean);
+  if(bad.length) out.push({ ic:'🏬', t:L('माल दूसरे गोदाम में है', 'The goods are in another godown'), m:bad.join('<br>') + '<br>' + L('गोदाम ग़लत चुना हो तो लौटकर बदल लें।', 'If the godown is wrong, go back and change it.') }); return out; }; }
+/* goods going back to a supplier must be in the place they are said to leave */
+function gdNoteOk(n){ if(!db.godowns.length) return true; const it = itemById(n.iid); if(!it || it.svc) return true; const have = gdQty(it, n.gd || 'main'); if(noteQ(n) <= have + 0.0005) return true; return confirm(L('इस गोदाम में इतना माल नहीं है: ', 'This godown does not have this much: ') + gdName(n.gd) + ' ' + fmtQty(have) + '\n' + L('फिर भी सेव करें?', 'Save anyway?')); }
+/* which place comes first */
+function gdPrefCard(){ const s = db.settings, sel = (id, v, f, off) => `<select id="${id}" onchange="${f}" ${off ? 'disabled' : ''}><option value="">${L('कुछ नहीं चुना', 'Not set')}</option><option value="main" ${v === 'main' ? 'selected' : ''}>${esc(gdName('main'))}</option>${db.godowns.map(g => `<option value="${g.id}" ${v === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('')}</select>`; let pc = ''; try{ pc = localStorage.getItem(GD_PC()) || ''; }catch(e){}
+  return `<div class="card" id="gdPref"><h3>📍 ${L('नई एंट्री में पहले से चुना गोदाम', 'Godown already chosen on a new entry')}</h3><div class="grid2">${eF(L('पूरी कंपनी के लिए', 'For the whole company'), sel('gdp_c', s.gdDef, "gdPrefSet('c',this.value)", !isAdmin()))}${eF(L('इसी कंप्यूटर / काउंटर के लिए', 'For this computer / counter'), sel('gdp_p', pc, "gdPrefSet('p',this.value)"))}${CUR_USER ? eF(L('मेरे लिए', 'For me') + ' (' + esc(CUR_USER.name) + ')', sel('gdp_u', CUR_USER.gd, "gdPrefSet('u',this.value)")) : ''}</div><p class="hint2">${L('पहले "मेरे लिए", फिर इस कंप्यूटर का, फिर कंपनी का गोदाम लगता है। हर बिल में इसे बदल सकते हैं।', '"For me" comes first, then this computer, then the company. It can be changed on every bill.')} ${L('अभी:', 'Now:')} <b>${esc(gdName(gdFirst()))}</b></p></div>`; }
+function gdPrefSet(w, v){ if(w === 'c'){ if(!isAdmin()) return; db.settings.gdDef = v || undefined; save(); } else if(w === 'u'){ if(!CUR_USER) return; const u = db.users.find(x => x.id === CUR_USER.id); if(u){ if(v) u.gd = v; else delete u.gd; CUR_USER = u; save(); } } else { try{ if(v) localStorage.setItem(GD_PC(), v); else localStorage.removeItem(GD_PC()); }catch(e){} } gdFresh(); renderGd(); }
+{ const o = renderGd; renderGd = function(){ o.apply(this, arguments); $id('gdView').querySelector('.card').insertAdjacentHTML('afterend', gdPrefCard()); }; }
 </script>
 </body>
 </html>
