@@ -28,6 +28,7 @@ module.exports = async function(name, opt = {}){
     size:(w, h, s = 1) => W.send('Emulation.setDeviceMetricsOverride', { width:Math.round(w / s), height:Math.round(h / s), deviceScaleFactor:s, mobile:false }),
     shot:async n => { if(!process.env.SHOT) return; const r = await W.send('Page.captureScreenshot', { format:'png' }); fs.writeFileSync(path.join(process.env.SHOT, n + '.png'), Buffer.from(r.result.data, 'base64')); },
     end:async () => { const lg = W.log.splice(0).filter(x => !/ERR_BLOCKED|Failed to fetch|NetworkError/i.test(x)); K.say('no error in the browser console', !lg.length, lg.slice(0, 4)); console.log(`== ${name}: ${res.length - bad} of ${res.length} passed`); await T.close(); process.exit(bad ? 1 : 0); } };
+  { const e0 = K.end; K.end = async () => { if(bad) try{ await K.shot('fail-' + name); }catch(e){} return e0(); }; }
   if(!opt.long) setTimeout(() => { console.log('FAIL timeout'); process.exit(1); }, (opt.max || 110) * 1000).unref();
   return K;
 };
