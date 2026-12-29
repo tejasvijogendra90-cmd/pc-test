@@ -564,6 +564,7 @@ table.pvT{border-collapse:separate;border-spacing:0}.pvT th{position:sticky;top:
 .pvT tr{transition:none}.pvT td input,.pvT td select{border-color:transparent;background:transparent;padding:4px 6px;width:100%;min-width:58px;border-radius:4px}.pvT td.c{min-width:210px}.pvT td input.num{min-width:74px}.pvT td input[type=date]{min-width:128px}.pvT tr:focus-within td{background:var(--acc2)}.pvT td input:focus,.pvT td select:focus{background:#fff;border-color:var(--acc)}.pvT .ro{padding:0 6px;color:var(--mut)}
 .pvT .dl{margin:0;background:none!important;color:var(--mut);padding:2px 8px;font-size:17px;box-shadow:none!important}.pvT .dl:hover{color:var(--bad)}
 .pvFoot{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:2px solid var(--ink);flex-wrap:wrap}.pvFoot label{margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap}.pvFoot label input.num{width:70px}.pvFoot .ck input{width:auto}.pvFoot select{width:auto}.pvFoot button{margin:0}
+.pvRt{position:sticky;top:104px;max-height:calc(100vh - 118px);overflow:auto}.pvRt .pvSide{position:static}.pvTax{border-left:2px solid var(--line);padding:10px 0 4px 14px;font-size:12.5px;color:var(--mut)}.pvTax h4{margin:0 0 4px;color:var(--ink);font-size:14px}.pvTax table{width:100%;border-collapse:collapse}.pvTax th,.pvTax td{padding:2px 3px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;background:none;border:0;border-bottom:1px solid var(--line)}.pvTax th:first-child,.pvTax td:first-child{text-align:left}.pvTax td{color:var(--txt)}.bsRow{display:grid;grid-template-columns:minmax(120px,2fr) 64px 110px 74px minmax(110px,1.4fr) 110px 110px 36px;gap:6px;align-items:end;padding:5px 0;border-bottom:1px solid var(--line)}.bsRow label{font-size:11.5px}.bsRow b.am{text-align:right;padding-bottom:9px;font-variant-numeric:tabular-nums}
 .pvSum{margin-left:auto;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;color:var(--mut);justify-content:flex-end}.pvSum b{color:var(--txt);font-variant-numeric:tabular-nums}.pvSum .T b{font-size:23px;color:var(--ink)}
 .pvSide{border-left:2px solid var(--line);padding:2px 0 2px 14px;position:sticky;top:104px;color:var(--mut);font-size:13px}.pvSide h4{margin:0 0 6px;color:var(--ink);font-size:15px}.pvSide .kv+h4,.pvSide p+h4,.pvSide button+h4{margin-top:18px}.pvSide h5{margin:12px 0 4px;font-size:12px;font-weight:600}.kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.kv b{color:var(--txt);font-variant-numeric:tabular-nums}
 .pvStack{display:flex;gap:6px;align-items:stretch;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}.pvStack button{flex:none;margin:0;background:var(--surf);color:var(--txt);border:1px solid var(--line);text-align:left;font-size:13px;padding:6px 12px;transform:none!important;box-shadow:none!important}.pvStack button b{display:block}.pvStack button small{color:var(--mut)}.pvStack button.on{border-color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)!important}.pvStack .add{border-style:dashed}.pvStack .lab{align-self:center;font-weight:700;color:var(--ink);max-width:180px}.pvStack .sum{margin-left:auto;align-self:center;white-space:nowrap}.pvStack .sum b{font-size:18px;color:var(--ink)}
@@ -903,14 +904,14 @@ function cleanLine(l){
 }
 /* bill-level extras: discount, other charges, round off, salesman, transport */
 /* MRP, size, colour, quantity rates (10 or more at a lower rate) and an offer rate between two dates */
-function itemMore(i){ const o = {}; if(i.svc === true){ o.svc = true; ['ia', 'xa'].forEach(k => { const v = safeId(i[k]); if(v) o[k] = v; }); } if(safeNum(i.mrp) > 0) o.mrp = Math.abs(safeNum(i.mrp)); ['size', 'clr'].forEach(k => { const v = safeStr(i[k], 30); if(v) o[k] = v; });
+function itemMore(i){ const o = {}; if(['nil', 'ex', 'non'].includes(i.zk)) o.zk = i.zk; if(i.svc === true){ o.svc = true; ['ia', 'xa'].forEach(k => { const v = safeId(i[k]); if(v) o[k] = v; }); } if(safeNum(i.mrp) > 0) o.mrp = Math.abs(safeNum(i.mrp)); ['size', 'clr'].forEach(k => { const v = safeStr(i[k], 30); if(v) o[k] = v; });
   const q = arr(i.qr).map(x => ({ q:Math.abs(safeNum(x && x.q)), r:Math.abs(safeNum(x && x.r)) })).filter(x => x.q > 0 && x.r > 0).sort((a, b) => a.q - b.q).slice(0, 10); if(q.length) o.qr = q;
   if(i.off && safeNum(i.off.r) > 0){ o.off = { r:Math.abs(safeNum(i.off.r)) }; if(safeDate(i.off.f)) o.off.f = safeDate(i.off.f); if(safeDate(i.off.t)) o.off.t = safeDate(i.off.t); } return o; }
 function cleanBillExtra(src, o){
   o = o || {};
   if(safeNum(src.bdp)) o.bdp = Math.min(100, Math.abs(safeNum(src.bdp)));
   if(safeNum(src.bda)) o.bda = Math.abs(safeNum(src.bda));
-  o.ch = arr(src.ch).map(c => ({ n:safeStr(c.n, 60), a:safeNum(c.a), gst:safeNum(c.gst) })).filter(c => c.n || c.a);
+  o.ch = arr(src.ch).map(c => Object.assign({ n:safeStr(c.n, 60), a:safeNum(c.a), gst:safeNum(c.gst) }, lxClean(c, lxChF()))).filter(c => c.n || c.a);
   if(!o.ch.length) delete o.ch;
   if([1, 2, 4].includes(src.tv)){ o.tv = src.tv; if(safeNum(src.rnd)) o.rnd = r2p(safeNum(src.rnd)); if(safeNum(src.ts) && Math.abs(safeNum(src.ts)) < 0.02) o.ts = r2p(safeNum(src.ts)); if(safeNum(src.ta) && Math.abs(safeNum(src.ta)) < 0.06) o.ta = r2p(safeNum(src.ta)); }
   if(src.ro) o.ro = true;
@@ -1243,6 +1244,8 @@ function oldReturnDisc(inv){
   const n = tot(false), o = tot(true); if(Math.abs(inv.total - n.t) < 0.011 || Math.abs(inv.total - o.t) > 0.011) return inv;
   inv.lines.forEach(l => { if(N(l.q) * N(l.r) < 0) delete l.da; }); if(o.p0 <= 0){ delete inv.bdp; delete inv.bda; } return inv;
 }
+function chX(inv, R){ const N = v => Number(v) || 0, out = []; (inv.ch || []).forEach((c, i) => { const a = N(c.a); if(!a || c.af) return; const put = (v, g) => out.push({ n:c.n, a:v, gst:g, _tx:c._tx, c, i }); if(!c.gb){ put(a, N(c.gst)); return; } const by = new Map(); R.forEach(x => by.set(x.gst, (by.get(x.gst) || 0) + x.pre)); const G = [...by].filter(x => x[1] > 0), T = G.reduce((z, x) => z + x[1], 0); if(!G.length){ put(a, R.length ? R[0].gst : N(c.gst)); return; } let left = r2p(a); G.forEach((x, k) => { const v = k === G.length - 1 ? left : r2p(a * x[1] / T); left = r2p(left - v); if(v) put(v, x[0]); }); }); return out; }
+function chAf(inv){ return (inv.ch || []).filter(c => c.af && Number(c.a)).map((c, i) => ({ charge:true, af:true, n:c.n || L('दूसरा ख़र्च', 'Other charge'), pre:r2p(c.a), gst:0, tax:0, tot:r2p(c.a), c, i:(inv.ch || []).indexOf(c) })); }
 function totals(inv){
   const inter = isInter(inv.pos), N = v => Number(v) || 0;
   const base = (inv.lines || []).map(l => {
@@ -1255,11 +1258,11 @@ function totals(inv){
   const mk = (o, pre, rate) => { const tax = pre * rate / 100;
     return Object.assign(o, { pre, gst:rate, tax, cgst:inter ? 0 : tax / 2, sgst:inter ? 0 : tax / 2, igst:inter ? tax : 0, tot:pre + tax }); };
   const rows = base.map(x => mk({ l:x.l, n:x.l.n, hsn:x.l.hsn, unit:x.l.unit, q:N(x.l.q), fq:N(x.l.fq), r:N(x.l.r), gross:x.gross, disc:x.ld + x.pre0 * (1 - f) }, x.pre0 * f, N(x.l.gst)));
-  const chRows = (inv.ch || []).filter(c => N(c.a)).map(c => mk({ charge:true, n:c.n || L('दूसरा ख़र्च', 'Other charge'), hsn:'', unit:'', q:0, fq:0, r:0, gross:N(c.a), disc:0 }, N(c.a), N(c.gst)));
+  const afRows = chAf(inv), after = r2p(afRows.reduce((a, x) => a + x.pre, 0)), chRows = chX(inv, rows).map(c => mk({ charge:true, c:c.c, i:c.i, n:c.n || L('दूसरा ख़र्च', 'Other charge'), hsn:'', unit:'', q:0, fq:0, r:0, gross:N(c.a), disc:0 }, N(c.a), N(c.gst)));
   const all = rows.concat(chRows), sum = k => all.reduce((a, x) => a + x[k], 0);
-  const sub = sum('pre'), gstAmt = sum('tax'), raw = sub + gstAmt;
+  const sub = sum('pre'), gstAmt = sum('tax'), raw = sub + gstAmt + after;
   const round = inv._tot !== undefined ? inv._tot - raw : inv.ro ? Math.round(raw) - raw : r2p(raw) - raw;
-  return { rows, chRows, all, sub, gstAmt, cgst:sum('cgst'), sgst:sum('sgst'), igst:sum('igst'), inter,
+  return { afRows, after, rows, chRows, all, sub, gstAmt, cgst:sum('cgst'), sgst:sum('sgst'), igst:sum('igst'), inter,
     gross:rows.reduce((a, x) => a + x.gross, 0), lineDisc:base.reduce((a, x) => a + x.ld, 0), billDisc:bd,
     disc:base.reduce((a, x) => a + x.ld, 0) + bd, charges:chRows.reduce((a, x) => a + x.pre, 0), round, total:raw + round,
     qty:rows.reduce((a, x) => a + x.q, 0), qSold:rows.reduce((a, x) => a + (x.q > 0 ? x.q : 0), 0), qRet:rows.reduce((a, x) => a + (x.q < 0 ? -x.q : 0), 0), qFree:rows.reduce((a, x) => a + x.fq, 0) };
@@ -1271,7 +1274,7 @@ function totals2(inv, base, bd, f, inter){
   const N = v => Number(v) || 0; let cum = 0, done = 0;
   const pre = base.map(x => { if(x.l._v !== undefined) return N(x.l._v); if(f === 1) return r2p(x.pre0); cum += x.pre0 * f; const v = r2p(r2p(cum) - done); done = r2p(done + v); return v; });
   const rows = base.map((x, i) => ({ l:x.l, n:x.l.n, hsn:x.l.hsn, unit:x.l.unit, q:N(x.l.q), fq:N(x.l.fq), r:N(x.l.r), gross:x.gross, disc:r2p(x.gross - pre[i]), pre:pre[i], gst:N(x.l.gst), _tx:x.l._tx }));
-  const chRows = (inv.ch || []).filter(c => N(c.a)).map(c => ({ charge:true, n:c.n || L('दूसरा ख़र्च', 'Other charge'), hsn:'', unit:'', q:0, fq:0, r:0, gross:N(c.a), disc:0, pre:r2p(N(c.a)), gst:N(c.gst), _tx:c._tx }));
+  const afRows = chAf(inv), after = r2p(afRows.reduce((a, x) => a + x.pre, 0)), chRows = chX(inv, rows).map(c => ({ charge:true, c:c.c, i:c.i, n:c.n || L('दूसरा ख़र्च', 'Other charge'), hsn:'', unit:'', q:0, fq:0, r:0, gross:N(c.a), disc:0, pre:r2p(N(c.a)), gst:N(c.gst), _tx:c._tx }));
   const all = rows.concat(chRows), put = (x, c, i, s) => { x.cgst = c; x.sgst = s === undefined ? c : s; x.igst = i; x.tax = r2p(c + x.sgst + i); x.tot = r2p(x.pre + x.tax); };
   if(inv.tv === 3) all.forEach(x => inter ? put(x, 0, N(x._tx)) : put(x, r2p(Math.floor(r2p(N(x._tx) * 100) / 2) / 100), 0, r2p(N(x._tx) - Math.floor(r2p(N(x._tx) * 100) / 2) / 100)));
   else if(inv.tv === 4) all.forEach(x => { const p = Number(x.l && x.l.ptx), w = x.pre * x.gst / 100; if(!(x.l && Number.isFinite(p) && Math.abs(p - w) <= 0.02 + Math.abs(w) * 0.0005)) return inter ? put(x, 0, r2p(w)) : put(x, r2p(x.pre * x.gst / 200), 0); if(inter) put(x, 0, r2p(p)); else { const c = Math.floor(Math.round(p * 100) / 2) / 100; put(x, c, 0, r2p(p - c)); } });
@@ -1282,9 +1285,9 @@ function totals2(inv, base, bd, f, inter){
   /* ts: a paisa that is only in the SGST, when the paper prints one GST amount that cannot be halved */
   if(N(inv.ts) && Math.abs(N(inv.ts)) < 0.02 && all.length && !inter){ const b = all.reduce((a, x) => x.tax > a.tax ? x : a, all[0]); put(b, b.cgst, 0, r2p(b.sgst + N(inv.ts))); }
   all.forEach(x => delete x._tx);
-  const sum = k => r2p(all.reduce((a, x) => a + x[k], 0)), sub = sum('pre'), gstAmt = sum('tax'), raw = r2p(sub + gstAmt);
+  const sum = k => r2p(all.reduce((a, x) => a + x[k], 0)), sub = sum('pre'), gstAmt = sum('tax'), raw = r2p(sub + gstAmt + after);
   const round = inv._tot !== undefined ? r2p(inv._tot - raw) : N(inv.rnd) ? r2p(inv.rnd) : inv.ro ? r2p(Math.round(raw) - raw) : 0, S = (a, k) => a.reduce((z, x) => z + x[k], 0);
-  return { rows, chRows, all, sub, gstAmt, cgst:sum('cgst'), sgst:sum('sgst'), igst:sum('igst'), inter, gross:S(rows, 'gross'), lineDisc:S(base, 'ld'), billDisc:bd, disc:r2p(S(rows, 'disc')), charges:S(chRows, 'pre'), round, total:r2p(raw + round),
+  return { afRows, after, rows, chRows, all, sub, gstAmt, cgst:sum('cgst'), sgst:sum('sgst'), igst:sum('igst'), inter, gross:S(rows, 'gross'), lineDisc:S(base, 'ld'), billDisc:bd, disc:r2p(S(rows, 'disc')), charges:S(chRows, 'pre'), round, total:r2p(raw + round),
     qty:S(rows, 'q'), qSold:rows.reduce((a, x) => a + (x.q > 0 ? x.q : 0), 0), qRet:rows.reduce((a, x) => a + (x.q < 0 ? -x.q : 0), 0), qFree:S(rows, 'fq') };
 }/* "Total qty: 104.5 (sold 111.5, returned -7) + 2 free" */
 function qtyTxt(x){ return fmtQty(x.qty) + (x.qRet ? ' (' + L('बिक्री ', 'sold ') + fmtQty(x.qSold) + ', ' + L('वापसी ', 'returned ') + '-' + fmtQty(x.qRet) + ')' : '') + (x.qFree ? ' + ' + fmtQty(x.qFree) + ' ' + L('फ़्री', 'free') : ''); }
@@ -1304,7 +1307,7 @@ function inWords(n){
   return 'Rupees ' + (parts.join(' ') || 'Zero') + (p ? ' and ' + two(p) + ' Paise' : '') + ' Only';
 }
 /* what a bill adds to the Sales account: taxable value plus round off */
-function saleVal(i){ const x = totals(i); return x.sub + x.round; }
+function saleVal(i){ const x = totals(i); return x.sub + x.round + (x.after || 0); }
 /* stock that a bill line takes out: sold qty plus free qty */
 const outQ = l => isSvc(l.iid) ? 0 : (Number(l.q) || 0) + (Number(l.fq) || 0);
 function itemById(id){ return db.items.find(i => i.id === id); }
@@ -2671,13 +2674,13 @@ function renderNew(){
       <div><label>${L('पूरे बिल पर छूट ₹', 'Discount on whole bill ₹')}</label>${amtBox(cur.bda || '', 'cur.bda=numIn(this);calc()')}</div>
     </div>
     <div class="secT">🚚 ${L('दूसरे ख़र्च (भाड़ा, पैकिंग, लोडिंग…)', 'Other charges (freight, packing, loading…)')}</div>
-    ${(cur.ch || []).map((c, i) => `<div class="grid3" style="align-items:end">
+    ${(cur.ch || []).map((c, i) => c.bs && window.bsRow ? bsRow('sale', c, i) : `<div class="grid3" style="align-items:end">
       <div><label>${L('ख़र्च का नाम', 'Charge name')}</label><input value="${esc(c.n)}" list="chNames" oninput="cur.ch[${i}].n=this.value;calc()"></div>
       <div><label>${L('रक़म ₹ (GST से पहले)', 'Amount ₹ (before GST)')}</label>${amtBox(c.a, `cur.ch[${i}].a=numIn(this);calc()`)}</div>
       <div style="display:flex;gap:6px;align-items:end"><div style="flex:1"><label>GST %</label><input type="number" min="0" step="any" value="${c.gst || 0}" oninput="cur.ch[${i}].gst=Number(this.value)||0;calc()"></div>
         <button class="red sm" onclick="cur.ch.splice(${i},1);renderNew()">✕</button></div></div>`).join('')}
     <datalist id="chNames">${[L('भाड़ा', 'Freight'), L('पैकिंग', 'Packing'), L('लोडिंग', 'Loading'), L('हमाली', 'Labour'), L('इंश्योरेंस', 'Insurance')].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    <button class="light sm" onclick="(cur.ch=cur.ch||[]).push({n:'',a:0,gst:0});renderNew()">➕ ${L('ख़र्च जोड़ें', 'Add charge')}</button>
+    ${window.bsChips ? bsChips('sale') : ''}<button class="light sm" onclick="(cur.ch=cur.ch||[]).push({n:'',a:0,gst:0});renderNew()">➕ ${L('ख़र्च जोड़ें', 'Add charge')}</button>
     <label class="sw" style="margin-top:10px"><input type="checkbox" ${cur.ro ? 'checked' : ''} onchange="cur.ro=this.checked;calc()"><span>${L('Round off करें (जैसे ₹7,865.70 → ₹7,866)', 'Round off (e.g. ₹7,865.70 → ₹7,866)')}</span></label>
     <div class="tot" id="tot"></div>
   </div>
@@ -2979,6 +2982,7 @@ async function unlock(){
   }
 }
 function buildInv(cid){
+  bsFix(cur, 'sale');
   const lines = cur.lines.filter(l => l.n.trim()).map(l => cleanLine(Object.assign({}, l, { n:l.n.trim(), hsn:(l.hsn||'').trim(), sn:(l.sn || '').trim() })));
   const inv = { no: billNumber(), cid,
     cn:cur.cn.trim(), cp:cur.cp.trim(), cgstin:cur.cgstin.trim(), cemail:cur.cemail.trim(),
@@ -4882,7 +4886,7 @@ function purchAsInv(key){
     pos:p0.sst || stCode((p0.sgstin || '').slice(0, 2)) || db.settings.st, _tot:r2p(g.reduce((a, p) => a + pAmt(p), 0)), tv:g.some(p => p.tx !== undefined) ? 3 : undefined, paid:false,
     lines:g.filter(p => !p.chg && !p.ro).map(p => { const it = itemById(p.iid) || {}; return { iid:p.iid, n:p.n, hsn:p.hsn || it.hsn || '', unit:p.unit, q:p.q, fq:p.fq, r:p.r, gst:p.gst, da:Math.max(0, p.q * p.r - pVal(p)), dp:0, _v:pVal(p), _tx:pTax(p),
       note:[p.batch && L('बैच ', 'Batch ') + p.batch, p.exp && L('एक्सपायरी ', 'Exp ') + fmtDate(p.exp)].filter(Boolean).join(' · ') }; }),
-    ch:g.filter(p => p.chg).map(p => ({ n:p.n, a:pVal(p), gst:p.gst, _tx:pTax(p) })) };
+    ch:g.filter(p => p.chg).map(p => Object.assign(chOfRow(p), { gb:undefined, n:p.n, a:pVal(p), gst:p.gst, _tx:pTax(p) })) };
 }
 function openPurchPreview(key){ const inv = purchAsInv(key); if(inv) openPreview(inv); }
 function renderPurch(){
@@ -4941,13 +4945,13 @@ function renderPurch(){
       <div><label>${L('पूरे बिल पर छूट %', 'Discount on whole bill %')}</label>${amtBox(d.bdp || '', 'purchDraft.bdp=Math.min(100,numIn(this));purchCalc()')}</div>
       <div><label>${L('पूरे बिल पर छूट ₹', 'Discount on whole bill ₹')}</label>${amtBox(d.bda || '', 'purchDraft.bda=numIn(this);purchCalc()')}</div>
     </div>
-    ${(d.ch || []).map((c, i) => `<div class="grid3" style="align-items:end">
+    ${(d.ch || []).map((c, i) => c.bs && window.bsRow ? bsRow('purch', c, i) : `<div class="grid3" style="align-items:end">
       <div><label>${L('ख़र्च का नाम', 'Charge name')}</label><input value="${esc(c.n)}" list="pchNames" oninput="purchDraft.ch[${i}].n=this.value"></div>
       <div><label>${L('रक़म ₹ (GST से पहले)', 'Amount ₹ (before GST)')}</label>${amtBox(c.a, `purchDraft.ch[${i}].a=numIn(this);purchCalc()`)}</div>
       <div style="display:flex;gap:6px;align-items:end"><div style="flex:1"><label>GST %</label><input type="number" min="0" step="any" value="${c.gst || 0}" oninput="purchDraft.ch[${i}].gst=Number(this.value)||0;purchCalc()"></div>
         <button class="red sm" onclick="purchDraft.ch.splice(${i},1);renderPurch()">✕</button></div></div>`).join('')}
     <datalist id="pchNames">${[L('भाड़ा', 'Freight'), L('पैकिंग', 'Packing'), L('लोडिंग', 'Loading'), L('हमाली', 'Labour'), L('इंश्योरेंस', 'Insurance')].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-    <button class="light sm" onclick="(purchDraft.ch=purchDraft.ch||[]).push({n:'',a:0,gst:0});renderPurch()">➕ ${L('ख़र्च जोड़ें (भाड़ा, पैकिंग…)', 'Add charge (freight, packing…)')}</button>
+    ${window.bsChips ? bsChips('purch') : ''}<button class="light sm" onclick="(purchDraft.ch=purchDraft.ch||[]).push({n:'',a:0,gst:0});renderPurch()">➕ ${L('ख़र्च जोड़ें (भाड़ा, पैकिंग…)', 'Add charge (freight, packing…)')}</button>
     <label class="sw" style="margin-top:10px"><input type="checkbox" ${d.ro ? 'checked' : ''} onchange="purchDraft.ro=this.checked;purchCalc()"><span>${L('Round off करें', 'Round off')}</span></label>
     <div class="bigTot" id="ptot"></div>
     <div class="segs"><button class="${d.paid ? 'light' : 'on'}" onclick="purchDraft.paid=false;renderPurch()">⏳ ${L('उधार (बाद में देना)', 'On credit')}</button>
@@ -4969,7 +4973,7 @@ function purchCalc(){
   const e = document.getElementById('ptot'); if(e) e.innerHTML = `${x.disc > 0.004 ? `<small>${L('छूट से पहले', 'Before discount')}: ${money(x.gross)} · ${L('छूट', 'Discount')}: − ${money(x.disc)}</small><br>` : ''}${x.charges ? `<small>${L('दूसरे ख़र्च', 'Other charges')}: ${money(x.charges)}</small><br>` : ''}📦 ${L('कुल मात्रा', 'Total qty')}: <b>${qtyTxt(x)}</b><br>${t('sub')}: ${money(x.sub)} · ${x.gstAmt ? (x.inter ? 'IGST ' + money(x.igst) : 'CGST ' + money(x.cgst) + ' · SGST ' + money(x.sgst)) : 'GST ' + money(0)}${Math.abs(x.round) > 0.0051 ? ` · ${L('राउंड ऑफ़', 'Round off')} ${x.round > 0 ? '+' : '−'}${money(Math.abs(x.round))}` : ''}<br>${t('total')}: ${money(x.total)}`;
 }
 async function savePurch(){
-  const d = purchDraft, lines = d.lines.filter(l => itemById(l.iid) && (Number(l.q) || 0) !== 0);
+  const d = purchDraft, lines = d.lines.filter(l => itemById(l.iid) && (Number(l.q) || 0) !== 0); bsFix(d, 'purch');
   if(!lines.length){ alert(t('pickItem')); return; }
   if(SAVING) return;
   { const o = purDupBill(d); if(o){ alert(purDupMsg(o)); return; } }
@@ -4993,7 +4997,7 @@ async function savePurch(){
       fq:fq || undefined, dp:Number(l.dp) || undefined, da:Number(l.da) || undefined, batch:(l.batch || '').trim(), exp:l.exp || '', sn:l.sn ? safeStr(l.sn, 600) : undefined, po:l.po || undefined, pl:Number.isInteger(l.pl) ? l.pl : undefined }, common);
     db.purchases.push(rec); tot += pAmt(rec);
   });
-  x.chRows.forEach((row, i) => { const rec = Object.assign({ id:'P' + (base + 500 + i), iid:null, n:row.n, unit:'pcs', q:0, r:0, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), chg:true, batch:'', exp:'' }, common);
+  x.chRows.concat(x.afRows).forEach((row, i) => { const rec = Object.assign(chRowOf(row.c), { bi:row.i }, { id:'P' + (base + 500 + i), iid:null, n:row.n, unit:'pcs', q:0, r:0, gst:row.gst, v:r2p(row.pre), tx:r2p(row.tax), chg:true, batch:'', exp:'' }, common);
     db.purchases.push(rec); tot += pAmt(rec); });
   const rest = r2p(r2p(x.total) - tot);
   if(Math.abs(rest) > 0.004){ const rec = Object.assign({ id:'P' + (base + 900), iid:null, n:L('राउंड ऑफ़', 'Round off'), unit:'pcs', q:0, r:0, gst:0, v:rest, ro:true, batch:'', exp:'' }, common);
@@ -5101,7 +5105,7 @@ function partyBalMap(ty){
 /* net Dr of one account from journal vouchers (optionally up to a date / within a period) */
 function jrnlDr(key, upto, from){
   return (db.journals || []).filter(j => (!upto || (j.date || '') <= upto) && (!from || (j.date || '') >= from))
-    .reduce((a, j) => a + (j.dr === key ? j.amt : 0) - (j.cr === key ? j.amt : 0), 0) + (key[0] === 'a' && (db.items.some(i => i.svc && (i.ia === key.slice(2) || i.xa === key.slice(2))) || db.notes.some(n => n.acc === key)) ? sumBy(svcRows(key).filter(r => (!upto || r.d <= upto) && (!from || r.d >= from)), r => r.a) : 0);
+    .reduce((a, j) => a + (j.dr === key ? j.amt : 0) - (j.cr === key ? j.amt : 0), 0) + (key[0] === 'a' && (db.items.some(i => i.svc && (i.ia === key.slice(2) || i.xa === key.slice(2))) || db.notes.some(n => n.acc === key) || db.purchases.some(p => p.acc === key) || db.invoices.some(i => i.ch && i.ch.some(c => c.acc === key))) ? sumBy(svcRows(key).filter(r => (!upto || r.d <= upto) && (!from || r.d >= from)), r => r.a) : 0);
 }
 function partyName(ty, id){
   const p = ty === 'c' ? db.customers.find(x => x.id === id) : db.suppliers.find(x => x.id === id);
@@ -5643,7 +5647,7 @@ function invoiceHTML(inv){
       ${split ? (x.inter ? `<td ${num}>${money(r.igst)}</td>` : `<td ${num}>${money(r.cgst)}</td><td ${num}>${money(r.sgst)}</td>`) : ''}
       ${S.lineTotalCol ? `<td ${num}><b>${money(r.tot)}</b></td>` : ''}`;
   const rows = x.rows.map(r => `<tr>${cells(r, r.l.iid && itemById(r.l.iid))}</tr>`).join('') +
-    x.chRows.map(r => `<tr style="background:#f8fafc">${cells(r, null)}</tr>`).join('');
+    x.chRows.map(r => `<tr style="background:#f8fafc">${cells(r.c && r.c.np ? Object.assign({}, r, { n:L('दूसरे शुल्क', 'Other charges') }) : r, null)}</tr>`).join('');
   const head = `${S.photo ? '<th></th>' : ''}<th>${t('desc')}</th>${S.hsn ? `<th>${t('hsn')}</th>` : ''}${S.unitCol ? `<th>${t('unit')}</th>` : ''}${S.qtyCol ? `<th>${t('qty')}</th>` : ''}${S.rateCol ? `<th>${t('rate')}</th>` : ''}${hasDisc ? `<th>${L('छूट', 'Disc.')}</th>` : ''}${S.gstCol ? `<th>${t('gst')}</th>` : ''}${S.amtCol ? `<th>${t('preGst')}</th>` : ''}${S.gstAmtCol ? `<th>${t('gstAmt')}</th>` : ''}${split ? (x.inter ? '<th>IGST</th>' : '<th>CGST</th><th>SGST</th>') : ''}${S.lineTotalCol ? `<th>${t('lineTotal')}</th>` : ''}`;
   const nCol = (S.photo ? 1 : 0) + 1 + (S.hsn ? 1 : 0) + (S.unitCol ? 1 : 0), aCol = (S.rateCol ? 1 : 0) + (hasDisc ? 1 : 0) + (S.gstCol ? 1 : 0);
   const foot = S.totalQty && S.qtyCol && x.rows.length ? `<tr style="background:#f1f5f9;font-weight:700"><td colspan="${nCol}">${L('कुल मात्रा', 'Total qty')}${x.qRet ? ` <small>(${L('बिक्री', 'sold')} ${fmtQty(x.qSold)}, ${L('वापसी', 'returned')} -${fmtQty(x.qRet)})</small>` : ''}</td><td ${num}>${fmtQty(x.qty)}${x.qFree ? ` <small style="color:#15803d">+${fmtQty(x.qFree)} ${L('फ़्री', 'free')}</small>` : ''}</td>${aCol ? `<td colspan="${aCol}"></td>` : ''}${S.amtCol ? `<td ${num}>${money(x.sub)}</td>` : ''}${S.gstAmtCol ? `<td ${num}>${money(x.gstAmt)}</td>` : ''}${split ? (x.inter ? `<td ${num}>${money(x.igst)}</td>` : `<td ${num}>${money(x.cgst)}</td><td ${num}>${money(x.sgst)}</td>`) : ''}${S.lineTotalCol ? `<td ${num}>${money(x.sub + x.gstAmt)}</td>` : ''}</tr>` : '';
@@ -5676,7 +5680,7 @@ function invoiceHTML(inv){
           ${hasDisc ? `<small>${L('छूट से पहले', 'Before discount')}: ${money(x.gross)}<br>${L('कुल छूट', 'Total discount')}: − ${money(x.disc)}</small><br>` : ''}
           ${x.charges ? `<small>${L('दूसरे ख़र्च (भाड़ा आदि)', 'Other charges (freight etc.)')}: ${money(x.charges)}</small><br>` : ''}
           ${S.totalQty && x.rows.length ? `${L('कुल मात्रा', 'Total qty')}: <b>${qtyTxt(x)}</b><br>` : ''}${t('sub')}: ${money(x.sub)}<br>
-          ${gstSplitHTML(inv, x.gstAmt)}
+          ${gstSplitHTML(inv, x.gstAmt)}${(x.afRows || []).map(r => `${esc(r.c && r.c.np ? L('दूसरे शुल्क', 'Other charges') : r.n)}: ${r.pre < 0 ? '− ' : ''}${money(Math.abs(r.pre))}<br>`).join('')}
           ${Math.abs(x.round) > 0.0051 ? `${L('राउंड ऑफ़', 'Round off')}: ${x.round > 0 ? '+' : '−'} ${money(Math.abs(x.round))}<br>` : ''}
           <b>${t('total')}: ${money(x.total)}</b>
           ${inv.cur && inv.fx ? `<br><small>${esc(inv.cur)} ${(x.total / inv.fx).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 })} (1 ${esc(inv.cur)} = ${money(inv.fx)})</small>` : ''}
@@ -6611,7 +6615,7 @@ function saveAccount(){
 }
 function delAccount(id){
   const k = 'a:' + id;
-  if(db.journals.some(j => j.dr === k || j.cr === k) || db.notes.some(n => n.acc === k)){ alert(L('इस खाते में Journal एंट्री हैं। पहले वे हटाएँ।', 'This account has journal entries. Delete them first.')); return; }
+  if(db.journals.some(j => j.dr === k || j.cr === k) || db.notes.some(n => n.acc === k) || db.purchases.some(p => p.acc === k) || db.invoices.some(i => i.ch && i.ch.some(c => c.acc === k)) || db.lx.bsm.some(b => b.acc === k)){ alert(L('इस खाते में Journal एंट्री हैं। पहले वे हटाएँ।', 'This account has journal entries. Delete them first.')); return; }
   if(!confirm(t('confDel'))) return;
   db.accounts = db.accounts.filter(a => a.id !== id); delete db.obs[k]; save(); renderBS();
 }
@@ -7671,7 +7675,7 @@ function gstData(r){
     cdn.push({ type:'C', no:x.no, date:x.date, party:x.pname, gstin:c.gstin || '', pos, rate:Number(x.gst) || 0, val, ...splitTax(pos, tax) });
     const it = itemById(x.iid) || {}; addHsn(it.hsn, x.n, x.unit, x.q, val, Number(x.gst) || 0, pos, -1, splitTax(pos, tax));
   });
-  db.purchases.filter(x => inR(x.date) && !x.ro).forEach(x => {
+  db.purchases.filter(x => inR(x.date) && !x.ro && !x.af).forEach(x => {
     const val = pVal(x), rate = Number(x.gst) || 0, pos = x.sst || stCode((x.sgstin || '').slice(0, 2)) || db.settings.st;
     itc.push({ gstin:x.sgstin || '', name:x.supplier, bill:x.bill || x.pno || '', key:x.pno || x.id, date:x.date, item:x.n, rate, val, ...splitTax(pos, pTax(x)) });
   });
@@ -8000,7 +8004,7 @@ function gxRead2b(txt){
 function gxMatch(B){
   const per0 = gxPer(), Q = GX.q && per0.fp === B.p ? per0 : null;
   const H = ['igst', 'cgst', 'sgst'], tax = x => r2p(x.igst + x.cgst + x.sgst), bk = {}, per = B.p ? B.p.slice(2) + '-' + B.p.slice(0, 2) : '', near = (a, b) => Math.abs(a - b) <= 1.01, same = (o, x) => near(o.tx, x.tx) && H.every(k => near(o[k], x[k])), out = [], used = new Set(), sup = new Map(db.suppliers.map(s => [s.id, s]));
-  db.purchases.filter(p => !p.ro).forEach(p => { const g = gxUp(p.sgstin || (sup.get(p.sid) || {}).gstin), k = (g || 'N:' + String(p.supplier || '').toLowerCase()) + '|' + (p.bill ? gxNoX(p.bill) : 'OWN:' + (p.pno || p.id)) + '|' + gxFy(p.date), o = bk[k] = bk[k] || { g, name:p.supplier, no:p.bill || '', d:p.date, tx:0, igst:0, cgst:0, sgst:0 };
+  db.purchases.filter(p => !p.ro && !p.af).forEach(p => { const g = gxUp(p.sgstin || (sup.get(p.sid) || {}).gstin), k = (g || 'N:' + String(p.supplier || '').toLowerCase()) + '|' + (p.bill ? gxNoX(p.bill) : 'OWN:' + (p.pno || p.id)) + '|' + gxFy(p.date), o = bk[k] = bk[k] || { g, name:p.supplier, no:p.bill || '', d:p.date, tx:0, igst:0, cgst:0, sgst:0 };
     const t3 = splitTax(p.sst || stCode(g.slice(0, 2)) || db.settings.st, pTax(p)); o.tx = r2p(o.tx + pVal(p)); H.forEach(h => o[h] += t3[h]); });
   const all = Object.values(bk); all.forEach(o => { H.forEach(h => o[h] = r2p(o[h])); o.tax = tax(o); }); const tb = all.filter(o => o.tax > 0), by = f => { const m = new Map(); tb.forEach(o => { const k = f(o); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); }); return m; }, A = by(o => o.g + '|' + gxNoX(o.no)), G = by(o => o.g), N2 = by(o => gxNoX(o.no));
   const F = B.rows.filter(x => !x.note).map(x => ({ f:x })), fyOk = (o, x) => !x.d || !gxDay(o.d) || gxFy(o.d) === gxFy(x.d), seek = (list, f, why) => { const b = (list || []).find(o => !used.has(o) && f(o)); if(b) used.add(b); return b ? { b, why } : null; };
@@ -9722,7 +9726,7 @@ function openItemEd(id, copy){
   IED = Object.assign(JSON.parse(JSON.stringify(o)), copy ? { name:copyName(o.name, n => db.items.some(x => sameTxt(x.name, n))), stock:0, bc:'' } : {}, { _id:id, _copy:copy ? 1 : 0 });
   IED.qrT = (IED.qr || []).map(x => fmtIn(x.q) + ':' + fmtIn(x.r)).join(', '); IED.off = Object.assign({}, IED.off || {});
   const d = IED, num = (k, lab) => eF(lab, `<input type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(Number(d[k]) || 0)}" oninput="IED.${k}=numIn(this)">`), txt = (k, lab, ex) => eF(lab, `<input value="${esc(d[k] || '')}" oninput="IED.${k}=this.value" ${ex || ''}>`);
-  openWin(`<h3>📦 ${copy ? L('सामान की नकल', 'Duplicate item') : L('सामान बदलें', 'Edit item')}</h3><div class="grid2">${eF(t('itemName'), `<input id="ie_n" value="${esc(d.name)}" oninput="IED.name=this.value">`, 1)}${txt('hsn', d.svc ? 'SAC' : t('itemHsn'))}${lxSvcF(d)}${eF(t('itemGst'), `<input type="number" min="0" step="any" value="${d.gst}" oninput="IED.gst=Number(this.value)||0">`)}
+  openWin(`<h3>📦 ${copy ? L('सामान की नकल', 'Duplicate item') : L('सामान बदलें', 'Edit item')}</h3><div class="grid2">${eF(t('itemName'), `<input id="ie_n" value="${esc(d.name)}" oninput="IED.name=this.value">`, 1)}${txt('hsn', d.svc ? 'SAC' : t('itemHsn'))}${lxSvcF(d)}${eF(L('0% GST वाला माल क्या है', 'If GST is 0%, it is'), eS('ie_zk', [['', L('नहीं चुना', 'Not chosen')], ['nil', 'Nil rated'], ['ex', L('करमुक्त', 'Exempt')], ['non', L('GST से बाहर', 'Non-GST')]], d.zk || '').replace('<select', '<select onchange="IED.zk=this.value"'))}${eF(t('itemGst'), `<input type="number" min="0" step="any" value="${d.gst}" oninput="IED.gst=Number(this.value)||0">`)}
     ${eF(t('itemUnit'), unitSelect(d.unit, 'IED.unit=this.value'))}${txt('grp', L('सामान का ग्रुप', 'Item group'))}${num('sale', L('खुदरा रेट (Retail)', 'Retail rate'))}${num('sale2', L('थोक रेट (Wholesale)', 'Wholesale rate'))}${num('buy', t('buy'))}
     ${eF(copy ? t('openStock') : t('stock'), `<input type="text" inputmode="decimal" value="${fmtIn(Number(d.stock) || 0)}" oninput="IED.stock=numIn(this,true)">`)}${num('minQty', t('minQty'))}${txt('bc', t('bc'))}${txt('alt', L('दूसरी इकाई (पेटी, डिब्बा)', 'Second unit (box, carton)'))}${num('conv', L('1 दूसरी इकाई = कितनी मुख्य', '1 second unit = how many'))}
     ${eF(L('स्कीम: कितने पर', 'Scheme: on buying'), `<input type="text" inputmode="decimal" value="${fmtIn((d.sch || {}).b || '')}" oninput="IED.sch=Object.assign({},IED.sch,{b:numIn(this)})">`)}${eF(L('कितना फ़्री', 'Free qty'), `<input type="text" inputmode="decimal" value="${fmtIn((d.sch || {}).f || '')}" oninput="IED.sch=Object.assign({},IED.sch,{f:numIn(this)})">`)}
@@ -9742,7 +9746,7 @@ function saveItemEd(copy){
   const x = copy ? { id:'I' + nowId() } : o, wasRate = o.sale, wasBuy = o.buy; const fresh = copy && !d._copy; /* duplicate made from the edit window starts with no stock */
   Object.assign(x, { name, photo:d.photo || '', hsn:String(d.hsn || '').trim(), gst:Number(d.gst) || 0, unit:d.unit || 'pcs', sale:Number(d.sale) || 0, sale2:Number(d.sale2) || 0, buy:Number(d.buy) || 0, stock:fresh ? 0 : Number(d.stock) || 0, bc:fresh ? '' : bc, minQty:Number(d.minQty) || 0, stockDate:d.stockDate || today(),
     grp:String(d.grp || '').trim(), alt:String(d.alt || '').trim(), conv:Number(d.conv) || 0, srl:!!d.srl || undefined, osn:snList(d.osn).join(', ') || undefined, sch:d.sch && Number(d.sch.b) > 0 && Number(d.sch.f) > 0 ? { b:Number(d.sch.b), f:Number(d.sch.f) } : undefined });
-  ['mrp', 'size', 'clr', 'qr', 'off', 'svc', 'ia', 'xa'].forEach(k => delete x[k]); if(d.svc) x.stock = 0; Object.assign(x, itemMore({ svc:d.svc, ia:d.ia, xa:d.xa, mrp:d.mrp, size:String(d.size || '').trim(), clr:String(d.clr || '').trim(), off:d.off, qr:String(d.qrT || '').split(/[,;]/).map(z => z.split(':')).filter(z => z.length === 2).map(z => ({ q:parseNum(z[0]), r:parseNum(z[1]) })) }));
+  ['mrp', 'size', 'clr', 'qr', 'off', 'svc', 'ia', 'xa', 'zk'].forEach(k => delete x[k]); if(d.svc) x.stock = 0; Object.assign(x, itemMore({ zk:d.zk, svc:d.svc, ia:d.ia, xa:d.xa, mrp:d.mrp, size:String(d.size || '').trim(), clr:String(d.clr || '').trim(), off:d.off, qr:String(d.qrT || '').split(/[,;]/).map(z => z.split(':')).filter(z => z.length === 2).map(z => ({ q:parseNum(z[0]), r:parseNum(z[1]) })) }));
   if(copy) db.items.push(x);
   else { const upd = (l, r0, r1) => { if(l.iid !== x.id) return; l.n = x.name; if('hsn' in l) l.hsn = x.hsn; l.unit = x.unit; l.gst = x.gst; if(Number(l.r) === Number(r0)) l.r = r1; };
     cur.lines.forEach(l => upd(l, wasRate, x.sale)); if(purchDraft && Array.isArray(purchDraft.lines)) purchDraft.lines.forEach(l => upd(l, wasBuy, x.buy)); POS.lines.forEach(l => upd(l, wasRate, x.sale)); }
@@ -9764,7 +9768,7 @@ function editPurch(key){
   const ap = db.payments.find(x => x.auto && x.ty === 's' && (x.inv === key || g.some(p => p.id === x.inv)));
   purchDraft = Object.assign(blankPurch(), { edit:key, supplier:p0.supplier, sgstin:p0.sgstin || '', sst:p0.sst || '', bill:p0.bill || '', date:p0.date, gd:p0.gd, paid:!!ap, pmode:ap ? ap.mode : '', ro:g.some(p => p.ro) && Math.abs(sumBy(g, pAmt) - Math.round(sumBy(g, pAmt))) < 0.005,
     lines:goods.map(p => { const gross = p.q * p.r, d0 = r2p(gross - pVal(p)), keep = Math.abs(Math.sign(gross) * r2p(Math.min(Math.abs(gross), Math.abs(gross) * (p.dp || 0) / 100 + (p.da || 0))) - d0) < 0.011; return { iid:p.iid, n:p.n, unit:p.unit, q:p.q, r:p.r, gst:p.gst, fq:p.fq, dp:keep ? p.dp : undefined, da:keep ? p.da : (d0 * Math.sign(gross) > 0 ? Math.abs(d0) : undefined), batch:p.batch || '', exp:p.exp || '', sn:p.sn, po:p.po, pl:p.pl }; }),
-    ch:g.filter(p => p.chg).map(p => ({ n:p.n, a:pVal(p), gst:p.gst })) });
+    ch:bsBack(g.filter(p => p.chg)) });
   purchDraft.lines.forEach((l, i) => { l.hsn = goods[i].hsn; }); if(!purchDraft.ro) purchDraft.rnd = r2p(sumBy(g.filter(p => p.ro), pAmt)) || undefined;
   if(g.some(p => p.tx !== undefined)){ const tx = r2p(sumBy(g, pTax)), w = v => r2p(totals(Object.assign(purchInv(purchDraft), { tv:v, ta:0 })).gstAmt); purchDraft.tv = w(1) !== tx && w(2) === tx ? 2 : 1; let z = r2p(tx - w(purchDraft.tv)); if(!isInter(purchDraft.sst) && Math.round(z * 100) % 2){ const o = z > 0 ? 0.01 : -0.01; purchDraft.ts = o; z = r2p(z - o); } const hv = isInter(purchDraft.sst) ? z : r2p(z / 2); if(z && Math.abs(hv) < 0.06) purchDraft.ta = hv; } purchDraft.rsig = purchSig(purchDraft);
   LIST.purch = false; showTab('purch');
@@ -10169,7 +10173,7 @@ const PV = { sale:{ stack:null, at:0 }, purch:{ stack:null, at:0 }, more:false, 
 const pvKind = () => tab === 'purch' ? 'purch' : 'sale';
 const pvDoc = k => k === 'purch' ? purchDraft : cur;
 const pvSet = (k, d) => { if(k === 'purch') purchDraft = d; else cur = d; };
-const pvTot = k => totals(k === 'purch' ? purchInv(purchDraft) : cur);
+const pvTot = k => { bsFix(pvDoc(k), k); return totals(k === 'purch' ? purchInv(purchDraft) : cur); };
 const pvView = k => $id(k === 'purch' ? 'purchView' : 'newView');
 const pvDraw = k => k === 'purch' ? renderPurch() : renderNew();
 const PV_KEY = () => DRAFT_KEY + '_pcstack';
@@ -10214,14 +10218,14 @@ function pvHTML(k){
     <div class="pvFoot"><label>${L('पूरे बिल पर छूट %', 'Bill discount %')}<input data-h="bdp" class="num" value="${pvNum(d.bdp)}"></label><label class="ck"><input type="checkbox" data-h="ro" ${d.ro ? 'checked' : ''}> Round off</label>
       <label class="ck"><input type="checkbox" data-h="paid" ${d.paid ? 'checked' : ''}> ${P ? L('पैसा दे दिया', 'Paid now') : L('पैसा मिल गया', 'Paid now')}</label>${d.paid ? `<select data-h="pmode">${modeOpts(d.pmode || t('mCash'))}</select>` : ''}
       <button class="light" data-do="more">${L('ख़र्च, ट्रांसपोर्ट…', 'Charges, transport…')} <kbd>Alt M</kbd></button><div class="pvSum" id="pvSum"></div></div></div>
-    <aside class="pvSide" id="pvSide"></aside></div>
+    <div class="pvRt"><aside class="pvSide" id="pvSide"></aside><div class="pvTax" id="pvTax"></div></div></div>
   <div id="pvMore" class="${PV.more ? 'on' : ''}"></div><input id="itemSearch" hidden>`;
 }
 function pvCalc(k){
   const x = pvTot(k), s = pvView(k).querySelector('#pvSum'); if(!s || tab !== (k === 'purch' ? 'purch' : 'new')) return;
   x.rows.forEach((r, i) => { const e = pvView(k).querySelector('#pvt' + i); if(e) e.textContent = money(r.tot); });
-  pvView(k).querySelector('#pvSum').innerHTML = `<span>${L('कुल मात्रा', 'Total qty')} <b>${qtyTxt(x)}</b></span>${x.disc > .004 ? `<span>${L('छूट', 'Discount')} <b>− ${money(x.disc)}</b></span>` : ''}${x.charges ? `<span>${L('ख़र्च', 'Charges')} <b>${money(x.charges)}</b></span>` : ''}<span>${L('टैक्स से पहले', 'Taxable')} <b>${money(x.sub)}</b></span>${x.inter ? `<span>IGST <b>${money(x.igst)}</b></span>` : `<span>CGST <b>${money(x.cgst)}</b></span><span>SGST <b>${money(x.sgst)}</b></span>`}${Math.abs(x.round) > .0051 ? `<span>Round off <b>${x.round.toFixed(2)}</b></span>` : ''}<span class="T">${t('total')} <b>${money(x.total)}</b></span>`;
-  if(k === 'sale') saveDraftSoon();
+  pvView(k).querySelector('#pvSum').innerHTML = `<span>${L('कुल मात्रा', 'Total qty')} <b>${qtyTxt(x)}</b></span>${x.disc > .004 ? `<span>${L('छूट', 'Discount')} <b>− ${money(x.disc)}</b></span>` : ''}${x.charges ? `<span>${L('ख़र्च', 'Charges')} <b>${money(x.charges)}</b></span>` : ''}<span>${L('टैक्स से पहले', 'Taxable')} <b>${money(x.sub)}</b></span>${x.inter ? `<span>IGST <b>${money(x.igst)}</b></span>` : `<span>CGST <b>${money(x.cgst)}</b></span><span>SGST <b>${money(x.sgst)}</b></span>`}${x.after ? `<span>${L('टैक्स के बाद', 'After tax')} <b>${money(x.after)}</b></span>` : ''}${Math.abs(x.round) > .0051 ? `<span>Round off <b>${x.round.toFixed(2)}</b></span>` : ''}<span class="T">${t('total')} <b>${money(x.total)}</b></span>`;
+  bsShow(k, x); if(k === 'sale') saveDraftSoon();
   clearTimeout(pvCalc.t); pvCalc.t = setTimeout(pvKeep, 500);
 }
 function pvInfo(k, r){
@@ -11930,9 +11934,10 @@ function buyCost(p){ const q = (Number(p.q) || 0) + (Number(p.fq) || 0); return 
 const isSvc = iid => { const it = iid && itemById(iid); return !!(it && it.svc); };
 /* income or cost of services that have an account of their own; it is taken out of the common sales / purchase figure and shown in that account */
 function svcRows(key){
-  const S = new Map(); db.items.forEach(i => { if(i.svc && (i.ia || i.xa)) S.set(i.id, i); }); const NA = db.notes.filter(n => n.acc && !n.iid); if(!S.size && !NA.length) return []; const R = [], put = (k, d, a, ref, txt) => { if(k && a && (!key || k === key)) R.push({ k, d:d || '', a:r2p(a), ref, txt }); };
+  const S = new Map(); db.items.forEach(i => { if(i.svc && (i.ia || i.xa)) S.set(i.id, i); }); const NA = db.notes.filter(n => n.acc && !n.iid); const chA = i => i.ch && i.ch.some(c => c.acc), CI = db.invoices.filter(chA), CP = db.purchases.filter(p => p.acc && (p.chg || p.ro)); if(!S.size && !NA.length && !CI.length && !CP.length) return []; const R = [], put = (k, d, a, ref, txt) => { if(k && a && (!key || k === key)) R.push({ k, d:d || '', a:r2p(a), ref, txt }); };
   db.invoices.forEach(i => { if(i.lines.some(l => S.has(l.iid))) totals(i).rows.forEach(x => { const it = S.get(x.l.iid); if(it && it.ia) put('a:' + it.ia, i.cd, -x.pre, ['inv', i.no], i.no + ' · ' + i.cn); }); });
   db.notes.forEach(n => { const it = S.get(n.iid); if(it) put('a:' + (n.ty === 'cn' ? it.ia : it.xa || ''), n.date, (n.ty === 'cn' ? 1 : -1) * n.q * n.r, ['note', n.id], n.no + ' · ' + n.pname); });
+  CI.forEach(i => { const x = totals(i); x.chRows.concat(x.afRows).forEach(z => { if(z.c && z.c.acc) put(z.c.acc, i.cd, -z.pre, ['inv', i.no], i.no + ' · ' + i.cn + ' · ' + z.n); }); }); CP.forEach(p => put(p.acc, p.date, pVal(p), ['pur', p.pno || p.id], (p.bill || p.pno || '') + ' · ' + p.supplier + ' · ' + p.n));
   NA.forEach(n => put(n.acc, n.date, (n.ty === 'cn' ? 1 : -1) * n.q * n.r, ['note', n.id], n.no + ' · ' + n.pname + (n.sn2 ? ' · ' + n.sn2 : '')));
   db.purchases.forEach(p => { const it = S.get(p.iid); if(it && it.xa) put('a:' + it.xa, p.date, pVal(p), ['pur', p.pno || p.id], (p.bill || p.pno || '') + ' · ' + p.supplier); });
   return R.filter(r => db.accounts.some(a => 'a:' + a.id === r.k));
@@ -11952,7 +11957,13 @@ function lxGot(ty, ok){ let v = 0; lxAdj().forEach(a => { if(a.ty === ty && a.in
 function lxRawOf(d){ const by = a => { const m = new Map(); (Array.isArray(a) ? a : []).forEach(x => { if(x && typeof x === 'object' && (x.gp || x.xs || x.fc || x.rt)) m.set(String(x.id), x); }); return m; }; return { j:by(d.journals), p:by(d.payments), b:by(d.purchases), lx:d.lx, xn:lxXCount(d), x:lxXRaw(d) }; }
 function lxXRaw(d){ const F = lxXF(), R = {}; Object.keys(F).forEach(k => { const m = R[k] = new Map(), f = Object.keys(F[k]); if(Array.isArray(d[k])) d[k].forEach(x => { if(x && typeof x === 'object' && f.some(z => x[z] !== undefined)) m.set(lxXKey(k, x), lxClean(x, F[k])); }); }); return R; }
 /* the fields that an older app drops from its rows when it saves: they are counted at each save, so the loss is noticed, and kept apart, so they can be put back */
-function lxXF(){ return { journals:{ gp:'i', xs:'s' }, payments:{ gp:'i', xs:'s' }, items:{ svc:'b', ia:'i', xa:'i' }, quotes:{ gd:'i' }, prods:{ gd:'i', rgd:'i' }, users:{ gd:'i' }, notes:{ kd:'s', rc:'b', fn:'b', nat:'s', why:'s', acc:'k', ref:'s', refd:'d', sn2:'s', nar:'l' } }; }
+/* one charge or deduction of a bill, as it was when the bill was made: a later change of the master does not touch it */
+function lxChF(row){ return { bs:'i', w:'s', [row ? 'bv' : 'v']:'n', sg:'n', bb:'s', gb:'b', af:'b', acc:'k', np:'b', cost:'b', bi:'n' }; }
+/* a purchase row keeps its own value in v, so what was typed for the charge stands in bv */
+function chRowOf(c){ const o = lxClean(c || {}, lxChF()); if(o.v !== undefined) o.bv = o.v; delete o.v; return o; }
+function chOfRow(p){ const o = lxClean(p, lxChF(1)); if(o.bv !== undefined) o.v = o.bv; else if(o.bs) o.v = 0; delete o.bv; return o; }
+function lxXF(){ return { journals:{ gp:'i', xs:'s' }, payments:{ gp:'i', xs:'s' }, items:{ svc:'b', ia:'i', xa:'i', zk:'s' }, purchases:lxChF(1), quotes:{ gd:'i' }, prods:{ gd:'i', rgd:'i' }, users:{ gd:'i' }, notes:{ kd:'s', rc:'b', fn:'b', nat:'s', why:'s', acc:'k', ref:'s', refd:'d', sn2:'s', nar:'l' } }; }
+function fnTit(n){ return (n.kd || n.ty) === 'cn' ? (n.rc ? L('मिला क्रेडिट नोट', 'Credit note received') : L('क्रेडिट नोट', 'Credit note')) : n.rc ? L('मिला डेबिट नोट', 'Debit note received') : L('डेबिट नोट', 'Debit note'); }
 function gdFirst(){ if(typeof db === 'undefined' || !db || !Array.isArray(db.godowns) || !db.godowns.length) return ''; let pc = ''; try{ pc = localStorage.getItem('bepctest-godown:' + DB_KEY) || ''; }catch(e){} let me = null; try{ me = CUR_USER; }catch(e){} for(const g of [me && me.gd, pc, db.settings.gdDef]){ if(g === 'main') return ''; if(g && db.godowns.some(x => x.id === g)) return g; } return ''; }
 function lxXKey(k, x){ return String(k === 'invoices' ? x.no : x.id); }
 function lxXCount(d){ const F = lxXF(); let n = 0; Object.keys(F).forEach(k => { if(Array.isArray(d[k])) d[k].forEach(x => { if(x && Object.keys(F[k]).some(f => x[f] !== undefined && x[f] !== null && x[f] !== '' && x[f] !== false)) n++; }); }); return n; }
@@ -11965,7 +11976,7 @@ function lxShape(){ const L = { k:'k', a:'m', i:'s', c:'s', n:'s' }, H = { t:'n'
     bd:{ cid:'i', inv:'s', cfy:'s', d:'d', amt:'m', why:'l', s:'s', gp:'i', al:'i', by:'s', ok:'s', ts:'n', r:[{ id:'i', d:'d', a:'m', k:'k', gp:'i' }] },
     pr:{ d:'d', prev:'m', now:'m', gp:'i', by:'s', ts:'n', note:'l', pct:[{ v:'n' }], r:[{ cid:'i', due:'m', a:'m', p:'n', w:'s' }] },
     fs:{ ty:'s', pid:'i', inv:'s', cfy:'s', d:'d', cur:'s', fc:'n', br:'n', pr:'n', amt:'m', g:'m', pay:'i', gp:'i', al:'i', ts:'n' }, fxb:{ cur:'s', fx:'n' }, rv:{ d:'d', pol:'s', gp:'i', gp2:'i', g:'m', by:'s', ts:'n', r:[{ ty:'s', pid:'i', inv:'s', cfy:'s', cur:'s', fc:'n', br:'n', rt:'n', due:'m', now:'m', g:'m' }] },
-    gn:{ nh:'s', ne:'s', fd:'d', off:'b' }, al:{ ty:'s', pid:'i', inv:'s', cfy:'s', amt:'m', date:'d', by:'s', gp:'i' }, cx:{ k:'s', no:'s', d:'d', who:'s', amt:'m', txt:'l', why:'s', u:'s', ts:'n' } }; }
+    bsm:{ n:'s', ne:'s', sg:'n', w:'s', v:'n', bb:'s', gb:'b', gst:'n', af:'b', acc:'k', np:'b', cost:'b', o:'n', off:'b' }, gn:{ nh:'s', ne:'s', fd:'d', off:'b' }, al:{ ty:'s', pid:'i', inv:'s', cfy:'s', amt:'m', date:'d', by:'s', gp:'i' }, cx:{ k:'s', no:'s', d:'d', who:'s', amt:'m', txt:'l', why:'s', u:'s', ts:'n' } }; }
 function lxClean(x, sc){ const o = {}; Object.keys(sc).forEach(f => { const ty = sc[f]; let v = x[f]; if(v === undefined || v === null) return;
   if(Array.isArray(ty)){ o[f] = arr(v).slice(0, 5000).map(y => lxClean(y, ty[0])); return; } if(typeof ty === 'object'){ if(typeof v === 'object') o[f] = lxClean(v, ty); return; } if(typeof v === 'object') return;
   v = ty === 'i' ? safeId(v) : ty === 's' ? safeStr(v, 200) : ty === 'l' ? safeStr(v, 1000) : ty === 'n' ? safeNum(v) : ty === 'm' ? r2p(safeNum(v)) : ty === 'd' ? safeDate(v) : ty === 'k' ? (/^(a|c|s|sys):[A-Za-z0-9_-]{1,40}$/.test(String(v)) ? String(v) : '') : v === true; if(v !== '' && v !== false) o[f] = v; }); return o; }
@@ -11977,7 +11988,7 @@ function lxNorm(d, R){
   const src = R.lx && typeof R.lx === 'object' && !Array.isArray(R.lx) ? R.lx : {}, sh = lxShape();
   d.journals.forEach(j => { const r = R.j.get(String(j.id)); if(!r) return; if(r.gp) j.gp = safeId(r.gp); if(r.xs) j.xs = safeTxt(r.xs, 90); });
   d.payments.forEach(p => { const r = R.p.get(String(p.id)); if(!r) return; if(r.gp) p.gp = safeId(r.gp); if(r.xs) p.xs = safeTxt(r.xs, 90); });
-  Object.keys(R.x).forEach(k => { const m = R.x[k]; if(m.size) (d[k] || []).forEach(x => { const y = m.get(lxXKey(k, x)); if(y) Object.keys(y).forEach(f => { if(x[f] === undefined) x[f] = y[f]; }); }); });
+  Object.keys(R.x).forEach(k => { const m = R.x[k]; if(m.size) (d[k] || []).forEach(x => { const y = m.get(lxXKey(k, x)); if(k === 'purchases') Object.keys(lxChF(1)).forEach(f => { delete x[f]; }); if(y) Object.keys(y).forEach(f => { if(x[f] === undefined) x[f] = y[f]; }); }); });
   if(safeNum(src.v) > 1){ d.lx = src; return d; } /* made by a newer version of the app: left exactly as it is */
   const o = { v:1 }; Object.keys(sh).forEach(k => { const seen = new Set(); o[k] = arr(src[k]).map(x => { const y = lxClean(x, sh[k]); y.id = k === 'fxb' ? safeTxt(x.id, 90) : safeId(x.id) || ('L' + randHex()); return y; }).filter(y => y.id && !seen.has(y.id) && seen.add(y.id)); });
   ['use', 'acc'].forEach(k => { o[k] = {}; const m = src[k]; if(m && typeof m === 'object') Object.keys(m).forEach(z => { if(/^[a-z]{1,6}$/.test(z) && safeId(m[z])) o[k][z] = safeId(m[z]); }); });
@@ -14175,7 +14186,7 @@ function rcCalc(upto){
   const u = upto || '9999-12-31', inP = d => (d || '') <= u, P = v => Math.round((Number(v) || 0) * 1e6), M = new Map(), add = (k, v) => M.set(k, (M.get(k) || 0) + P(v)), g = k => r2p((M.get(k) || 0) / 1e6), bad = [], B = (area, txt, dk, amt) => bad.push({ area, txt, dk, amt:amt === undefined ? null : r2p(amt) }), num = x => typeof x === 'number' && Number.isFinite(x), both = [];
   const C = new Set(db.customers.map(c => c.id)), S = new Set(db.suppliers.map(s => s.id)), who = (ty, id) => (ty === 'c' ? C : S).has(id), pst = (k, ok, v, area, txt, dk) => { if(ok) add(k, v); else B(area, txt, dk, Math.abs(v)); };
   Object.keys(db.obs).forEach(k => { if(lxHas(k)) add(k, db.obs[k]); else if(Math.abs(db.obs[k]) > 0.004) B('tb', L('शुरुआती बाक़ी ऐसे खाते की है जो अब नहीं है', 'An opening balance belongs to an account that is gone'), '', db.obs[k]); });
-  db.invoices.forEach(i => { if(!inP(i.cd)) return; const x = totals(i), gst = x.gstAmt, dk = 'inv|' + i.no; if(!num(i.total)) return B('tb', i.no + ': ' + L('बिल की रक़म सही नहीं है', 'the bill amount is not a number'), dk); pst('c:' + i.cid, who('c', i.cid), i.total, 'tb cust', i.no + ': ' + L('इस बिल का ग्राहक अब सूची में नहीं है', 'the customer of this bill is not in the list'), dk); add('SALE', -(i.total - gst)); add('GST', -gst); if(Math.abs(i.total - (x.sub + x.round + gst)) > 0.005) B('tb sale gst', i.no + ': ' + L('बिल का कुल और उसकी लाइनों का जोड़ अलग है', 'the bill total and the sum of its lines differ'), dk, i.total - (x.sub + x.round + gst)); const got = i.total > 0 ? billGot(i.no) : 0; if(got > i.total + 0.01) B('info', i.no + ': ' + L('बिल से ज़्यादा पैसा लगा है', 'more money is put on the bill than its total'), dk, got - i.total); });
+  db.invoices.forEach(i => { if(!inP(i.cd)) return; const x = totals(i), gst = x.gstAmt, dk = 'inv|' + i.no; if(!num(i.total)) return B('tb', i.no + ': ' + L('बिल की रक़म सही नहीं है', 'the bill amount is not a number'), dk); pst('c:' + i.cid, who('c', i.cid), i.total, 'tb cust', i.no + ': ' + L('इस बिल का ग्राहक अब सूची में नहीं है', 'the customer of this bill is not in the list'), dk); add('SALE', -(i.total - gst)); add('GST', -gst); if(Math.abs(i.total - (x.sub + x.round + x.after + gst)) > 0.005) B('tb sale gst', i.no + ': ' + L('बिल का कुल और उसकी लाइनों का जोड़ अलग है', 'the bill total and the sum of its lines differ'), dk, i.total - (x.sub + x.round + x.after + gst)); const got = i.total > 0 ? billGot(i.no) : 0; if(got > i.total + 0.01) B('info', i.no + ': ' + L('बिल से ज़्यादा पैसा लगा है', 'more money is put on the bill than its total'), dk, got - i.total); });
   db.purchases.forEach(p => { if(!inP(p.date)) return; const dk = 'pur|' + (p.pno || p.id), v = pVal(p), x = pTax(p); if(!num(v) || !num(x)) return B('tb', L('ख़रीद की रक़म सही नहीं है: ', 'A purchase amount is not a number: ') + (p.bill || p.pno), dk); add('PUR', v); add('GST', x); pst('s:' + p.sid, who('s', p.sid), -(v + x), 'tb sup', (p.bill || p.pno || '') + ': ' + L('इस ख़रीद का सप्लायर अब सूची में नहीं है', 'the supplier of this purchase is not in the list'), dk); });
   db.notes.forEach(n => { if(!inP(n.date)) return; const dk = 'e|note:' + n.id, v = n.q * n.r, x = nTax(n), c = n.ty === 'cn'; add(c ? 'SALE' : 'PUR', c ? v : -v); add('GST', c ? x : -x); pst((c ? 'c:' : 's:') + n.pid, who(c ? 'c' : 's', n.pid), c ? -(v + x) : v + x, 'tb ' + (c ? 'cust' : 'sup'), n.no + ': ' + L('इस नोट की पार्टी अब सूची में नहीं है', 'the party of this note is not in the list'), dk); });
   db.payments.forEach(p => { if(!inP(p.date)) return; const dk = 'e|pay:' + p.id, c = p.ty === 'c', m = isCash(p.mode) ? 'sys:cash' : 'sys:bank'; if(!num(p.amt)) return B('tb', L('भुगतान की रक़म सही नहीं है', 'A payment amount is not a number'), dk); add(m, c ? p.amt : -p.amt); pst(p.ty + ':' + p.pid, who(p.ty, p.pid), c ? -p.amt : p.amt, 'tb ' + (c ? 'cust' : 'sup'), (p.rno || L('भुगतान', 'Payment')) + ': ' + L('इसकी पार्टी अब सूची में नहीं है', 'its party is not in the list'), dk); if(!p.date) B('info', (p.rno || L('भुगतान', 'Payment')) + ': ' + L('तारीख़ नहीं है', 'no date'), dk, p.amt); });
@@ -14317,7 +14328,6 @@ const FN = { cn:null, dn:null, on:{ cn:false, dn:false } };
 const fnBlank = kd => ({ id:'', kind:kd === 'cn' ? 'cnS' : 'dnI', date:today(), pid:'', inv:'', ref:'', refd:'', acc:'', amt:0, fn:true, gst:0, why:kd === 'cn' ? 'disc' : 'rate', sn:'', nar:'' });
 /* the paper's own number; a paper received from the other side has our own running number, so the numbers of the papers we issue have no gap */
 function fnTake(kd, rc, d){ if(rc){ const a = kd === 'cn' ? 'RCN-' : 'RDN-', m = db.notes.reduce((z, n) => { const x = n.rc && n.kd === kd && new RegExp('^' + a + '(\\d+)$').exec(n.no); return x ? Math.max(z, Number(x[1])) : z; }, 0); return a + String(m + 1).padStart(4, '0'); } const k = kd === 'cn' ? 'nextCn' : 'nextDn', no = lxNo(kd, d) || (kd === 'cn' ? 'CN-' : 'DN-') + String(db.settings[k]).padStart(4, '0'); return no; }
-const fnTit = n => (n.kd || n.ty) === 'cn' ? (n.rc ? L('मिला क्रेडिट नोट', 'Credit note received') : L('क्रेडिट नोट', 'Credit note')) : n.rc ? L('मिला डेबिट नोट', 'Debit note received') : L('डेबिट नोट', 'Debit note');
 /* bills of the party that the note can belong to */
 function fnBills(p, pid){ if(!pid) return []; if(p === 'c') return db.invoices.filter(i => i.cid === pid && i.total > 0).map(i => ({ k:i.no, no:i.no, d:i.cd, t:i.total, due:billDue(i), rates:[...new Set(totals(i).all.map(x => x.gst))], inter:isInter(i.pos) })).reverse();
   const m = new Map(); db.purchases.forEach(x => { if(x.sid !== pid) return; const k = x.pno || x.id, o = m.get(k) || { k, no:x.bill || k, d:x.date, t:0, rates:new Set(), inter:isInter(x.sst || stCode((x.sgstin || '').slice(0, 2)) || db.settings.st) }; o.t = r2p(o.t + pAmt(x)); if(!x.ro) o.rates.add(Number(x.gst) || 0); m.set(k, o); }); return [...m.values()].map(o => Object.assign(o, { rates:[...o.rates] })).reverse(); }
@@ -14365,6 +14375,37 @@ function fnPdf(id){ const n = db.notes.find(x => x.id === id); if(!n) return; co
 { const o = renderNote; renderNote = function(ty){ if(LIST[ty] || !document.getElementById(ty + 'View')) return o.apply(this, arguments); const v = $id(ty + 'View'), on = FN.on[ty]; if(!on) o.apply(this, arguments); v.innerHTML = `<div class="segs" id="fnSeg_${ty}"><button class="${on ? 'light' : 'on'}" onclick="FN.on.${ty}=false;renderNote('${ty}')">📦 ${ty === 'cn' ? L('सामान की वापसी (बिक्री वापसी)', 'Goods came back (sale return)') : L('सामान की वापसी (ख़रीद वापसी)', 'Goods sent back (purchase return)')}</button><button class="${on ? 'on' : 'light'}" onclick="FN.on.${ty}=true;renderNote('${ty}')">💰 ${L('बिना सामान (सिर्फ़ रक़म)', 'Without goods (amount only)')}</button></div>` + (on ? fnForm(ty) : v.innerHTML); if(on) fnLive(ty); if(typeof enhanceDates === 'function') enhanceDates(v); }; }
 { const o = entEdit; entEdit = function(k, id){ if(k === 'note'){ const n = entFind('note', id); if(n && !n.iid && n.kd) return fnEd(id); } return o.apply(this, arguments); }; }
 { const o = renderVset; renderVset = function(){ o.apply(this, arguments); $id('vsetView').insertAdjacentHTML('beforeend', `<div class="card"><h3>🏷️ ${L('GST की प्रकृति', 'GST nature')}</h3><p class="hint2">${L('एंट्री किस तरह की है: नाम, कहाँ दिखे, कब से, चालू या बंद।', 'What kind of entry it is: name, where it shows, from when, on or off.')}</p><button class="light" onclick="gnList()">${L('सूची खोलें', 'Open the list')}</button></div>`); }; }
+
+/* ================= phase 2.1: charges and deductions of a bill, and the tax summary ================= */
+/* sg: +1 added, -1 taken off; w: 'p' percent or 'a' amount; bb: what the percent is of ('g' goods, 'n' goods with the charges above it, 'b' the bill with its tax); gb: shares the GST rates of the goods; af: after tax */
+const BSM = [
+  ['td', 'व्यापारिक छूट', 'Trade discount', -1, 'a', 'g', 1],
+  ['fr', 'भाड़ा', 'Freight', 1, 'a'], ['pk', 'पैकिंग', 'Packing', 1, 'a'], ['ld', 'लोडिंग', 'Loading', 1, 'a'], ['ul', 'उतराई', 'Unloading', 1, 'a'], ['ins', 'बीमा', 'Insurance', 1, 'a'], ['cm', 'कमीशन', 'Commission', 1, 'p'], ['ex', 'अतिरिक्त शुल्क', 'Extra charges', 1, 'a'],
+  ['cd', 'नकद छूट (टैक्स के बाद)', 'Cash discount (after tax)', -1, 'p', 'b', 0, 1]
+].map((a, i) => ({ id:'bs_' + a[0], n:a[1], ne:a[2], sg:a[3], w:a[4], v:0, bb:a[5] || 'g', gb:!!a[6], af:!!a[7], gst:0, o:i + 1 }));
+const bsAll = () => { const M = (db.lx || {}).bsm || []; return BSM.map(b => M.find(x => x.id === b.id) || b).concat(M.filter(x => !BSM.some(b => b.id === x.id))).sort((a, b) => (a.af ? 1 : 0) - (b.af ? 1 : 0) || (a.o || 99) - (b.o || 99)); };
+const BS_B = { g:() => L('सामान की रक़म पर', 'of the goods'), n:() => L('सामान + ऊपर के ख़र्च पर', 'of goods + charges above'), b:() => L('टैक्स सहित बिल पर', 'of the bill with tax') };
+/* percents are worked out again from top to bottom: each line looks only at the goods and the lines above it, so nothing can go round in a circle */
+function bsFix(d, k){ if(!d || !(d.ch || []).some(c => c.bs)) return; const N = v => Number(v) || 0; d.ch.sort((a, b) => (a.af ? 1 : 0) - (b.af ? 1 : 0)); const doc = Object.assign({}, k === 'purch' ? purchInv(d) : d, { ch:[], rnd:0, ro:false, tv:1, ta:0, ts:0 }), goods = totals(doc).sub; let run = goods, bill = null;
+  d.ch.forEach((c, i) => { if(c.af && bill === null){ const y = totals(Object.assign({}, doc, { ch:d.ch.slice(0, i) })); bill = r2p(y.sub + y.gstAmt); } if(c.bs){ const base = c.af ? bill : c.bb === 'n' ? run : goods; c.a = (c.sg < 0 ? -1 : 1) * Math.abs(r2p(c.w === 'p' ? base * Math.min(100, Math.abs(N(c.v))) / 100 : N(c.v))) * (base < 0 && c.w === 'p' ? -1 : 1); } if(c.af) bill = r2p(bill + N(c.a)); else run = r2p(run + N(c.a)); }); }
+function bsBad(d, x){ const R = (d.ch || []).filter(c => c.bs).flatMap(c => [c.w === 'p' && Math.abs(Number(c.v) || 0) > 100 ? c.n + ': ' + L('100% से ज़्यादा नहीं हो सकता', 'cannot be more than 100%') : '', (Number(c.v) || 0) < 0 ? c.n + ': ' + L('ऋण नहीं, "घटाएँ" चुनें', 'no minus sign, choose "Less"') : '', c.acc && !lxHas(c.acc) ? c.n + ': ' + L('इसका खाता अब नहीं है', 'its account is gone') : '']).filter(Boolean); if((d.ch || []).some(c => c.bs && c.sg < 0) && x.rows.every(r => r.pre >= 0) && (x.sub < -0.004 || x.total < -0.004)) R.push(L('कटौती बिल की रक़म से ज़्यादा है', 'The deductions are more than the bill')); return R; }
+/* rows of a saved purchase back to the charges they came from */
+function bsBack(rows){ const out = [], M = new Map(); rows.forEach(p => { const c = Object.assign(chOfRow(p), { n:p.n, a:pVal(p), gst:p.gst }); delete c.bi; if(p.gb && p.bi !== undefined){ const o = M.get(p.bi); if(o){ o.a = r2p(o.a + c.a); return; } M.set(p.bi, c); } out.push(c); }); return out; }
+const bsRe = k => { if(k === 'purch') renderPurch(); else renderNew(); };
+function bsAdd(k, id){ const d = pvDoc(k), m = bsAll().find(b => b.id === id); if(!m) return; d.ch = d.ch || []; let i = d.ch.findIndex(c => c.bs === id); if(i < 0){ const c = { n:L(m.n, m.ne || m.n), a:0, gst:m.gst || 0, bs:m.id, sg:m.sg < 0 ? -1 : 1, w:m.w === 'p' ? 'p' : 'a', v:m.v || 0, bb:m.bb || 'g' }; ['gb', 'af', 'np', 'cost'].forEach(f => { if(m[f]) c[f] = true; }); if(m.acc && lxHas(m.acc)) c.acc = m.acc; d.ch.push(c); const O = bsAll().map(b => b.id), at = x => { const z = O.indexOf(x.bs); return (x.af ? 1000 : 0) + (z < 0 ? 500 : z); }; d.ch.sort((a, b) => at(a) - at(b)); } else toast(L('यह पहले से इस बिल में है', 'It is already in this bill')); PV.more = true; bsRe(k); i = d.ch.findIndex(c => c.bs === id); const e = $id('bsv_' + i); if(e){ e.focus(); e.select(); } }
+function bsSet(k, i, f, v){ const d = pvDoc(k), c = d.ch[i]; if(!c) return; if(f === 'v' || f === 'gst') c[f] = Math.abs(parseNum(v) || 0); else if(f === 'sg') c.sg = v === '-' ? -1 : 1; else if(f === 'tax'){ delete c.gb; delete c.af; if(v === 'af'){ c.af = true; c.bb = 'b'; } else { if(c.bb === 'b') c.bb = 'g'; if(v === 'gb') c.gb = true; } } else c[f] = v; if(['w', 'tax'].includes(f)){ bsRe(k); const e = $id('bs' + (f === 'w' ? 'v' : 't') + '_' + d.ch.indexOf(c)); if(e) e.focus(); } else pvCalc(k); }
+function bsRow(k, c, i){ const S = (id, f, list, v) => `<select id="bs${id}_${i}" onchange="bsSet('${k}',${i},'${f}',this.value)">${list.map(o => `<option value="${o[0]}" ${o[0] === v ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>`, tv = c.af ? 'af' : c.gb ? 'gb' : 'g';
+  return `<div class="bsRow"><div><label>${L('नाम', 'Name')}</label><b>${esc(c.n)}</b>${c.acc && lxHas(c.acc) ? `<br><small>📒 ${esc(accName(c.acc))}</small>` : ''}</div><div><label>${L('असर', 'Effect')}</label>${S('s', 'sg', [['+', '+'], ['-', '−']], c.sg < 0 ? '-' : '+')}</div><div><label>${c.w === 'p' ? '%' : '₹'}</label><input id="bsv_${i}" type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(Number(c.v) || 0)}" oninput="numIn(this);bsSet('${k}',${i},'v',this.value)"></div><div><label>${L('कैसे', 'How')}</label>${S('w', 'w', [['a', '₹'], ['p', '%']], c.w)}</div><div><label>${L('किस पर', 'On')}</label>${c.w !== 'p' ? '<span>—</span>' : c.af ? `<span>${BS_B.b()}</span>` : S('b', 'bb', [['g', BS_B.g()], ['n', BS_B.n()]], c.bb)}</div><div><label>${L('टैक्स', 'Tax')}</label>${S('t', 'tax', [['g', L('अपनी दर', 'Own rate')], ['gb', L('सामान की दर से', 'At rates of goods')], ['af', L('टैक्स के बाद', 'After tax')]], tv)}</div><div>${tv === 'g' ? `<label>GST %</label><input id="bsg_${i}" type="text" inputmode="decimal" autocomplete="off" value="${fmtIn(Number(c.gst) || 0)}" oninput="numIn(this);bsSet('${k}',${i},'gst',this.value)">` : `<label>${L('रक़म', 'Amount')}</label>`}<b class="am" id="bsa_${i}" style="display:block">${money(c.a)}</b></div><button class="red sm" aria-label="${t('del')}" onclick="pvDoc('${k}').ch.splice(${i},1);bsRe('${k}')">✕</button></div>`; }
+function bsChips(k){ return `<div class="chips" style="margin:8px 0" id="bsChips">${bsAll().filter(b => !b.off).map(b => `<button class="light sm" onclick="bsAdd('${k}','${b.id}')">${b.sg < 0 ? '−' : '+'} ${esc(L(b.n, b.ne || b.n))}</button>`).join('')}<button class="light sm" onclick="bsList()">⚙️ ${L('सूची बदलें', 'Change the list')}</button></div><p class="hint2">${L('किसी ख़र्च पर GST लगता है या नहीं, अपने बिल से मिलाकर दर चुनें।', 'Whether GST applies to a charge depends on the bill: choose its rate after checking.')}</p>`; }
+/* the tax of the bill, rate by rate, worked out again at each change */
+function bsTax(x, P){ const by = new Map(), Z = { nil:0, ex:0, non:0, no:0 }; x.all.forEach(r => { if(!r.gst){ if(r.pre){ const it = r.l && r.l.iid && itemById(r.l.iid); Z[(it && it.zk) || 'no'] = r2p(Z[(it && it.zk) || 'no'] + r.pre); } return; } const o = by.get(r.gst) || { g:r.gst, v:0, c:0, s:0, i:0 }; o.v = r2p(o.v + r.pre); o.c = r2p(o.c + r.cgst); o.s = r2p(o.s + r.sgst); o.i = r2p(o.i + r.igst); by.set(r.gst, o); }); return { R:[...by.values()].sort((a, b) => a.g - b.g), Z, itc:P ? r2p(x.gstAmt) : 0 }; }
+function bsShow(k, x){ const d = pvDoc(k), v = pvView(k); (d.ch || []).forEach((c, i) => { const e = v.querySelector('#bsa_' + i); if(e) e.textContent = money(c.a); }); const el = v.querySelector('#pvTax'); if(!el) return; if(!x.all.some(r => r.pre)){ el.innerHTML = ''; return; } const T = bsTax(x, k === 'purch'), kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`, Z = T.Z;
+  el.innerHTML = `<h4>${L('टैक्स का जोड़', 'Tax summary')}</h4>${T.R.length ? `<table><tr><th>GST</th><th>${L('रक़म', 'Taxable')}</th>${x.inter ? '<th>IGST</th>' : '<th>CGST</th><th>SGST</th>'}</tr>${T.R.map(o => `<tr data-g="${o.g}"><td>${fmtIn(o.g)}%</td><td>${money(o.v)}</td>${x.inter ? `<td>${money(o.i)}</td>` : `<td>${money(o.c)}</td><td>${money(o.s)}</td>`}</tr>`).join('')}</table>` : ''}${Z.nil ? kv('Nil rated', money(Z.nil)) : ''}${Z.ex ? kv(L('करमुक्त', 'Exempt'), money(Z.ex)) : ''}${Z.non ? kv(L('GST से बाहर', 'Non-GST'), money(Z.non)) : ''}${Z.no ? kv(L('0% (क़िस्म नहीं चुनी)', '0% (kind not chosen)'), money(Z.no)) : ''}${x.disc > .004 ? kv(L('कुल छूट', 'Total discount'), '− ' + money(x.disc)) : ''}${x.charges ? kv(L('ख़र्च / कटौती', 'Charges / deductions'), money(x.charges)) : ''}${kv(L('टैक्स से पहले', 'Taxable'), money(x.sub))}${kv('GST', money(x.gstAmt))}${x.after ? kv(L('टैक्स के बाद', 'After tax'), money(x.after)) : ''}${Math.abs(x.round) > .0051 ? kv('Round off', x.round.toFixed(2)) : ''}${kv(L('बिल की रक़म', 'Bill total'), money(x.total))}${T.itc ? kv(L('ITC: जाँच बाक़ी', 'Input credit: to be checked'), money(T.itc)) : ''}`; }
+{ const chk = (o, d, k, tot) => function(){ bsFix(d(), k); const out = o.apply(this, arguments), b = bsBad(d(), tot()); if(b.length) out.push({ ic:'🧮', stop:true, t:L('ख़र्च या कटौती ठीक नहीं', 'A charge or deduction is not right'), m:b.map(esc).join('<br>') }); return out; }; saleWarnings = chk(saleWarnings, () => cur, 'sale', () => totals(cur)); purchWarnings = chk(purchWarnings, () => purchDraft, 'purch', () => totals(purchInv(purchDraft))); }
+/* the master */
+function bsList(){ openWin(`<h3>🧮 ${L('बिल के ख़र्च और कटौती', 'Charges and deductions of a bill')}</h3><p class="hint2">${L('यहाँ बदलने से पहले के बने बिल नहीं बदलते।', 'Bills already made do not change when this list is changed.')}</p>${lxTable('bsT', [L('नाम', 'Name'), L('असर', 'Effect'), L('कैसे', 'How'), L('टैक्स', 'Tax'), L('खाता', 'Account'), ''], bsAll().map(b => lxRow([(b.off ? '⏸️ ' : '') + esc(L(b.n, b.ne || b.n)), b.sg < 0 ? L('घटाएँ', 'Less') : L('जोड़ें', 'Add'), (b.v ? fmtIn(b.v) : '') + (b.w === 'p' ? '% ' + BS_B[b.af ? 'b' : b.bb || 'g']() : ' ₹'), b.af ? L('टैक्स के बाद', 'After tax') : b.gb ? L('सामान की दर से', 'At rates of goods') : 'GST ' + fmtIn(b.gst || 0) + '%', b.acc && lxHas(b.acc) ? esc(accName(b.acc)) : L('अपने-आप', 'Auto'), lxBtn(`bsEd('${b.id}')`, '✎')])))}<button class="green" onclick="bsEd('')">➕ ${L('नया', 'New')}</button><button class="gray" onclick="closePreview()">${t('close')}</button>`); }
+function bsEd(id){ const b = bsAll().find(x => x.id === id) || { sg:1, w:'a', bb:'g', gst:0, o:20 }; openWin(`<h3>🧮 ${id ? esc(L(b.n, b.ne || b.n)) : L('नया ख़र्च / कटौती', 'New charge / deduction')}</h3><div class="grid3">${eF(L('हिंदी नाम', 'Hindi name'), eI('bm_n', b.n))}${eF(L('English नाम', 'English name'), eI('bm_ne', b.ne))}${eF(L('असर', 'Effect'), eS('bm_sg', [['1', L('जोड़ें', 'Add')], ['-1', L('घटाएँ', 'Less')]], b.sg < 0 ? '-1' : '1'))}${eF(L('कैसे', 'How'), eS('bm_w', [['a', L('रक़म ₹', 'Amount ₹')], ['p', L('प्रतिशत %', 'Percent %')]], b.w))}${eF(L('पहले से भरी मात्रा', 'Usual value'), eN('bm_v', b.v))}${eF(L('प्रतिशत किस पर', 'Percent of'), eS('bm_bb', [['g', BS_B.g()], ['n', BS_B.n()]], b.bb))}${eF(L('टैक्स', 'Tax'), eS('bm_tx', [['g', L('टैक्स से पहले, अपनी दर', 'Before tax, own rate')], ['gb', L('टैक्स से पहले, सामान की दर से', 'Before tax, at rates of goods')], ['af', L('टैक्स के बाद', 'After tax')]], b.af ? 'af' : b.gb ? 'gb' : 'g'))}${eF('GST %', eN('bm_g', b.gst))}${eF(L('किस क्रम में', 'Order'), eN('bm_o', b.o))}${eF(L('खाता', 'Account'), eS('bm_acc', [['', L('अपने-आप (बिक्री / ख़रीद)', 'Auto (sales / purchases)')], ...keyList().filter(x => /^a:/.test(x[0]))], b.acc), 1)}</div>${lxCk('bm_pr', !b.np, L('छपे बिल पर अपने नाम से दिखे', 'Show by its own name on the printed bill'))}${lxCk('bm_cost', b.cost, L('माल की लागत में जोड़ना है (अभी सिर्फ़ याद रखा जाता है)', 'To be added to the cost of goods (only noted for now)'))}${lxCk('bm_on', !b.off, L('चालू', 'Active'))}${lxSaveB(`bsSave('${id}')`)}`); }
+function bsSave(id){ const o = { n:valOf('bm_n').trim(), ne:valOf('bm_ne').trim(), sg:Number(valOf('bm_sg')), w:valOf('bm_w'), v:lxN('bm_v'), bb:valOf('bm_bb'), gst:lxN('bm_g'), o:lxN('bm_o') || 20, acc:valOf('bm_acc'), np:!lxOn('bm_pr'), cost:lxOn('bm_cost'), off:!lxOn('bm_on') }, tx = valOf('bm_tx'), nid = id || lxId('B'); if(tx === 'gb') o.gb = true; if(tx === 'af'){ o.af = true; o.bb = 'b'; o.gst = 0; } return lxRun(L('ख़र्च / कटौती सेव', 'Charge / deduction saved'), () => { if(!o.n && !o.ne) lxErr('नाम लिखें', 'Type the name'); o.n = o.n || o.ne; if(bsAll().some(b => b.id !== id && sameTxt(b.n, o.n))) lxErr('यह नाम पहले से है', 'This name is already there'); if(o.w === 'p' && o.v > 100) lxErr('100% से ज़्यादा नहीं हो सकता', 'Cannot be more than 100%'); if(o.gst > 100) lxErr('GST दर ठीक नहीं', 'The GST rate is not right'); db.lx.bsm = db.lx.bsm.filter(x => x.id !== id).concat([Object.assign({ id:nid }, o)]); return o.n; }, X => X.bsm.some(x => x.id === nid), () => bsList()); }
 </script>
 </body>
 </html>
