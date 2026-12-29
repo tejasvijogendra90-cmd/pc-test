@@ -13467,38 +13467,54 @@ function knFree(){ return [...'KBJUWXYZCATVOES90'].map(x => 'Alt+' + x).filter(c
 /* a second key for the two that a browser may keep for itself: F11 (in full screen) and Alt+D (address bar). It gives way when the person puts something else on it */
 const KN_ALSO = { F11:'Alt+B', dup:'Alt+C' };
 /* ---------- the person's own keys: kept on this computer, and called saved only after they are read back ---------- */
-let KN_LOST = [];
+let KN_LOST = [], KN_RAW; /* KN_RAW: what was stored when the keys in use were set */
 function knRead(){ try{ return { ok:true, raw:localStorage.getItem(KN_LS) }; }catch(e){ return { ok:false, e }; } }
 /* what is stored may be damaged, old or made by hand: only sound choices come out, and no two of them share a key */
 function knClean(raw){
   let o = null; const u = {}, lost = []; try{ o = JSON.parse(raw || '{}'); }catch(e){ return { u, lost, bad:true }; } if(!o || typeof o !== 'object' || Array.isArray(o)) return { u, lost, bad:true };
-  KN_BIND.forEach(b => { const c = Object.prototype.hasOwnProperty.call(o, b[0]) ? o[b[0]] : undefined; if(c === undefined || c === b[1]) return; if(typeof c !== 'string' || knBad(c) || Object.values(u).includes(c)) lost.push([b[0], String(c).slice(0, 30)]); else u[b[0]] = c; });
+  KN_BIND.forEach(b => { const c = Object.prototype.hasOwnProperty.call(o, b[0]) ? o[b[0]] : undefined; if(c === undefined || c === b[1]) return; if(typeof c !== 'string' || knBad(c) || Object.values(u).includes(c)) lost.push([b[0], typeof c === 'string' ? c.slice(0, 30) : '?']); else u[b[0]] = c; });
   for(let again = true; again;){ again = false; for(const id of Object.keys(u)){ const own = KN_BIND.find(b => b[1] === u[id]); if(own && !u[own[0]]){ lost.push([id, u[id]]); delete u[id]; again = true; } } } /* that key is another shortcut's own key again */
   return { u, lost, bad:false };
 }
-function knUse(u){ KN_USER = u; KN_MAP = {}; KN_BIND.forEach(b => { KN_MAP[u[b[0]] || b[1]] = b; }); Object.keys(KN_ALSO).forEach(id => { if(!KN_MAP[KN_ALSO[id]]) KN_MAP[KN_ALSO[id]] = KN_BIND.find(b => b[0] === id); }); try{ kbDraw(); knHint(); }catch(e){} }
-function knLoad(){ const r = knRead(); if(!r.ok){ if(!Object.keys(KN_MAP).length) knUse({}); return false; } const c = knClean(r.raw); KN_LOST = c.lost; KN_LOST.bad = c.bad; knUse(c.u); return true; }
+function knUse(u){ const m = {}; KN_BIND.forEach(b => { m[u[b[0]] || b[1]] = b; }); Object.keys(KN_ALSO).forEach(id => { if(!m[KN_ALSO[id]]) m[KN_ALSO[id]] = KN_BIND.find(b => b[0] === id); }); KN_USER = u; KN_MAP = m; try{ kbDraw(); knHint(); }catch(e){} }
+/* true when exactly these keys are the ones in use */
+const knLive = u => KN_BIND.every(b => KN_MAP[u[b[0]] || b[1]] === b && (KN_USER[b[0]] || '') === (u[b[0]] || ''));
+function knLoad(){ const r = knRead(); if(!r.ok){ if(!Object.keys(KN_MAP).length) knUse({}); return false; } const c = knClean(r.raw); KN_LOST = c.lost; KN_LOST.bad = c.bad; knUse(c.u); KN_RAW = r.raw; return true; }
 const knKeyOf = id => { const b = KN_BIND.find(x => x[0] === id); return b ? KN_USER[id] || b[1] : id; };
 function knCombo(e){ let k = e.key; if(/^(Control|Alt|Shift|Meta|AltGraph|Dead|Process|Unidentified)$/.test(k) || e.metaKey) return ''; if(e.getModifierState && e.getModifierState('AltGraph')) return ''; if(e.altKey && /^Numpad\d$/.test(e.code || '')) return ''; /* a letter made with AltGr, or with Alt and the number pad */
   if(k === ' ') k = 'Space'; if((e.ctrlKey || e.altKey) && k.length === 1){ if(/^Key[A-Z]$/.test(e.code || '') && !/[a-z]/i.test(k)) k = e.code.slice(3); else if(/^Digit\d$/.test(e.code || '')) k = e.code.slice(5); else if(e.code === 'Equal') k = '='; else if(e.code === 'Slash') k = '/'; k = k.toUpperCase(); }
   return (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey && (k.length > 1 || e.ctrlKey || e.altKey) ? 'Shift+' : '') + k; }
+/* puts one text into the store and says whether it is really there */
+function knPut(raw){ let err = null; try{ if(raw === null) localStorage.removeItem(KN_LS); else localStorage.setItem(KN_LS, raw); }catch(e){ err = e; } const now = knRead(); return { ok:!err && now.ok && now.raw === raw, same:now.ok && now.raw === raw, err }; }
+/* when the old choice could not be put back: what is true now, without guessing */
+function knTruth(id){ const r = knRead(), b = KN_BIND.find(x => x[0] === id), st = !r.ok ? L('पढ़ा नहीं जा सका', 'could not be read') : b ? knClean(r.raw).u[id] || b[1] : r.raw === null ? L('पहले वाले', 'the defaults') : L('आपके बदले हुए', 'your own choices');
+  return L(' पुराना शॉर्टकट भी सेव में वापस नहीं रखा जा सका। अभी चल रहा है: ', ' The old choice could not be put back in the store either. In use now: ') + (b ? knKeyOf(id) : Object.keys(KN_USER).length ? L('आपके बदले हुए', 'your own choices') : L('पहले वाले', 'the defaults')) + L('; इस कंप्यूटर पर सेव है: ', '; stored on this computer: ') + st + L('। ऐप बंद करके फिर खोलें और यहाँ देखें।', '. Close the app, open it again and look here.'); }
 /* writes, reads back, and puts the old choice back when it did not stay. '' = kept, otherwise the reason in plain words */
-function knStore(raw){
+function knStore(raw, id){
   const old = knRead(), keep = L(' पुराना शॉर्टकट वैसा ही है।', ' The old shortcut is as it was.'); if(!old.ok) return L('ब्राउज़र ने इस कंप्यूटर पर कुछ रखने से रोका है, इसलिए बदलाव सेव नहीं हुआ। ब्राउज़र की सेटिंग में इस साइट को डेटा रखने दें।', 'The browser does not let the app keep anything on this computer, so the change was not saved. Allow this site to keep data in the browser settings.') + keep;
-  let err = null; try{ if(raw === null) localStorage.removeItem(KN_LS); else localStorage.setItem(KN_LS, raw); }catch(e){ err = e; } const now = knRead(); if(!err && now.ok && now.raw === raw) return '';
-  if(now.ok && now.raw !== old.raw) try{ if(old.raw === null) localStorage.removeItem(KN_LS); else localStorage.setItem(KN_LS, old.raw); }catch(e){}
-  if(err && (/quota/i.test(err.name + ' ' + err.message) || err.code === 22)) return L('इस कंप्यूटर पर ब्राउज़र की जगह भर गई है, इसलिए बदलाव सेव नहीं हुआ। थोड़ी जगह ख़ाली करके फिर करें।', 'The browser has no room left on this computer, so the change was not saved. Clear some space and try again.') + keep;
-  if(err && /security|denied|access/i.test(err.name + ' ' + err.message)) return L('ब्राउज़र ने सेव करने से रोका, इसलिए बदलाव सेव नहीं हुआ। ब्राउज़र की सेटिंग में इस साइट को डेटा रखने दें।', 'The browser refused to save, so the change was not kept. Allow this site to keep data in the browser settings.') + keep;
-  return L('बदलाव लिखा गया पर दोबारा पढ़ने पर नहीं मिला: यहाँ सिर्फ़ पढ़ने की अनुमति है। बदलाव सेव नहीं हुआ।', 'The change was not there when read back: this place can only be read. It was not saved.') + keep;
+  const w = knPut(raw), err = w.err; if(w.ok) return ''; const now = knRead(), end = (now.ok && now.raw === old.raw) || knPut(old.raw).same ? keep : knTruth(id);
+  if(err && (/quota/i.test(err.name + ' ' + err.message) || err.code === 22)) return L('इस कंप्यूटर पर ब्राउज़र की जगह भर गई है, इसलिए बदलाव सेव नहीं हुआ। थोड़ी जगह ख़ाली करके फिर करें।', 'The browser has no room left on this computer, so the change was not saved. Clear some space and try again.') + end;
+  if(err && /security|denied|access/i.test(err.name + ' ' + err.message)) return L('ब्राउज़र ने सेव करने से रोका, इसलिए बदलाव सेव नहीं हुआ। ब्राउज़र की सेटिंग में इस साइट को डेटा रखने दें।', 'The browser refused to save, so the change was not kept. Allow this site to keep data in the browser settings.') + end;
+  if(!now.ok || now.raw === raw) return L('बदलाव लिखने के बाद दोबारा पढ़ा नहीं जा सका, इसलिए उसे सेव नहीं माना गया।', 'The change could not be read back after writing, so it is not counted as saved.') + end;
+  return L('बदलाव लिखा गया पर दोबारा पढ़ने पर नहीं मिला: यहाँ सिर्फ़ पढ़ने की अनुमति है। बदलाव सेव नहीं हुआ।', 'The change was not there when read back: this place can only be read. It was not saved.') + end;
 }
-function knSet(id, c){ /* '' = done and kept, otherwise why not */
+/* stores the choices and puts the very same ones in use, without reading the store a second time. Done only when both are true; otherwise both go back */
+function knKeep(u, id){
+  const raw = Object.keys(u).length ? JSON.stringify(u) : null, old = knRead(), was = old.ok ? knClean(old.raw).u : Object.assign({}, KN_USER), why = knStore(raw, id); if(why) return why;
+  let on = false; try{ knUse(u); on = knLive(u); }catch(e){} if(on){ KN_LOST = []; KN_RAW = raw; return ''; }
+  const back = knPut(old.raw).same; let run = false; try{ knUse(was); run = knLive(was); }catch(e){} if(back) KN_RAW = old.raw;
+  return L('नया शॉर्टकट सेव हुआ पर चालू नहीं हो सका।', 'The new shortcut was stored but could not be put in use.') + (back && run ? L(' इसलिए पुराना वापस लगा दिया गया है।', ' So the old one has been put back.') : knTruth(id));
+}
+function knSet(id, c){ /* '' = stored and in use, otherwise why not */
   const b = KN_BIND.find(x => x[0] === id); if(!b) return L('यह शॉर्टकट नहीं मिला', 'This shortcut was not found'); const free = () => { const f = knFree(); return f.length ? L(' ये ख़ाली हैं: ', ' You can use: ') + f.join(', ') : ''; };
-  if(knBad(c)) return knWhy(c) + L('।', '.') + free(); const r = knRead(), u = r.ok ? knClean(r.raw).u : Object.assign({}, KN_USER); /* another window may have changed something */
+  if(typeof c !== 'string' || knBad(c)) return knWhy(String(c || '')) + L('।', '.') + free(); const r = knRead(), u = r.ok ? knClean(r.raw).u : Object.assign({}, KN_USER); /* another window may have changed something */
   const o = KN_BIND.find(x => x[0] !== id && (u[x[0]] || x[1]) === c); if(o) return L('यह key पहले से इस काम की है: ', 'This key already does: ') + L(o[2], o[3]) + L('।', '.') + free();
-  if(c === b[1]) delete u[id]; else u[id] = c; const why = knStore(Object.keys(u).length ? JSON.stringify(u) : null); if(why) return why; knLoad(); return '';
+  if(c === b[1]) delete u[id]; else u[id] = c; return knKeep(u, id);
 }
-function knReset(){ const why = knStore(null); if(!why) knLoad(); return why; }
-window.addEventListener('storage', e => { if(e.key === KN_LS || e.key === null) knLoad(); }); /* changed in another window of the app */
+function knReset(){ return knKeep({}); }
+/* changed in another window of the app, or the store could not be read a moment ago: follow it. An open Keyboard help shows the new keys */
+function knSync(){ const r = knRead(); if(!r.ok || (r.raw === KN_RAW && Object.keys(KN_MAP).length)) return; knLoad(); if($id('knHelp') && fkModal() && !KN.rec) knHelp(L('दूसरी खिड़की में शॉर्टकट बदले गए', 'Shortcuts were changed in another window')); }
+window.addEventListener('storage', e => { if(e.key === KN_LS || e.key === null) knSync(); }); window.addEventListener('focus', knSync);
 /* rows of the table in hand */
 const knInGrid = e => !!e && (e.dataset.f !== undefined || e.dataset.sf !== undefined || (knGrid(e.closest('tr')) && ['qt', 'pos', 'bom'].includes(tab)));
 function knDel(){
