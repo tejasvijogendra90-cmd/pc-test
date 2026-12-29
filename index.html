@@ -564,7 +564,7 @@ table.pvT{border-collapse:separate;border-spacing:0}.pvT th{position:sticky;top:
 .pvT tr{transition:none}.pvT td input,.pvT td select{border-color:transparent;background:transparent;padding:4px 6px;width:100%;min-width:58px;border-radius:4px}.pvT td.c{min-width:210px}.pvT td input.num{min-width:74px}.pvT td input[type=date]{min-width:128px}.pvT tr:focus-within td{background:var(--acc2)}.pvT td input:focus,.pvT td select:focus{background:#fff;border-color:var(--acc)}.pvT .ro{padding:0 6px;color:var(--mut)}
 .pvT .dl{margin:0;background:none!important;color:var(--mut);padding:2px 8px;font-size:17px;box-shadow:none!important}.pvT .dl:hover{color:var(--bad)}
 .pvFoot{display:flex;gap:14px;align-items:center;padding:8px 14px;border-top:2px solid var(--ink);flex-wrap:wrap}.pvFoot label{margin:0;display:flex;align-items:center;gap:8px;white-space:nowrap}.pvFoot label input.num{width:70px}.pvFoot .ck input{width:auto}.pvFoot select{width:auto}.pvFoot button{margin:0}
-.pvRt{position:sticky;top:104px;max-height:calc(100vh - 118px);overflow:auto}.pvRt .pvSide{position:static}.pvTax{border-left:2px solid var(--line);padding:10px 0 4px 14px;font-size:12.5px;color:var(--mut)}.pvTax h4{margin:0 0 4px;color:var(--ink);font-size:14px}.pvTax table{width:100%;border-collapse:collapse}.pvTax th,.pvTax td{padding:2px 3px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;background:none;border:0;border-bottom:1px solid var(--line)}.pvTax th:first-child,.pvTax td:first-child{text-align:left}.pvTax td{color:var(--txt)}.pvHead select[data-h=tt]{max-width:270px}.bsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;align-items:end;padding:5px 0;border-bottom:1px solid var(--line)}.bsRow label{font-size:11.5px}.bsRow b.am{text-align:right;padding-bottom:9px;font-variant-numeric:tabular-nums}
+.pvRt{position:sticky;top:104px;max-height:calc(100vh - 118px);overflow:auto}.pvRt .pvSide{position:static}.pvTax{border-left:2px solid var(--line);padding:10px 0 4px 14px;font-size:12.5px;color:var(--mut)}.pvTax h4{margin:0 0 4px;color:var(--ink);font-size:14px}.pvTax table{width:100%;border-collapse:collapse}.pvTax th,.pvTax td{padding:2px 3px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;background:none;border:0;border-bottom:1px solid var(--line)}.pvTax th:first-child,.pvTax td:first-child{text-align:left}.pvTax td{color:var(--txt)}.pvHead select[data-h=tt]{max-width:270px}.bsRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;align-items:end;padding:5px 0;border-bottom:1px solid var(--line)}.bsRow>*{min-width:0}.bsRow select,.bsRow input{width:100%;min-width:0}.bsRow label{font-size:11.5px}#pvSide details{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}#pvSide summary{cursor:pointer;font-weight:600}.bsRow b.am{text-align:right;padding-bottom:9px;font-variant-numeric:tabular-nums}
 .pvSum{margin-left:auto;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;color:var(--mut);justify-content:flex-end}.pvSum b{color:var(--txt);font-variant-numeric:tabular-nums}.pvSum .T b{font-size:23px;color:var(--ink)}
 .pvSide{border-left:2px solid var(--line);padding:2px 0 2px 14px;position:sticky;top:104px;color:var(--mut);font-size:13px}.pvSide h4{margin:0 0 6px;color:var(--ink);font-size:15px}.pvSide .kv+h4,.pvSide p+h4,.pvSide button+h4{margin-top:18px}.pvSide h5{margin:12px 0 4px;font-size:12px;font-weight:600}.kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.kv b{color:var(--txt);font-variant-numeric:tabular-nums}
 .pvStack{display:flex;gap:6px;align-items:stretch;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}.pvStack button{flex:none;margin:0;background:var(--surf);color:var(--txt);border:1px solid var(--line);text-align:left;font-size:13px;padding:6px 12px;transform:none!important;box-shadow:none!important}.pvStack button b{display:block}.pvStack button small{color:var(--mut)}.pvStack button.on{border-color:var(--ink);box-shadow:inset 0 3px 0 var(--acc)!important}.pvStack .add{border-style:dashed}.pvStack .lab{align-self:center;font-weight:700;color:var(--ink);max-width:180px}.pvStack .sum{margin-left:auto;align-self:center;white-space:nowrap}.pvStack .sum b{font-size:18px;color:var(--ink)}
@@ -918,7 +918,7 @@ function cleanBillExtra(src, o){
   ['sm', 'veh', 'trn', 'lr', 'ref'].forEach(k => { if(src[k]) o[k] = safeStr(src[k], 80); });
   if(safeDate(src.due)) o.due = safeDate(src.due);
   if(src.cur && /^[A-Z]{3}$/.test(src.cur) && src.cur !== 'INR' && safeNum(src.fx) > 0){ o.cur = src.cur; o.fx = safeNum(src.fx); }
-  if(src.cc) o.cc = safeStr(src.cc, 60);
+  if(src.cc) o.cc = safeStr(src.cc, 60); Object.assign(o, viClean(src));
   { const ins = arr(src.inst).map(x => ({ d:safeDate(x && x.d), a:r2p(Math.abs(safeNum(x && x.a))) })).filter(x => x.d && x.a > 0); if(ins.length){ o.inst = ins.slice(0, 60); if(safeNum(src.ib) > 0) o.ib = r2p(safeNum(src.ib)); } }
   if(safeNum(src.ip) > 0) o.ip = Math.min(60, Math.abs(safeNum(src.ip)));
   ['qso', 'qdc'].forEach(k => { if(src[k]) o[k] = safeId(src[k]); }); ['mk', 'okBy'].forEach(k => { if(src[k]) o[k] = safeStr(src[k], 60); });
@@ -959,7 +959,7 @@ function normalize(d){
   d.customers = arr(d.customers).map(c => ({ id:safeId(c.id) || ('C' + randHex()), name:safeStr(c.name, 200), phone:safeStr(c.phone, 30),
     gstin:safeStr(c.gstin, 20), email:safeStr(c.email, 100), address:safeStr(c.address, 300), extra:extra(c.extra),
     group:safeStr(c.group, 80) || (c.id === 'CASH' ? 'Cash-in-hand' : 'Sundry Debtors'), st:stCode(c.st),
-    climit:Math.abs(safeNum(c.climit)) || undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined, ip:Math.min(60, Math.abs(safeNum(c.ip))) || undefined,
+    climit:Math.abs(safeNum(c.climit)) || undefined, code:c.code ? safeStr(c.code, 30) : undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined, ip:Math.min(60, Math.abs(safeNum(c.ip))) || undefined,
     prates:(() => { const o = {}; if(c.prates && typeof c.prates === 'object') Object.keys(c.prates).forEach(k => { const v = safeNum(c.prates[k]); if(safeId(k) === k && v > 0) o[k] = v; }); return Object.keys(o).length ? o : undefined; })() }));
   /* a ready "Cash" account in every company, so nobody has to make one */
   if(!d.customers.some(c => c.id === 'CASH')) d.customers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', email:'', address:'', extra:{}, group:'Cash-in-hand' });
@@ -970,12 +970,12 @@ function normalize(d){
     grp:safeStr(i.grp, 60), sale2:safeNum(i.sale2), alt:safeTxt(i.alt, 20), conv:Math.max(0, safeNum(i.conv)),
     srl:!!i.srl || undefined, osn:i.osn ? safeStr(i.osn, 8000) : undefined, sch:(i.sch && safeNum(i.sch.b) > 0 && safeNum(i.sch.f) > 0) ? { b:safeNum(i.sch.b), f:safeNum(i.sch.f) } : undefined, ...itemMore(i) }));
   d.suppliers = arr(d.suppliers).map(x => ({ id:safeId(x.id) || ('S' + randHex()), name:safeStr(x.name, 200),
-    phone:safeStr(x.phone, 30), gstin:safeStr(x.gstin, 20), address:safeStr(x.address, 300), st:stCode(x.st) }));
+    phone:safeStr(x.phone, 30), gstin:safeStr(x.gstin, 20), address:safeStr(x.address, 300), st:stCode(x.st), code:x.code ? safeStr(x.code, 30) : undefined }));
   if(!d.suppliers.some(x => x.id === 'CASH' || /^cash$/i.test(x.name))) d.suppliers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', address:'' });
   d.purchases = arr(d.purchases).map(p => Object.assign({}, p, { id:p.id ? safeId(p.id) : p.id, sid:p.sid ? safeId(p.sid) : p.sid,
     iid:p.iid ? safeId(p.iid) : p.iid, date:safeDate(p.date), q:safeNum(p.q), r:safeNum(p.r),
     supplier:safeStr(p.supplier, 200), n:safeStr(p.n, 200), unit:pick(p.unit, UNITS, 'pcs'),
-    gst:safeNum(p.gst), batch:safeStr(p.batch, 40), exp:safeDate(p.exp), pno:p.pno ? safeTxt(p.pno, 30) : undefined, bill:safeStr(p.bill, 40), gd:p.gd ? safeId(p.gd) : undefined, sgstin:safeStr(p.sgstin, 20), sst:stCode(p.sst), tg:p.tg && typeof p.tg === 'object' ? lxClean(p.tg, ttF()) : undefined,
+    gst:safeNum(p.gst), batch:safeStr(p.batch, 40), exp:safeDate(p.exp), pno:p.pno ? safeTxt(p.pno, 30) : undefined, bill:safeStr(p.bill, 40), gd:p.gd ? safeId(p.gd) : undefined, sgstin:safeStr(p.sgstin, 20), sst:stCode(p.sst), by:undefined, cts:undefined, mby:undefined, mts:undefined, ...viClean(p), ref:p.ref ? safeStr(p.ref, 80) : undefined, bdt:safeDate(p.bdt) || undefined, tg:p.tg && typeof p.tg === 'object' ? lxClean(p.tg, ttF()) : undefined,
     v:p.v !== undefined ? safeNum(p.v) : undefined, tx:p.tx !== undefined ? r2p(safeNum(p.tx)) : undefined, fq:Math.abs(safeNum(p.fq)) || undefined, dp:Math.min(100, Math.abs(safeNum(p.dp))) || undefined, da:Math.abs(safeNum(p.da)) || undefined,
     chg:!!p.chg || undefined, ro:!!p.ro || undefined, hsn:p.hsn ? safeStr(p.hsn, 20) : undefined, sn:p.sn ? safeStr(p.sn, 600) : undefined }));
   /* godowns, stock transfers between them, and bank reconciliation dates */
@@ -1247,7 +1247,7 @@ function oldReturnDisc(inv){
 function chX(inv, R){ const N = v => Number(v) || 0, out = []; (inv.ch || []).forEach((c, i) => { const a = N(c.a); if(!a || c.af) return; const put = (v, g) => out.push({ n:c.n, a:v, gst:g, _tx:c._tx, c, i }); if(!c.gb){ put(a, N(c.gst)); return; } const by = new Map(); R.forEach(x => by.set(x.gst, (by.get(x.gst) || 0) + x.pre)); const G = [...by].filter(x => x[1] > 0), T = G.reduce((z, x) => z + x[1], 0); if(!G.length){ put(a, R.length ? R[0].gst : N(c.gst)); return; } let left = r2p(a); G.forEach((x, k) => { const v = k === G.length - 1 ? left : r2p(a * x[1] / T); left = r2p(left - v); if(v) put(v, x[0]); }); }); return out; }
 function chAf(inv){ return (inv.ch || []).filter(c => c.af && Number(c.a)).map((c, i) => ({ charge:true, af:true, n:c.n || L('दूसरा ख़र्च', 'Other charge'), pre:r2p(c.a), gst:0, tax:0, tot:r2p(c.a), c, i:(inv.ch || []).indexOf(c) })); }
 function totals(inv){
-  const inter = isInter(inv.pos), N = v => Number(v) || 0;
+  const inter = ttInter(inv, inv.pos), N = v => Number(v) || 0;
   const base = (inv.lines || []).map(l => {
     const gross = N(l.q) * N(l.r), ld = Math.sign(gross) * Math.min(Math.abs(gross), Math.abs(gross) * N(l.dp) / 100 + N(l.da));
     return { l, gross, ld, pre0:gross - ld };
@@ -3138,7 +3138,7 @@ function recordSale(invoice, editing = false){ const RS_DONE = {};
     else delete line.saleCost;
     delete line.estimatedCost;
   }
-  db.invoices.push(invoice);
+  viMark(invoice, editing ? invoice : null); db.invoices.push(invoice);
   if(db.settings.gone && db.settings.gone.length) db.settings.gone = db.settings.gone.filter(x => x.no !== invoice.no);
   billPlaceSoon(invoice.no);
 }
@@ -4910,7 +4910,7 @@ function renderPurch(){
       : `<p>${t('noPurch')}</p>`}</div>`;
     return;
   }
-  const inter = isInter(purchPos(d));
+  const inter = ttInter(d, purchPos(d));
   v.innerHTML = (d.edit ? `<p style="background:#fff3cd;padding:8px;border-radius:6px">✎ ${L('ख़रीद बदल रहे हैं', 'Editing purchase')} <b>${esc(d.edit)}</b> <button class="gray sm" onclick="purchDraft=blankPurch();renderPurch()">${t('cancel')}</button></p>` : '') + viewHead('🛒', L('ख़रीद', 'Purchase'), L('सप्लायर से आया सामान — कई सामान, GST, बैच और एक्सपायरी के साथ', 'Goods from a supplier — many items with GST, batch and expiry')) + `
   <div class="card">
     <div class="grid2">
@@ -4989,7 +4989,8 @@ async function savePurch(){
   if(old && old.length){ const ids = new Set(old.map(p => p.id)); db.payments.forEach(x => { if(x.ty === 's' && !x.cfy && x.inv && (x.inv === d.edit || ids.has(x.inv))) x.pid = sid; }); (db.chqs || []).forEach(c => { if(c.ty === 's' && c.inv && (c.inv === d.edit || ids.has(c.inv))) c.pid = sid; }); }
   let tot = 0;
   const x = totals(Object.assign(purchInv(d), { lines, pos:sst }));
-  const common = { date:d.date || today(), supplier:sup, sid, pno, bill:(d.bill || '').trim(), gd:d.gd || undefined, sgstin, sst, tt:d.tt || undefined, tg:d.tt ? undefined : d.tg || undefined };
+  const common = { date:d.date || today(), supplier:sup, sid, pno, bill:(d.bill || '').trim(), gd:d.gd || undefined, sgstin, sst, tt:d.tt || undefined, tg:d.tt ? undefined : d.tg || undefined, ref:safeStr((d.ref || '').trim(), 80) || undefined, bdt:d.bdt && d.bdt !== d.date ? safeDate(d.bdt) || undefined : undefined };
+  viMark(common, old && old.length ? old[0] : null);
   x.rows.forEach((row, i) => {
     const l = row.l, it = itemById(l.iid), q = Number(l.q) || 0, r = Number(l.r) || 0, fq = Number(l.fq) || 0;
     it.stock = (Number(it.stock) || 0) + q + fq;
@@ -5261,7 +5262,7 @@ function renderRcpt(){
       <div style="grid-column:1/-1"><label>🧾 ${L('किस बिल का पैसा (ज़रूरी नहीं)', 'Against which bill (optional)')}</label><select id="rc_bill" onchange="rcPick(this)"><option value="">${L('— बिना बिल के —', '— on account —')}</option></select></div>
       <div><label>${t('payAmt')}</label><input id="rc_amt" type="text" inputmode="decimal" autocomplete="off" oninput="numIn(this)"></div>
       <div><label>${t('payMode')}</label><select id="rc_mode">${modeOpts(t('mCash'))}</select></div>
-      <div style="grid-column:1/-1"><label>${L('विवरण (जैसे UPI/चेक नंबर)', 'Note (e.g. UPI / cheque number)')}</label><input id="rc_note"></div>
+      <div style="grid-column:1/-1"><label>${L('विवरण (जैसे UPI/चेक नंबर)', 'Note (e.g. UPI / cheque number)')}</label><input id="rc_note">${narB('rc_note')}</div>
     </div>
     <button class="green" onclick="saveRcpt()">💾 ${L('रसीद सेव करें', 'Save receipt')}</button>
   </div>`;
@@ -5362,7 +5363,7 @@ function renderCash(){
     <div class="grid2">
       <div><label>${t('payAmt')}</label><input id="ca_amt" type="text" inputmode="decimal" autocomplete="off" oninput="numIn(this)"></div>
       <div><label>${t('date')}</label><input id="ca_date" type="date" value="${d0}"></div>
-      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="ca_note" placeholder="${cashDir === 'in' ? L('जैसे: शुरुआती कैश, गल्ले में डाला', 'e.g. opening cash, cash added') : L('जैसे: दुकान का किराया, बिजली बिल', 'e.g. shop rent, electricity bill')}"></div>
+      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="ca_note" placeholder="${cashDir === 'in' ? L('जैसे: शुरुआती कैश, गल्ले में डाला', 'e.g. opening cash, cash added') : L('जैसे: दुकान का किराया, बिजली बिल', 'e.g. shop rent, electricity bill')}">${narB('ca_note')}</div>
       ${(db.ccs || []).length && cashDir === 'out' ? `<div><label>🎯 Cost Centre</label><select id="ca_cc"><option value="">—</option>${db.ccs.map(c => `<option>${esc(c.name)}</option>`).join('')}</select></div>` : ''}
     </div>
     <button class="green" onclick="saveCash()">💾 ${L('एंट्री सेव करें', 'Save entry')}</button>
@@ -5477,7 +5478,7 @@ function saveNote0(ty){
   const k = isCn ? 'nextCn' : 'nextDn', gst = Number(d.gst ?? it.gst) || 0, bi = isCn && d.inv && db.invoices.find(i => i.no === d.inv);
   const n = { id:'N' + nowId(), ty, no:(isCn ? 'CN-' : 'DN-') + String(db.settings[k]).padStart(4, '0'), date:d.date || today(), pid:d.pid,
     pname:partyName(isCn ? 'c' : 's', d.pid), iid:it.id, n:it.name, unit:it.unit, q, r, reason:(d.reason || '').trim(), ts:Date.now(), gst };
-  n.tx = taxOn(r2p(q * r), gst, bi ? isInter(bi.pos) : noteInter(ty, d.pid));
+  n.tx = taxOn(r2p(q * r), gst, bi ? ttInter(bi, bi.pos) : noteInter(ty, d.pid));
   if(fq) n.fq = fq; if(bi) n.inv = d.inv;
   if(!isCn){ const pr = dnRow(d, q); if(pr === false) return; if(pr) Object.assign(n, { pr:pr.id, inv:pr.pno || pr.id }, pr.gd ? { gd:pr.gd } : {}, pr.batch ? { bt:pr.batch } : {}); }
   noteCost(n); const gd1 = d.gd && (d.gd === 'main' || db.godowns.some(g => g.id === d.gd)) ? d.gd : ''; if(gd1 && !n.pr) n.gd = gd1 === 'main' ? undefined : gd1; else if(!gd1 && !n.pr && !n.inv) n.gd = gdFirst() || undefined;
@@ -5709,7 +5710,7 @@ function openPreview(inv){
       <button onclick='printInv(${data})'>${t('print')}</button>
       <button class="wa" onclick='sendMsg(${data})'>${t('wa')}</button>
       <button class="green" onclick='shareInv(${data})'>${t('share')}</button>
-      ${inv._kind === 'purch' ? (db.purchases.some(p => (p.pno || p.id) === inv.no) ? rowBtns('pur', inv.no, 1) : '') : db.invoices.some(i => i.no === inv.no) ? rowBtns('inv', inv.no, 1) : ''}
+      ${(inv._kind === 'purch' ? db.purchases.some(p => (p.pno || p.id) === inv.no) : db.invoices.some(i => i.no === inv.no)) ? `<button class="light" id="viBtn" data-k="${inv._kind === 'purch' ? 'pur' : 'inv'}" data-n="${esc(inv.no)}" onclick="viOpen(this.dataset.k,this.dataset.n)">ℹ️ ${L('जानकारी', 'About')}</button>` : ''}${inv._kind === 'purch' ? (db.purchases.some(p => (p.pno || p.id) === inv.no) ? rowBtns('pur', inv.no, 1) : '') : db.invoices.some(i => i.no === inv.no) ? rowBtns('inv', inv.no, 1) : ''}
       <button class="gray" onclick="closePreview()">${t('close')}</button>
     </div>`;
   const m = document.getElementById('modal'), was = m.style.display === 'block'; m.style.display = 'block';
@@ -6637,7 +6638,7 @@ function jvBody(){
       <div><label>Cr (${L('किस खाते से', 'from account')})</label><select id="jv_cr">${accOpts('')}</select></div>
       <div><label>${L('रक़म', 'Amount')}</label>${amtBox(0, 'numIn(this)').replace('<input', '<input id="jv_amt"')}</div>
       <div><label>${t('date')}</label><input id="jv_date" type="date" value="${today()}"></div>
-      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="jv_note"></div>
+      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="jv_note">${narB('jv_note')}</div>
     </div>
     <button class="green" onclick="saveJv()">💾 ${L('Journal सेव करें', 'Save journal')}</button>
     ${db.accounts.length ? '' : `<p class="hint2">💡 ${L('पहले "खाते" में पूँजी, किराया जैसे खाते बना लें।', 'First create accounts like Capital or Rent under "Accounts".')}</p>`}
@@ -6808,7 +6809,7 @@ function renderPay(){
       <div style="grid-column:1/-1;display:none"><label>🧾 ${L('किस बिल का पैसा (ज़रूरी नहीं)', 'Against which bill (optional)')}</label><select id="pv_bill" onchange="pvPick(this)"><option value="">${L('— बिना बिल के —', '— on account —')}</option></select></div>
       <div><label>${t('payAmt')}</label><input id="pv_amt" type="text" inputmode="decimal" autocomplete="off" oninput="numIn(this)"></div>
       <div><label>${t('payMode')}</label><select id="pv_mode">${modeOpts(t('mCash'))}</select></div>
-      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="pv_note" placeholder="${L('जैसे: नवंबर का किराया, बिल नं. 45', 'e.g. November rent, bill no. 45')}"></div>
+      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="pv_note" placeholder="${L('जैसे: नवंबर का किराया, बिल नं. 45', 'e.g. November rent, bill no. 45')}">${narB('pv_note')}</div>
     </div>
     <button class="green" onclick="savePv()">💾 ${L('पेमेंट सेव करें', 'Save payment')}</button>
     ${exp.length ? '' : `<p class="hint2">💡 ${L('किराया, बिजली, तनख़्वाह जैसे ख़र्चों के लिए पहले "Accounts" में खाता बनाएँ।', 'For rent, power or salary, first create the account under "Accounts".')}</p>`}
@@ -6848,7 +6849,7 @@ function renderContra(){
       <button class="${ctDir === 'wd' ? 'on' : 'light'}" onclick="ctDir='wd';renderContra()">💵 ${L('बैंक से निकाला', 'Withdraw from bank')}</button></div>
     <div class="grid2"><div><label>${t('payAmt')}</label><input id="ct_amt" type="text" inputmode="decimal" autocomplete="off" oninput="numIn(this)"></div>
       <div><label>${t('date')}</label><input id="ct_date" type="date" value="${today()}"></div>
-      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="ct_note" placeholder="${L('जैसे: ATM से निकाला', 'e.g. ATM withdrawal')}"></div></div>
+      <div style="grid-column:1/-1"><label>${t('desc')}</label><input id="ct_note" placeholder="${L('जैसे: ATM से निकाला', 'e.g. ATM withdrawal')}">${narB('ct_note')}</div></div>
     <button class="green" onclick="saveContra()">💾 ${L('सेव करें', 'Save')}</button></div>`;
 }
 function saveContra(){
@@ -7639,10 +7640,12 @@ const stName = c => STATES[c] || '';
 function stateOpts(sel){ return `<option value="">—</option>` + Object.keys(STATES).map(c => `<option value="${c}" ${c === sel ? 'selected' : ''}>${c} · ${STATES[c]}</option>`).join(''); }
 /* same state → CGST + SGST (half each); other state → IGST */
 function isInter(pos){ const me = db.settings.st; return !!(pos && me && pos !== me); }
-function splitTax(pos, tax){ return isInter(pos) ? { cgst:0, sgst:0, igst:tax } : { cgst:tax / 2, sgst:tax / 2, igst:0 }; }
+function ttInter(d, pos){ return isInter(pos) || !!(d && d.tt && ['exp', 'sez', 'imp'].includes(d.tt.sp)); }
+const invTt = n => (n.inv && db.invoices.find(i => i.no === n.inv)) || null;
+function splitTax(pos, tax, d){ return ttInter(d, pos) ? { cgst:0, sgst:0, igst:tax } : { cgst:tax / 2, sgst:tax / 2, igst:0 }; }
 function gstSplitHTML(inv, tax){
   if(!tax) return `GST: ${money(0)}<br>`;
-  const x = splitTax(inv.pos, tax);
+  const x = splitTax(inv.pos, tax, inv);
   return x.igst ? `IGST: ${money(x.igst)}<br>` : `CGST: ${money(x.cgst)}<br>SGST: ${money(x.sgst)}<br>`;
 }
 function supFill(name){
@@ -7674,12 +7677,12 @@ function gstData(r){
   });
   db.notes.filter(x => x.ty === 'cn' && !x.fn && inR(x.date)).forEach(x => {
     const c = db.customers.find(y => y.id === x.pid) || {}, pos = c.st || stCode((c.gstin || '').slice(0, 2)) || db.settings.st, val = x.q * x.r, tax = nTax(x);
-    cdn.push({ type:'C', no:x.no, date:x.date, party:x.pname, gstin:c.gstin || '', pos, rate:Number(x.gst) || 0, val, ...splitTax(pos, tax) });
-    const it = itemById(x.iid) || {}; addHsn(it.hsn, x.n, x.unit, x.q, val, Number(x.gst) || 0, pos, -1, splitTax(pos, tax));
+    cdn.push({ type:'C', no:x.no, date:x.date, party:x.pname, gstin:c.gstin || '', pos, rate:Number(x.gst) || 0, val, ...splitTax(pos, tax, invTt(x)) });
+    const it = itemById(x.iid) || {}; addHsn(it.hsn, x.n, x.unit, x.q, val, Number(x.gst) || 0, pos, -1, splitTax(pos, tax, invTt(x)));
   });
   db.purchases.filter(x => inR(x.date) && !x.ro && !x.af).forEach(x => {
     const val = pVal(x), rate = Number(x.gst) || 0, pos = x.sst || stCode((x.sgstin || '').slice(0, 2)) || db.settings.st;
-    itc.push({ gstin:x.sgstin || '', name:x.supplier, bill:x.bill || x.pno || '', key:x.pno || x.id, date:x.date, item:x.n, rate, val, ...splitTax(pos, pTax(x)) });
+    itc.push({ gstin:x.sgstin || '', name:x.supplier, bill:x.bill || x.pno || '', key:x.pno || x.id, date:x.date, item:x.n, rate, val, ...splitTax(pos, pTax(x), x) });
   });
   db.notes.filter(x => x.ty === 'dn' && !x.fn && inR(x.date)).forEach(x => {
     const sp = db.suppliers.find(y => y.id === x.pid) || {}, pos = sp.st || stCode((sp.gstin || '').slice(0, 2)) || db.settings.st, val = x.q * x.r;
@@ -7895,7 +7898,7 @@ function gxR1(P){
 /* who a credit note belongs to: the bill it is against decides, otherwise the customer as saved now */
 function gxNote(n){
   const src = n.inv && db.invoices.find(i => i.no === n.inv), c = db.customers.find(x => x.id === n.pid) || {}, pos = (src && src.pos) || c.st || stCode(gxUp(c.gstin).slice(0, 2)) || db.settings.st;
-  return { src, c, g:gxUp(src ? src.cgstin : c.gstin), pos, inter:isInter(pos) };
+  return { src, c, g:gxUp(src ? src.cgstin : c.gstin), pos, inter:ttInter(src, pos) };
 }
 const gxNoteRows = (list, inter) => list.map(n => { const tx = r2p(nTax(n)), half = inter ? 0 : r2p(tx / 2); return { n:n.n, iid:n.iid, hsn:(itemById(n.iid) || {}).hsn, unit:n.unit, q:Number(n.q) || 0, fq:Number(n.fq) || 0, r:n.r, gst:Number(n.gst) || 0, pre:r2p(n.q * n.r), igst:inter ? tx : 0, cgst:half, sgst:inter ? 0 : r2p(tx - half) }; });
 /* what the shopkeeper decided for one bill or note of the 2B file. A decision is dropped when the tax in the file is no longer the same */
@@ -8008,7 +8011,7 @@ function gxMatch(B){
   const per0 = gxPer(), Q = GX.q && per0.fp === B.p ? per0 : null;
   const H = ['igst', 'cgst', 'sgst'], tax = x => r2p(x.igst + x.cgst + x.sgst), bk = {}, per = B.p ? B.p.slice(2) + '-' + B.p.slice(0, 2) : '', near = (a, b) => Math.abs(a - b) <= 1.01, same = (o, x) => near(o.tx, x.tx) && H.every(k => near(o[k], x[k])), out = [], used = new Set(), sup = new Map(db.suppliers.map(s => [s.id, s]));
   db.purchases.filter(p => !p.ro && !p.af).forEach(p => { const g = gxUp(p.sgstin || (sup.get(p.sid) || {}).gstin), k = (g || 'N:' + String(p.supplier || '').toLowerCase()) + '|' + (p.bill ? gxNoX(p.bill) : 'OWN:' + (p.pno || p.id)) + '|' + gxFy(p.date), o = bk[k] = bk[k] || { g, name:p.supplier, no:p.bill || '', d:p.date, tx:0, igst:0, cgst:0, sgst:0 };
-    const t3 = splitTax(p.sst || stCode(g.slice(0, 2)) || db.settings.st, pTax(p)); o.tx = r2p(o.tx + pVal(p)); H.forEach(h => o[h] += t3[h]); });
+    const t3 = splitTax(p.sst || stCode(g.slice(0, 2)) || db.settings.st, pTax(p), p); o.tx = r2p(o.tx + pVal(p)); H.forEach(h => o[h] += t3[h]); });
   const all = Object.values(bk); all.forEach(o => { H.forEach(h => o[h] = r2p(o[h])); o.tax = tax(o); }); const tb = all.filter(o => o.tax > 0), by = f => { const m = new Map(); tb.forEach(o => { const k = f(o); m.has(k) ? m.get(k).push(o) : m.set(k, [o]); }); return m; }, A = by(o => o.g + '|' + gxNoX(o.no)), G = by(o => o.g), N2 = by(o => gxNoX(o.no));
   const F = B.rows.filter(x => !x.note).map(x => ({ f:x })), fyOk = (o, x) => !x.d || !gxDay(o.d) || gxFy(o.d) === gxFy(x.d), seek = (list, f, why) => { const b = (list || []).find(o => !used.has(o) && f(o)); if(b) used.add(b); return b ? { b, why } : null; };
   /* blank or impossible dates, and a date that is not the same on both sides, go to review */
@@ -8888,7 +8891,7 @@ function acctPack(f, to){
   sheet('Sales register', inv.map(i => { const x = totals(i); return { 'Bill no':i.no, Date:fmtDate(i.cd), Party:i.cn, GSTIN:i.cgstin || '', 'Place of supply':st(i.pos || db.settings.st), 'Taxable value':r0(x.sub), CGST:r0(x.cgst), SGST:r0(x.sgst), IGST:r0(x.igst), 'Round off':r0(x.round), 'Bill total':r0(x.total), 'Paid at sale':i.paid ? 'Yes' : 'No', Mode:i.pmode || '' }; }));
   sheet('Sale items', inv.flatMap(i => totals(i).rows.map(r => ({ 'Bill no':i.no, Date:fmtDate(i.cd), Party:i.cn, Item:r.n || (r.l && r.l.n) || '', HSN:(r.l && r.l.hsn) || '', Qty:r0(r.q), Unit:(r.l && r.l.unit) || '', 'Taxable value':r0(r.pre), 'GST %':(r.l && r.l.gst) || 0, Tax:r0((r.cgst || 0) + (r.sgst || 0) + (r.igst || 0)) }))));
   const pur = db.purchases.filter(p => inRange(p.date, R)).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  sheet('Purchase register', pur.map(p => { const sup = db.suppliers.find(s => s.id === p.sid) || {}, tx = pTax(p), inter = isInter(p.sst || sup.st);
+  sheet('Purchase register', pur.map(p => { const sup = db.suppliers.find(s => s.id === p.sid) || {}, tx = pTax(p), inter = ttInter(p, p.sst || sup.st);
     return { 'Supplier bill no':p.bill || '', Date:fmtDate(p.date), Supplier:p.supplier || sup.name || '', GSTIN:p.sgstin || sup.gstin || '', Item:p.n || ((itemById(p.iid) || {}).name) || '', HSN:p.hsn || ((itemById(p.iid) || {}).hsn) || '', Qty:r0(p.q), Rate:r0(p.r), 'Taxable value':r0(pVal(p)), 'GST %':p.gst || 0, CGST:inter ? 0 : r0(tx / 2), SGST:inter ? 0 : r0(tx / 2), IGST:inter ? r0(tx) : 0, Batch:p.batch || '', Expiry:p.exp ? fmtDate(p.exp) : '' }; }));
   sheet('Returns', db.notes.filter(n => inRange(n.date, R)).map(n => ({ Type:n.ty === 'cn' ? 'Credit note (sale return)' : 'Debit note (purchase return)', 'Note no':n.no, Date:fmtDate(n.date), Party:n.pname, Item:n.n, Qty:r0(n.q), Rate:r0(n.r), 'Taxable value':r0(n.q * n.r), 'GST %':n.gst || 0, Reason:n.reason || '' })));
   sheet('Receipts & payments', db.payments.filter(p => inRange(p.date, R)).sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(p => ({ Date:fmtDate(p.date), Type:p.ty === 'c' ? 'Received from customer' : 'Paid to supplier', Party:partyName(p.ty, p.pid), Amount:r0(p.amt), Mode:p.mode, 'Voucher / bill':p.rno || p.inv || '', Note:p.note || '' })));
@@ -9653,7 +9656,7 @@ function openParty(ty, id, copy){
   if(!copy && !mayChange()) return;
   const d = Object.assign({}, o, copy ? { name:copyName(o.name, n => list.some(x => sameTxt(x.name, n))), phone:'' } : {}), ob = copy ? 0 : db.obs[ty + ':' + id] || 0;
   openWin(`<h3>${ty === 'c' ? '👤' : '🏭'} ${copy ? L('खाते की नकल', 'Duplicate account') : L('खाता बदलें', 'Edit account')}</h3><div class="grid2">
-    ${eF(t('cname'), eI('pe_n', d.name), 1)}${eF(t('phone'), eI('pe_p', d.phone, 'inputmode="tel"'))}${eF(t('gstin'), eI('pe_g', d.gstin, `style="text-transform:uppercase" oninput="const c=stCode(this.value.slice(0,2));if(c)document.getElementById('pe_st').value=c"`))}
+    ${eF(t('cname'), eI('pe_n', d.name), 1)}${eF(t('phone'), eI('pe_p', d.phone, 'inputmode="tel"'))}${eF(L('पार्टी कोड (चाहें तो)', 'Party code (optional)'), eI('pe_code', copy ? '' : d.code, 'maxlength="30"'))}${eF(t('gstin'), eI('pe_g', d.gstin, `style="text-transform:uppercase" oninput="const c=stCode(this.value.slice(0,2));if(c)document.getElementById('pe_st').value=c"`))}
     ${eF(L('राज्य', 'State'), `<select id="pe_st">${stateOpts(d.st || stCode((d.gstin || '').slice(0, 2)) || db.settings.st)}</select>`)}${ty === 'c' ? eF(t('email'), eI('pe_e', d.email)) : ''}${eF(t('address'), eI('pe_a', d.address), 1)}
     ${ty === 'c' ? eF(L('उधार की सीमा ₹ (0 = कोई सीमा नहीं)', 'Credit limit ₹ (0 = no limit)'), eN('pe_cl', d.climit)) + eF(L('कितने दिन का उधार', 'Credit days'), eI('pe_cd', d.cdays || '', 'type="number" min="0"')) + db.settings.cfields.map((f, i) => eF(esc(f), eI('pe_x' + i, (d.extra || {})[f]))).join('') : ''}
     ${eF(L('शुरुआती बाक़ी', 'Opening balance'), eN('pe_ob', Math.abs(ob)))}${eF('Dr / Cr', eS('pe_dc', [['dr', 'Dr · ' + L('लेना', 'receivable')], ['cr', 'Cr · ' + L('देना', 'payable')]], ob < 0 || (!ob && ty === 's') ? 'cr' : 'dr'))}</div>
@@ -9669,8 +9672,9 @@ function saveParty(ty, id, copy){
   const clash = list.find(x => (copy || x.id !== id) && sameTxt(x.name, name) && (ty === 's' || digits(x.phone) === digits(phone)));
   if(clash){ alert(L('इस नाम का खाता पहले से है। दूसरा नाम लिखें।', 'An account with this name exists. Type another name.')); return; }
   const ph = ty === 'c' && digits(phone) && db.customers.find(x => (copy || x.id !== id) && digits(x.phone) === digits(phone)); if(ph && !confirm(L('यह फ़ोन नंबर "' + ph.name + '" का भी है। फिर भी सेव करें?', 'This phone number also belongs to "' + ph.name + '". Save anyway?'))) return;
+  if(codeBad(ty, copy ? '' : id, valOf('pe_code'))){ alert(L('यह कोड दूसरी पार्टी का है', 'Another party has this code')); return; }
   const x = copy ? Object.assign(JSON.parse(JSON.stringify(o)), { id:(ty === 'c' ? 'C' : 'S') + nowId() }) : o, oldName = o.name;
-  x.name = name; x.phone = phone; x.gstin = g; x.address = valOf('pe_a').trim(); x.st = stCode(valOf('pe_st'));
+  x.name = name; x.phone = phone; x.gstin = g; x.code = valOf('pe_code').trim() || undefined; x.address = valOf('pe_a').trim(); x.st = stCode(valOf('pe_st'));
   if(ty === 'c'){ x.email = valOf('pe_e').trim(); x.climit = parseNum(valOf('pe_cl')) || undefined; x.cdays = Math.max(0, Math.floor(Number(valOf('pe_cd')) || 0)) || undefined; x.group = valOf('pe_grp') || x.group; x.extra = Object.assign({}, x.extra); db.settings.cfields.forEach((f, i) => { x.extra[f] = valOf('pe_x' + i).trim(); }); }
   const key = ty + ':' + x.id, ob = parseNum(valOf('pe_ob')); if(ob) db.obs[key] = valOf('pe_dc') === 'cr' ? -ob : ob; else delete db.obs[key];
   if(copy) list.push(x);
@@ -9769,11 +9773,11 @@ function editPurch(key){
   const g = db.purchases.filter(p => (p.pno || p.id) === key); if(!g.length) return; const p0 = g[0], goods = g.filter(p => !p.chg && !p.ro);
   if(goods.some(p => !itemById(p.iid))){ alert(L('इस ख़रीद का कोई सामान अब सूची में नहीं है, इसलिए यह नहीं बदलेगी।', 'An item of this purchase is no longer in the list, so it cannot be changed.')); return; }
   const ap = db.payments.find(x => x.auto && x.ty === 's' && (x.inv === key || g.some(p => p.id === x.inv)));
-  purchDraft = Object.assign(blankPurch(), { edit:key, tt:p0.tt ? Object.assign({}, p0.tt) : undefined, tg:p0.tg, supplier:p0.supplier, sgstin:p0.sgstin || '', sst:p0.sst || '', bill:p0.bill || '', date:p0.date, gd:p0.gd, paid:!!ap, pmode:ap ? ap.mode : '', ro:g.some(p => p.ro) && Math.abs(sumBy(g, pAmt) - Math.round(sumBy(g, pAmt))) < 0.005,
+  purchDraft = Object.assign(blankPurch(), { edit:key, ref:p0.ref, bdt:p0.bdt, tt:p0.tt ? Object.assign({}, p0.tt) : undefined, tg:p0.tg, supplier:p0.supplier, sgstin:p0.sgstin || '', sst:p0.sst || '', bill:p0.bill || '', date:p0.date, gd:p0.gd, paid:!!ap, pmode:ap ? ap.mode : '', ro:g.some(p => p.ro) && Math.abs(sumBy(g, pAmt) - Math.round(sumBy(g, pAmt))) < 0.005,
     lines:goods.map(p => { const gross = p.q * p.r, d0 = r2p(gross - pVal(p)), keep = Math.abs(Math.sign(gross) * r2p(Math.min(Math.abs(gross), Math.abs(gross) * (p.dp || 0) / 100 + (p.da || 0))) - d0) < 0.011; return { iid:p.iid, n:p.n, unit:p.unit, q:p.q, r:p.r, gst:p.gst, fq:p.fq, dp:keep ? p.dp : undefined, da:keep ? p.da : (d0 * Math.sign(gross) > 0 ? Math.abs(d0) : undefined), batch:p.batch || '', exp:p.exp || '', sn:p.sn, po:p.po, pl:p.pl }; }),
     ch:bsBack(g.filter(p => p.chg)) });
   purchDraft.lines.forEach((l, i) => { l.hsn = goods[i].hsn; }); if(!purchDraft.ro) purchDraft.rnd = r2p(sumBy(g.filter(p => p.ro), pAmt)) || undefined;
-  if(g.some(p => p.tx !== undefined)){ const tx = r2p(sumBy(g, pTax)), w = v => r2p(totals(Object.assign(purchInv(purchDraft), { tv:v, ta:0 })).gstAmt); purchDraft.tv = w(1) !== tx && w(2) === tx ? 2 : 1; let z = r2p(tx - w(purchDraft.tv)); if(!isInter(purchDraft.sst) && Math.round(z * 100) % 2){ const o = z > 0 ? 0.01 : -0.01; purchDraft.ts = o; z = r2p(z - o); } const hv = isInter(purchDraft.sst) ? z : r2p(z / 2); if(z && Math.abs(hv) < 0.06) purchDraft.ta = hv; } purchDraft.rsig = purchSig(purchDraft);
+  if(g.some(p => p.tx !== undefined)){ const tx = r2p(sumBy(g, pTax)), w = v => r2p(totals(Object.assign(purchInv(purchDraft), { tv:v, ta:0 })).gstAmt); purchDraft.tv = w(1) !== tx && w(2) === tx ? 2 : 1; let z = r2p(tx - w(purchDraft.tv)); if(!ttInter(purchDraft, purchDraft.sst) && Math.round(z * 100) % 2){ const o = z > 0 ? 0.01 : -0.01; purchDraft.ts = o; z = r2p(z - o); } const hv = ttInter(purchDraft, purchDraft.sst) ? z : r2p(z / 2); if(z && Math.abs(hv) < 0.06) purchDraft.ta = hv; } purchDraft.rsig = purchSig(purchDraft);
   LIST.purch = false; showTab('purch');
 }
 function billOpts(pid, inv){ return [['', L('— बिना बिल के —', '— on account —')], ...db.invoices.filter(i => i.cid === pid && (i.no === inv || (!i.paid && billDue(i) > 0.005))).map(i => [i.no, i.no + ' · ' + fmtDate(i.cd) + ' · ' + money(i.total)])]; }
@@ -10245,7 +10249,7 @@ function pvInfo(k, r){
   }
   if(pid && pid !== 'CASH'){
     const ty = P ? 's' : 'c', c = P ? db.suppliers.find(s => s.id === pid) : db.customers.find(x => x.id === pid);
-    if(c) h += `<h4>${esc(c.name)}</h4>${kv(P ? L('देना है', 'Payable') : L('लेना है', 'Receivable'), money(partyBalance(ty, pid)))}${c.climit ? kv(L('उधार सीमा', 'Credit limit'), money(c.climit)) : ''}${!P ? kv(L('बाकी बिल', 'Due bills'), db.invoices.filter(i => i.cid === pid && !i.paid).length) : ''}<button class="light sm" data-acc="${ty}:${esc(pid)}">${L('खाता देखें', 'See account')} <kbd>Alt L</kbd></button> <button class="light sm" data-pted="${ty}:${esc(pid)}">✎ ${L('खाता बदलें', 'Edit account')}</button>`;
+    if(c) h += `<h4>${esc(c.name)}</h4>${can('rep') ? kv(P ? L('देना है', 'Payable') : L('लेना है', 'Receivable'), money(partyBalance(ty, pid))) : ''}${can('rep') && c.climit ? kv(L('उधार सीमा', 'Credit limit'), money(c.climit)) : ''}${!P && can('rep') ? kv(L('बाकी बिल', 'Due bills'), db.invoices.filter(i => i.cid === pid && !i.paid).length) : ''}<button class="light sm" data-acc="${ty}:${esc(pid)}">${L('खाता देखें', 'See account')} <kbd>Alt L</kbd></button> <button class="light sm" data-pted="${ty}:${esc(pid)}">✎ ${L('खाता बदलें', 'Edit account')}</button>`;
   }
   el.innerHTML = h || `<p>${L('पार्टी और सामान चुनते ही उनका बाकी, स्टॉक और पिछले रेट यहाँ दिखेंगे।', 'Balance, stock and last rates show here as you choose a party and items.')}</p>`;
 }
@@ -10283,7 +10287,7 @@ function pvItems(k, r, el){
 function pvNewItem(n){ pkClose(); $id('itemSearch').value = n || ''; openItemWin(); }
 function pvParty(k, el){
   const q = el.value.trim().toLowerCase(), P = k === 'purch', all = P ? db.suppliers : db.customers.filter(c => c.id !== 'CASH');
-  const opts = (!q || isCashName(q) ? all : qFind(all, c => c.name, el.value, qParty)).slice(0, 40).map(c => ({ a:c.name, b:[c.phone, c.gstin].filter(Boolean).join(' · '), c }));
+  const opts = (!q || isCashName(q) ? all : qFind(all, c => c.name, el.value, qParty)).slice(0, 40).map(c => ({ a:c.name, b:[c.code, c.phone, c.gstin].filter(Boolean).join(' · '), c }));
   if(isCashName(el.value) || !q) opts.unshift({ a:'Cash', b:L('नकद', 'Cash'), cash:1 });
   else if(!all.some(c => c.name.trim().toLowerCase() === q)) opts.push({ a:'+ ' + L('नई पार्टी: ', 'New party: ') + el.value.trim(), b:P ? '' : 'Alt P', nw:1 });
   pkOpen(el, opts, o => {
@@ -10308,7 +10312,7 @@ renderPurch = function(){
   if(LIST.purch) return _rp0();
   _rp0(); const card = $id('purchView').querySelector('.card'), kids = [...card.children], a = kids.findIndex(x => x.className === 'grid2' && x.querySelector('[oninput*="bdp"]')), b = kids.findIndex(x => x.id === 'ptot'), hold = document.createElement('div'); hold.className = 'card'; hold.append(...kids.slice(a, b));
   $id('purchView').innerHTML = pvHTML('purch');
-  const m = $id('purchView').querySelector('#pvMore'); m.innerHTML = `<div class="mh"><h3>${L('छूट और दूसरे ख़र्च', 'Discount and charges')}</h3><button class="light" data-do="more">${t('close')}</button></div>`; m.append(hold); enhanceDates($id('purchView'));
+  const m = $id('purchView').querySelector('#pvMore'); m.innerHTML = `<div class="mh"><h3>${L('छूट और दूसरे ख़र्च', 'Discount and charges')}</h3><button class="light" data-do="more">${t('close')}</button></div><div class="grid2"><div><label>${L('रेफ़रेंस नंबर', 'Reference no.')}</label><input id="pu_ref" maxlength="80" value="${esc(purchDraft.ref || '')}" oninput="purchDraft.ref=this.value"></div><div><label>${L('सप्लायर के बिल की तारीख़ (अलग हो तो)', 'Date on the supplier bill (if different)')}</label><input id="pu_bdt" type="date" value="${purchDraft.bdt || ''}" onchange="purchDraft.bdt=this.value"></div></div>`; m.append(hold); enhanceDates($id('purchView'));
   pvCalc('purch'); pvInfo('purch', PV.row < purchDraft.lines.length ? PV.row : -1);
 };
 const _calc = calc; calc = function(q){ _calc(q); if(tab === 'new') pvCalc('sale'); };
@@ -10452,7 +10456,7 @@ function stHTML(k){
   ${R.map((r, i) => `<tr><td class="sn">${i + 1}</td><td>${I(i, 'date', r.date, '', 'type="date"')}</td>${k === 'contra' ? `<td><select data-si="${i}" data-sf="a"><option value="dep">${L('बैंक में जमा', 'Deposit to bank')}</option><option value="wd" ${r.a === 'wd' ? 'selected' : ''}>${L('बैंक से निकाला', 'Withdraw')}</option></select></td>` : `<td>${I(i, 'a', nm(r.a))}</td>`}${two ? `<td>${I(i, 'b', nm(r.b))}</td>` : ''}
     ${k === 'rcpt' || k === 'pay' ? `<td><select data-si="${i}" data-sf="bill"><option value="">${L('बिना बिल के', 'On account')}</option>${k === 'pay' ? (r.a && r.a.startsWith('s:') ? supOpts(r.a.slice(2), r.bill) : '') : r.a ? cfOpts('c', pid(r), r.bill) + db.invoices.filter(v => v.cid === pid(r) && !v.paid && billDue(v) > .005).map(v => `<option value="${esc(v.no)}" ${r.bill === v.no ? 'selected' : ''}>${esc(v.no)} · ${money(billDue(v))}</option>`).join('') : ''}</select></td>` : ''}
     <td>${I(i, 'amt', pvNum(r.amt), 'num')}</td>${k === 'rcpt' || k === 'pay' ? `<td><select data-si="${i}" data-sf="mode">${modeOpts(r.mode)}</select></td>` : ''}<td>${I(i, 'note', r.note)}</td><td class="num">${r.a && k !== 'contra' ? balTxt(accBal(r.a)) : ''}</td><td>${R.length > 1 ? `<button class="dl" data-sx="${i}" tabindex="-1">×</button>` : ''}</td></tr>`).join('')}
-  </tbody></table></div><div class="pvFoot"><div class="pvSum"><span>${L('एंट्री', 'Entries')} <b>${R.filter(r => r.amt > 0).length}</b></span><span class="T">${t('total')} <b id="stTot">${money(sumBy(R, r => r.amt))}</b></span></div></div></div>`;
+  </tbody></table></div><div class="pvFoot"><button class="light sm" data-stn="${k}" onclick="stNar('${k}')">📝 ${L('तैयार विवरण', 'Saved words')}</button> <button class="light sm" data-stl="${k}" onclick="stNar('${k}',1)">🔁 ${L('पिछला विवरण दोहराएँ', 'Repeat the last description')}</button><div class="pvSum"><span>${L('एंट्री', 'Entries')} <b>${R.filter(r => r.amt > 0).length}</b></span><span class="T">${t('total')} <b id="stTot">${money(sumBy(R, r => r.amt))}</b></span></div></div></div>`;
 }
 function stDraw(k){ const v = $id(k + 'View'); if(k === 'jv'){ const c = v.querySelector('.stBox') || v.querySelector('.card'); const d = document.createElement('div'); d.className = 'stBox'; d.innerHTML = stHTML(k); c.replaceWith(d); } else v.innerHTML = stHTML(k); enhanceDates(v); }
 async function stSave(k){
@@ -10480,7 +10484,7 @@ const _rbs = renderBS; renderBS = function(){ _rbs(); if(tab === 'jv') stDraw('j
   const v = $id(k + 'View'), foc = (i, f) => { const e = v.querySelector(`[data-si="${i}"][data-sf="${f}"]`); if(e){ e.focus(); if(e.select && e.type !== 'date') e.select(); } };
   const pickAcc = x => { const i = Number(x.dataset.si), f = x.dataset.sf, q = x.value.trim().toLowerCase(), r = ST[k][i];
     pkOpen(x, (!q || (r[f] && accName(r[f]).toLowerCase() === q) ? stAcc(k, f) : qFind(stAcc(k, f), o => o.a, x.value)).slice(0, 60), o => { if(f === 'a' && r.a !== o.key) r.bill = ''; r[f] = o.key; stDraw(k); foc(i, f === 'a' ? (k === 'jv' ? 'b' : k === 'rcpt' ? 'bill' : 'amt') : 'amt'); }); };
-  v.addEventListener('focusin', e => { const x = e.target; if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b')){ x.select(); pickAcc(x); } else if(x.dataset.sf === 'amt') x.select(); });
+  v.addEventListener('focusin', e => { const x = e.target; if(x.dataset.si) STN[k] = Number(x.dataset.si); if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b')){ x.select(); pickAcc(x); } else if(x.dataset.sf === 'amt') x.select(); });
   v.addEventListener('focusout', e => { const x = e.target; if(pk.el === x) setTimeout(() => { if(document.activeElement !== pk.el) pkClose(); }, 0); if(x.tagName === 'INPUT' && (x.dataset.sf === 'a' || x.dataset.sf === 'b') && ST[k][x.dataset.si]) x.value = ST[k][x.dataset.si][x.dataset.sf] ? accName(ST[k][x.dataset.si][x.dataset.sf]) : ''; });
   v.addEventListener('input', e => { const x = e.target, f = x.dataset.sf; if(!f) return; const r = ST[k][Number(x.dataset.si)]; if(x.tagName === 'INPUT' && (f === 'a' || f === 'b')){ if(!x.value.trim()){ r[f] = ''; if(f === 'a') r.bill = ''; } pickAcc(x); return; } if(f === 'amt'){ r.amt = numIn(x); $id('stTot').textContent = money(sumBy(ST[k], q => q.amt)); } else if(f === 'note' || f === 'date') r[f] = x.value; });
   v.addEventListener('change', e => { const x = e.target, f = x.dataset.sf; if(!f || x.tagName !== 'SELECT') return; const i = Number(x.dataset.si), r = ST[k][i]; r[f] = x.value; if(f === 'bill' && x.value){ const o = cfFind(k === 'pay' ? 's' : 'c', x.value, (r.a || '').slice(2)), b = k === 'rcpt' && db.invoices.find(q => q.no === x.value), d = o ? obDue(o) : b ? r2p(billDue(b)) : k === 'pay' ? purDue(x.value) : 0; if(d > 0){ r.amt = d; stDraw(k); foc(i, 'amt'); } } });
@@ -10940,7 +10944,7 @@ function qFind(list, get, q, extra){
   const s = String(q || '').trim(); if(!s) return [...list]; const Q = qPrep(s), l = s.toLowerCase();
   return list.map((x, i) => { const n = get(x); let v = Q.n ? qScore(n, Q) : -1; if(v < 0 && String(n || '').toLowerCase().includes(l)) v = 2.2; if(extra && (v < 0 || v > .3) && extra(x, l)) v = .3; return { x, v, n:String(n || ''), i }; }).filter(o => o.v >= 0).sort((a, b) => Math.round(a.v * 10) - Math.round(b.v * 10) || a.n.localeCompare(b.n) || a.i - b.i).map(o => o.x);
 }
-const qParty = (c, l) => { const d = digits(l); return (d.length >= 3 && digits(c.phone).includes(d)) || (l.length >= 4 && (c.gstin || '').toLowerCase().includes(l.replace(/\s/g, ''))); };
+const qParty = (c, l) => { const d = digits(l); if(c.code && l && c.code.toLowerCase().startsWith(l.trim().toLowerCase())) return true; return (d.length >= 3 && digits(c.phone).includes(d)) || (l.length >= 4 && (c.gstin || '').toLowerCase().includes(l.replace(/\s/g, ''))); };
 const qItem = (i, l) => (l.length >= 2 && (i.hsn || '').toLowerCase().startsWith(l)) || (i.bc && i.bc.toLowerCase() === l);
 custMatches = function(q){ return q.trim() ? qFind(db.customers, c => c.name, q, qParty).slice(0, 8) : []; };
 /* extra words that open a screen from the search box (Hindi, Hinglish and English) */
@@ -11969,7 +11973,7 @@ function chOfRow(p){ const o = lxClean(p, lxChF(1)); if(o.bv !== undefined) o.v 
 function ttF(){ return { id:'i', n:'s', ne:'s', loc:'s', reg:'s', tx:'s', rcm:'b', m:'s', rate:'n', px:'s', gs:'s', itc:'s', sp:'s' }; }
 function ttOf(d){ return (d && (d.tt || d.tg)) || null; }
 function lxXHas(f, v){ return f === 'ch' ? Array.isArray(v) && v.some(c => c && (c.bs || c.af || c.gb)) : v !== undefined && v !== null && v !== '' && v !== false; }
-function lxXF(){ return { invoices:{ tt:ttF(), ch:[Object.assign({ n:'s', a:'n', gst:'n' }, lxChF())] }, journals:{ gp:'i', xs:'s' }, payments:{ gp:'i', xs:'s' }, items:{ svc:'b', ia:'i', xa:'i', zk:'s' }, purchases:Object.assign(lxChF(1), { tt:ttF() }), quotes:{ gd:'i' }, prods:{ gd:'i', rgd:'i' }, users:{ gd:'i' }, notes:{ kd:'s', rc:'b', fn:'b', nat:'s', why:'s', acc:'k', ref:'s', refd:'d', sn2:'s', nar:'l' } }; }
+function lxXF(){ return { customers:{ code:'s' }, suppliers:{ code:'s' }, invoices:{ tt:ttF(), ch:[Object.assign({ n:'s', a:'n', gst:'n' }, lxChF())] }, journals:{ gp:'i', xs:'s' }, payments:{ gp:'i', xs:'s' }, items:{ svc:'b', ia:'i', xa:'i', zk:'s' }, purchases:Object.assign(lxChF(1), { tt:ttF() }), quotes:{ gd:'i' }, prods:{ gd:'i', rgd:'i' }, users:{ gd:'i' }, notes:{ kd:'s', rc:'b', fn:'b', nat:'s', why:'s', acc:'k', ref:'s', refd:'d', sn2:'s', nar:'l' } }; }
 function fnTit(n){ return (n.kd || n.ty) === 'cn' ? (n.rc ? L('मिला क्रेडिट नोट', 'Credit note received') : L('क्रेडिट नोट', 'Credit note')) : n.rc ? L('मिला डेबिट नोट', 'Debit note received') : L('डेबिट नोट', 'Debit note'); }
 function gdFirst(){ if(typeof db === 'undefined' || !db || !Array.isArray(db.godowns) || !db.godowns.length) return ''; let pc = ''; try{ pc = localStorage.getItem('bepctest-godown:' + DB_KEY) || ''; }catch(e){} let me = null; try{ me = CUR_USER; }catch(e){} for(const g of [me && me.gd, pc, db.settings.gdDef]){ if(g === 'main') return ''; if(g && db.godowns.some(x => x.id === g)) return g; } return ''; }
 function lxXKey(k, x){ return String(k === 'invoices' ? x.no : x.id); }
@@ -12023,6 +12027,10 @@ function lxFreed(ty, nos, ids){ const S = new Set([...nos, ...(ids || [])]); if(
 /* before the new parts of the books are written for the first time, the books as they are stored are kept once on this device. Asked for before the very first save of a start: what is stored is read at once, so no later save can come before it */
 const LX_B4 = 'before-lx:' + DB_KEY;
 let LX_B4_T = null; const lxKeepOld = () => LX_B4_T || (LX_B4_T = (async () => { try{ const s = await storedBook(); if(!s || !s.settings || s.lx) return false; const str = JSON.stringify(s); await idbOp('readwrite', st => st.put(str, LX_B4)); return await idbOp('readonly', st => st.get(LX_B4)) === str; }catch(e){ console.warn('old copy:', e); return false; } finally { LX_B4_T = null; } })());
+
+/* who made a bill and who changed it last; not a figure, so an older app that drops it does no harm to the books */
+function viClean(x){ const o = {}; ['by', 'mby'].forEach(k => { if(typeof x[k] === 'string' && x[k]) o[k] = safeStr(x[k], 60); }); ['cts', 'mts'].forEach(k => { const v = safeNum(x[k]); if(v > 0) o[k] = v; }); return o; }
+function viMark(x, old){ const u = typeof lxBy === 'function' ? lxBy() : ''; const o = old ? { by:old.by, cts:old.cts, mby:u || undefined, mts:Date.now() } : { by:u || undefined, cts:Date.now(), mby:undefined, mts:undefined }; ['by', 'cts', 'mby', 'mts'].forEach(k => { if(o[k]) x[k] = o[k]; else delete x[k]; }); return o; }
 function lkNorm(d, R){
   const sid = v => v ? safeId(v) : undefined, bt = v => v ? safeStr(v, 40).trim() || undefined : undefined, sn = v => v ? safeStr(v, 600) : undefined, ix = v => Number.isInteger(v) && v >= 0 ? v : undefined;
   const b0 = (d.bstm && typeof d.bstm === 'object') ? d.bstm : {}; d.bstm = {}; Object.keys(b0).forEach(k => { if(safeId(k) === k && b0[k]) d.bstm[k] = safeStr(b0[k], 300); });
@@ -14343,7 +14351,7 @@ const fnBlank = kd => ({ id:'', kind:kd === 'cn' ? 'cnS' : 'dnI', date:today(), 
 function fnTake(kd, rc, d){ if(rc){ const a = kd === 'cn' ? 'RCN-' : 'RDN-', m = db.notes.reduce((z, n) => { const x = n.rc && n.kd === kd && new RegExp('^' + a + '(\\d+)$').exec(n.no); return x ? Math.max(z, Number(x[1])) : z; }, 0); return a + String(m + 1).padStart(4, '0'); } const k = kd === 'cn' ? 'nextCn' : 'nextDn', no = lxNo(kd, d) || (kd === 'cn' ? 'CN-' : 'DN-') + String(db.settings[k]).padStart(4, '0'); return no; }
 /* bills of the party that the note can belong to */
 function fnBills(p, pid){ if(!pid) return []; if(p === 'c') return db.invoices.filter(i => i.cid === pid && i.total > 0).map(i => ({ k:i.no, no:i.no, d:i.cd, t:i.total, due:billDue(i), rates:[...new Set(totals(i).all.map(x => x.gst))], inter:isInter(i.pos) })).reverse();
-  const m = new Map(); db.purchases.forEach(x => { if(x.sid !== pid) return; const k = x.pno || x.id, o = m.get(k) || { k, no:x.bill || k, d:x.date, t:0, rates:new Set(), inter:isInter(x.sst || stCode((x.sgstin || '').slice(0, 2)) || db.settings.st) }; o.t = r2p(o.t + pAmt(x)); if(!x.ro) o.rates.add(Number(x.gst) || 0); m.set(k, o); }); return [...m.values()].map(o => Object.assign(o, { rates:[...o.rates] })).reverse(); }
+  const m = new Map(); db.purchases.forEach(x => { if(x.sid !== pid) return; const k = x.pno || x.id, o = m.get(k) || { k, no:x.bill || k, d:x.date, t:0, rates:new Set(), inter:ttInter(x, x.sst || stCode((x.sgstin || '').slice(0, 2)) || db.settings.st) }; o.t = r2p(o.t + pAmt(x)); if(!x.ro) o.rates.add(Number(x.gst) || 0); m.set(k, o); }); return [...m.values()].map(o => Object.assign(o, { rates:[...o.rates] })).reverse(); }
 /* the entry itself, from what is typed; every wrong thing is told and nothing is written */
 function fnMake(v, was){ const K = FNK[v.kind]; if(!K) lxErr('नोट की क़िस्म चुनें', 'Choose the kind of note'); const g = gnGet(v.kind); if(!g.on && (!was || was.nat !== v.kind)) lxErr('यह GST प्रकृति बंद है', 'This GST nature is switched off');
   lxOpenOn(v.date); if(!was && g.f > v.date) lxErr('यह GST प्रकृति ' + fmtDate(g.f) + ' से लागू है', 'This GST nature applies from ' + fmtDate(g.f));
@@ -14474,7 +14482,7 @@ const IT_W = [['', '—', '—'], ['bl', 'रोका हुआ क्रेड
 const IT_P = [['', 'नहीं देखा', 'Not checked'], ['ok', 'मिल गया', 'Matched'], ['df', 'रक़म अलग', 'Amount differs'], ['no', 'portal पर नहीं', 'Not on the portal']];
 const itT = (A, v) => { const x = A.find(z => z[0] === v) || A[0]; return L(x[1], x[2]); }, itStN = s => L(IT_S[s][0], IT_S[s][1]), itRows = k => db.purchases.filter(p => (p.pno || p.id) === k), itGet = (k, g) => { const p = (g || itRows(k))[0]; return p ? (db.lx.it || []).find(r => r.k === k && r.sid === p.sid) || null : null; };
 /* each taxed row of the bill, with its own CGST, SGST, IGST */
-function itLines(k, r, g){ g = g || itRows(k); const old = r ? r.l.slice() : []; return g.filter(p => !p.ro && !p.af && pTax(p)).map(p => { const tx = r2p(pTax(p)), z = isInter(p.sst || stCode((p.sgstin || '').slice(0, 2))) ? { i:tx, c:0, s:0 } : { i:0, c:r2p(Math.floor(r2p(tx * 100) / 2) / 100), s:r2p(tx - Math.floor(r2p(tx * 100) / 2) / 100) }, at = old.findIndex(o => (o.iid || '') === (p.iid || '') && o.n === p.n), o = at < 0 ? null : old.splice(at, 1)[0], it = p.iid && itemById(p.iid); return Object.assign({ iid:p.iid || '', n:p.n, g:Number(p.gst) || 0, tx, cs:0 }, z, { p:o && o.p !== undefined ? o.p : null, cat:(o && o.cat) || (p.tt && ['in', 'sv', 'cap'].includes(p.tt.itc) && p.tt.itc) || (it && it.svc ? 'sv' : 'in'), why:(o && o.why) || '', v:!!(o && o.v && o.tx === tx) }); }); }
+function itLines(k, r, g){ g = g || itRows(k); const old = r ? r.l.slice() : []; return g.filter(p => !p.ro && !p.af && pTax(p)).map(p => { const tx = r2p(pTax(p)), z = ttInter(p, p.sst || stCode((p.sgstin || '').slice(0, 2))) ? { i:tx, c:0, s:0 } : { i:0, c:r2p(Math.floor(r2p(tx * 100) / 2) / 100), s:r2p(tx - Math.floor(r2p(tx * 100) / 2) / 100) }, at = old.findIndex(o => (o.iid || '') === (p.iid || '') && o.n === p.n), o = at < 0 ? null : old.splice(at, 1)[0], it = p.iid && itemById(p.iid); return Object.assign({ iid:p.iid || '', n:p.n, g:Number(p.gst) || 0, tx, cs:0 }, z, { p:o && o.p !== undefined ? o.p : null, cat:(o && o.cat) || (p.tt && ['in', 'sv', 'cap'].includes(p.tt.itc) && p.tt.itc) || (it && it.svc ? 'sv' : 'in'), why:(o && o.why) || '', v:!!(o && o.v && o.tx === tx) }); }); }
 const itPart = (l, f) => l.p === null || l.p === undefined ? 0 : f === 'tx' ? r2p(itPart(l, 'i') + itPart(l, 'c') + itPart(l, 's')) : r2p((l[f] || 0) * l.p / 100);
 function itSum(L0){ const o = { tx:0, el:0, no:0, wait:0, i:0, c:0, s:0 }; L0.forEach(l => { o.tx = r2p(o.tx + l.tx); if(l.p === null || l.p === undefined){ o.wait = r2p(o.wait + l.tx); return; } const e = itPart(l, 'tx'); o.el = r2p(o.el + e); o.no = r2p(o.no + l.tx - e); ['i', 'c', 's'].forEach(f => { o[f] = r2p(o[f] + itPart(l, f)); }); }); return o; }
 const itNet = r => { const o = { cl:0, rv:0, i:0, c:0, s:0 }; ((r && r.c) || []).forEach(x => { const m = x.t === 'rv' ? -1 : 1; o.cl = r2p(o.cl + m * x.a); if(x.t === 'rv') o.rv = r2p(o.rv + x.a); if(x.t === 'rc') o.rv = r2p(o.rv - x.a); ['i', 'c', 's'].forEach(f => { o[f] = r2p(o[f] + m * x[f]); }); }); return o; };
@@ -14512,15 +14520,15 @@ function itCard(r){ const A = itReg(r), S = { tx:0, el:0, no:0, wait:0, cl:0 }; 
 
 /* ================= phase 2.1: what is known about the party and the item, beside the bill ================= */
 /* figures of cost and of the whole account only for a person who may see reports */
-function inParty(ty, pid, on, skip){ const C = ty === 'c', p = (C ? db.customers : db.suppliers).find(x => x.id === pid); if(!p || pid === 'CASH') return null; const rep = can('rep'), key = ty + ':' + pid, g = String(p.gstin || '').trim(), st = p.st || stCode(g.slice(0, 2)), o = { mob:p.phone || '', gstin:g, reg:g ? L('रजिस्टर्ड', 'Registered') : L('GSTIN नहीं', 'No GSTIN'), st:st ? stName(st) : '', days:p.cdays || 0, limit:p.climit || 0 }; if(!rep) return o;
+function inParty(ty, pid, on, skip){ const C = ty === 'c', p = (C ? db.customers : db.suppliers).find(x => x.id === pid); if(!p || pid === 'CASH') return null; const rep = can('rep'), key = ty + ':' + pid, g = String(p.gstin || '').trim(), st = p.st || stCode(g.slice(0, 2)), o = { code:p.code || '', mob:p.phone || '', gstin:g, reg:g ? L('रजिस्टर्ड', 'Registered') : L('GSTIN नहीं', 'No GSTIN'), st:st ? stName(st) : '', days:p.cdays || 0, limit:p.climit || 0 }; if(!rep) return o;
   const sg = v => r2p(C ? v : -v); o.now = sg(accBal(key)); if(on && on !== today()) o.then = sg(accBal(key, on)); if(C) o.late = r2p(db.invoices.reduce((a, i) => a + (i.cid === pid && !i.paid && i.no !== skip && i.due && i.due < today() ? Math.max(0, billDue(i)) : 0), 0));
-  let last = null; const see = (d, k, a) => { if(d && (!last || d >= last[0])) last = [d, k, a]; }; if(C) db.invoices.forEach(i => { if(i.cid === pid && i.no !== skip) see(i.cd, i.no, i.total); }); else { const M = new Map(); db.purchases.forEach(x => { if(x.sid === pid){ const k = x.pno || x.id, z = M.get(k) || [x.date, x.bill || k, 0]; z[2] += pAmt(x); M.set(k, z); } }); M.forEach(z => see(...z)); } db.payments.forEach(x => { if(x.ty === ty && x.pid === pid) see(x.date, C ? L('मिला', 'Received') : L('दिया', 'Paid'), x.amt); }); if(last) o.last = last; return o; }
+  let last = null; const see = (d, k, a) => { if(d && (!last || d >= last[0])) last = [d, k, a]; }; if(C) db.invoices.forEach(i => { if(i.cid === pid && i.no !== skip) see(i.cd, i.no, i.total); }); else { const M = new Map(); db.purchases.forEach(x => { if(x.sid === pid){ const k = x.pno || x.id, z = M.get(k) || [x.date, x.bill || k, 0]; z[2] += pAmt(x); M.set(k, z); } }); M.forEach(z => see(...z)); } db.payments.forEach(x => { if(x.ty === ty && x.pid === pid) see(x.date, C ? L('मिला', 'Received') : L('दिया', 'Paid'), x.amt); }); if(last) o.last = last; o.bills = lxBills(ty, pid).filter(b => b.v !== skip); return o; }
 const inDC = (v, C) => money(Math.abs(v)) + (Math.abs(v) < 0.005 ? '' : (v > 0) === C ? ' Dr' : ' Cr');
 function inItem(it, P){ const rep = can('rep'), o = { bc:it.bc || '', hsn:it.hsn || '', gst:Number(it.gst) || 0, unit:uLabel(it.unit), all:it.svc ? null : Number(it.stock) || 0 }; for(let i = db.invoices.length - 1; i >= 0 && !o.ls; i--){ const l = db.invoices[i].lines.find(x => x.iid === it.id && x.q > 0); if(l) o.ls = [db.invoices[i].cd, l.r]; } if(rep) for(let i = db.purchases.length - 1; i >= 0 && !o.lp; i--){ const p = db.purchases[i]; if(p.iid === it.id && p.q > 0) o.lp = [p.date, p.r]; } return o; }
 { const o = pvInfo; pvInfo = function(k, r){ o.apply(this, arguments); const el = pvView(k).querySelector('#pvSide'); if(!el) return; const d = pvDoc(k), P = k === 'purch', C = !P, l = d.lines[r], it = l && l.iid && itemById(l.iid), kv = (a, b) => `<div class="kv"><span>${a}</span><b>${b}</b></div>`;
-  if(it){ const x = inItem(it, P); el.insertAdjacentHTML('beforeend', `<div id="inItem"><h5>${L('सामान की और जानकारी', 'More about the item')}</h5>${x.bc ? kv(L('कोड / बारकोड', 'Code / barcode'), esc(x.bc)) : ''}${x.hsn ? kv(it.svc ? 'SAC' : 'HSN', esc(x.hsn)) : ''}${kv(L('इकाई', 'Unit'), esc(x.unit))}${kv('GST', fmtIn(x.gst) + '%')}${x.all !== null ? kv(L('सब गोदाम का स्टॉक', 'Stock in all godowns'), fmtQty(x.all)) : ''}${x.ls ? kv(L('पिछली बिक्री ', 'Last sale ') + fmtDate(x.ls[0]), money(x.ls[1])) : ''}${x.lp ? kv(L('पिछली ख़रीद ', 'Last purchase ') + fmtDate(x.lp[0]), money(x.lp[1])) : ''}</div>`); }
+  if(it){ const x = inItem(it, P); if(C){ const c0 = db.customers.find(y => y.id === d.cid); x.pr = c0 && c0.prates && c0.prates[it.id] || 0; } el.insertAdjacentHTML('beforeend', `<div id="inItem"><h5>${L('सामान की और जानकारी', 'More about the item')}</h5>${x.bc ? kv(L('कोड / बारकोड', 'Code / barcode'), esc(x.bc)) : ''}${x.hsn ? kv(it.svc ? 'SAC' : 'HSN', esc(x.hsn)) : ''}${kv(L('इकाई', 'Unit'), esc(x.unit))}${kv('GST', fmtIn(x.gst) + '%')}${x.all !== null ? kv(L('सब गोदाम का स्टॉक', 'Stock in all godowns'), fmtQty(x.all)) : ''}${x.pr ? kv(L('इस पार्टी का रेट', 'Rate for this party'), money(x.pr)) : ''}${l.dp ? kv(L('छूट', 'Discount'), fmtIn(l.dp) + '%') : ''}${l.batch ? kv(L('बैच', 'Batch'), esc(l.batch) + (l.exp ? ' · ' + fmtDate(l.exp) : '')) : ''}${x.ls ? kv(L('पिछली बिक्री ', 'Last sale ') + fmtDate(x.ls[0]), money(x.ls[1])) : ''}${x.lp ? kv(L('पिछली ख़रीद ', 'Last purchase ') + fmtDate(x.lp[0]), money(x.lp[1])) : ''}</div>`); }
   const pid = P ? (db.suppliers.find(s => s.name.trim().toLowerCase() === (d.supplier || '').trim().toLowerCase()) || {}).id : d.cid, on = P ? d.date : d.cd, x = pid && inParty(P ? 's' : 'c', pid, on, editingNo); if(!x) return;
-  el.insertAdjacentHTML('beforeend', `<div id="inParty"><h5>${L('पार्टी की और जानकारी', 'More about the party')}</h5>${x.now !== undefined ? kv(L('आज का बाक़ी', 'Balance today'), inDC(C ? x.now : x.now, C)) : ''}${x.then !== undefined ? kv(L('बिल की तारीख़ पर बाक़ी', 'Balance on the bill date'), inDC(x.then, C)) : ''}${x.late ? kv(L('तारीख़ निकल चुकी', 'Overdue'), `<span class="due">${money(x.late)}</span>`) : ''}${x.days ? kv(L('उधार के दिन', 'Credit days'), x.days) : ''}${x.mob ? kv(L('मोबाइल', 'Mobile'), esc(x.mob)) : ''}${kv('GSTIN', esc(x.gstin || '—'))}${kv(L('रजिस्ट्रेशन', 'Registration'), x.reg)}${x.st ? kv(L('राज्य', 'State'), esc(x.st)) : ''}${x.last ? kv(L('पिछला लेनदेन ', 'Last entry ') + fmtDate(x.last[0]) + ' · ' + esc(x.last[1]), money(x.last[2])) : ''}</div>`); }; }
+  el.insertAdjacentHTML('beforeend', `<div id="inParty"><h5>${L('पार्टी की और जानकारी', 'More about the party')}</h5>${x.now !== undefined ? kv(L('आज का बाक़ी', 'Balance today'), inDC(C ? x.now : x.now, C)) : ''}${x.then !== undefined ? kv(L('बिल की तारीख़ पर बाक़ी', 'Balance on the bill date'), inDC(x.then, C)) : ''}${x.late ? kv(L('तारीख़ निकल चुकी', 'Overdue'), `<span class="due">${money(x.late)}</span>`) : ''}${x.days ? kv(L('उधार के दिन', 'Credit days'), x.days) : ''}${x.mob ? kv(L('मोबाइल', 'Mobile'), esc(x.mob)) : ''}${x.code ? kv(L('पार्टी कोड', 'Party code'), esc(x.code)) : ''}${kv('GSTIN', esc(x.gstin || '—'))}${kv(L('रजिस्ट्रेशन', 'Registration'), x.reg)}${x.st ? kv(L('राज्य', 'State'), esc(x.st)) : ''}${kv(L('सप्लाई का राज्य', 'Place of supply'), esc(stName(P ? purchPos(d) : d.pos || stCode((d.cgstin || '').slice(0, 2)) || db.settings.st || '')))}${x.last ? kv(L('पिछला लेनदेन ', 'Last entry ') + fmtDate(x.last[0]) + ' · ' + esc(x.last[1]), money(x.last[2])) : ''}${x.bills && x.bills.length ? `<details><summary>${L('बाक़ी बिल', 'Bills due')} (${x.bills.length}) · ${money(sumBy(x.bills, b => b.due))}</summary>${x.bills.slice(0, 20).map(b => kv(esc(b.no) + ' · ' + fmtDate(b.d), money(b.due))).join('')}</details>` : ''}</div>`); }; }
 
 /* ================= phase 2.1: GST nature in a payment and in a journal ================= */
 /* accounts that go with a nature; the amounts are always typed by the person, nothing is worked out or posted by itself */
@@ -14535,6 +14543,36 @@ function lvNatOk(v, l){ const n = gnGet(v.nat), a = l.map(x => x.k); if(!n || !n
   if(lvTaxN(v.nat)){ if(!can('del')) lxErr('टैक्स का सुधार करने का अधिकार आपके पास नहीं है', 'You do not have the right to adjust tax'); if(!a.some(lvTaxA)) lxErr('इसमें टैक्स का कोई खाता चाहिए', 'This needs a tax account'); if(!v.nref) lxErr('किस बिल या महीने का सुधार है, वह लिखें', 'Type the bill or month this is for'); const t0 = lvTot(v); if(db.lx.pv.some(x => x.id !== v.id && x.s !== 'cancel' && x.nat === v.nat && sameTxt(x.nref || '', v.nref) && Math.abs(lvTot(x) - t0) < 0.005)) lxErr('इसी बिल / महीने का यही सुधार पहले से लिखा है', 'The same adjustment is already written for this bill / month'); } }
 /* the words used last in the same kind of voucher */
 function lvSame(){ const v = lvRead(), p = [...db.lx.pv].reverse().find(x => x.id !== v.id && x.b === v.b && x.s !== 'cancel' && x.note); if(!p){ toast(L('पिछला विवरण नहीं मिला', 'No earlier description')); return; } $id('lv_n').value = p.note; $id('lv_n').focus(); lvRead(); }
+
+let VI_OPEN = false;
+/* ================= phase 2.1: what is known about the voucher itself ================= */
+/* only on the screen; nothing of this goes to the printed bill, its PDF or a message */
+const viWhen = ts => ts ? new Date(ts).toLocaleString('en-IN', { day:'2-digit', month:'2-digit', year:'2-digit', hour:'numeric', minute:'2-digit' }) : '';
+const viSer = no => { const m = /^(.*?)\d+\D*$/.exec(String(no || '')); return m && m[1] ? m[1] : ''; };
+const viQt = ids => [...new Set(ids.filter(Boolean))].map(id => (db.quotes.find(q => q.id === id) || {}).no).filter(Boolean).join(', ');
+function viPaid(tot, due){ return tot <= 0 ? '—' : due <= 0.004 ? L('पूरा चुकता', 'Fully paid') : due < tot - 0.004 ? L('कुछ मिला, बाक़ी ', 'Part paid, due ') + money(due) : L('पूरा बाक़ी ', 'Not paid, due ') + money(due); }
+/* k: sale or purch; d: what is on the screen; key: the saved bill, if it is one */
+function viRows(k, d, key){ const P = k === 'purch', g = P && key ? db.purchases.filter(p => (p.pno || p.id) === key) : [], s = P ? g[0] : key && db.invoices.find(i => i.no === key), no = key || pvNo(k, PV[k] ? PV[k].at : 0), T = d.tt || d.tg || (s && (s.tt || s.tg)), R = [], add = (id, a, b) => { if(b) R.push([id, a, String(b)]); };
+  add('type', L('वाउचर', 'Voucher'), (P ? L('ख़रीद', 'Purchase') : L('बिक्री', 'Sale')) + (T && T.n ? ' · ' + ttName(T) : '')); add('ser', L('सीरीज़', 'Series'), viSer(no)); add('no', P ? L('अंदरूनी नंबर', 'Internal number') : L('बिल नंबर', 'Bill number'), no);
+  if(P){ add('bill', L('सप्लायर का बिल नंबर', 'Supplier bill number'), d.bill || (s && s.bill)); add('bdt', L('सप्लायर के बिल की तारीख़', 'Date on the supplier bill'), fmtDate(d.bdt || d.date)); }
+  add('date', L('हिसाब की तारीख़', 'Date in the books'), fmtDate(P ? d.date : d.cd)); add('ent', L('कब लिखा', 'Entered on'), viWhen(s && (s.cts || (!P && s.ts)))); add('ref', L('रेफ़रेंस', 'Reference'), d.ref);
+  if(P) add('po', L('ख़रीद ऑर्डर', 'Purchase order'), viQt((d.lines || []).map(l => l.po))); else { add('so', L('बिक्री ऑर्डर', 'Sales order'), viQt([d.qso])); add('dc', L('चालान', 'Challan'), viQt([d.qdc])); }
+  if(s){ add('by', L('किसने बनाया', 'Made by'), s.by || (s.cts ? L('मालिक', 'Owner') : '')); if(s.mts) add('mby', L('किसने बदला', 'Changed by'), (s.mby || L('मालिक', 'Owner')) + ' · ' + viWhen(s.mts)); }
+  if(!P && s && s.okBy) add('ok', L('मंज़ूरी', 'Approval'), L('मंज़ूर: ', 'Approved by ') + s.okBy + (s.mk ? ' (' + L('बनाया ', 'made by ') + s.mk + ')' : ''));
+  if(P && s){ const st = itSt(key, g); if(st !== 'na') add('itc', 'ITC', IT_S[st] ? L(IT_S[st][0], IT_S[st][1]) : st); }
+  add('acc', L('हिसाब में', 'Accounting'), s ? L('चढ़ चुका', 'In the books') : L('अभी सेव नहीं हुआ', 'Not saved yet')); if(s && can('rep')) add('pay', L('भुगतान', 'Payment'), P ? viPaid(sumBy(g, pAmt), purDue(key)) : viPaid(s.total, s.paid ? 0 : billDue(s))); return R; }
+const viHTML = R => R.map(r => `<div class="kv" data-vi="${r[0]}"><span>${r[1]}</span><b>${esc(r[2])}</b></div>`).join('');
+{ const o = pvInfo; pvInfo = function(k, r){ o.apply(this, arguments); const el = pvView(k).querySelector('#pvSide'); if(!el) return; const d = pvDoc(k), key = k === 'purch' ? d.edit : editingNo; el.insertAdjacentHTML('beforeend', `<details id="inVch"${VI_OPEN ? ' open' : ''} ontoggle="VI_OPEN=this.open"><summary>${L('वाउचर की जानकारी', 'About this voucher')}</summary>${viHTML(viRows(k, d, key))}</details>`); }; }
+/* the same for a saved bill, opened from its preview */
+function viOpen(k, key){ const P = k === 'pur', s = P ? db.purchases.find(p => (p.pno || p.id) === key) : db.invoices.find(i => i.no === key); if(!s) return; const d = P ? Object.assign({}, s, { lines:db.purchases.filter(p => (p.pno || p.id) === key) }) : s; openWin(`<h3>ℹ️ ${L('वाउचर की जानकारी', 'About this voucher')}</h3><div id="viBox">${viHTML(viRows(P ? 'purch' : 'sale', d, key))}</div><div style="margin-top:12px"><button class="gray" onclick="closePreview()">${t('close')}</button></div>`); }
+/* saved words and the last words used, beside the description box of receipt, payment, contra, journal and cash */
+const narB = id => ` <button type="button" class="light sm" data-nar="${id}" onclick="lxNarPick('${id}')">📝 ${L('तैयार विवरण', 'Saved words')}</button> <button type="button" class="light sm" data-narp="${id}" onclick="narLast('${id}')">🔁 ${L('पिछला दोहराएँ', 'Repeat the last')}</button>`;
+const STN = {};
+/* the row the person was last in; a new line is not touched when it is still empty */
+function stNar(k, last){ const v = $id(k + 'View'), R = ST[k] || []; let i = STN[k] === undefined ? 0 : STN[k]; if(!R[i] || !v.querySelector(`[data-si="${i}"][data-sf="note"]`)) i = 0; const el = v.querySelector(`[data-si="${i}"][data-sf="note"]`); if(!el) return; if(last) narLast(el, { rcpt:'rc_note', pay:'pv_note', contra:'ct_note', jv:'jv_note' }[k]); else lxNarPick(el); }
+function narLast(id, as){ const el = typeof id === 'string' ? $id(id) : id; if(!el) return; id = as || id; const T = { rc_note:() => db.payments.filter(p => p.ty === 'c' && !p.auto), pv_note:() => db.payments.filter(p => p.ty === 's' && !p.auto).concat(db.journals.filter(j => j.kind === 'pv')), ct_note:() => db.journals.filter(j => j.kind === 'ct'), jv_note:() => db.journals.filter(j => j.kind === 'jv' || !j.kind), ca_note:() => db.cashbook }[id], x = T && T().filter(y => y.note).sort((a, b) => (a.date || '').localeCompare(b.date || '')).pop(); if(!x){ toast(L('पिछला विवरण नहीं मिला', 'No earlier description')); return; } el.value = x.note; el.dispatchEvent(new Event('input', { bubbles:true })); el.focus(); }
+/* a code of a party must be its own */
+function codeBad(ty, id, code){ const c = String(code || '').trim(); return !!c && (ty === 'c' ? db.customers : db.suppliers).some(x => x.id !== id && sameTxt(x.code, c)); }
 </script>
 </body>
 </html>
