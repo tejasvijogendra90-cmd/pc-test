@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build 2027-01-09). Not merged into `main`, not live.
 
-- Original commit: `0ba8eb8` (app code `16f7b7c`). New app code: `942f073`. Branch: `feature/pc-accounting-phase-02`.
+- Original commit: `0ba8eb8` (app code `16f7b7c`). New app code: `15dc57d`. Branch: `feature/pc-accounting-phase-02`.
 - Numbers beside function names are lines of `index.html` at that commit. All data in the tests is invented.
 
 All of it is in `index.html`. The tests are in `lekha-tests/r70.js` to `r76.js`; expected and actual figures are in PHASE_02_TEST_REPORT.md.

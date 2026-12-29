@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build 2027-01-09). Not merged into `main`, not live.
 
-- Original commit: `0ba8eb8` (app code `16f7b7c`). New app code: `942f073`. Branch: `feature/pc-accounting-phase-02`.
+- Original commit: `0ba8eb8` (app code `16f7b7c`). New app code: `15dc57d`. Branch: `feature/pc-accounting-phase-02`.
 - Numbers beside function names are lines of `index.html` at that commit. All data in the tests is invented.
 
 **The 100 tests: 100 PASS, 0 FAIL, 0 BLOCKED, 0 NOT TESTED.** Letters beside a number are extra cases of the same test. The table is written by a program from the result files of the last run.
