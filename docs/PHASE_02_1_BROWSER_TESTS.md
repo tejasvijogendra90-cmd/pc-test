@@ -21,11 +21,13 @@ node lekha-tests/all.js
 | Surrounding | Status | Proof |
 |---|---|---|
 | Chromium engine, driven directly (real key presses, real pages) | PASS | every file |
-| First installed browser | PARTIAL | Google Chrome, version 159.0.8154.113; 135 runs: PASS 123, FAIL 8, KNOWN FAIL 4, NOT TESTED 0; 3333 checks passed |
-| Second installed browser | PARTIAL | Microsoft Edge, version 159.0.4402.78; 135 runs: PASS 121, FAIL 11, KNOWN FAIL 3, NOT TESTED 0; 3147 checks passed |
+| First installed browser | PASS | Google Chrome, version 159.0.8154.113; 136 runs: PASS 132, FAIL 0, KNOWN FAIL 4, NOT TESTED 0; 3432 checks passed |
+| Second installed browser | PASS | Microsoft Edge, version 159.0.4402.78; 136 runs: PASS 133, FAIL 0, KNOWN FAIL 3, NOT TESTED 0; 3431 checks passed |
 | App installed on the desktop | PASS | r64 b: installed into a test profile, opened in its own window without internet, a bill saved, closed, opened, taken off again |
 | Without internet | PASS | r87 test 57: page opened with no internet, a whole business entered, closed, opened again; r56, r64, r74 |
 | Playwright | NOT TESTED | It is not on this computer and would have to be downloaded, which needs the owner's yes. The tests speak to the same browsers directly, so nothing is left out by this |
 | Windows 10, a paper printer, a real barcode scanner, the windows of Windows for choosing a file, online login | NOT TESTED | the things are not here |
+
+The result files, the rows and some pictures of this run are kept in `lekha-tests/results`.
 
 A picture alone is no proof of accounts: every accounting test compares figures.

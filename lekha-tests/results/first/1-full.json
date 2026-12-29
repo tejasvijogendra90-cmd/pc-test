@@ -1,0 +1,1402 @@
+{
+ "commit": "7aefe43e461cc1a1a18ffba51e2fb43cb6e55802",
+ "uncommitted": false,
+ "app": "f68188518110d7689d84d7e46ad0f3a1a48f99ffdb097c09d8e61a5433ecc08e",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-29T13:42:10.406Z",
+ "summary": {
+  "files": 135,
+  "planned": 135,
+  "PASS": 123,
+  "FAIL": 8,
+  "KNOWN FAIL": 4,
+  "NOT TESTED": 0,
+  "checksPassed": 3333,
+  "minutes": 26.1
+ },
+ "tests": [
+  {
+   "group": "A",
+   "test": "r51",
+   "status": "PASS",
+   "passed": 51,
+   "failed": 0,
+   "seconds": 33,
+   "fails": [],
+   "text": "text/r51.txt"
+  },
+  {
+   "group": "A",
+   "test": "r52 a",
+   "status": "FAIL",
+   "passed": 24,
+   "failed": 1,
+   "seconds": 36,
+   "fails": [
+    "FAIL customers screen by the menu :: {\"tag\":\"BUTTON\",\"id\":\"\",\"d\":{\"k\":\"cust\"},\"v\":\"\",\"t\":\"👥\\nग्राहक\",\"cls\":\"mi\",\"seen\":true,\"tab\":\"home\"}"
+   ],
+   "text": "text/r52_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r52 b",
+   "status": "PASS",
+   "passed": 24,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r52_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r53",
+   "status": "PASS",
+   "passed": 33,
+   "failed": 0,
+   "seconds": 32,
+   "fails": [],
+   "text": "text/r53.txt"
+  },
+  {
+   "group": "A",
+   "test": "r54 a",
+   "status": "PASS",
+   "passed": 54,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r54_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r54 b",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 41,
+   "fails": [],
+   "text": "text/r54_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r55",
+   "status": "PASS",
+   "passed": 30,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r55.txt"
+  },
+  {
+   "group": "A",
+   "test": "r56 b",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 22,
+   "fails": [],
+   "text": "text/r56_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r57 0",
+   "status": "PASS",
+   "passed": 65,
+   "failed": 0,
+   "seconds": 30,
+   "fails": [],
+   "text": "text/r57_0.txt"
+  },
+  {
+   "group": "A",
+   "test": "r57 1",
+   "status": "PASS",
+   "passed": 62,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r57_1.txt"
+  },
+  {
+   "group": "A",
+   "test": "r56 a",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 57,
+   "fails": [],
+   "text": "text/r56_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r57 2",
+   "status": "PASS",
+   "passed": 62,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r57_2.txt"
+  },
+  {
+   "group": "A",
+   "test": "r58",
+   "status": "PASS",
+   "passed": 29,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r58.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 trf",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_trf.txt"
+  },
+  {
+   "group": "A",
+   "test": "r59",
+   "status": "PASS",
+   "passed": 18,
+   "failed": 0,
+   "seconds": 32,
+   "fails": [],
+   "text": "text/r59.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 sadj",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_sadj.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 pcount",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_pcount.txt"
+  },
+  {
+   "group": "A",
+   "test": "r57 3",
+   "status": "PASS",
+   "passed": 21,
+   "failed": 0,
+   "seconds": 76,
+   "fails": [],
+   "text": "text/r57_3.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 bom",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r60_bom.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 sal",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_sal.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 chq",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_chq.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 tds",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_tds.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 ccb",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_ccb.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 fx",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_fx.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 acc",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_acc.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 cash",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_cash.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 recur",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_recur.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 pos",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_pos.txt"
+  },
+  {
+   "group": "A",
+   "test": "r61 a",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r61_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r61 b",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r61_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r61 c",
+   "status": "PASS",
+   "passed": 15,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r61_c.txt"
+  },
+  {
+   "group": "A",
+   "test": "r62 b",
+   "status": "PASS",
+   "passed": 17,
+   "failed": 0,
+   "seconds": 20,
+   "fails": [],
+   "text": "text/r62_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r63 b",
+   "status": "PASS",
+   "passed": 27,
+   "failed": 0,
+   "seconds": 33,
+   "fails": [],
+   "text": "text/r63_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r62 a",
+   "status": "PASS",
+   "passed": 40,
+   "failed": 0,
+   "seconds": 77,
+   "fails": [],
+   "text": "text/r62_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r63 c",
+   "status": "PASS",
+   "passed": 23,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r63_c.txt"
+  },
+  {
+   "group": "A",
+   "test": "r63 a",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 83,
+   "fails": [],
+   "text": "text/r63_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r64 a",
+   "status": "PASS",
+   "passed": 10,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r64_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r64 c",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r64_c.txt"
+  },
+  {
+   "group": "A",
+   "test": "r64 b",
+   "status": "PASS",
+   "passed": 13,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r64_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 a",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 41,
+   "fails": [],
+   "text": "text/r65_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 b",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r65_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 e",
+   "status": "PASS",
+   "passed": 14,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r65_e.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 d",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r65_d.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 c",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 80,
+   "fails": [],
+   "text": "text/r65_c.txt"
+  },
+  {
+   "group": "A",
+   "test": "r67",
+   "status": "PASS",
+   "passed": 23,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r67.txt"
+  },
+  {
+   "group": "A",
+   "test": "r66",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r66.txt"
+  },
+  {
+   "group": "B",
+   "test": "cmp50",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/cmp50.txt"
+  },
+  {
+   "group": "A",
+   "test": "r68 a",
+   "status": "PASS",
+   "passed": 23,
+   "failed": 0,
+   "seconds": 28,
+   "fails": [],
+   "text": "text/r68_a.txt"
+  },
+  {
+   "group": "C",
+   "test": "r70 1/2",
+   "status": "PASS",
+   "passed": 20,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r70_1_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r71 1/2",
+   "status": "PASS",
+   "passed": 14,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r71_1_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r70 2/2",
+   "status": "PASS",
+   "passed": 20,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r70_2_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r71 2/2",
+   "status": "PASS",
+   "passed": 13,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r71_2_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 1/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r72_1_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 2/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r72_2_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 3/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r72_3_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r73 2/2",
+   "status": "PASS",
+   "passed": 16,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r73_2_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r73 1/2",
+   "status": "PASS",
+   "passed": 18,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r73_1_2.txt"
+  },
+  {
+   "group": "A",
+   "test": "r68 b",
+   "status": "PASS",
+   "passed": 22,
+   "failed": 0,
+   "seconds": 97,
+   "fails": [],
+   "text": "text/r68_b.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 1/4",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r74_1_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 2/4",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 39,
+   "fails": [],
+   "text": "text/r74_2_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 3/4",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r74_3_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 a",
+   "status": "PASS",
+   "passed": 28,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r76_a.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 4/4",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 24,
+   "fails": [],
+   "text": "text/r74_4_4.txt"
+  },
+  {
+   "group": "D",
+   "test": "r75",
+   "status": "PASS",
+   "passed": 17,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r75.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 b",
+   "status": "FAIL",
+   "passed": 11,
+   "failed": 1,
+   "seconds": 33,
+   "fails": [
+    "FAIL new loan window: keys stay inside, nothing behind opens, Esc closes and the place comes back :: {\"inn\":true,\"out\":0,\"hid\":0,\"same\":true,\"asked\":false,\"from\":\"SELECTlvf_stAll\\nRegular (in the \",\"to\":\"INPUTln_w\"}"
+   ],
+   "text": "text/r76_b.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 c",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r76_c.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 1/3",
+   "status": "PASS",
+   "passed": 8,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r78_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 2/3",
+   "status": "PASS",
+   "passed": 8,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r78_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 3/3",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r78_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 1/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r80_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 2/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r80_2_3.txt"
+  },
+  {
+   "group": "D",
+   "test": "r77 there and back",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 52,
+   "fails": [],
+   "text": "text/r77_there_and_back.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 3/3",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r80_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r81 1/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r81_1_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r81 2/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r81_2_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r82",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r82.txt"
+  },
+  {
+   "group": "E",
+   "test": "r83 1/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r83_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r83 2/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r83_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r83 3/3",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r83_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r84 1/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r84_1_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r84 2/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r84_2_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r85 1/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r85_1_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r85 2/2",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r85_2_2.txt"
+  },
+  {
+   "group": "E",
+   "test": "r86",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r86.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 2/3",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r87_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 3/3",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r87_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 1/3",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 34,
+   "fails": [],
+   "text": "text/r87_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r88 a",
+   "status": "PASS",
+   "passed": 9,
+   "failed": 0,
+   "seconds": 22,
+   "fails": [],
+   "text": "text/r88_a.txt"
+  },
+  {
+   "group": "E",
+   "test": "r90",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r90.txt"
+  },
+  {
+   "group": "E",
+   "test": "r88 b",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r88_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r89 app of phase 02",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r89_app_of_phase_02.txt"
+  },
+  {
+   "group": "E",
+   "test": "r79 there and back",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 62,
+   "fails": [],
+   "text": "text/r79_there_and_back.txt"
+  },
+  {
+   "group": "F",
+   "test": "run",
+   "status": "KNOWN FAIL",
+   "passed": 263,
+   "failed": 3,
+   "seconds": 50,
+   "fails": [
+    "FAIL H1 Help shows app and guide version 2026-12-27, its shown links, and no hidden GST portal link :: मदद",
+    "FAIL H3 Hindi guide holds the new texts :: [\"2027-01-09\"]",
+    "FAIL H4 English guide holds the new texts :: [\"2027-01-09\"]"
+   ],
+   "text": "text/run.txt"
+  },
+  {
+   "group": "E",
+   "test": "r89 app 1.1.10",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 102,
+   "fails": [],
+   "text": "text/r89_app_1.1.10.txt"
+  },
+  {
+   "group": "F",
+   "test": "r2-extra",
+   "status": "FAIL",
+   "passed": 5,
+   "failed": 1,
+   "seconds": 13,
+   "fails": [
+    "FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {\"sheets\":16,\"names\":[\"Sales register\",\"Sale items\",\"Purchase register\",\"Bill charges\",\"Input credit check\",\"Multi-line vouchers\",\"Returns\",\"Receipts & payments\",\"Journals\",\"Cash book\",\"Parties\",\"Items\",\"Trial balance\",\"GST summary\",\"TDS TCS\",\"About\"],\"rows\":1}"
+   ],
+   "text": "text/r2-extra.txt"
+  },
+  {
+   "group": "F",
+   "test": "r2",
+   "status": "PASS",
+   "passed": 96,
+   "failed": 0,
+   "seconds": 50,
+   "fails": [],
+   "text": "text/r2.txt"
+  },
+  {
+   "group": "F",
+   "test": "r3",
+   "status": "PASS",
+   "passed": 118,
+   "failed": 0,
+   "seconds": 28,
+   "fails": [],
+   "text": "text/r3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r5",
+   "status": "PASS",
+   "passed": 40,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r5.txt"
+  },
+  {
+   "group": "F",
+   "test": "r8",
+   "status": "PASS",
+   "passed": 22,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r8.txt"
+  },
+  {
+   "group": "F",
+   "test": "r6",
+   "status": "PASS",
+   "passed": 44,
+   "failed": 0,
+   "seconds": 56,
+   "fails": [],
+   "text": "text/r6.txt"
+  },
+  {
+   "group": "F",
+   "test": "r9",
+   "status": "PASS",
+   "passed": 24,
+   "failed": 0,
+   "seconds": 39,
+   "fails": [],
+   "text": "text/r9.txt"
+  },
+  {
+   "group": "F",
+   "test": "r4",
+   "status": "PASS",
+   "passed": 105,
+   "failed": 0,
+   "seconds": 144,
+   "fails": [],
+   "text": "text/r4.txt"
+  },
+  {
+   "group": "F",
+   "test": "r10",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 62,
+   "fails": [],
+   "text": "text/r10.txt"
+  },
+  {
+   "group": "F",
+   "test": "r14",
+   "status": "PASS",
+   "passed": 75,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r14.txt"
+  },
+  {
+   "group": "F",
+   "test": "r15",
+   "status": "PASS",
+   "passed": 90,
+   "failed": 0,
+   "seconds": 32,
+   "fails": [],
+   "text": "text/r15.txt"
+  },
+  {
+   "group": "F",
+   "test": "r12",
+   "status": "KNOWN FAIL",
+   "passed": 19,
+   "failed": 2,
+   "seconds": 95,
+   "fails": [
+    "FAIL [hi] all 14 Help buttons open their own page of the guide :: [[\"पहला बिल बनाएँ\",33],[\"आसान शुरुआत (पहला दिन)\",12],[\"ख़रीद PDF लाएँ\",52],[\"बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)\",28],[\"बैकअप वापस लाएँ\",88],[\"पुराना बिल खोजें\",92],[\"ऑर्डर → माल → बिल\",44],[\"बैच और सीरियल\",73],[\"स्टॉक की लागत (FIFO / औसत)\",71],[\"मालिक की मंज़ूरी\",49],[\"धीमा माल और दोबारा मँगाना\",74],[\"GSTR-1 और GSTR-3B\",0],[\"GSTR-2B मिलान\",0],[\"E-way bill, E-invoice, GSTIN\",0]]",
+    "FAIL [en] all 14 Help buttons open their own page of the guide :: [[\"पहला बिल बनाएँ\",36],[\"आसान शुरुआत (पहला दिन)\",14],[\"ख़रीद PDF लाएँ\",58],[\"बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)\",31],[\"बैकअप वापस लाएँ\",96],[\"पुराना बिल खोजें\",101],[\"ऑर्डर → माल → बिल\",48],[\"बैच और सीरियल\",79],[\"स्टॉक की लागत (FIFO / औसत)\",78],[\"मालिक की मंज़ूरी\",54],[\"धीमा माल और दोबारा मँगाना\",81],[\"GSTR-1 और GSTR-3B\",0],[\"GSTR-2B मिलान\",0],[\"E-way bill, E-invoice, GSTIN\",0]]"
+   ],
+   "text": "text/r12.txt"
+  },
+  {
+   "group": "F",
+   "test": "r16",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r16.txt"
+  },
+  {
+   "group": "F",
+   "test": "r11",
+   "status": "PASS",
+   "passed": 66,
+   "failed": 0,
+   "seconds": 160,
+   "fails": [],
+   "text": "text/r11.txt"
+  },
+  {
+   "group": "F",
+   "test": "r18",
+   "status": "PASS",
+   "passed": 31,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r18.txt"
+  },
+  {
+   "group": "F",
+   "test": "r17",
+   "status": "PASS",
+   "passed": 229,
+   "failed": 0,
+   "seconds": 68,
+   "fails": [],
+   "text": "text/r17.txt"
+  },
+  {
+   "group": "F",
+   "test": "r20",
+   "status": "PASS",
+   "passed": 42,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r20.txt"
+  },
+  {
+   "group": "F",
+   "test": "r21",
+   "status": "PASS",
+   "passed": 32,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r21.txt"
+  },
+  {
+   "group": "F",
+   "test": "r22",
+   "status": "PASS",
+   "passed": 53,
+   "failed": 0,
+   "seconds": 35,
+   "fails": [],
+   "text": "text/r22.txt"
+  },
+  {
+   "group": "F",
+   "test": "r24",
+   "status": "KNOWN FAIL",
+   "passed": 10,
+   "failed": 1,
+   "seconds": 45,
+   "fails": [
+    "FAIL 3 wrong PIN: still the login alone :: \"show lit|toast\""
+   ],
+   "text": "text/r24.txt"
+  },
+  {
+   "group": "F",
+   "test": "r26",
+   "status": "PASS",
+   "passed": 35,
+   "failed": 0,
+   "seconds": 37,
+   "fails": [],
+   "text": "text/r26.txt"
+  },
+  {
+   "group": "F",
+   "test": "r27",
+   "status": "KNOWN FAIL",
+   "passed": 6,
+   "failed": 2,
+   "seconds": 17,
+   "fails": [
+    "FAIL privacy-policy.html shows it, with the new date :: [\"mailto:support@tejsoftware.com\",\"mailto:support@tejsoftware.com\"]",
+    "FAIL terms.html shows it, with the new date :: [\"mailto:support@tejsoftware.com\",\"mailto:support@tejsoftware.com\"]"
+   ],
+   "text": "text/r27.txt"
+  },
+  {
+   "group": "F",
+   "test": "r28",
+   "status": "PASS",
+   "passed": 17,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r28.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19",
+   "status": "FAIL",
+   "passed": 199,
+   "failed": 1,
+   "seconds": 240,
+   "fails": [
+    "FAIL the test did not end in 240 seconds"
+   ],
+   "text": "text/r19.txt"
+  },
+  {
+   "group": "F",
+   "test": "r29",
+   "status": "PASS",
+   "passed": 50,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r29.txt"
+  },
+  {
+   "group": "F",
+   "test": "r31",
+   "status": "PASS",
+   "passed": 18,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r31.txt"
+  },
+  {
+   "group": "F",
+   "test": "r30",
+   "status": "PASS",
+   "passed": 30,
+   "failed": 0,
+   "seconds": 49,
+   "fails": [],
+   "text": "text/r30.txt"
+  },
+  {
+   "group": "F",
+   "test": "r32",
+   "status": "PASS",
+   "passed": 15,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r32.txt"
+  },
+  {
+   "group": "F",
+   "test": "r23",
+   "status": "FAIL",
+   "passed": 38,
+   "failed": 1,
+   "seconds": 240,
+   "fails": [
+    "FAIL the test did not end in 240 seconds"
+   ],
+   "text": "text/r23.txt"
+  },
+  {
+   "group": "F",
+   "test": "r33",
+   "status": "PASS",
+   "passed": 13,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r33.txt"
+  },
+  {
+   "group": "F",
+   "test": "r34",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r34.txt"
+  },
+  {
+   "group": "F",
+   "test": "r35",
+   "status": "PASS",
+   "passed": 9,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r35.txt"
+  },
+  {
+   "group": "F",
+   "test": "r36",
+   "status": "PASS",
+   "passed": 16,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r36.txt"
+  },
+  {
+   "group": "F",
+   "test": "r38",
+   "status": "PASS",
+   "passed": 15,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r38.txt"
+  },
+  {
+   "group": "F",
+   "test": "r37",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r37.txt"
+  },
+  {
+   "group": "F",
+   "test": "r39",
+   "status": "PASS",
+   "passed": 27,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r39.txt"
+  },
+  {
+   "group": "F",
+   "test": "r41",
+   "status": "PASS",
+   "passed": 96,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r41.txt"
+  },
+  {
+   "group": "F",
+   "test": "r45",
+   "status": "FAIL",
+   "passed": 2,
+   "failed": 3,
+   "seconds": 20,
+   "fails": [
+    "FAIL a first open shows it, at 1366",
+    "FAIL a first open shows it, at 390",
+    "FAIL stopped: Error: ERR TypeError: Cannot read properties of undefined (reading 'click')"
+   ],
+   "text": "text/r45.txt"
+  },
+  {
+   "group": "F",
+   "test": "r40",
+   "status": "PASS",
+   "passed": 22,
+   "failed": 0,
+   "seconds": 43,
+   "fails": [],
+   "text": "text/r40.txt"
+  },
+  {
+   "group": "F",
+   "test": "r49",
+   "status": "FAIL",
+   "passed": 1,
+   "failed": 1,
+   "seconds": 4,
+   "fails": [
+    "ended with code 1: STOPPED Unexpected token 'E', \"ERR TypeEr\"... is not valid JSON"
+   ],
+   "text": "text/r49.txt"
+  },
+  {
+   "group": "F",
+   "test": "r42",
+   "status": "FAIL",
+   "passed": 20,
+   "failed": 2,
+   "seconds": 75,
+   "fails": [
+    "FAIL a shop with no folder is asked where to keep its backup :: undefined",
+    "FAIL a new company is asked for its own folder :: {\"co\":\"cmy8s5zba\",\"name\":\"Test Second Shop\",\"m\":\"manual\",\"a\":false,\"f\":\"2026-12-29\"}"
+   ],
+   "text": "text/r42.txt"
+  }
+ ]
+}

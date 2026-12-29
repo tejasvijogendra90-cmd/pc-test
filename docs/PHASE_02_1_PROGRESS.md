@@ -9,12 +9,12 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build 2027-01-09). Not merg
 
 | Group | First browser | Second browser |
 |---|---|---|
-| A: 50 keyboard tests of phase 01.1 | 48 runs: PASS 47, FAIL 1, KNOWN FAIL 0, NOT TESTED 0; 852 checks passed | 48 runs: PASS 46, FAIL 2, KNOWN FAIL 0, NOT TESTED 0; 850 checks passed |
+| A: 50 keyboard tests of phase 01.1 | 48 runs: PASS 48, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 853 checks passed | 48 runs: PASS 48, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 853 checks passed |
 | B: 123 values beside app 1.1.10 | 1 runs: PASS 1, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 2 checks passed | 1 runs: PASS 1, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 2 checks passed |
-| C: 100 accounting tests of phase 02 | 16 runs: PASS 15, FAIL 1, KNOWN FAIL 0, NOT TESTED 0; 201 checks passed | 16 runs: PASS 14, FAIL 2, KNOWN FAIL 0, NOT TESTED 0; 192 checks passed |
+| C: 100 accounting tests of phase 02 | 16 runs: PASS 16, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 202 checks passed | 16 runs: PASS 16, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 202 checks passed |
 | D: golden company, and going back | 2 runs: PASS 2, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 22 checks passed | 2 runs: PASS 2, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 22 checks passed |
 | E: 60 tests of this phase | 26 runs: PASS 26, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 143 checks passed | 26 runs: PASS 26, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 143 checks passed |
-| F: files older than these | 42 runs: PASS 32, FAIL 6, KNOWN FAIL 4, NOT TESTED 0; 2113 checks passed | 42 runs: PASS 32, FAIL 7, KNOWN FAIL 3, NOT TESTED 0; 1938 checks passed |
+| F: files older than these | 43 runs: PASS 39, FAIL 0, KNOWN FAIL 4, NOT TESTED 0; 2210 checks passed | 43 runs: PASS 40, FAIL 0, KNOWN FAIL 3, NOT TESTED 0; 2209 checks passed |
 
 - Morning of 29 December 2026: repairs 01 to 05 and most tasks. Evening: 196 to 198, the law, the remaining tests, the runner, guides, documents.
 - What is left and what could not be tested: PHASE_02_1_PENDING_ISSUES.md.

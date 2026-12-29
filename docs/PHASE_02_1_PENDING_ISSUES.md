@@ -25,12 +25,6 @@ Playwright (would have to be downloaded), Windows 10, a paper printer, a real ba
 
 ## Older faults, not from this phase
 - run: 3 check(s), the same before phase 01.
-- r2-extra: 1 check(s), the same before phase 01.
 - r12: 2 check(s), the same before phase 01.
 - r24: 1 check(s), the same before phase 01.
 - r27: 2 check(s), the same before phase 01.
-- r19: 1 check(s), the same before phase 01.
-- r23: 1 check(s), the same before phase 01.
-- r45: 3 check(s), the same before phase 01.
-- r49: 1 check(s), the same before phase 01.
-- r42: 2 check(s), the same before phase 01.

@@ -1,0 +1,121 @@
+{
+ "commit": "f26157428c85b90c4f4b0698c0ff6b66e0ecd21a",
+ "uncommitted": false,
+ "app": "65d9b92a7748a7577dd9d1a7f055ab1be06f777904d6bdd146903d9e3f3aec65",
+ "browser": "Microsoft Edge, version 159.0.4402.78",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-29T15:20:37.778Z",
+ "summary": {
+  "files": 10,
+  "planned": 10,
+  "PASS": 10,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 133,
+  "minutes": 3.2
+ },
+ "tests": [
+  {
+   "group": "A",
+   "test": "r52 b",
+   "status": "PASS",
+   "passed": 24,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r52_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r52 a",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 33,
+   "fails": [],
+   "text": "text/r52_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 b",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 35,
+   "fails": [],
+   "text": "text/r65_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 a",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 45,
+   "fails": [],
+   "text": "text/r65_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 d",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r65_d.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 e",
+   "status": "PASS",
+   "passed": 14,
+   "failed": 0,
+   "seconds": 24,
+   "fails": [],
+   "text": "text/r65_e.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 c",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 67,
+   "fails": [],
+   "text": "text/r65_c.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 a",
+   "status": "PASS",
+   "passed": 28,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r76_a.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 b",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 32,
+   "fails": [],
+   "text": "text/r76_b.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 c",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 38,
+   "fails": [],
+   "text": "text/r76_c.txt"
+  }
+ ]
+}

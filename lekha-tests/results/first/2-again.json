@@ -1,0 +1,611 @@
+{
+ "commit": "e2cf149007bae39956ffc6f4f085c4b21f1227d3",
+ "uncommitted": false,
+ "app": "65d9b92a7748a7577dd9d1a7f055ab1be06f777904d6bdd146903d9e3f3aec65",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-29T14:45:38.332Z",
+ "summary": {
+  "files": 59,
+  "planned": 59,
+  "PASS": 59,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 958,
+  "minutes": 13.5
+ },
+ "tests": [
+  {
+   "group": "A",
+   "test": "r60 trf",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_trf.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 sadj",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_sadj.txt"
+  },
+  {
+   "group": "A",
+   "test": "r52 b",
+   "status": "PASS",
+   "passed": 24,
+   "failed": 0,
+   "seconds": 32,
+   "fails": [],
+   "text": "text/r52_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r52 a",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r52_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 pcount",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_pcount.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 bom",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_bom.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 sal",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_sal.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 chq",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_chq.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 tds",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_tds.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 ccb",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r60_ccb.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 acc",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r60_acc.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 fx",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_fx.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 cash",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r60_cash.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 pos",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r60_pos.txt"
+  },
+  {
+   "group": "A",
+   "test": "r60 recur",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r60_recur.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 a",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 43,
+   "fails": [],
+   "text": "text/r65_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 b",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r65_b.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 e",
+   "status": "PASS",
+   "passed": 14,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r65_e.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 d",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r65_d.txt"
+  },
+  {
+   "group": "B",
+   "test": "cmp50",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/cmp50.txt"
+  },
+  {
+   "group": "C",
+   "test": "r70 1/2",
+   "status": "PASS",
+   "passed": 20,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r70_1_2.txt"
+  },
+  {
+   "group": "A",
+   "test": "r65 c",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 90,
+   "fails": [],
+   "text": "text/r65_c.txt"
+  },
+  {
+   "group": "C",
+   "test": "r70 2/2",
+   "status": "PASS",
+   "passed": 20,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r70_2_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 1/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r72_1_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 2/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r72_2_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r72 3/3",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r72_3_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r73 1/2",
+   "status": "PASS",
+   "passed": 18,
+   "failed": 0,
+   "seconds": 19,
+   "fails": [],
+   "text": "text/r73_1_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r73 2/2",
+   "status": "PASS",
+   "passed": 16,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r73_2_2.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 1/4",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 46,
+   "fails": [],
+   "text": "text/r74_1_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 3/4",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 43,
+   "fails": [],
+   "text": "text/r74_3_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 2/4",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r74_2_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r74 4/4",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r74_4_4.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 a",
+   "status": "PASS",
+   "passed": 28,
+   "failed": 0,
+   "seconds": 24,
+   "fails": [],
+   "text": "text/r76_a.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 b",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 39,
+   "fails": [],
+   "text": "text/r76_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 1/3",
+   "status": "PASS",
+   "passed": 8,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r78_1_3.txt"
+  },
+  {
+   "group": "C",
+   "test": "r76 c",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 41,
+   "fails": [],
+   "text": "text/r76_c.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 2/3",
+   "status": "PASS",
+   "passed": 8,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r78_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r78 3/3",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 13,
+   "fails": [],
+   "text": "text/r78_3_3.txt"
+  },
+  {
+   "group": "D",
+   "test": "r77 there and back",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 55,
+   "fails": [],
+   "text": "text/r77_there_and_back.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 1/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r80_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 2/3",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r80_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r80 3/3",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r80_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 2/3",
+   "status": "PASS",
+   "passed": 3,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r87_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 3/3",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 19,
+   "fails": [],
+   "text": "text/r87_3_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r87 1/3",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r87_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r89 app of phase 02",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r89_app_of_phase_02.txt"
+  },
+  {
+   "group": "F",
+   "test": "r2-extra",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 14,
+   "fails": [],
+   "text": "text/r2-extra.txt"
+  },
+  {
+   "group": "E",
+   "test": "r79 there and back",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 69,
+   "fails": [],
+   "text": "text/r79_there_and_back.txt"
+  },
+  {
+   "group": "F",
+   "test": "r15",
+   "status": "PASS",
+   "passed": 90,
+   "failed": 0,
+   "seconds": 36,
+   "fails": [],
+   "text": "text/r15.txt"
+  },
+  {
+   "group": "E",
+   "test": "r89 app 1.1.10",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 109,
+   "fails": [],
+   "text": "text/r89_app_1.1.10.txt"
+  },
+  {
+   "group": "F",
+   "test": "r21",
+   "status": "PASS",
+   "passed": 32,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r21.txt"
+  },
+  {
+   "group": "F",
+   "test": "r11",
+   "status": "PASS",
+   "passed": 66,
+   "failed": 0,
+   "seconds": 178,
+   "fails": [],
+   "text": "text/r11.txt"
+  },
+  {
+   "group": "F",
+   "test": "r39",
+   "status": "PASS",
+   "passed": 27,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r39.txt"
+  },
+  {
+   "group": "F",
+   "test": "r42",
+   "status": "PASS",
+   "passed": 22,
+   "failed": 0,
+   "seconds": 58,
+   "fails": [],
+   "text": "text/r42.txt"
+  },
+  {
+   "group": "F",
+   "test": "r45",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 48,
+   "fails": [],
+   "text": "text/r45.txt"
+  },
+  {
+   "group": "F",
+   "test": "r49 hi",
+   "status": "PASS",
+   "passed": 19,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r49_hi.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19",
+   "status": "PASS",
+   "passed": 244,
+   "failed": 0,
+   "seconds": 283,
+   "fails": [],
+   "text": "text/r19.txt"
+  },
+  {
+   "group": "F",
+   "test": "r49 en",
+   "status": "PASS",
+   "passed": 16,
+   "failed": 0,
+   "seconds": 8,
+   "fails": [],
+   "text": "text/r49_en.txt"
+  },
+  {
+   "group": "F",
+   "test": "r23",
+   "status": "PASS",
+   "passed": 44,
+   "failed": 0,
+   "seconds": 308,
+   "fails": [],
+   "text": "text/r23.txt"
+  }
+ ]
+}

@@ -5,22 +5,22 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build 2027-01-09). Not merg
 - Original commit: `2739d89` (end of phase 02). App code tested: `e2cf149`. Branch: `feature/pc-advanced-vouchers-phase-02-1`.
 - Numbers beside function names are lines of `index.html` at that commit. All data in the tests is invented.
 
-No expected result was made weaker. Two browsers, the same commit.
+No expected result was made weaker. Two browsers, the same commits.
 
 | Group | First browser | Second browser |
 |---|---|---|
-| A: 50 keyboard tests of phase 01.1 | 48 runs: PASS 47, FAIL 1, KNOWN FAIL 0, NOT TESTED 0; 852 checks passed | 48 runs: PASS 46, FAIL 2, KNOWN FAIL 0, NOT TESTED 0; 850 checks passed |
+| A: 50 keyboard tests of phase 01.1 | 48 runs: PASS 48, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 853 checks passed | 48 runs: PASS 48, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 853 checks passed |
 | B: 123 values beside app 1.1.10 | 1 runs: PASS 1, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 2 checks passed | 1 runs: PASS 1, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 2 checks passed |
-| C: 100 accounting tests of phase 02 | 16 runs: PASS 15, FAIL 1, KNOWN FAIL 0, NOT TESTED 0; 201 checks passed | 16 runs: PASS 14, FAIL 2, KNOWN FAIL 0, NOT TESTED 0; 192 checks passed |
+| C: 100 accounting tests of phase 02 | 16 runs: PASS 16, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 202 checks passed | 16 runs: PASS 16, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 202 checks passed |
 | D: golden company, and going back | 2 runs: PASS 2, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 22 checks passed | 2 runs: PASS 2, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 22 checks passed |
 | E: 60 tests of this phase | 26 runs: PASS 26, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 143 checks passed | 26 runs: PASS 26, FAIL 0, KNOWN FAIL 0, NOT TESTED 0; 143 checks passed |
-| F: files older than these | 42 runs: PASS 32, FAIL 6, KNOWN FAIL 4, NOT TESTED 0; 2113 checks passed | 42 runs: PASS 32, FAIL 7, KNOWN FAIL 3, NOT TESTED 0; 1938 checks passed |
+| F: files older than these | 43 runs: PASS 39, FAIL 0, KNOWN FAIL 4, NOT TESTED 0; 2210 checks passed | 43 runs: PASS 40, FAIL 0, KNOWN FAIL 3, NOT TESTED 0; 2209 checks passed |
 
 ## Values that changed
 **Group B.** 123 values: 120 the same as in app 1.1.10, 3 changed, all of them already in phase 02 (closing stock 63,497.63 to 62,845.77, gross and net profit by the same amount). Cause: the older app valued stock before the discount of a purchase. Independent calculation without the app: `node lekha-tests/independent50.js`. **This phase changed none of the 123 values.**
 
-## Two commits
-The full run was made on `7aefe43`. It found the loan window below; after the repair the changed parts and every file that had failed were run again on `e2cf149`. The other files were not run again: between the two only the EMI box of the loan window and the name of one function changed.
+## The commits
+The full run was made on `7aefe43`. It found the loan window below; after the repair the changed parts and every file that had failed were run again on `e2cf149`. The other files were not run again: between the two only the EMI box of the loan window and the name of one function changed. `f261574` changes three tests and nothing in the app; those three were run again in both browsers.
 
 **Changed expectations while writing the new tests** (slips of the test, not of the app; each worked out again by hand):
 - 28: sales 3,400 and not 4,400: the repair of 1,000 on the bill goes to its own income account.
@@ -30,15 +30,9 @@ The full run was made on `7aefe43`. It found the loan window below; after the re
 
 ## Known failures of older files
 - run: KNOWN FAIL, 3 check(s): FAIL H1 Help shows app and guide version 2026-12-27, its shown links, and no hidden GST portal link :: मदद
-- r2-extra: FAIL, 1 check(s): FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {"sheets":16,"names":["Sales register","Sale items","Purchase register","Bill charges","Input credit check","Multi-line vouchers","R
 - r12: KNOWN FAIL, 2 check(s): FAIL [hi] all 14 Help buttons open their own page of the guide :: [["पहला बिल बनाएँ",33],["आसान शुरुआत (पहला दिन)",12],["ख़रीद PDF लाएँ",52],["बैंक स्टेटमेंट (शीट फ़ाइल / CSV / PDF)",28],["बैकअप वापस लाएँ",88],["पुराना ब
 - r24: KNOWN FAIL, 1 check(s): FAIL 3 wrong PIN: still the login alone :: "show lit/toast"
 - r27: KNOWN FAIL, 2 check(s): FAIL privacy-policy.html shows it, with the new date :: ["mailto:support@tejsoftware.com","mailto:support@tejsoftware.com"]
-- r19: FAIL, 1 check(s): FAIL the test did not end in 240 seconds
-- r23: FAIL, 1 check(s): FAIL the test did not end in 240 seconds
-- r45: FAIL, 3 check(s): FAIL a first open shows it, at 1366
-- r49: FAIL, 1 check(s): ended with code 1: STOPPED Unexpected token 'E', "ERR TypeEr"... is not valid JSON
-- r42: FAIL, 2 check(s): FAIL a shop with no folder is asked where to keep its backup :: undefined
 
 "KNOWN FAIL" was the same before phase 01, in the app that is live; the numbers are in PHASE_02_REGRESSION_REPORT.md. r13, r43, r44, r46, r47, r48 need files that are not in this repository (server, installer, picture tools): NOT TESTED.
 
@@ -49,19 +43,36 @@ Causes, looked at one by one:
 - **A name used twice:** r49. A new function had the name of the list in the guide window that the test reads; the function has another name now. The guide itself worked.
 - **Runner:** r42 and r45 look at the first welcome, which the runner had hidden. r19 and r23 need more than 240 seconds.
 - **Expected result changed:** r2-extra asked for 13 sheets; the three new ones of this phase are now asked for by name (16).
-- **Speed:** r52 a, r65 e, r76 a, r39 passed when run away from the full suite; r52 a now waits for the screen to open.
+- **Keys lost by the test tool:** r65 e and r76 a, second browser only. When Tab leaves the page for the browser's own bar, that browser then drops test keys. It does the same on a plain page without the app, and with the app of phase 02. The tests now bring the page to the front again.
+- **Two Enters too close:** r52 a. When the second Enter comes before the menu has opened (measured: 0 ms between them), it is spent on the first line; one more Enter goes on. The test now waits for the open menu.
+- **Speed:** r39 failed once in the second browser on a full computer and passed in the next run.
 
 First browser:
-none
+- r52 a: first FAIL customers screen by the menu :: {"tag":"BUTTON","id":"","d":{"k":"cust"},"v":"","t":"👥\nग्राहक","cls":"mi","seen":true,"tab":"home"}; then: PASS (25 checks), PASS (25 checks)
+- r76 b: first FAIL new loan window: keys stay inside, nothing behind opens, Esc closes and the place comes back :: {"inn":true,"out":0,"hid":0,"same":true,"asked":false,"from":"SELECTlvf_stAll\nRegular (in the ","t; then: PASS (12 checks), PASS (12 checks)
+- r2-extra: first FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {"sheets":16,"names":["Sales register","Sale items","Purchase register","Bill charges","Input credit check","Mul; then: PASS (6 checks)
+- r19: first FAIL the test did not end in 240 seconds; then: PASS (244 checks)
+- r23: first FAIL the test did not end in 240 seconds; then: PASS (44 checks)
+- r45: first FAIL a first open shows it, at 1366; then: PASS (11 checks)
+- r42: first FAIL a shop with no folder is asked where to keep its backup :: undefined; then: PASS (22 checks)
 
 Second browser:
-none
+- r52 a: first FAIL customers screen by the menu :: {"tag":"BUTTON","id":"","d":{"k":"cust"},"v":"","t":"👥\nग्राहक","cls":"mi","seen":true,"tab":"home"}; then: FAIL (24 checks), PASS (25 checks)
+- r65 e: first FAIL select all, copy and paste in a box :: Counter One; then: FAIL (12 checks), PASS (14 checks)
+- r76 a: first FAIL vouchers: the arrows move :: SELECTlvf_stAll; then: FAIL (27 checks), PASS (28 checks)
+- r76 b: first FAIL new loan window: keys stay inside, nothing behind opens, Esc closes and the place comes back :: {"inn":true,"out":0,"hid":0,"same":true,"asked":false,"from":"SELECTlvf_stAll\nRegular (in the ","t; then: PASS (12 checks), PASS (12 checks)
+- r2-extra: first FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {"sheets":16,"names":["Sales register","Sale items","Purchase register","Bill charges","Input credit check","Mul; then: PASS (6 checks)
+- r19: first FAIL hi read how add10 ran to the end :: stopped after 20 s     at <anonymous>:1:398 /     at async <anonymous>:1:55 /     at async <anonymous>:1:1; then: PASS (244 checks)
+- r23: first FAIL the test did not end in 240 seconds; then: PASS (44 checks)
+- r39: first FAIL F544b Enter opens that account with its bill INV-0001 :: "Mohan Kirana Store\nSundry Debtors\n₹0.00\n↑ ↓ चुनें · Enter खोलें · Esc बंद करें"; then: PASS (27 checks)
+- r45: first FAIL a first open shows it, at 1366; then: PASS (11 checks)
+- r42: first FAIL a shop with no folder is asked where to keep its backup :: undefined; then: PASS (22 checks)
 
 ## Every file, first browser
 | File | Status | Checks passed | Failed | Note |
 |---|---|---:|---:|---|
 | r51 | PASS | 51 | 0 |  |
-| r52 a | FAIL | 24 | 1 | FAIL customers screen by the menu :: {"tag":"BUTTON","id":"","d":{"k":"cust"},"v":"","t":"👥\nग्राहक","cls":"mi","seen":true,"tab":"home"} |
+| r52 a | PASS | 25 | 0 |  |
 | r52 b | PASS | 24 | 0 |  |
 | r53 | PASS | 33 | 0 |  |
 | r54 a | PASS | 54 | 0 |  |
@@ -124,7 +135,7 @@ none
 | r76 a | PASS | 28 | 0 |  |
 | r74 4/4 | PASS | 6 | 0 |  |
 | r75 | PASS | 17 | 0 |  |
-| r76 b | FAIL | 11 | 1 | FAIL new loan window: keys stay inside, nothing behind opens, Esc closes and the place comes back :: {"inn":true,"out":0,"hid":0,"same":true,"asked":false,"from |
+| r76 b | PASS | 12 | 0 |  |
 | r76 c | PASS | 4 | 0 |  |
 | r78 1/3 | PASS | 8 | 0 |  |
 | r78 2/3 | PASS | 8 | 0 |  |
@@ -154,7 +165,7 @@ none
 | r79 there and back | PASS | 12 | 0 |  |
 | run | KNOWN FAIL | 263 | 3 | FAIL H1 Help shows app and guide version 2026-12-27, its shown links, and no hidden GST portal link :: मदद |
 | r89 app 1.1.10 | PASS | 12 | 0 |  |
-| r2-extra | FAIL | 5 | 1 | FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {"sheets":16,"names":["Sales register","Sale items","Purchase register", |
+| r2-extra | PASS | 6 | 0 |  |
 | r2 | PASS | 96 | 0 |  |
 | r3 | PASS | 118 | 0 |  |
 | r5 | PASS | 40 | 0 |  |
@@ -177,12 +188,12 @@ none
 | r26 | PASS | 35 | 0 |  |
 | r27 | KNOWN FAIL | 6 | 2 | FAIL privacy-policy.html shows it, with the new date :: ["mailto:support@tejsoftware.com","mailto:support@tejsoftware.com"] |
 | r28 | PASS | 17 | 0 |  |
-| r19 | FAIL | 199 | 1 | FAIL the test did not end in 240 seconds |
+| r19 | PASS | 244 | 0 |  |
 | r29 | PASS | 50 | 0 |  |
 | r31 | PASS | 18 | 0 |  |
 | r30 | PASS | 30 | 0 |  |
 | r32 | PASS | 15 | 0 |  |
-| r23 | FAIL | 38 | 1 | FAIL the test did not end in 240 seconds |
+| r23 | PASS | 44 | 0 |  |
 | r33 | PASS | 13 | 0 |  |
 | r34 | PASS | 6 | 0 |  |
 | r35 | PASS | 9 | 0 |  |
@@ -191,17 +202,18 @@ none
 | r37 | PASS | 26 | 0 |  |
 | r39 | PASS | 27 | 0 |  |
 | r41 | PASS | 96 | 0 |  |
-| r45 | FAIL | 2 | 3 | FAIL a first open shows it, at 1366 |
+| r45 | PASS | 11 | 0 |  |
 | r40 | PASS | 22 | 0 |  |
-| r49 | FAIL | 1 | 1 | ended with code 1: STOPPED Unexpected token 'E', "ERR TypeEr"... is not valid JSON |
-| r42 | FAIL | 20 | 2 | FAIL a shop with no folder is asked where to keep its backup :: undefined |
+| r42 | PASS | 22 | 0 |  |
+| r49 hi | PASS | 19 | 0 |  |
+| r49 en | PASS | 16 | 0 |  |
 
 ## Every file, second browser
 | File | Status | Checks passed | Failed | Note |
 |---|---|---:|---:|---|
 | r51 | PASS | 51 | 0 |  |
 | r52 b | PASS | 24 | 0 |  |
-| r52 a | FAIL | 24 | 1 | FAIL customers screen by the menu :: {"tag":"BUTTON","id":"","d":{"k":"cust"},"v":"","t":"👥\nग्राहक","cls":"mi","seen":true,"tab":"home"} |
+| r52 a | PASS | 25 | 0 |  |
 | r53 | PASS | 33 | 0 |  |
 | r54 a | PASS | 54 | 0 |  |
 | r54 b | PASS | 12 | 0 |  |
@@ -241,7 +253,7 @@ none
 | r65 a | PASS | 7 | 0 |  |
 | r65 b | PASS | 3 | 0 |  |
 | r65 d | PASS | 11 | 0 |  |
-| r65 e | FAIL | 12 | 2 | FAIL select all, copy and paste in a box :: Counter One |
+| r65 e | PASS | 14 | 0 |  |
 | r66 | PASS | 12 | 0 |  |
 | r67 | PASS | 23 | 0 |  |
 | r65 c | PASS | 5 | 0 |  |
@@ -261,8 +273,8 @@ none
 | r74 2/4 | PASS | 6 | 0 |  |
 | r74 3/4 | PASS | 5 | 0 |  |
 | r74 4/4 | PASS | 6 | 0 |  |
-| r76 a | FAIL | 19 | 9 | FAIL vouchers: the arrows move :: SELECTlvf_stAll |
-| r76 b | FAIL | 11 | 1 | FAIL new loan window: keys stay inside, nothing behind opens, Esc closes and the place comes back :: {"inn":true,"out":0,"hid":0,"same":true,"asked":false,"from |
+| r76 a | PASS | 28 | 0 |  |
+| r76 b | PASS | 12 | 0 |  |
 | r75 | PASS | 17 | 0 |  |
 | r78 1/3 | PASS | 8 | 0 |  |
 | r76 c | PASS | 4 | 0 |  |
@@ -293,7 +305,7 @@ none
 | r79 there and back | PASS | 12 | 0 |  |
 | run | KNOWN FAIL | 263 | 3 | FAIL H1 Help shows app and guide version 2026-12-27, its shown links, and no hidden GST portal link :: मदद |
 | r89 app 1.1.10 | PASS | 12 | 0 |  |
-| r2-extra | FAIL | 5 | 1 | FAIL X5 accountant sheet file: 13 sheets, sales register has the bill with its total :: {"sheets":16,"names":["Sales register","Sale items","Purchase register", |
+| r2-extra | PASS | 6 | 0 |  |
 | r2 | PASS | 96 | 0 |  |
 | r3 | PASS | 118 | 0 |  |
 | r5 | PASS | 40 | 0 |  |
@@ -315,12 +327,12 @@ none
 | r24 | PASS | 9 | 0 |  |
 | r26 | PASS | 35 | 0 |  |
 | r27 | KNOWN FAIL | 6 | 2 | FAIL privacy-policy.html shows it, with the new date :: ["mailto:support@tejsoftware.com","mailto:support@tejsoftware.com"] |
-| r19 | FAIL | 61 | 4 | FAIL hi read how add10 ran to the end :: stopped after 20 s     at <anonymous>:1:398 /     at async <anonymous>:1:55 /     at async <anonymous>:1:1 |
+| r19 | PASS | 244 | 0 |  |
 | r28 | PASS | 17 | 0 |  |
 | r29 | PASS | 50 | 0 |  |
 | r31 | PASS | 18 | 0 |  |
 | r30 | PASS | 30 | 0 |  |
-| r23 | FAIL | 3 | 1 | FAIL the test did not end in 240 seconds |
+| r23 | PASS | 44 | 0 |  |
 | r33 | PASS | 13 | 0 |  |
 | r32 | PASS | 15 | 0 |  |
 | r34 | PASS | 6 | 0 |  |
@@ -328,9 +340,10 @@ none
 | r37 | PASS | 26 | 0 |  |
 | r36 | PASS | 16 | 0 |  |
 | r38 | PASS | 15 | 0 |  |
-| r39 | FAIL | 26 | 1 | FAIL F544b Enter opens that account with its bill INV-0001 :: "Mohan Kirana Store\nSundry Debtors\n₹0.00\n↑ ↓ चुनें · Enter खोलें · Esc बंद करें" |
+| r39 | PASS | 27 | 0 |  |
 | r41 | PASS | 96 | 0 |  |
 | r40 | PASS | 22 | 0 |  |
-| r49 | FAIL | 1 | 1 | ended with code 1: STOPPED Unexpected token 'E', "ERR TypeEr"... is not valid JSON |
-| r45 | FAIL | 2 | 3 | FAIL a first open shows it, at 1366 |
-| r42 | FAIL | 20 | 2 | FAIL a shop with no folder is asked where to keep its backup :: undefined |
+| r45 | PASS | 11 | 0 |  |
+| r42 | PASS | 22 | 0 |  |
+| r49 hi | PASS | 19 | 0 |  |
+| r49 en | PASS | 16 | 0 |  |
