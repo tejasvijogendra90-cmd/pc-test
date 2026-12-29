@@ -5,7 +5,7 @@ const VK = { Enter:13, Escape:27, Tab:9, Backspace:8, Delete:46, Insert:45, Arro
 for(let i = 1; i <= 12; i++) VK['F' + i] = 111 + i;
 const NP = { '0':96, '1':97, '2':98, '3':99, '4':100, '5':101, '6':102, '7':103, '8':104, '9':105, '*':106, '+':107, '-':109, '.':110, '/':111 }, NC = { '*':'Multiply', '+':'Add', '-':'Subtract', '.':'Decimal', '/':'Divide' };
 /* the licence screen is not part of these tests: with no server address the app runs as before */
-const PRE = `(() => { const f = () => { try{ if(typeof SUB !== 'undefined'){ SUB.api = ''; SUB_OK = true; } localStorage.setItem('rejobahi-guide-seen', '1'); localStorage.setItem('rejobahi-acc-seen', '1'); const w = document.getElementById('subWall'); if(w) w.style.display = 'none'; const b = document.getElementById('subBar'); if(b) b.style.display = 'none'; }catch(e){} }; const t = setInterval(f, 5); setTimeout(() => clearInterval(t), 6000); })();`;
+const PRE = `(() => { const f = () => { try{ if(typeof SUB !== 'undefined'){ SUB.api = ''; SUB_OK = true; } localStorage.setItem('rejobahi-guide-seen', '1'); localStorage.setItem('rejobahi-acc-seen', '1'); const w = document.getElementById('subWall'); if(w) w.style.display = 'none'; const b = document.getElementById('subBar'); if(b) b.style.display = 'none'; }catch(e){} }; const t = setInterval(f, 5); setTimeout(() => { clearInterval(t); const u = setInterval(f, 200); setTimeout(() => clearInterval(u), 60000); }, 6000); })();`;
 module.exports = async function(name, opt = {}){
   process.on('unhandledRejection', e => { console.log('FAIL stopped: ' + (e && e.stack || e)); process.exit(1); });
   const T = await two(1), W = T.W[0], url = 'http://127.0.0.1:' + (process.env.PORT || 8771) + '/app/index.html', res = []; let bad = 0;
