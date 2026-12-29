@@ -1,7 +1,7 @@
 // BROWSER=<path> PORT=<n> node lekha-tests/r56.js <a|b|c> : keyboard phase 1 - a: mouse and keyboard together, 50 quick bills, the same screen opened 50 times; b: staff without rights, offline; c: a whole business day. Invented data only.
 const kb = require('./kb.js'), part = process.argv[2] || 'a';
 (async () => {
-  const K = await kb('r56' + part), { say, ev, j, key, type, at } = K; let a;
+  const K = await kb('r56' + part, { max:220 }), { say, ev, j, key, type, at } = K; let a;
   const line = async (n, q, r, P) => { await type(n); await key('Enter'); await type(q, { np:1 }); await key('Enter', { np:1 }); if(r !== undefined) await type(r, { np:1 }); await key('Enter', { np:1 }); await key('Enter'); await key('Enter'); if(P){ await key('Enter'); await key('Enter'); } };
   const down = async (c, k = 'ArrowDown', n = 60) => { for(let i = 0; i < n; i++){ a = await at(); if(c(a)) return true; await key(k); } return false; };
   /* counts every listener that is added to the window, the page and its fixed parts */

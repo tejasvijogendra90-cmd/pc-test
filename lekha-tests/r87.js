@@ -25,6 +25,10 @@
     await net(true); await K.open(); const up = await K.j(`return { on:navigator.onLine, app:typeof normalize === 'function', ctl:!!navigator.serviceWorker.controller }`); await K.help(); await HELP();
     const s = await K.j(`S.reset(); await FULL(); await flushSave(); return { f:FG(), n:db.invoices.length }`); await K.open(); await K.help(); await HELP(); const a = await K.j(`return { on:navigator.onLine, f:FG(), n:db.invoices.length, ref:db.purchases[0].ref, sh:db.lx.pv[0].l[0].n }`); await net(false);
     K.T('57', 'opened with no internet, a whole business entered, closed, opened again with no internet', { ctl:true, up:{ on:false, app:true, ctl:true }, f:EXP, again:EXP, n:1, ref:'PO-0001', sh:'Part of T/77' }, { ctl, up, f:s.f, again:a.f, n:a.n, ref:a.ref, sh:a.sh });
+    /* another company on the same computer: its own books, lists and chosen godown */
+    const c1 = await K.j(`gdPrefSet('p', 'G1'); const f = FG(); await flushSave(); localStorage.setItem(COS_KEY, JSON.stringify([{ id:'main', name:'One' }, { id:'c2test', name:'Two' }])); localStorage.setItem(CO_KEY, 'c2test'); return { f, gd:gdFirst() }`); await K.open(); await K.help(); await HELP();
+    const c2 = await K.j(`const o = { key:DB_KEY, was:[db.invoices.length, (db.lx.it || []).length, (db.lx.pv || []).length, gdFirst() || 'main'].join('/') }; S.reset(); await S.sale({ d:'2026-06-01', c:'C1', l:[{ iid:'I1', q:1, r:10, gst:0 }] }); await flushSave(); o.n = db.invoices.length; localStorage.setItem(CO_KEY, 'main'); return o`); await K.open(); await K.help(); await HELP(); const c3 = await K.j(`const o = { f:FG(), gd:gdFirst(), n:db.invoices.length }; gdPrefSet('p', ''); return o`);
+    K.T('57b', 'another company opened, a bill made there, and back to the first', { first:EXP, chosen:'G1', own:true, empty:'0/0/0/main', made:1, back:EXP, gd:'G1', n:1 }, { first:c1.f, chosen:c1.gd, own:c2.key.endsWith('c2test'), empty:c2.was, made:c2.n, back:c3.f, gd:c3.gd, n:c3.n });
   }
   await K.finish();
 })();
