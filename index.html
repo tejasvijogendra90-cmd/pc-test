@@ -14904,7 +14904,7 @@ function auSeen(only){ if(!auEvOn()){ AU_SEEN = null; return; } const was = AU_S
 const rowHash = s => { let h = 5381; for(const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
 { const o = save; let t0 = 0; save = function(){ const r = o.apply(this, arguments); if(!AU_ON && auEvOn()){ clearTimeout(t0); t0 = setTimeout(() => { if(!AU_ON) auSeen(); }, 400); } return r; }; }
 /* one window of this shop does the work even when the app is open twice */
-function auStart(){ if(auStart.on) return; auStart.on = 1; const go = () => { AU_LEAD = true; auSeen(true); auTick(); }; if(navigator.locks && !SH_ON) navigator.locks.request('rejobahi-auto:' + DB_KEY, () => { go(); return new Promise(() => {}); }).catch(go); else go(); setInterval(() => { auTick(); auBell(); }, 30000); auBell(); }
+function auStart(){ if(auStart.on) return; auStart.on = 1; const go = () => { AU_LEAD = true; if(!AU_SEEN) auSeen(true); auTick(); }; if(navigator.locks && !SH_ON) navigator.locks.request('rejobahi-auto:' + DB_KEY, () => { go(); return new Promise(() => {}); }).catch(go); else go(); setInterval(() => { auTick(); auBell(); }, 30000); auBell(); }
 setTimeout(auStart, SH_ON ? 6000 : 4000);
 /* ---- notices ---- */
 const auMine = () => ((db.lx || {}).nt || []).filter(n => auSee(n.p)), auRead = n => (n.rd || []).some(x => x.u === auMe()), auNew = () => auMine().filter(n => !auRead(n));
