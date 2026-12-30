@@ -1,7 +1,7 @@
 // Shared by the tests of the data service (r94, r95). Every run has its own data file in a new temporary folder, on this computer only; invented data.
 const fs = require('fs'), os = require('os'), path = require('path'), { serve } = require('../data-service/service.js');
 module.exports = async (name, opt = {}) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rjsvc-')), file = path.join(dir, 'book.db'), Z = { dir, file, n:0, clock:0, test:{} }; let bad = 0, all = 0;
-  Z.up = async () => { Z.s = await serve(Object.assign({ data:file, port:Z.port || 0, now:() => Date.now() + Z.clock, test:Z.test, app:opt.app }, opt.serve)); Z.port = Z.s.port; Z.st = Z.s.st; }; await Z.up();
+  Z.up = async () => { Z.s = await serve(Object.assign({ data:file, port:Z.port || 0, now:() => Date.now() + Z.clock, test:Z.test, app:opt.app, backups:false }, opt.serve)); Z.port = Z.s.port; Z.st = Z.s.st; }; await Z.up();
   Z.say = (id, n, exp, act) => { all++; const ok = JSON.stringify(exp) === JSON.stringify(act); if(!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + id + ' ' + n + ' :: ' + (ok ? JSON.stringify(act).slice(0, 220) : 'expected ' + JSON.stringify(exp) + ' · actual ' + JSON.stringify(act))); };
   Z.T = async (id, n, exp, f) => { let a; try{ a = await f(); }catch(e){ a = 'error: ' + (e.stack || e); } Z.say(id, n, exp, a); };
   Z.http = async (p, b, tok, h) => { const r = await fetch('http://127.0.0.1:' + Z.port + '/api/' + p, { method:b === undefined ? 'GET' : 'POST', headers:Object.assign({ 'content-type':'application/json' }, tok ? { authorization:'Bearer ' + tok } : {}, h || {}), body:b === undefined ? undefined : JSON.stringify(b) }); const j = await r.json(); j._s = r.status; return j; };
