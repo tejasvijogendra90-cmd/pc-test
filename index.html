@@ -1393,7 +1393,7 @@ const MENU = [
 let menuOpen = 'entry';
 const favs = () => (Array.isArray(db.settings.favs) ? db.settings.favs : []).filter(k => MI[k]);
 function menuItem(k){
-  if(!allowedTab(k) || (k[0] === '@' && k !== '@company' && !can('setup'))) return '';
+  if(!allowedTab(k) || (typeof mdHid === 'function' && mdHid(k)) || (k[0] === '@' && k !== '@company' && !can('setup'))) return '';
   const [ic, hi, en] = MI[k], act = k[0] === '@' ? `menuAct('${k}')` : `showTab('${k}')`;
   return `<button class="mi" data-k="${k}" onclick="${act}"><span class="ti">${ic}</span><span class="tl">${esc(L(hi, en))}</span></button>`;
 }
@@ -14959,6 +14959,12 @@ function auKeep(){ const r = AUE, g = id => $id(id) ? valOf(id) : undefined, set
 function auEdSave(){ auKeep(); const r = AUE, tm = (r.tr || 'time') === 'time'; r.n = (r.n || '').trim(); if(AU_K[r.k] && r.n === L(AU_K[r.k].h, AU_K[r.k].e)) r.n = ''; if(!AU_K[r.k] && !r.n) return alert(L('नियम का नाम लिखें', 'Type a name for the rule')); if(tm && !/^([01]\d|2[0-3]):[0-5]\d$/.test(r.at || '')) return alert(L('समय सही लिखें', 'Type a correct time')); r.cs = (r.cs || []).filter(c => AU_EF[r.tr || 'time'].includes(c.f)); const bad = r.cs.find(c => String(c.v).trim() === '' || (AU_F[c.f][2] === 'n' && !/\d/.test(c.v))); if(bad) return alert(auL(AU_F, bad.f) + ': ' + L('शर्त की क़ीमत लिखें', 'type the value of the condition')); if(!tm && !['note', 'task'].includes(auAct(r))) return alert(L('घटना पर सिर्फ़ सूचना या काम बनता है', 'When something happens only a notice or work can be made'));
   if(auAct(r) === 'draft') try{ auDraft(r, today()); }catch(e){ return alert(e.message); } const nw = r._new; delete r._new; if(nw){ r.et = Date.now(); if(auAdd(r)) afterClose(() => renderAuto()); else r._new = true; return; }
   const old = auOf(r.id); if(!old) return alert(L('यह ऑटोमेशन अब नहीं है', 'This automation is no longer there')); if(auX().au.some(z => !z.del && z.id !== r.id && auSame(z) === auSame(r))) return alert(L('ठीक ऐसा ऑटोमेशन पहले से है।', 'The same automation is already there.')); const a = auName(old) + ' · ' + auSay(old) + ' ' + (old.p || []).map(p => p.k + '=' + p.v).join(' '), b = auName(r) + ' · ' + auSay(r) + ' ' + (r.p || []).map(p => p.k + '=' + p.v).join(' '); if(a === b && (old.tx || '') === (r.tx || '')) return closePreview(); Object.keys(old).forEach(k => delete old[k]); Object.assign(old, r, { ver:(r.ver || 1) + 1, et:Date.now(), lk:[], ok:auDanger(r) ? isAdmin() || undefined : undefined, ps:undefined }); auLog(old, L('बदला: ', 'Changed: ') + a + ' ⇒ ' + b); auSave(); toast('✅ ' + L('सेव हुआ', 'Saved')); afterClose(() => renderAuto()); }
+/* ---- ready for a simple and a full screen later ----
+   One list says what belongs together. Nothing uses it today: every person sees everything, and there is no switch. It only hides fields and menu lines; the book, the engine and what is already typed stay the same. */
+const MD_CFG = { vch:{ f:['tt'], t:['vch', 'vset', 'setl'] }, itc:{ f:['itq'], t:[] }, gd:{ f:['gd'], t:['gd', 'trf'] }, usr:{ f:[], t:['team', 'users', 'apr'] }, auto:{ f:[], t:['auto', 'notif'] }, acct:{ f:[], t:['loan', 'fasset', 'accr', 'doubt', 'recon'] } };
+let MD_OFF = [];
+const mdHid = k => MD_OFF.some(g => MD_CFG[g].t.includes(k));
+function mdSet(off){ MD_OFF = off.filter(g => MD_CFG[g]); let s = $id('mdCss'); if(!s){ s = document.createElement('style'); s.id = 'mdCss'; document.head.append(s); } s.textContent = MD_OFF.flatMap(g => MD_CFG[g].f).map(f => 'label:has(>[data-h="' + f + '"]){display:none!important}').join(''); }
 </script>
 </body>
 </html>
