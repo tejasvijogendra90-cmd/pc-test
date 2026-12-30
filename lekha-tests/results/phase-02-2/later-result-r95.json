@@ -1,0 +1,61 @@
+{
+ "commit": "18506d3fb1a1d962875617493a4b28f2658113b5",
+ "uncommitted": false,
+ "app": "a0d48b6cc6ef718a43a7548955f322aadb8e44e5db97c9d3c1afbcb03468229c",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-30T02:04:32.769Z",
+ "summary": {
+  "files": 4,
+  "planned": 4,
+  "PASS": 4,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 25,
+  "minutes": 1.6
+ },
+ "tests": [
+  {
+   "group": "E",
+   "test": "r95 a",
+   "status": "PASS",
+   "passed": 9,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r95_a.txt"
+  },
+  {
+   "group": "E",
+   "test": "r95 b",
+   "status": "PASS",
+   "passed": 7,
+   "failed": 0,
+   "seconds": 31,
+   "fails": [],
+   "text": "text/r95_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r95 c",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 28,
+   "fails": [],
+   "text": "text/r95_c.txt"
+  },
+  {
+   "group": "E",
+   "test": "r95 d",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 64,
+   "fails": [],
+   "text": "text/r95_d.txt"
+  }
+ ]
+}
