@@ -11,7 +11,14 @@ module.exports = async (name, opt) => {
     const E = Object.assign({}, exp, { tb:0, bs:0, check:0 }), A = {}, D = {}; Object.keys(E).forEach(k => { A[k] = act[k] === undefined ? null : act[k]; const n = typeof E[k] === 'number' && typeof A[k] === 'number', d = n ? Math.round((A[k] - E[k]) * 100) / 100 : JSON.stringify(A[k]) === JSON.stringify(E[k]) ? 0 : 'differs'; if(d !== 0) D[k] = d; }); const ok = !Object.keys(D).length && !act.error; K.rows.push({ id, name, input, exp:E, act:A, diff:ok ? 0 : D, ok, err:act.error, ms:Date.now() - t0 }); if(process.env.TIME) console.log(id, Date.now() - t0, 'ms'); return K.say(id + ' ' + name, ok, ok ? A : { D, E, A, why:act.why, err:act.error }); };
   K.empty = async (more = {}) => { await K.open(`normalize({ settings:Object.assign({ name:'Accounting Test Shop', st:'08', lang:'hi', next:1, ro:false, zipOn:false, bkAsked:true, fyM:4 }, ${JSON.stringify(more.settings || {})}), obs:${JSON.stringify(more.obs || {})}, accounts:${JSON.stringify(more.accounts || [])}, items:${JSON.stringify(more.items || [])}, customers:${JSON.stringify(more.customers || [])}, suppliers:${JSON.stringify(more.suppliers || [])} })`); await K.help(); };
   /* what a person does on the screens, done through the same functions the buttons call */
-  K.help = () => K.ev(`
+  K.help = () => K.ev(module.exports.HELP);
+  K.f = (code, ...a) => K.j(`return await (${code})(${a.map(x => JSON.stringify(x)).join(',')})`);
+  K.fig = (f, to) => K.j(`return S.fig(${JSON.stringify(f || '')}, ${JSON.stringify(to || '')})`);
+  K.finish = async () => { if(process.env.LXOUT) require('fs').writeFileSync(process.env.LXOUT + '/' + name + (of > 1 ? '-' + pt : '') + '.json', JSON.stringify(K.rows, null, 1)); await K.end(); };
+  return K;
+};
+
+module.exports.HELP = `
     /* on a busy computer the page can open after the helper that leaves out the licence screen has stopped */
     SUB.api = ''; SUB_OK = true; { const w = document.getElementById('subWall'); if(w) w.style.display = 'none'; }
     /* another day on the computer's clock, or back to the real one */
@@ -27,9 +34,4 @@ module.exports = async (name, opt) => {
       buy:async o => { S.quiet(); purchDraft = blankPurch(); if(o.edit){ const p0 = db.purchases.find(p => (p.pno || p.id) === o.edit); purchDraft.edit = o.edit; } const s = db.suppliers.find(x => x.id === (o.s || 'CASH')); Object.assign(purchDraft, { supplier:s.name, date:o.d, bill:o.bill || '', sst:s.st || '', paid:!!o.paid, pmode:o.mode || t('mCash'), lines:o.l.map(l => { const it = itemById(l.iid); return Object.assign({ n:it.name, unit:it.unit, gst:l.gst === undefined ? it.gst : l.gst, batch:'', exp:'' }, l); }) }, o.x || {}); const had = new Set(db.purchases.map(p => p.pno)); await savePurch(); const p = db.purchases.find(p => !had.has(p.pno)); return p ? p.pno : o.edit || ''; },
       row:async (k, o) => { S.quiet(); LIST[k] = false; showTab(k); ST[k] = [Object.assign(stBlank(k, o.date), o)]; await stSave(k); },
       cash:(dir, amt, d, note) => { db.cashbook.push({ id:'K' + nowId(), date:d, dir, amt, note, cc:undefined }); save(); },
-      fig:(f, to) => { const u = to || '9999-12-31', tb = trialBalance(u), bs = balanceSheet(u), pl = profitLoss(f || '', u); return { cash:S.r2(accBal('sys:cash', u)), bank:S.r2(accBal('sys:bank', u)), stock:S.r2(stockValue(u)), cust:S.r2(db.customers.reduce((a, c) => a + partyBalance('c', c.id), 0)), sup:S.r2(db.suppliers.reduce((a, c) => a + partyBalance('s', c.id), 0)), sales:S.r2(pl.sales - pl.salesRet), purch:S.r2(pl.purch - pl.purchRet), gross:S.r2(pl.gross), net:S.r2(pl.net), tbDr:S.r2(tb.filter(r => r.v > 0).reduce((a, r) => a + r.v, 0)), tbCr:S.r2(-tb.filter(r => r.v < 0).reduce((a, r) => a + r.v, 0)), tb:S.r2(tb.reduce((a, r) => a + r.v, 0)), TL:S.r2(bs.TL), TA:S.r2(bs.TA), bs:S.r2(bs.TA - bs.TL), susp:S.r2(Object.values(db.obs).reduce((a, v) => a + v, 0)) }; } }; return 1`);
-  K.f = (code, ...a) => K.j(`return await (${code})(${a.map(x => JSON.stringify(x)).join(',')})`);
-  K.fig = (f, to) => K.j(`return S.fig(${JSON.stringify(f || '')}, ${JSON.stringify(to || '')})`);
-  K.finish = async () => { if(process.env.LXOUT) require('fs').writeFileSync(process.env.LXOUT + '/' + name + (of > 1 ? '-' + pt : '') + '.json', JSON.stringify(K.rows, null, 1)); await K.end(); };
-  return K;
-};
+      fig:(f, to) => { const u = to || '9999-12-31', tb = trialBalance(u), bs = balanceSheet(u), pl = profitLoss(f || '', u); return { cash:S.r2(accBal('sys:cash', u)), bank:S.r2(accBal('sys:bank', u)), stock:S.r2(stockValue(u)), cust:S.r2(db.customers.reduce((a, c) => a + partyBalance('c', c.id), 0)), sup:S.r2(db.suppliers.reduce((a, c) => a + partyBalance('s', c.id), 0)), sales:S.r2(pl.sales - pl.salesRet), purch:S.r2(pl.purch - pl.purchRet), gross:S.r2(pl.gross), net:S.r2(pl.net), tbDr:S.r2(tb.filter(r => r.v > 0).reduce((a, r) => a + r.v, 0)), tbCr:S.r2(-tb.filter(r => r.v < 0).reduce((a, r) => a + r.v, 0)), tb:S.r2(tb.reduce((a, r) => a + r.v, 0)), TL:S.r2(bs.TL), TA:S.r2(bs.TA), bs:S.r2(bs.TA - bs.TL), susp:S.r2(Object.values(db.obs).reduce((a, v) => a + v, 0)) }; } }; return 1`;
