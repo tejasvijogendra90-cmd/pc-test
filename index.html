@@ -881,7 +881,9 @@ function safeId(v){ return String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(
 function safeTxt(v, max){ return String(v ?? '').replace(/[<>"'`\\&]/g, '').slice(0, max || 60); }
 function safeStr(v, max){ return String(v ?? '').slice(0, max || 500); }
 function safeNum(v){ const n = Number(v); return isFinite(n) ? n : 0; }
-function safeDate(v){ v = String(v ?? ''); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+function realDate(v){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? '')); if(!m) return ''; const y = +m[1], mo = +m[2], d = +m[3]; return y >= 1900 && y <= 2199 && mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate() ? m[0] : ''; }
+function bookDate(v){ v = String(v ?? ''); return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ''; }
+function safeDate(v){ return realDate(v); }
 function safeImg(v){ v = String(v ?? ''); return /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : ''; }
 function pick(v, list, def){ return list.includes(v) ? v : def; }
 /* one bill line: free qty (scheme), discount %, discount ₹, serial / IMEI numbers */
@@ -906,7 +908,7 @@ function cleanLine(l){
 /* MRP, size, colour, quantity rates (10 or more at a lower rate) and an offer rate between two dates */
 function itemMore(i){ const o = {}; if(['nil', 'ex', 'non'].includes(i.zk)) o.zk = i.zk; if(i.svc === true){ o.svc = true; ['ia', 'xa'].forEach(k => { const v = safeId(i[k]); if(v) o[k] = v; }); } if(safeNum(i.mrp) > 0) o.mrp = Math.abs(safeNum(i.mrp)); ['size', 'clr'].forEach(k => { const v = safeStr(i[k], 30); if(v) o[k] = v; });
   const q = arr(i.qr).map(x => ({ q:Math.abs(safeNum(x && x.q)), r:Math.abs(safeNum(x && x.r)) })).filter(x => x.q > 0 && x.r > 0).sort((a, b) => a.q - b.q).slice(0, 10); if(q.length) o.qr = q;
-  if(i.off && safeNum(i.off.r) > 0){ o.off = { r:Math.abs(safeNum(i.off.r)) }; if(safeDate(i.off.f)) o.off.f = safeDate(i.off.f); if(safeDate(i.off.t)) o.off.t = safeDate(i.off.t); } return o; }
+  if(i.off && safeNum(i.off.r) > 0){ o.off = { r:Math.abs(safeNum(i.off.r)) }; if(bookDate(i.off.f)) o.off.f = bookDate(i.off.f); if(bookDate(i.off.t)) o.off.t = bookDate(i.off.t); } return o; }
 function cleanBillExtra(src, o){
   o = o || {};
   if(safeNum(src.bdp)) o.bdp = Math.min(100, Math.abs(safeNum(src.bdp)));
@@ -916,10 +918,10 @@ function cleanBillExtra(src, o){
   if([1, 2, 4].includes(src.tv)){ o.tv = src.tv; if(safeNum(src.rnd)) o.rnd = r2p(safeNum(src.rnd)); if(safeNum(src.ts) && Math.abs(safeNum(src.ts)) < 0.02) o.ts = r2p(safeNum(src.ts)); if(safeNum(src.ta) && Math.abs(safeNum(src.ta)) < 0.06) o.ta = r2p(safeNum(src.ta)); }
   if(src.ro) o.ro = true; ['tt', 'tg'].forEach(k => { if(src[k] && typeof src[k] === 'object'){ const v = lxClean(src[k], ttF()); if(v.id) o[k] = v; } });
   ['sm', 'veh', 'trn', 'lr', 'ref'].forEach(k => { if(src[k]) o[k] = safeStr(src[k], 80); });
-  if(safeDate(src.due)) o.due = safeDate(src.due);
+  if(bookDate(src.due)) o.due = bookDate(src.due);
   if(src.cur && /^[A-Z]{3}$/.test(src.cur) && src.cur !== 'INR' && safeNum(src.fx) > 0){ o.cur = src.cur; o.fx = safeNum(src.fx); }
   if(src.cc) o.cc = safeStr(src.cc, 60); Object.assign(o, viClean(src));
-  { const ins = arr(src.inst).map(x => ({ d:safeDate(x && x.d), a:r2p(Math.abs(safeNum(x && x.a))) })).filter(x => x.d && x.a > 0); if(ins.length){ o.inst = ins.slice(0, 60); if(safeNum(src.ib) > 0) o.ib = r2p(safeNum(src.ib)); } }
+  { const ins = arr(src.inst).map(x => ({ d:bookDate(x && x.d), a:r2p(Math.abs(safeNum(x && x.a))) })).filter(x => x.d && x.a > 0); if(ins.length){ o.inst = ins.slice(0, 60); if(safeNum(src.ib) > 0) o.ib = r2p(safeNum(src.ib)); } }
   if(safeNum(src.ip) > 0) o.ip = Math.min(60, Math.abs(safeNum(src.ip)));
   ['qso', 'qdc'].forEach(k => { if(src[k]) o[k] = safeId(src[k]); }); ['mk', 'okBy'].forEach(k => { if(src[k]) o[k] = safeStr(src[k], 60); });
   return o;
@@ -953,64 +955,64 @@ function normalize(d){
   s.pinOn = !!s.pinOn; s.pinHash = /^[0-9a-f]*$/.test(s.pinHash || '') ? (s.pinHash || '') : '';
   s.pinSalt = /^[0-9a-f]*$/.test(s.pinSalt || '') ? (s.pinSalt || '') : '';
   if(s.gx && typeof s.gx === 'object'){ const g0 = s.gx, pn = v => /^[1-9]\d{5}$/.test(v || '') ? String(v) : '', cu = {}; if(g0.cu && typeof g0.cu === 'object') Object.keys(g0.cu).forEach(k => { const x = g0.cu[k]; if(x && typeof x === 'object' && safeId(k) === k) cu[k] = { place:safeStr(x.place, 60), pin:pn(x.pin), km:safeNum(x.km) > 0 ? String(Math.min(4000, safeNum(x.km))) : '' }; }); const cx = {}; if(g0.cx && typeof g0.cx === 'object') Object.keys(g0.cx).filter(k => g0.cx[k] && /^[in]\|\d{4}\|[^<>"'&]{1,40}$/.test(k)).slice(-3000).forEach(k => cx[k] = 1); const KI = /^[bnv]\|[0-9A-Z]{15}\|[0-9A-Z]{0,20}\|[^<>"'&|]{0,40}\|\d{0,6}$/, FP = v => typeof v === 'string' && /^(\d{4}-\d{2}-\d{2})?(\|\d{1,13}\.\d{2}){4}$/.test(v), im = {}; if(g0.im && typeof g0.im === 'object') Object.keys(g0.im).filter(k => g0.im[k] && KI.test(k) && /^[xrde0fp]$/.test(g0.im[k].k) && FP(g0.im[k].f)).slice(-5000).forEach(k => { const m = g0.im[k]; im[k] = { k:m.k, f:m.f }; if(m.k === 'p') ['i', 'c', 's'].filter(q => m[q] !== undefined && m[q] !== null && m[q] !== '').forEach(q => im[k][q] = Math.max(0, safeNum(m[q]))); }); const ln = {}; if(g0.ln && typeof g0.ln === 'object') Object.keys(g0.ln).filter(k => g0.ln[k] && KI.test(k) && k[0] === 'n' && /^[A-Za-z0-9\/\-]{1,20}$/.test(g0.ln[k].r) && FP(g0.ln[k].f)).slice(-3000).forEach(k => ln[k] = { r:g0.ln[k].r, f:g0.ln[k].f }); const zt = {}; if(g0.zt && typeof g0.zt === 'object') Object.keys(g0.zt).filter(k => /^[A-Za-z0-9_-]{1,40}$/.test(k) && ['n', 'e', 'g'].includes(g0.zt[k])).slice(-3000).forEach(k => zt[k] = g0.zt[k]); s.gx = { place:safeStr(g0.place, 60), pin:pn(g0.pin), cu, cx, im, ln, zt, big:g0.big === true, a10:['y', 'n'].includes(g0.a10) ? g0.a10 : '' }; } else delete s.gx;
-  s.trialStart = safeDate(s.trialStart) || undefined; s.licUntil = safeDate(s.licUntil) || undefined;
+  s.trialStart = bookDate(s.trialStart) || undefined; s.licUntil = bookDate(s.licUntil) || undefined;
   const extra = x => { const o = {}; if(x && typeof x === 'object') Object.keys(x).forEach(k => { const kk = safeTxt(k, 40); if(kk) o[kk] = safeStr(x[k], 300); }); return o; };
   const line = l => cleanLine(l);
   d.customers = arr(d.customers).map(c => ({ id:safeId(c.id) || ('C' + randHex()), name:safeStr(c.name, 200), phone:safeStr(c.phone, 30),
     gstin:safeStr(c.gstin, 20), email:safeStr(c.email, 100), address:safeStr(c.address, 300), extra:extra(c.extra),
     group:safeStr(c.group, 80) || (c.id === 'CASH' ? 'Cash-in-hand' : 'Sundry Debtors'), st:stCode(c.st),
-    climit:Math.abs(safeNum(c.climit)) || undefined, code:c.code ? safeStr(c.code, 30) : undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:safeDate(c.rem) || undefined, ip:Math.min(60, Math.abs(safeNum(c.ip))) || undefined,
+    climit:Math.abs(safeNum(c.climit)) || undefined, code:c.code ? safeStr(c.code, 30) : undefined, cdays:Math.max(0, Math.floor(safeNum(c.cdays))) || undefined, rem:bookDate(c.rem) || undefined, ip:Math.min(60, Math.abs(safeNum(c.ip))) || undefined,
     prates:(() => { const o = {}; if(c.prates && typeof c.prates === 'object') Object.keys(c.prates).forEach(k => { const v = safeNum(c.prates[k]); if(safeId(k) === k && v > 0) o[k] = v; }); return Object.keys(o).length ? o : undefined; })() }));
   /* a ready "Cash" account in every company, so nobody has to make one */
   if(!d.customers.some(c => c.id === 'CASH')) d.customers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', email:'', address:'', extra:{}, group:'Cash-in-hand' });
   d.groups = arr(d.groups).map(g => ({ id:safeId(g.id) || ('G' + randHex()), name:safeStr(g.name, 80), parent:safeStr(g.parent, 80) })).filter(g => g.name);
   d.items = arr(d.items).map(i => ({ id:safeId(i.id) || ('I' + randHex()), name:safeStr(i.name, 200), photo:safeImg(i.photo), hsn:safeStr(i.hsn, 20),
     gst:safeNum(i.gst), unit:pick(i.unit, UNITS, 'pcs'), sale:safeNum(i.sale), buy:safeNum(i.buy), stock:safeNum(i.stock),
-    bc:safeStr(i.bc, 60), minQty:safeNum(i.minQty), openingCost:safeNum(i.openingCost ?? i.buy), ocEst:i.ocEst === true || (i.openingCost === undefined && safeNum(i.buy) > 0) || undefined, stockDate:safeDate(i.stockDate),
+    bc:safeStr(i.bc, 60), minQty:safeNum(i.minQty), openingCost:safeNum(i.openingCost ?? i.buy), ocEst:i.ocEst === true || (i.openingCost === undefined && safeNum(i.buy) > 0) || undefined, stockDate:bookDate(i.stockDate),
     grp:safeStr(i.grp, 60), sale2:safeNum(i.sale2), alt:safeTxt(i.alt, 20), conv:Math.max(0, safeNum(i.conv)),
     srl:!!i.srl || undefined, osn:i.osn ? safeStr(i.osn, 8000) : undefined, sch:(i.sch && safeNum(i.sch.b) > 0 && safeNum(i.sch.f) > 0) ? { b:safeNum(i.sch.b), f:safeNum(i.sch.f) } : undefined, ...itemMore(i) }));
   d.suppliers = arr(d.suppliers).map(x => ({ id:safeId(x.id) || ('S' + randHex()), name:safeStr(x.name, 200),
     phone:safeStr(x.phone, 30), gstin:safeStr(x.gstin, 20), address:safeStr(x.address, 300), st:stCode(x.st), code:x.code ? safeStr(x.code, 30) : undefined }));
   if(!d.suppliers.some(x => x.id === 'CASH' || /^cash$/i.test(x.name))) d.suppliers.unshift({ id:'CASH', name:'Cash', phone:'', gstin:'', address:'' });
   d.purchases = arr(d.purchases).map(p => Object.assign({}, p, { id:p.id ? safeId(p.id) : p.id, sid:p.sid ? safeId(p.sid) : p.sid,
-    iid:p.iid ? safeId(p.iid) : p.iid, date:safeDate(p.date), q:safeNum(p.q), r:safeNum(p.r),
+    iid:p.iid ? safeId(p.iid) : p.iid, date:bookDate(p.date), q:safeNum(p.q), r:safeNum(p.r),
     supplier:safeStr(p.supplier, 200), n:safeStr(p.n, 200), unit:pick(p.unit, UNITS, 'pcs'),
-    gst:safeNum(p.gst), batch:safeStr(p.batch, 40), exp:safeDate(p.exp), pno:p.pno ? safeTxt(p.pno, 30) : undefined, bill:safeStr(p.bill, 40), gd:p.gd ? safeId(p.gd) : undefined, sgstin:safeStr(p.sgstin, 20), sst:stCode(p.sst), by:undefined, cts:undefined, mby:undefined, mts:undefined, ...viClean(p), ref:p.ref ? safeStr(p.ref, 80) : undefined, bdt:safeDate(p.bdt) || undefined, tg:p.tg && typeof p.tg === 'object' ? lxClean(p.tg, ttF()) : undefined,
+    gst:safeNum(p.gst), batch:safeStr(p.batch, 40), exp:bookDate(p.exp), pno:p.pno ? safeTxt(p.pno, 30) : undefined, bill:safeStr(p.bill, 40), gd:p.gd ? safeId(p.gd) : undefined, sgstin:safeStr(p.sgstin, 20), sst:stCode(p.sst), by:undefined, cts:undefined, mby:undefined, mts:undefined, ...viClean(p), ref:p.ref ? safeStr(p.ref, 80) : undefined, bdt:bookDate(p.bdt) || undefined, tg:p.tg && typeof p.tg === 'object' ? lxClean(p.tg, ttF()) : undefined,
     v:p.v !== undefined ? safeNum(p.v) : undefined, tx:p.tx !== undefined ? r2p(safeNum(p.tx)) : undefined, fq:Math.abs(safeNum(p.fq)) || undefined, dp:Math.min(100, Math.abs(safeNum(p.dp))) || undefined, da:Math.abs(safeNum(p.da)) || undefined,
     chg:!!p.chg || undefined, ro:!!p.ro || undefined, hsn:p.hsn ? safeStr(p.hsn, 20) : undefined, sn:p.sn ? safeStr(p.sn, 600) : undefined }));
   /* godowns, stock transfers between them, and bank reconciliation dates */
   d.godowns = arr(d.godowns).map(g => ({ id:safeId(g.id) || ('G' + randHex()), name:safeStr(g.name, 80) })).filter(g => g.name && g.id !== 'main');
-  d.transfers = arr(d.transfers).map(t2 => ({ id:safeId(t2.id) || ('T' + randHex()), date:safeDate(t2.date), iid:safeId(t2.iid), q:Math.abs(safeNum(t2.q)), from:safeId(t2.from) || 'main', to:safeId(t2.to) || 'main', note:safeStr(t2.note, 200) })).filter(t2 => t2.iid && t2.q && t2.from !== t2.to);
-  const brs0 = (d.brs && typeof d.brs === 'object') ? d.brs : {}; d.brs = {}; Object.keys(brs0).forEach(k => { const v = safeDate(brs0[k]); if(safeId(k) === k && v) d.brs[k] = v; });
+  d.transfers = arr(d.transfers).map(t2 => ({ id:safeId(t2.id) || ('T' + randHex()), date:bookDate(t2.date), iid:safeId(t2.iid), q:Math.abs(safeNum(t2.q)), from:safeId(t2.from) || 'main', to:safeId(t2.to) || 'main', note:safeStr(t2.note, 200) })).filter(t2 => t2.iid && t2.q && t2.from !== t2.to);
+  const brs0 = (d.brs && typeof d.brs === 'object') ? d.brs : {}; d.brs = {}; Object.keys(brs0).forEach(k => { const v = bookDate(brs0[k]); if(safeId(k) === k && v) d.brs[k] = v; });
   d.payments = arr(d.payments).map(p => ({ id:safeId(p.id) || ('Y' + randHex()), ty:pick(p.ty, ['c','s'], 'c'), pid:safeId(p.pid),
-    amt:p.auto ? r2p(safeNum(p.amt)) : safeNum(p.amt), date:safeDate(p.date), mode:safeStr(p.mode, 30), note:safeStr(p.note, 300),
+    amt:p.auto ? r2p(safeNum(p.amt)) : safeNum(p.amt), date:bookDate(p.date), mode:safeStr(p.mode, 30), note:safeStr(p.note, 300),
     auto:!!p.auto, inv:p.inv !== undefined ? safeTxt(p.inv, 40) : undefined, rno:p.rno ? safeTxt(p.rno, 30) : undefined,
     note2:p.note2 ? safeId(p.note2) : undefined, cfy:/^\d{4}-\d{2}$/.test(p.cfy || '') ? p.cfy : undefined, src:p.src ? safeStr(p.src, 160) : undefined }));
-  d.openBills = arr(d.openBills).map(o => ({ ty:pick(o.ty, ['c','s'], 'c'), no:safeTxt(o.no, 40), bill:o.bill ? safeStr(o.bill, 40) : undefined, cd:safeDate(o.cd), pid:safeId(o.pid), pname:safeStr(o.pname, 200), total:r2p(safeNum(o.total)), due0:r2p(safeNum(o.due0)), fy:/^\d{4}-\d{2}$/.test(o.fy || '') ? o.fy : '' })).filter(o => o.no && o.fy && o.due0 > 0);
+  d.openBills = arr(d.openBills).map(o => ({ ty:pick(o.ty, ['c','s'], 'c'), no:safeTxt(o.no, 40), bill:o.bill ? safeStr(o.bill, 40) : undefined, cd:bookDate(o.cd), pid:safeId(o.pid), pname:safeStr(o.pname, 200), total:r2p(safeNum(o.total)), due0:r2p(safeNum(o.due0)), fy:/^\d{4}-\d{2}$/.test(o.fy || '') ? o.fy : '' })).filter(o => o.no && o.fy && o.due0 > 0);
   /* credit notes (sale return) and debit notes (purchase return) */
   d.notes = arr(d.notes).map(n => ({ id:safeId(n.id) || ('N' + randHex()), ty:pick(n.ty, ['cn','dn'], 'cn'), no:safeTxt(n.no, 30),
-    date:safeDate(n.date), pid:safeId(n.pid), pname:safeStr(n.pname, 200), iid:n.iid ? safeId(n.iid) : null, n:safeStr(n.n, 200),
+    date:bookDate(n.date), pid:safeId(n.pid), pname:safeStr(n.pname, 200), iid:n.iid ? safeId(n.iid) : null, n:safeStr(n.n, 200),
     unit:pick(n.unit, UNITS, 'pcs'), q:safeNum(n.q), r:safeNum(n.r), reason:safeStr(n.reason, 300), ts:safeNum(n.ts) || undefined, gst:safeNum(n.gst), tx:n.tx !== undefined ? r2p(safeNum(n.tx)) : undefined, fq:Math.abs(safeNum(n.fq)) || undefined,
     inv:n.inv ? safeTxt(n.inv, 40) : undefined, li:Number.isInteger(n.li) && n.li >= 0 ? n.li : undefined, sc:Number.isFinite(n.sc) ? n.sc : undefined, sce:n.sce === true || undefined }));
   /* cash book entries typed by hand (expenses, cash added, opening cash) */
   /* Books: general accounts, journal vouchers and opening balances (key -> Dr amount, Cr is negative) */
   d.accounts = arr(d.accounts).map(a => ({ id:safeId(a.id) || ('A' + randHex()), name:safeStr(a.name, 120), group:safeStr(a.group, 80) || 'Indirect Expenses' })).filter(a => a.name);
   const okKey = k => /^(a|c|s|sys):[A-Za-z0-9_-]{1,40}$/.test(String(k || ''));
-  d.journals = arr(d.journals).map(j => ({ id:safeId(j.id) || ('J' + randHex()), date:safeDate(j.date), dr:okKey(j.dr) ? j.dr : '', cr:okKey(j.cr) ? j.cr : '',
+  d.journals = arr(d.journals).map(j => ({ id:safeId(j.id) || ('J' + randHex()), date:bookDate(j.date), dr:okKey(j.dr) ? j.dr : '', cr:okKey(j.cr) ? j.cr : '',
     amt:Math.abs(safeNum(j.amt)), note:safeStr(j.note, 300), kind:pick(j.kind, ['jv','pv','ct'], 'jv'), ref:j.ref ? safeTxt(j.ref, 40) : undefined,
     tx:['tds','tcs','tdsr','tdsdep','tcsdep','sal','sadv','srec'].includes(j.tx) ? j.tx : undefined, sec:j.sec ? safeStr(j.sec, 20) : undefined, base:Math.abs(safeNum(j.base)) || undefined,
     pct:j.pct !== undefined && j.pct !== null && j.pct !== '' ? Math.min(100, Math.abs(safeNum(j.pct))) : undefined, emp:j.emp ? safeId(j.emp) : undefined, m:/^\d{4}-\d{2}$/.test(j.m || '') ? j.m : undefined, vno:j.vno ? safeTxt(j.vno, 30) : undefined, cc:j.cc ? safeStr(j.cc, 60) : undefined }))
     .filter(j => j.dr && j.cr && j.dr !== j.cr && j.amt > 0);
   /* quotations, sale orders and delivery challans (no effect on stock or accounts until billed) */
-  d.quotes = arr(d.quotes).map(q => ({ id:safeId(q.id) || ('Q' + randHex()), ty:pick(q.ty, ['qt','so','dc','po'], 'qt'), no:safeTxt(q.no, 30), date:safeDate(q.date),
+  d.quotes = arr(d.quotes).map(q => ({ id:safeId(q.id) || ('Q' + randHex()), ty:pick(q.ty, ['qt','so','dc','po'], 'qt'), no:safeTxt(q.no, 30), date:bookDate(q.date),
     cid:q.cid ? safeId(q.cid) : null, cn:safeStr(q.cn, 200), cp:safeStr(q.cp, 30), note:safeStr(q.note, 300), status:pick(q.status, ['open','billed'], 'open'),
     billNo:q.billNo ? safeTxt(q.billNo, 40) : undefined, lines:arr(q.lines).map(l => ({ iid:l.iid ? safeId(l.iid) : null, n:safeStr(l.n, 200),
       hsn:safeStr(l.hsn, 20), unit:pick(l.unit, UNITS, 'pcs'), q:safeNum(l.q), r:safeNum(l.r), gst:safeNum(l.gst) })) }));
   /* stock adjustments: damage, shortage, excess, own use (q is + for more stock, - for less) */
-  d.stockadj = arr(d.stockadj).map(a => ({ id:safeId(a.id) || ('X' + randHex()), date:safeDate(a.date), iid:safeId(a.iid), q:safeNum(a.q), reason:safeStr(a.reason, 200), sn:a.sn ? safeStr(a.sn, 4000) : undefined })).filter(a => a.iid && a.q);
+  d.stockadj = arr(d.stockadj).map(a => ({ id:safeId(a.id) || ('X' + randHex()), date:bookDate(a.date), iid:safeId(a.iid), q:safeNum(a.q), reason:safeStr(a.reason, 200), sn:a.sn ? safeStr(a.sn, 4000) : undefined })).filter(a => a.iid && a.q);
   const ob0 = (d.obs && typeof d.obs === 'object') ? d.obs : {}; d.obs = {};
   Object.keys(ob0).forEach(k => { const v = safeNum(ob0[k]); if(okKey(k) && v) d.obs[k] = v; });
-  d.cashbook = arr(d.cashbook).map(c => ({ id:safeId(c.id) || ('K' + randHex()), date:safeDate(c.date), dir:pick(c.dir, ['in','out'], 'out'),
+  d.cashbook = arr(d.cashbook).map(c => ({ id:safeId(c.id) || ('K' + randHex()), date:bookDate(c.date), dir:pick(c.dir, ['in','out'], 'out'),
     amt:Math.abs(safeNum(c.amt)), note:safeStr(c.note, 300), cc:c.cc ? safeStr(c.cc, 60) : undefined }));
   s.st = stCode(s.st) || stCode((s.gstin || '').slice(0, 2));
   s.fyM = Math.min(12, Math.max(1, Math.floor(safeNum(s.fyM)) || 4));
@@ -1033,7 +1035,7 @@ function normalize(d){
     const lines = Array.isArray(inv.lines) ? inv.lines : (Array.isArray(inv.items) ? inv.items.map(l => ({ n:l.n, q:l.q, r:l.r, gst:s.gst })) : []);
     return { no:safeTxt(inv.no, 40), cid:inv.cid ? safeId(inv.cid) : null, cn:safeStr(inv.cn, 200), cp:safeStr(inv.cp, 30),
       cgstin:safeStr(inv.cgstin, 20), cemail:safeStr(inv.cemail, 100), caddr:safeStr(inv.caddr, 300), cextra:extra(inv.cextra),
-      cd:safeDate(inv.cd), lines:lines.filter(l => l && typeof l === 'object').map(restoreSaleLine),
+      cd:bookDate(inv.cd), lines:lines.filter(l => l && typeof l === 'object').map(restoreSaleLine),
       paid:!!inv.paid, pmode:safeStr(inv.pmode, 30), total:r2p(safeNum(inv.total)), ts:safeNum(inv.ts) || undefined, gd:inv.gd ? safeId(inv.gd) : undefined, pos:stCode(inv.pos), ...cleanBillExtra(inv) };
   }).map(oldReturnDisc);
   /* bills that repeat every month (rent, service charge): a saved bill is copied on the chosen day */
@@ -1041,27 +1043,27 @@ function normalize(d){
     last:/^\d{4}-\d{2}$/.test(r.last || '') ? r.last : '', on:r.on !== false })).filter(r => r.no);
   /* cheques with a date: waiting (not in bank or dues), cleared (made a receipt / payment), bounced */
   d.chqs = arr(d.chqs).map(c => ({ id:safeId(c.id) || ('Q' + randHex()), ty:pick(c.ty, ['c', 's'], 'c'), pid:safeId(c.pid), amt:r2p(Math.abs(safeNum(c.amt))), no:safeTxt(c.no, 30), bank:safeStr(c.bank, 60),
-    cd:safeDate(c.cd), rd:safeDate(c.rd), inv:c.inv ? safeTxt(c.inv, 40) : undefined, st:pick(c.st, ['wait', 'clear', 'bounce'], 'wait'), sd:safeDate(c.sd) || undefined,
+    cd:bookDate(c.cd), rd:bookDate(c.rd), inv:c.inv ? safeTxt(c.inv, 40) : undefined, st:pick(c.st, ['wait', 'clear', 'bounce'], 'wait'), sd:bookDate(c.sd) || undefined,
     pay:c.pay ? safeId(c.pay) : undefined, back:c.back ? safeId(c.back) : undefined, chg:Math.abs(safeNum(c.chg)) || undefined, jr:c.jr ? safeId(c.jr) : undefined, note:safeStr(c.note, 200) })).filter(c => c.pid && c.amt > 0 && c.cd);
   /* bill of materials: which raw items make one finished item; production entries */
   d.boms = arr(d.boms).map(b => ({ id:safeId(b.id) || ('B' + randHex()), iid:safeId(b.iid), q:Math.max(0, safeNum(b.q)) || 1,
     parts:arr(b.parts).map(p => ({ iid:safeId(p.iid), q:Math.abs(safeNum(p.q)) })).filter(p => p.iid && p.q) })).filter(b => b.iid && b.parts.length);
-  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:safeDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), uc:typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0 ? p.uc : undefined, uf:p.uf === true || undefined, note:safeStr(p.note, 200),
+  d.prods = arr(d.prods).map(p => ({ id:safeId(p.id) || ('M' + randHex()), date:bookDate(p.date), bom:safeId(p.bom), iid:safeId(p.iid), q:Math.abs(safeNum(p.q)), uc:typeof p.uc === 'number' && isFinite(p.uc) && p.uc >= 0 ? p.uc : undefined, uf:p.uf === true || undefined, note:safeStr(p.note, 200),
     parts:arr(p.parts).map(x => ({ iid:safeId(x.iid), q:Math.abs(safeNum(x.q)) })).filter(x => x.iid && x.q) })).filter(p => p.iid && p.q);
   /* cost centres with a yearly budget */
   d.ccs = arr(d.ccs).map(c => ({ id:safeId(c.id) || ('CC' + randHex()), name:safeStr(c.name, 60), budget:Math.abs(safeNum(c.budget)) })).filter(c => c.name);
   /* salesmen / agents with commission % */
   d.smen = arr(d.smen).map(m => ({ id:safeId(m.id) || ('SM' + randHex()), name:safeStr(m.name, 60), phone:safeStr(m.phone, 30), com:Math.min(100, Math.abs(safeNum(m.com))) })).filter(m => m.name);
   /* staff, attendance (month -> staff -> days present) and salary paid */
-  d.emps = arr(d.emps).map(e => ({ id:safeId(e.id) || ('E' + randHex()), name:safeStr(e.name, 60), phone:safeStr(e.phone, 30), sal:Math.abs(safeNum(e.sal)), join:safeDate(e.join), on:e.on !== false })).filter(e => e.name);
+  d.emps = arr(d.emps).map(e => ({ id:safeId(e.id) || ('E' + randHex()), name:safeStr(e.name, 60), phone:safeStr(e.phone, 30), sal:Math.abs(safeNum(e.sal)), join:bookDate(e.join), on:e.on !== false })).filter(e => e.name);
   { const a0 = (d.att && typeof d.att === 'object') ? d.att : {}; d.att = {}; Object.keys(a0).forEach(m => { if(!/^\d{4}-\d{2}$/.test(m) || !a0[m] || typeof a0[m] !== 'object') return; const o = {}; Object.keys(a0[m]).forEach(k => { const v = safeNum(a0[m][k]); if(safeId(k) === k && v >= 0 && v <= 31) o[k] = v; }); d.att[m] = o; }); }
   d.sals = arr(d.sals).map(x => ({ id:safeId(x.id) || ('SL' + randHex()), emp:safeId(x.emp), m:/^\d{4}-\d{2}$/.test(x.m || '') ? x.m : '', days:Math.min(31, Math.max(1, Math.floor(safeNum(x.days)) || 30)), pres:Math.min(31, Math.abs(safeNum(x.pres))),
-    gross:r2p(Math.abs(safeNum(x.gross))), rec:r2p(Math.abs(safeNum(x.rec))), net:r2p(Math.abs(safeNum(x.net))), date:safeDate(x.date), mode:safeStr(x.mode, 30), jids:(Array.isArray(x.jids) ? x.jids : []).map(j => safeId(j)).filter(Boolean) })).filter(x => x.emp && x.m);
+    gross:r2p(Math.abs(safeNum(x.gross))), rec:r2p(Math.abs(safeNum(x.rec))), net:r2p(Math.abs(safeNum(x.net))), date:bookDate(x.date), mode:safeStr(x.mode, 30), jids:(Array.isArray(x.jids) ? x.jids : []).map(j => safeId(j)).filter(Boolean) })).filter(x => x.emp && x.m);
   /* physical stock count sessions */
-  d.counts = arr(d.counts).map(c => ({ id:safeId(c.id) || ('PC' + randHex()), date:safeDate(c.date), done:!!c.done,
+  d.counts = arr(d.counts).map(c => ({ id:safeId(c.id) || ('PC' + randHex()), date:bookDate(c.date), done:!!c.done,
     rows:arr(c.rows).map(r => ({ iid:safeId(r.iid), sys:safeNum(r.sys), got:r.got === '' || r.got === undefined || r.got === null ? '' : safeNum(r.got) })).filter(r => r.iid) }));
   d.pdfErrors = arr(d.pdfErrors).map(e => ({ no:safeTxt(e.no, 40), bill:safeTxt(e.bill, 40), type:pick(e.type, ['sale','purch'], 'sale'), msg:safeStr(e.msg, 300), gst:safeNum(e.gst), ts:safeNum(e.ts) }));
-  s.gone = (Array.isArray(s.gone) ? s.gone : []).filter(x => x && x.no).map(x => ({ no:safeTxt(x.no, 40), cd:safeDate(x.cd), cn:safeStr(x.cn, 200), total:safeNum(x.total) })); if(!s.gone.length) delete s.gone;
+  s.gone = (Array.isArray(s.gone) ? s.gone : []).filter(x => x && x.no).map(x => ({ no:safeTxt(x.no, 40), cd:bookDate(x.cd), cn:safeStr(x.cn, 200), total:safeNum(x.total) })); if(!s.gone.length) delete s.gone;
   s.bkDays = s.bkDays === undefined ? undefined : [0, 1, 3, 7].includes(Number(s.bkDays)) ? Number(s.bkDays) : 1; s.ro = !!s.ro; s.intPct = Math.min(60, Math.abs(safeNum(s.intPct))); s.intGrace = Math.max(0, Math.floor(safeNum(s.intGrace)));
   if(s.warn && typeof s.warn === 'object'){ const w0 = s.warn; s.warn = {};
     ['dupNo','negStock','belowCost','climit','overdue','zeroRate','dateFy','bigDisc','noGstin','buyAboveSale','negBlock','minStock','expired','negCash','ask'].forEach(k => { if(k in w0) s.warn[k] = !!w0[k]; });
@@ -2112,7 +2114,7 @@ async function dbCheckRun(){
   const tb = trialBalance('9999-12-31'), tbs = r2p(tb.reduce((a, r) => a + r.v, 0)); add(L('ट्रायल बैलेंस बराबर', 'Trial balance equal'), Math.abs(tbs) < 0.005, money(tbs));
   const badTot = db.invoices.filter(v => Math.abs(totals(v).total - v.total) > 0.004); add(L('हर बिल का कुल उसकी लाइनों से', 'Every bill total from its lines'), !badTot.length, badTot.slice(0, 5).map(v => v.no).join(', '));
   const seen = new Set(), dupNo = db.invoices.filter(v => { const k = pdfKeyNo(v.no); if(seen.has(k)) return true; seen.add(k); return false; }); add(L('बिल नंबर दोहराए नहीं', 'No bill number twice'), !dupNo.length, dupNo.slice(0, 5).map(v => v.no).join(', '));
-  const lostOb = (db.openBills || []).filter(o => !(o.ty === 'c' ? db.customers : db.suppliers).some(x => x.id === o.pid)); add(L('पुराने बकाया बिलों की पार्टी', 'Parties of old due bills'), !lostOb.length, lostOb.slice(0, 5).map(o => o.no).join(', '));
+  const dRv = dateReview(); add(L('तारीख़ें कैलेंडर में हैं', 'Dates are in the calendar'), !dRv.length, dRv.length ? dRv.length + ': ' + dRv.slice(0, 5).map(r => r.k + ' ' + r.no + ' (' + (r.v || L('ख़ाली', 'blank')) + ')').join(', ') : ''); const lostOb = (db.openBills || []).filter(o => !(o.ty === 'c' ? db.customers : db.suppliers).some(x => x.id === o.pid)); add(L('पुराने बकाया बिलों की पार्टी', 'Parties of old due bills'), !lostOb.length, lostOb.slice(0, 5).map(o => o.no).join(', '));
   /* closed years: each file by its fingerprint, its counts, and its search list */
   for(const y of await bigAll(d, 'years')){ let f = null, txt = ''; try{ f = await bigFile('', 'y', y.file); if(f) txt = await f.text(); }catch(e){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल पढ़ी नहीं जा सकी', 'file could not be read')); continue; } if(!f){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल नहीं मिली', 'file missing')); continue; }
     const sha = await bigSha(txt); if(sha !== y.sha){ add(L('वर्ष ', 'Year ') + y.fy, false, L('फ़ाइल बदली हुई या ख़राब है', 'file changed or damaged')); continue; }
@@ -11992,7 +11994,7 @@ function lxShape(){ const L = { k:'k', a:'m', i:'s', c:'s', n:'s' }, H = { t:'n'
     bsm:{ n:'s', ne:'s', sg:'n', w:'s', v:'n', bb:'s', gb:'b', gst:'n', af:'b', acc:'k', np:'b', cost:'b', o:'n', off:'b' }, gn:{ nh:'s', ne:'s', fd:'d', off:'b' }, al:{ ty:'s', pid:'i', inv:'s', cfy:'s', amt:'m', date:'d', by:'s', gp:'i' }, cx:{ k:'s', no:'s', d:'d', who:'s', amt:'m', txt:'l', why:'s', u:'s', ts:'n' } }; }
 function lxClean(x, sc){ const o = {}; Object.keys(sc).forEach(f => { const ty = sc[f]; let v = x[f]; if(v === undefined || v === null) return;
   if(Array.isArray(ty)){ o[f] = arr(v).slice(0, 5000).map(y => lxClean(y, ty[0])); return; } if(typeof ty === 'object'){ if(typeof v === 'object') o[f] = lxClean(v, ty); return; } if(typeof v === 'object') return;
-  v = ty === 'i' ? safeId(v) : ty === 's' ? safeStr(v, 200) : ty === 'l' ? safeStr(v, 1000) : ty === 'n' ? safeNum(v) : ty === 'm' ? r2p(safeNum(v)) : ty === 'd' ? safeDate(v) : ty === 'k' ? (/^(a|c|s|sys):[A-Za-z0-9_-]{1,40}$/.test(String(v)) ? String(v) : '') : v === true; if(v !== '' && v !== false) o[f] = v; }); return o; }
+  v = ty === 'i' ? safeId(v) : ty === 's' ? safeStr(v, 200) : ty === 'l' ? safeStr(v, 1000) : ty === 'n' ? safeNum(v) : ty === 'm' ? r2p(safeNum(v)) : ty === 'd' ? bookDate(v) : ty === 'k' ? (/^(a|c|s|sys):[A-Za-z0-9_-]{1,40}$/.test(String(v)) ? String(v) : '') : v === true; if(v !== '' && v !== false) o[f] = v; }); return o; }
 /* the form of the books: 2 = with the parts of phase 2.1. A book of a higher number is only looked at, never saved; a book of this number without its lists went through an older app */
 function lxSV(){ return 2; }
 function lxNewer(d){ return !!d && (safeNum((d.settings || {}).sv) > lxSV() || safeNum((d.lx || {}).v) > 1); }
@@ -12038,7 +12040,7 @@ function lkNorm(d, R){
   const b0 = (d.bstm && typeof d.bstm === 'object') ? d.bstm : {}; d.bstm = {}; Object.keys(b0).forEach(k => { if(safeId(k) === k && b0[k]) d.bstm[k] = safeStr(b0[k], 300); });
   d.notes.forEach(n => { const r = R.notes.get(String(n.id)); if(!r) return; n.gd = sid(r.gd); n.bt = bt(r.bt); n.sn = sn(r.sn); n.pr = sid(r.pr); });
   d.journals.forEach(j => { const r = R.journals.get(String(j.id)); if(r && r.bk) j.bk = safeStr(r.bk, 300); });
-  d.quotes.forEach(q => { const r = R.quotes.get(String(q.id)); if(!r) return; if(r.status === 'closed') q.status = 'closed'; q.so = sid(r.so); q.cxAt = safeDate(r.cxAt) || undefined;
+  d.quotes.forEach(q => { const r = R.quotes.get(String(q.id)); if(!r) return; if(r.status === 'closed') q.status = 'closed'; q.so = sid(r.so); q.cxAt = bookDate(r.cxAt) || undefined;
     q.lines.forEach((l, i) => { const x = (Array.isArray(r.lines) ? r.lines : [])[i] || {}; l.sl = ix(x.sl); l.cx = Math.abs(safeNum(x.cx)) || undefined; }); });
   d.transfers.forEach(x => { const r = R.transfers.get(String(x.id)); if(r){ x.bt = bt(r.bt); x.sn = sn(r.sn); } });
   d.stockadj.forEach(a => { const r = R.stockadj.get(String(a.id)); if(r){ a.gd = sid(r.gd); a.bt = bt(r.bt); } });
@@ -13327,6 +13329,43 @@ async function verBoot(){
 }
 /* only after a good start: the running release and the two before it stay. The shop's records and backups are kept elsewhere and are not touched */
 async function verClean(c){ const prev = []; for(const v of c.prev || []) if(prev.length < 2 && v !== c.cur && await verRel(v)) prev.push(v); if(prev.join() !== (c.prev || []).join()){ c.prev = prev; await verCtl(c); } const keep = [VR.CTL, VR.REL + c.cur].concat(prev.map(v => VR.REL + v)); for(const k of await caches.keys()) if(k.startsWith('bepctest-') && !keep.includes(k) && !(VR.busy && VR.net && k === VR.REL + VR.net.v)) await caches.delete(k); }
+/* ---- phase 02.2: dates. A date is only a date when the calendar has it ---- */
+/* what is already in a book is never thrown away: an impossible old date keeps its place and is shown in the check list (dateReview) */
+/* typed day first: 31/12/2026, 31-12-26, 31122026, 3112 (this year of the box or of today); '' = no such date */
+function dateTyped(s, near){ s = String(s || '').trim(); let p = s.split(/[\/\-. ]+/).filter(Boolean); if(p.length === 1 && /^\d+$/.test(s)) p = s.length === 8 ? [s.slice(0, 2), s.slice(2, 4), s.slice(4)] : s.length === 6 ? [s.slice(0, 2), s.slice(2, 4), s.slice(4)] : s.length === 4 ? [s.slice(0, 2), s.slice(2)] : [];
+  if(p.length < 2 || p.length > 3 || p.some(x => !/^\d+$/.test(x)) || p[0].length > 2 || p[1].length > 2) return ''; let y = p[2] === undefined ? (realDate(near) || ymd(new Date())).slice(0, 4) : p[2]; if(y.length === 2) y = '20' + y; if(y.length !== 4) return '';
+  return realDate(y + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0')); }
+const dateBadTxt = s => L('यह तारीख़ कैलेंडर में नहीं है: ', 'There is no such date: ') + s + L('। दिन, महीना और साल देखकर फिर लिखें।', '. Check the day, month and year and type it again.');
+const DTY = { el:null, s:'' };
+const dtyShow = () => { const o = DTY.el && DTY.el.parentNode && DTY.el.parentNode.querySelector('.dtxt'); if(!o) return; const c = DTY.s.replace(/\D/g, ''); o.textContent = /\D/.test(DTY.s) ? DTY.s : [c.slice(0, 2), c.slice(2, 4), c.slice(4)].filter(Boolean).join('/'); o.style.color = DTY.el.dataset.bad ? '#c62828' : '#1746a2'; };
+function dtyBack(el){ const o = el && el.parentNode && el.parentNode.querySelector('.dtxt'); if(el) delete el.dataset.bad; if(o){ o.textContent = el.value ? fmtDate(el.value) : 'DD/MM/YY'; o.style.color = el.value ? '' : '#9aa3b2'; } }
+/* true = nothing waiting, or the typed date is good and is now in the box */
+function dtyDone(quiet){ const el = DTY.el, s = DTY.s; if(!el || !s) return true; const d = dateTyped(s, el.value);
+  if(!d){ el.dataset.bad = s; dtyShow(); if(!quiet) toast(dateBadTxt(el.parentNode.querySelector('.dtxt') ? el.parentNode.querySelector('.dtxt').textContent : s)); return false; }
+  DTY.el = null; DTY.s = ''; delete el.dataset.bad; if(el.value !== d){ el.value = d; el.dispatchEvent(new Event('input', { bubbles:true })); el.dispatchEvent(new Event('change', { bubbles:true })); } if(el.isConnected) dtyBack(el); return true; }
+const dtyBadBox = () => [...document.querySelectorAll('input[type=date][data-bad]')].find(e => e.offsetWidth);
+function dtyKey(e){ const a = e.target;
+  if(DTY.el && !DTY.el.isConnected){ DTY.el = null; DTY.s = ''; }
+  if(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return; const stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if(e.key === 'F1' && !DTY.s){ const b = dtyBadBox(); if(b){ stop(); toast(dateBadTxt(b.dataset.bad)); b.focus(); } return; }
+  if(!a || a.type !== 'date' || a.readOnly || a.disabled) return; const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
+  if(plain && /^\d$/.test(e.key)){ if(DTY.el !== a){ DTY.el = a; DTY.s = ''; } if(a.dataset.bad && !DTY.s) DTY.s = ''; e.preventDefault(); if(DTY.s.replace(/\D/g, '').length >= 8){ DTY.s = ''; } delete a.dataset.bad; DTY.s += e.key; dtyShow(); if(DTY.s.replace(/\D/g, '').length === 8 && !/\D/.test(DTY.s)) dtyDone(); return; }
+  if(plain && DTY.el === a && DTY.s && /^[\/\-. ]$/.test(e.key)){ stop(); if(/\d$/.test(DTY.s) && DTY.s.split('/').length < 3){ const c = DTY.s; DTY.s = !/\D/.test(c) && c.length === 4 ? c.slice(0, 2) + '/' + c.slice(2) + '/' : c + '/'; dtyShow(); } return; }
+  if(plain && e.key === 'Backspace'){ stop(); if(DTY.el !== a || !DTY.s){ DTY.el = a; DTY.s = a.value ? a.value.slice(8, 10) + a.value.slice(5, 7) + a.value.slice(0, 4) : ''; } DTY.s = DTY.s.slice(0, -1); delete a.dataset.bad; if(DTY.s) dtyShow(); else { DTY.el = null; dtyBack(a); } return; }
+  if(DTY.el !== a || !DTY.s) return;
+  if(e.key === 'Escape'){ stop(); DTY.el = null; DTY.s = ''; dtyBack(a); return; }
+  if(e.key === 'Delete'){ DTY.el = null; DTY.s = ''; delete a.dataset.bad; return; }
+  if(!dtyDone()) stop(); }
+window.addEventListener('keydown', dtyKey, true);
+/* leaving the box with the mouse: the typed date goes in, or the box stays red and saving waits for it */
+document.addEventListener('focusout', e => { if(DTY.el && e.target === DTY.el && DTY.s && !dtyDone()){ DTY.el = null; DTY.s = ''; } }, true);
+document.addEventListener('change', e => { if(e.target && e.target.type === 'date' && e.target.dataset.bad && DTY.el !== e.target) dtyBack(e.target); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if(!b || !/💾|सेव|save/i.test(b.textContent)) return; const x = dtyBadBox(); if(x){ e.preventDefault(); e.stopImmediatePropagation(); toast(dateBadTxt(x.dataset.bad)); x.focus(); } }, true);
+/* old records whose date is missing or impossible: a list to look at, nothing is changed or removed */
+function dateReview(d){ d = d || db; const R = [], look = (a, k, f, no, must) => (a || []).forEach(x => { const v = x[f] || ''; if(v ? !realDate(v) : must) R.push({ k, no:String(no(x) || ''), f, v }); }), id = x => x.no || x.id;
+  look(d.invoices, L('बिक्री', 'Sale'), 'cd', id, 1); look(d.invoices, L('बिक्री: भुगतान की तारीख़', 'Sale: due date'), 'due', id); look(d.purchases, L('ख़रीद', 'Purchase'), 'date', x => x.bill || x.pno || x.id, 1); look(d.purchases, L('ख़रीद: Expiry', 'Purchase: expiry'), 'exp', x => (x.bill || x.pno || x.id) + (x.batch ? ' · ' + x.batch : ''));
+  [['payments', 'भुगतान', 'Payment'], ['notes', 'नोट / वापसी', 'Note / return'], ['journals', 'जर्नल', 'Journal'], ['cashbook', 'रोकड़', 'Cash entry'], ['stockadj', 'स्टॉक सुधार', 'Stock change'], ['transfers', 'गोदाम बदली', 'Store transfer'], ['quotes', 'कोटेशन / ऑर्डर', 'Quotation / order'], ['prods', 'उत्पादन', 'Production']].forEach(([a, h, e]) => look(d[a], L(h, e), 'date', id, 1));
+  look(d.lx && d.lx.pv, L('वाउचर', 'Voucher'), 'd', id, 1); return R; }
 setTimeout(verBoot, 1200);
 </script>
 <script>
