@@ -15147,6 +15147,8 @@ async function cmSeat(){ if(!cmOn() || !SUB_OK || !navigator.onLine) return; try
 ['stSave', 'lvSave', 'mdGo'].forEach(n => { const f = window[n]; if(typeof f === 'function') window[n] = function(){ if(subGuard()) return; return f.apply(this, arguments); }; });
 ['delInv', 'delPurch', 'delPayment', 'delCash', 'delNote', 'delJv', 'delQt', 'delPv', 'delSadj', 'delTx', 'delSal', 'delAdv', 'delProd', 'delItem', 'delAccount', 'delParty', 'delGd', 'saveNote0', 'saveItem', 'saveItemWin', 'saveCustWin', 'saveCustEdit', 'saveAccount', 'saveOb', 'saveParty', 'saveAccEd', 'saveItemEd', 'saveBom', 'saveGroups', 'saveNewGroup'].forEach(n => { const f = window[n]; if(typeof f === 'function') window[n] = function(){ if(cmOn() && subGuard()) return; return f.apply(this, arguments); }; });
 { const o = auTick; auTick = async function(){ if(cmOn() && (!SUB_OK || CM_CO)) return; return o.apply(this, arguments); }; }
+/* the first page is drawn before this part of the program is read: draw it once more, so that it offers the demo too */
+if(SUB.api && $id('subWall').style.display === 'block' && $id('subIsNew') && !$id('subDemo')) subWall('start');
 </script>
 </body>
 </html>
