@@ -29,6 +29,10 @@
   "\"सूचनाएँ\": ऑटोमेशन जो बताए वह एक जगह, ऊपर घंटी पर और पहली स्क्रीन पर।",
   "साल बंद करने पर हर बैच अपनी एक्सपायरी, रेट और सीरियल नंबर के साथ अपने ही गोदाम में नए साल में जाता है।",
   "जो GST क्रेडिट नहीं मिलेगा, उसे ITC की जाँच से ख़र्च, संपत्ति या माल की लागत में एक बार चढ़ा सकते हैं।",
+  "🛟 नया \"सहायता केंद्र\" (Alt + S): अपनी दिक़्क़त अपनी भाषा में लिखें, 124 जवाब एक-एक कदम में, बिना इंटरनेट भी। हर स्क्रीन पर उसी स्क्रीन की मदद।",
+  "जवाब न मिले तो वहीं से शिकायत या सुझाव लिखें, फ़ोटो जोड़ें, और नंबर से उसका हाल देखें।",
+  "प्लान के दाम में अब GST शामिल दिखता है, और भुगतान से पहले पूरा हिसाब। सत्यापित अकाउंटेंट के लिए ₹8,250 और CA के लिए ₹6,600 साल। जो प्लान चल रहा है उसके दिन नहीं कटते।",
+  "कई लोगों वाले प्लान में हर लाइसेंस पर 15 कंप्यूटर; प्लान की स्क्रीन पर अपने कंप्यूटर देखें, हटाएँ या और जोड़ें।",
   "तारीख़ में अब वही दिन लिया जाता है जो कैलेंडर में हो (31 फ़रवरी नहीं), और हाथ से लिखते समय दिन पहले आता है।",
   "किसी एंट्री से स्टॉक शून्य से नीचे न जाए, यह रोक (अगर आपने चुनी है) अब हर तरह की एंट्री पर एक जैसी लगती है, साथ में दिया सामान भी गिनकर।",
   "बीच में रुका हुआ ऑटोमेशन अगली बार वहीं से आगे चलता है और एक काम दो बार नहीं करता।",
@@ -66,6 +70,10 @@
   "\"Notices\": what the automations tell you in one place, on the bell at the top and on the first screen.",
   "When a year is closed each batch goes into the new year in its own godown, with its expiry, rate and serial numbers.",
   "GST credit that is not allowed can be posted once from the ITC check to an expense, an asset or the cost of goods.",
+  "🛟 New \"Help Centre\" (Alt + S): write your trouble in your own words; 124 answers step by step, also without internet. Each screen has its own help.",
+  "If there is no answer, write a complaint or an idea from there, add pictures, and follow it by its number.",
+  "Plan prices now show GST inside, with the full working before you pay. ₹8,250 a year for a verified accountant and ₹6,600 for a CA. The days of a plan that is running are not cut.",
+  "15 computers with each licence in the plans for several people; see, take off or add computers on the plan screen.",
   "Only a day that is in the calendar is taken now (not 31 February), and a typed date starts with the day.",
   "If you chose that stock may not go below zero, this now holds the same way for every kind of entry, goods given along with a bill included.",
   "An automation that was cut off goes on the next time and never does one thing twice.",
@@ -81,8 +89,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 2778243,
-   "sha": "fb484312a4a8eb7dc926f715aeb0c20da456cd37324c7fc4584d53d3f66d9d8c"
+   "size": 2780591,
+   "sha": "0d7d5d73885ec1ec37c7638c2b17700c0276f760ef92505d70da8be012ca81ea"
   },
   {
    "p": "manifest.json",
@@ -121,13 +129,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 3991647,
-   "sha": "2af7f7a7d7ed469504320dc187c420ec50188fed223695e2b5d80ff0b8753c23"
+   "size": 4080738,
+   "sha": "81210d3c93e6a78b540692c1ceca374d1a1595bd95951a2329f07e7b74ec9388"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3810636,
-   "sha": "8febe6656347c5fe094f975a7462411c9818bdeb21791c76c9a1583d222a6817"
+   "size": 3883442,
+   "sha": "5a21e2de3abc224e80f1d91112d3c19367183838af682a729207d5134b05f039"
   },
   {
    "p": "privacy-policy.html",
