@@ -1,0 +1,11 @@
+PASS 069-070 the app was shut in the middle of a run: the next start finds it, says so and runs it once :: expected {"found":"int","why":true,"after":"ok","nt":1,"tr":1,"left":0} · actual {"found":"int","why":true,"after":"ok","nt":1,"tr":1,"left":0}
+PASS 071 cut off three times: it stops trying and tells :: expected {"st":"fail","bad":1,"again":null} · actual {"st":"fail","bad":1,"again":null}
+PASS 072-073 it had finished before the app was shut: nothing is made a second time :: expected {"runs":1,"pv":1,"st":"ok"} · actual {"runs":1,"pv":1,"st":"ok"}
+PASS 070 the proposal was written but its run was not: tried again, and no second proposal :: expected {"pv":1,"st":"same"} · actual {"pv":1,"st":"same"}
+PASS 069 what waited in line when the app was shut is still in line at the next start :: expected {"q":1,"x":"9"} · actual {"q":1,"x":"9"}
+PASS 075 switched off: what was open is cancelled with who and why, the card says why it does not run :: expected {"st":"cancel","er":true,"card":true,"q":0,"run":null} · actual {"st":"cancel","er":true,"card":true,"q":0,"run":null}
+PASS 075 the main switch is off: every card says so :: expected true · actual true
+PASS 068 a fault: tried again later, its reason kept, the third time it fails :: expected {"st":["retry","retry","fail"],"er":true} · actual {"st":["retry","retry","fail"],"er":true}
+PASS 068 the record of runs shows every state in words :: expected true · actual true
+PASS no error in the browser console :: []
+== r100b: 10 of 10 passed

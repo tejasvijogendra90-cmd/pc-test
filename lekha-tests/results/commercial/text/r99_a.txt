@@ -1,0 +1,24 @@
+PASS 046 main store: 10 sold and 2 given without charge take 12 out; the full return brings 12 back :: {"sold":[88,88],"back":[100,100]}
+PASS 046 the same in another godown, and the main store does not move :: {"sent":[60,40],"sold":[60,28],"back":[60,40],"total":100}
+PASS 047 a part return with 1 of the 2 given without charge :: [94,94]
+PASS 048 the return is changed and then deleted: the stock follows each time :: {"edit":[91,91],"gone":[88,88]}
+PASS 047 more than what is left of the bill cannot come back, goods without charge counted :: {"over":"RETURN","all":"ok","more":"RETURN"}
+PASS 045 two counters return the same bill at the same moment: one is saved :: {"ok":1,"no":1}
+PASS 063 an entry whose stock does not agree with its lines is refused by the service itself :: {"none":"STOCKSUM","half":"STOCKSUM","free":"STOCKSUM","left":[100,100],"n":0}
+PASS 052 a sale of more than is left :: "STOCK"
+PASS 053 a purchase return of more than is left :: {"buy":"ok","sell":"ok","back":"STOCK"}
+PASS 054 a stock adjustment below zero, and one that fits :: ["STOCK","ok",4]
+PASS 055 a move of more than the godown has, though the shop has enough in all :: {"err":"STOCK","where":"G2"}
+PASS 056 making goods: what is used up has to be there :: ["STOCK","ok",[2,5]]
+PASS 057 a purchase whose goods are sold already cannot be deleted :: ["STOCK",4]
+PASS 058 its quantity cannot go below what is sold; a smaller cut is allowed :: ["STOCK","ok",1]
+PASS 059 a return cannot be deleted when the returned goods were sold again :: ["ok","STOCK",0]
+PASS 060 the godown of a bill is changed: the new one is looked at, the old one gets its goods back :: {"no":"STOCK","ok":"ok","g":[50,40,10]}
+PASS 060 the godown of a purchase is changed: the old godown must still have what it sold :: ["ok","STOCK"]
+PASS 061 a bill of two items is changed: every item it touched before and after is looked at :: {"bad":"STOCK","good":"ok","q":[90,0]}
+PASS 064-065 a refused entry leaves nothing behind: no bill, no money entry, no ledger entry, no stock change :: {"code":"STOCK","same":true}
+PASS 062 the owner allows selling below zero: saved; switched back on: refused, but an entry that makes it better is taken :: {"off":"ok","on":"STOCK","better":"ok","left":-1}
+PASS 049-050 stock report = every godown added up, for every item, worked out two ways :: {"bad":[],"n":true}
+PASS 066 the last piece, asked for by 10 counters at once, with 1 given without charge each :: {"ok":1,"no":9,"left":0}
+PASS 051 a service item has no stock and is never stopped :: "ok"
+== r99a: 23 of 23 passed

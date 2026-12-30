@@ -1,0 +1,13 @@
+PASS 046, 050 bill of 10 and 2 without charge from a godown, full return into it: 12 out, 12 in; stock report the same :: expected {"out":[60,28,0,88],"back":[60,40,0,100],"same":true} · actual {"out":[60,28,0,88],"back":[60,40,0,100],"same":true}
+PASS 052 a sale above the stock of its godown, though the shop has enough: not kept, the bill stays on the screen :: expected {"no":true,"n":0,"st":[0,100,0,100],"line":1} · actual {"no":true,"n":0,"st":[0,100,0,100],"line":1}
+PASS 054 stock adjustment :: expected {"no":true,"n":0,"st":3,"ok":1} · actual {"no":true,"n":0,"st":3,"ok":1}
+PASS 055 a move from a godown that has less :: expected {"no":true,"n":0,"ok":[6,4,0,10]} · actual {"no":true,"n":0,"ok":[6,4,0,10]}
+PASS 056 making goods with too little of a part :: expected {"no":true,"n":0,"st":[5,0]} · actual {"no":true,"n":0,"st":[5,0]}
+PASS 057-058 a purchase whose goods are sold: neither deleted nor made smaller than what is sold; a small cut is fine :: expected {"del":true,"small":true,"n":1,"st":2,"ok":0,"q":8} · actual {"del":true,"small":true,"n":1,"st":2,"ok":0,"q":8}
+PASS 059 a return whose goods were sold again cannot be deleted :: expected {"no":true,"n":1,"st":0} · actual {"no":true,"n":1,"st":0}
+PASS 060 the godown of a bill is changed to one that has nothing :: expected {"no":true,"gd":"G1","st":[0,5,0,5]} · actual {"no":true,"gd":"G1","st":[0,5,0,5]}
+PASS 062 the switch is off (as shops have it today): the entry is saved with a warning only :: expected {"n":1,"st":-2} · actual {"n":1,"st":-2}
+PASS 062 already below zero, switch on: an entry that makes it better is saved :: expected {"st":-1,"n":1} · actual {"st":-1,"n":1}
+PASS 064-065 a refused entry leaves the whole book as it was :: expected true · actual true
+PASS no error in the browser console :: []
+== r100a: 12 of 12 passed

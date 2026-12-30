@@ -1,0 +1,7 @@
+PASS 090 the login box: every box has its whole name above it, nothing is cut, in Hindi and English, wide and narrow :: {"cut":[],"n":3,"over":false}
+PASS 076 the owner makes a backup on the screen; a cashier does not see that card :: {"rows":1,"none":true,"last":true}
+PASS 077-079 restore: the others see who and how many seconds, an entry in that time is saved, one after it is refused and stays on the screen :: {"warn":true,"saved":true,"refused":true,"line":1}
+PASS 080, 082 after it: the older book on every window, figures level, the copy of today is in the list, the notice is gone :: {"n":[1,1],"st":[48,48],"tb":0,"bad":0,"copy":true,"gone":true,"told":true}
+PASS 079 work goes on: the bill typed before is saved now :: {"n":2}
+PASS console no error in the browser console :: []
+== r101a: 6 of 6 passed

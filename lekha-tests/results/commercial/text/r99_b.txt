@@ -1,0 +1,14 @@
+PASS 068, 074 a run has its own id and goes PENDING, RUNNING, SUCCESS; what it wrote is saved in the same step :: {"ok":true,"st":"PENDING>RUNNING>SUCCESS","n":1,"id":true}
+PASS 072 a run that is done is never given out again, not even much later :: [false,"SUCCESS",false]
+PASS 069 a computer goes off after taking a run: nobody else gets it during the lease :: {"ok":true,"wait":true,"st":"RUNNING"}
+PASS 070 after the lease another computer finds it in the open list with what it was about, and takes it :: {"open":true,"x":"5","ok":true,"n":2,"st":"PENDING>RUNNING>INTERRUPTED>RUNNING"}
+PASS 073 the first computer wakes up and wants to save its result: refused with everything it wrote :: {"code":"RUNLOST","n":0,"second":"ok"}
+PASS 073 the answer is lost and the same request comes again: written once :: {"again":true,"n":1}
+PASS 071 stopped in the middle again and again: three tries, then FAILED with the reason :: {"n":[1,2,3],"end":"FAILED","why":"stopped in the middle 3 times","more":false}
+PASS 071 the person presses "try again" on a failed run: it runs once more :: [true,1]
+PASS 068 RETRY waits for its time, then runs; its fault is kept :: {"early":false,"st":"RETRY","due":true,"why":"no folder"}
+PASS 068, 075 a rule is switched off: what is open is CANCELLED with the reason and never runs :: {"n":1,"st":"CANCELLED","ok":false,"why":"switched off by Owner"}
+PASS 074 ten windows ask at once: one gets it :: 1
+PASS 069 the service itself is stopped and started while a run is open: it is still known :: {"st":"RUNNING","later":true}
+PASS 067 a result without a run, or a made-up one, is refused :: ["RUNLOST","BAD"]
+== r99b: 13 of 13 passed

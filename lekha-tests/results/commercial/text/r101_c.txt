@@ -1,0 +1,6 @@
+PASS 069-073 a computer goes off in the middle of a run: the other one takes it over after a while, once :: {"early":0,"runs":1,"nt":1,"st":"SUCCESS","ev":"PENDING>RUNNING>INTERRUPTED>RUNNING>SUCCESS"}
+PASS 073 this computer was away too long and another did the run: what it made is dropped quietly, the bill of the person stays :: {"ar":1,"nt":1,"msg":0,"bill":1,"diff":0}
+PASS 075 the rule is switched off at one computer: cancelled at the service, never run by the other :: {"st":"CANCELLED","ok":false}
+PASS 068 the automation "backup" in shared work: the server computer makes it :: {"st":"ok","files":1}
+PASS console no error in the browser console :: []
+== r101c: 5 of 5 passed

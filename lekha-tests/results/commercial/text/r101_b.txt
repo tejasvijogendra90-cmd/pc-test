@@ -1,0 +1,8 @@
+PASS 083-084 one year is closed for everybody from the screen: batches, dates, serials and godowns go over; figures stay :: {"same":true,"bt":[13,12],"left":[13,12],"sn":["IMEI-1","IMEI-2"],"exp":true,"mf":true,"tb":0,"bad":0,"inv":1,"yr":1,"msg":true}
+PASS 083 the other window has the new year too, and the same figures :: true
+PASS 085 the closed year is opened to look: its bill is there, nothing can be saved, changes of others do not go into it :: {"n":1,"view":true,"back":2,"clean":true}
+PASS 085 a bill of the old year is found by its number; a person without that year does not get it :: {"hit":1,"no":"YEAR"}
+PASS 086 the same year is not closed twice: opening balances cannot double :: true
+PASS 086 an entry dated in the closed year is refused :: {"n":0}
+PASS console no error in the browser console :: []
+== r101b: 7 of 7 passed

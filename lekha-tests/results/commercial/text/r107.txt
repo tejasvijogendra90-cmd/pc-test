@@ -1,0 +1,38 @@
+PASS a1 without a login only the login box is shown :: [true,false]
+PASS a2 a wrong password is refused with a plain message :: true
+PASS a3 the right name, password and code open the panel with every page :: 8
+PASS a4 an empty service says so instead of an empty page :: true
+PASS b1 the first page counts right: all, active, trial on, trial to plan, single, business, applications, failed, pending :: ["32","3","1","1","1","1","3","1","1"]
+PASS b2 a practice service is marked as such :: false
+PASS b3 a card opens the list behind it :: [1,"business"]
+PASS c1 the list is shown page by page: 25, then 7 :: [25,7]
+PASS c2 the search finds one person, and a name with code in it is shown as text only :: [1,true,0]
+PASS c3 a search without a result says so :: true
+PASS d1 one customer: plans with first and last day, computer, payments with receipt, and no accounting data :: [2,1,2,false]
+PASS d2 the receipt opens with number and amount :: [true,true]
+PASS d3 a licence cannot be stopped without a reason; with one it stops and the customer sees the reason :: [true,"closed","suspended",true]
+PASS d4 a wrong stop is taken back and the lost days are returned :: ["closed","active",true]
+PASS d5 a computer is taken off with a reason :: ["closed",0]
+PASS d6 a special reduced price holds for that customer only :: ["closed",300000,399900]
+PASS e1 the list of applications with their warnings :: [3,true]
+PASS e2 the paper is shown inside the panel and the look is written down :: [true,1]
+PASS e3 approving without the checks is refused on the screen; with them it goes through, and who checked is kept :: [true,"closed","APPROVED","Test Owner"]
+PASS e4 the record of the check is shown: member number, UDIN and the last day :: [true,true,true]
+PASS e5 more papers can be asked for, and another is refused with a reason that the applicant reads :: ["MORE_INFORMATION_REQUIRED","REJECTED",true]
+PASS e6 a note stays inside the panel :: [true,false]
+PASS f1 payments: failed and pending can be picked out :: [1,1]
+PASS f2 more than was paid cannot be returned; the right amount is returned once :: [true,"closed","REFUNDED"]
+PASS f3 the check with the payment service is told on the screen :: true
+PASS g1 the report by month, year and plan agrees with the payments :: [true,true,true]
+PASS h1 a new price from a later day: today the old one holds, after that day the new one :: ["closed",44900,49900]
+PASS h2 the limits are set on the screen and kept :: ["closed",5,null]
+PASS h3 the other settings: a wrong value is refused, a right one is kept :: [true,"closed",10]
+PASS i1 every step is in the record, and the check of the record says it is whole :: [true,true]
+PASS i2 a record changed by hand is found out :: true
+PASS j1 a new admin is made on the screen; the key for the phone is shown once :: [true,1]
+PASS j2 a person who only checks applications sees no money pages, and the service refuses them too :: [["dash","people","apps","prices"],0,403]
+PASS k1 after 20 minutes without use the panel asks for the login again :: true
+PASS k2 when the service is off the screen says so and offers another try :: [true,true]
+PASS l1 on a narrow screen nothing is wider than the window :: true
+PASS console no error in the browser console :: []
+== r107: 37 of 37 passed

@@ -1,0 +1,37 @@
+PASS a1 choosing "chartered accountant" alone gives no special price :: false
+PASS a2 an application goes from draft to sent, with its own number :: ["DRAFT","SUBMITTED",true]
+PASS a3 a CA needs no letter of another CA :: 0
+PASS a4 while it waits: no special price, the business plan stays open, and the state is shown :: [false,true,"not_eligible","SUBMITTED"]
+PASS a5 what is sent cannot be changed while it is being checked :: "state"
+PASS a6 approval without the needed checks is refused: a membership number alone proves nothing :: ["checks","checks"]
+PASS a7 approved: the CA sees ₹7,500 and pays exactly that :: ["APPROVED",750000,"active","P07_CA_YEAR"]
+PASS a8 an approved CA does not get the accountant's plan :: "not_eligible"
+PASS b1 an accountant cannot send without the CA's signed letter :: "letter"
+PASS b2 missing details are named :: ["missing",true]
+PASS b3 a membership number that has not six digits is refused :: "member"
+PASS b4 only real PDF, JPG and PNG are taken: a program, a page and a renamed file are refused by what is inside :: ["type","type","type","empty"]
+PASS b5 a file over the size limit is refused :: true
+PASS b6 the name of a file cannot lead out of the folder :: ["evil.png",true]
+PASS b7 the paper lies locked on the disk, not readable without the key :: false
+PASS b8 the personal details are locked in the data file too :: false
+PASS b9 the paper has no public address: without a login, as another customer and at the panel without the right it is not given :: [404,404,401,403]
+PASS b10 the person with the right sees it, and the seeing is written down :: ["image/png",1]
+PASS c1 the letter in Hindi has all parts of the exact text, the logo, the number and a QR :: [true,true,true,true,true,true]
+PASS c2 the letter in English likewise, with the note that a CA has to confirm the format and the UDIN rules :: [true,true,true]
+PASS c3 what the QR opens shows the number and the state, and no name, mobile or email :: [200,true,false,404]
+PASS c4 a name with code in it is only text in the letter :: false
+PASS d1 the accountant sends; the admin asks for more with a reason; the applicant sees it, corrects and sends again :: ["SUBMITTED","MORE_INFORMATION_REQUIRED","The stamp is not readable","SUBMITTED"]
+PASS d2 approved accountant: ₹7,500, and the plan is for several users with its own rights :: [750000,true,true]
+PASS d3 rejected needs a reason; the applicant sees it and gets no reduced price :: ["why","REJECTED","not_eligible"]
+PASS d4 the rejected person may appeal; the admin can then approve, and it is all in the history :: [true,"APPROVED",["DRAFT","SUBMITTED","REJECTED","APPROVED"]]
+PASS d5 an old application is not used again for another person: the customer cannot send a state or an id :: ["SUBMITTED","not_eligible"]
+PASS e1 the same paper under two people is shown to the admin, not refused :: ["SUBMITTED",true]
+PASS e2 the same person applying from two accounts is shown to the admin :: true
+PASS e3 two people with one CA membership number are shown to the admin :: true
+PASS e4 one CA may confirm many accountants; only above the set number the admin is told, nobody is refused :: [0,true,"SUBMITTED"]
+PASS f3 withdrawing an approval stops the next reduced price, but not the time already paid :: ["REVOKED","not_eligible","active"]
+PASS f4 the price is checked again when ordering, not only when shown :: "not_eligible"
+PASS g1 papers are deleted only when the owner has set a time, and then really :: [0,true,0]
+PASS f1 after a year the approval is over: no reduced price until checked again, and the paid time is not shortened :: ["EXPIRED","not_eligible",true]
+PASS f2 a new check for the next year starts a new application :: [true,"DRAFT"]
+== r103: 36 of 36 passed

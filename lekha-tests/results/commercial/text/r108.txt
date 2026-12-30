@@ -1,0 +1,29 @@
+PASS a1 an address of the internet, or all addresses at once, is refused :: [true,true,true]
+PASS a2 the connection is locked with TLS 1.2 or newer and the shop's own certificate is proved :: [true,true]
+PASS a3 without the shop's certificate a computer does not trust the connection :: true
+PASS a4 the shop's certificate cannot vouch for an address of the internet :: true
+PASS a5 an open (not locked) connection gets nothing at the network door :: "refused"
+PASS a6 the door of this computer stays closed to the network address :: "refused"
+PASS b1 a computer that is not joined sees the joining page only: no app file, no login, no book :: [200,true,401,401,401,401]
+PASS b2 only the owner makes a code or sees the list :: [403,403]
+PASS b3 five wrong codes use up the right one :: ["CODE","CODE"]
+PASS b4 a code is dead after ten minutes :: "CODE"
+PASS b5 the right code joins the computer, once; the key is kept where pages cannot read it :: [true,true,"CODE"]
+PASS b6 too many wrong tries are slowed down :: "SLOW"
+PASS b7 the joined computer still needs a person's login :: [401,true]
+PASS b8 a stolen login is of no use on a computer that is not joined :: 401
+PASS b9 another host name or another page as the sender is refused :: [403,403]
+PASS c2 2 joined computers save 4 bills each at the same moment, all with the same number typed: every bill once, numbers unique, stock exact :: {"ok":8,"bills":8,"nums":8,"stock":-8}
+PASS c5 5 joined computers save 4 bills each at the same moment, all with the same number typed: every bill once, numbers unique, stock exact :: {"ok":20,"bills":20,"nums":20,"stock":-20}
+PASS c10 10 joined computers save 4 bills each at the same moment, all with the same number typed: every bill once, numbers unique, stock exact :: {"ok":40,"bills":40,"nums":40,"stock":-40}
+PASS d1 the answer is lost on the way: sent again, the bill is there once :: {"first":"lost","again":true,"n":1,"stock":-1}
+PASS d2 the server is off: the entry is told as not reached; after it is on again the same computers go on without a new code, and the entry is saved once :: {"off":"not reached","again":true,"n":1}
+PASS e1 two computers change the same bill: the first is kept, the second is told :: ["ok","CLASH"]
+PASS e2 an accountant from the network has no more rights than at the server :: 403
+PASS f1 a computer that is taken off is locked out at once, also in a request that was waiting :: ["PAIR","PAIR",true]
+PASS f2 joining and taking off are in the record with the name, never with the code :: [true,true,false]
+PASS g1 when the address of the server changes, the shop keeps its certificate and only the server's own is new :: [true,false]
+PASS g2 the server's certificate is made new before it ends :: false
+PASS g3 the key of the shop is never given out at either door :: [404,404]
+PASS end after everything: stock = opening less every bill, numbers unique, the trail whole :: [true,true,true]
+== r108: 28 of 28 passed

@@ -1,0 +1,11 @@
+PASS a1 the owner sees the address, the fingerprint and makes a code on the page of people :: [true,true,true]
+PASS a2 the new computer shows only the joining page; a wrong code is told, the right one opens the login :: [false,true,true]
+PASS a3 the page is a safe one for the browser, so the licence can be proved there too :: true
+PASS b1 a bill at the joined counter comes to the server's window by itself :: [1,1,48]
+PASS b2 both counters save at the same moment: two bills with two numbers, stock exact :: [3,3,46]
+PASS b3 the counter's name stands in the record of the bill :: true
+PASS c1 the server goes off: the counter says so clearly, and the bill is not lost :: [true,"stuck"]
+PASS c2 the server is on again: the waiting bill is saved once, by itself, without a new code :: [4,4,43]
+PASS d1 the computer is taken off: its window goes back to the joining page and shows no book :: [true,false]
+PASS console no error in the browser console :: []
+== r109: 10 of 10 passed

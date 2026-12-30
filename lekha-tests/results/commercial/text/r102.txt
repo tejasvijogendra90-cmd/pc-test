@@ -1,0 +1,51 @@
+PASS p1 a general customer is offered the trial, single monthly and yearly and the business plan at the right prices; nothing for professionals :: {"P02_TRIAL":100,"P03_SINGLE_MONTH":44900,"P04_SINGLE_YEAR":399900,"P05_BUSINESS_YEAR":1100000}
+PASS p2 the professional prices are refused to a customer who only says he is one :: ["not_eligible","not_eligible"]
+PASS p3 a price sent by the browser is ignored :: 399900
+PASS p4 demo and unknown plans cannot be ordered :: ["plan","plan","plan"]
+PASS t1 an unpaid trial order gives no licence :: ["new",""]
+PASS t2 pressing again gives the same order, not a second one :: true
+PASS t3 a paid ₹1 starts exactly 15 days, by the server's clock, with a sealed licence :: ["paid","trial",15,true,"trial"]
+PASS t4 the trial carries the configured limits: one company, three people :: {"users":3,"companies":1,"devices":null}
+PASS t5 the trial is not given twice to an account :: ["trial_used",false]
+PASS t6 a second company is refused in the trial, the first can be renamed :: [true,"companies",true]
+PASS t7 three people work at once, a fourth is refused, and gets the place of one who leaves :: [3,"seats",3]
+PASS t8 reinstalling (a new device number, a new login) starts no new trial and keeps the same end :: [true,"trial_used"]
+PASS t9 one minute before the end it is on, one minute after it is over; the notices are set for 7, 3, 1 and the last day :: ["trial","expired",[7,3,1,0]]
+PASS t10 a licence after the end is sealed as ended :: true
+PASS t11 without a confirmed email no trial, with a clear reason :: ["verify_email","email"]
+PASS t12 two people on one shared computer both get their trial; the third is only shown to the owner :: ["trial","trial","trial",null,"3 trials from one computer"]
+PASS u1 from the trial to a paid plan: the days left are kept and the paid year follows :: ["active",true,380]
+PASS u2 a monthly plan renewed early loses no day: the new month starts when the old one ends :: [true,true]
+PASS u3 from single yearly to business at once, and the unused value comes along as days :: [true,"P05_BUSINESS_YEAR",498]
+PASS u4 from business to single: the business plan runs out first :: ["P05_BUSINESS_YEAR","P03_SINGLE_MONTH"]
+PASS m1 a failed payment gives nothing and can be tried again on the same order :: ["failed","new",true,"paid"]
+PASS m2 a pending payment gives nothing until the bank confirms, then the licence comes :: ["pending","new","active"]
+PASS m3 the same message of the gateway three times makes one subscription :: [true,true,1]
+PASS m4 a message with a wrong or no signature is refused and changes nothing :: ["sign","sign","CREATED"]
+PASS m5 money taken but the message lost: asking again brings the licence :: ["paid","active"]
+PASS m6 the regular check finds such a payment even when the customer never comes back :: [1,"active"]
+PASS m7 paid twice for one order: one licence, the second amount is kept to be given back :: [1,1,"paid twice"]
+PASS m8 an amount that is not the price makes no licence :: ["new","the amount is not the price"]
+PASS m9 the gateway not reached: said clearly, no order left behind :: ["gateway",0]
+PASS m10 if a gateway takes no ₹1 the trial is blocked and the price stays ₹1 :: ["blocked",100]
+PASS m11 the receipt has a number, the reference of the payment, the plan, the amount and both dates :: [true,true,"P04_SINGLE_YEAR",399900,true,true]
+PASS m12 a receipt or an order of another person is not shown :: ["order","order"]
+PASS m13 an unpaid order can be cancelled, a paid one not :: [true,"order"]
+PASS m14 no automatic debit exists: an ended plan makes no new order by itself :: [1,"expired"]
+PASS l1 a replaced computer: login on the new one works, the old one is let go, the books' licence is for the new one only :: ["active",401,true,true]
+PASS l2 the business plan keeps several computers :: ["active","active","active"]
+PASS l3 the customer lets a computer go himself, but not the one in use :: [401,"device"]
+PASS l4 offline the licence is good for 7 days, and never beyond the paid time :: [7,true]
+PASS l5 a licence changed by hand does not hold :: false
+PASS l6 the licence number and the customer number are unique and stay the same :: [true,true,true]
+PASS l7 before the next plan begins the licence already covers it when it gives no less :: true
+PASS o1 accounts of the earlier system come over with the promised day unchanged, and twice brings nothing twice :: [{"in":2,"was":0},{"in":0,"was":2},true,"active","trial_used"]
+PASS o2 an earlier customer who buys gets the new time after the promised one :: true
+PASS s1 five wrong passwords lock the account for 15 minutes :: ["wrong","locked",true]
+PASS s2 the master key makes a new password, works once and closes the old logins :: [true,401,"wrong"]
+PASS s3 no login, no answer; a page of another site is refused :: [401,401,403]
+PASS s4 the owner's panel does not answer at the customers' door :: [404,404]
+PASS s5 after the service is stopped and started everything is as it was :: ["active",true]
+PASS s6 the data folder may not lie in the source folder :: "The data folder must not lie inside the source folder."
+PASS d1 months and leap years: 31 Jan + 1 month is at least 30 days, 29 Feb + 1 year at least 365 :: [30,365,31,366]
+== r102: 50 of 50 passed

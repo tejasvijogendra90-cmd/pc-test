@@ -1,0 +1,32 @@
+PASS a1 the first page offers the demo beside a new account :: [true,1]
+PASS a2 the sign-up asks who the person is and for the email :: [6,true]
+PASS a3 the account is made and kept with the kind of customer :: ["accountant","new1@example.test"]
+PASS a4 before the plan the page shows: trial ₹1 (after confirming the email), ₹449, ₹3,999, ₹11,000, and no ₹7,500 to press :: [["P02_TRIAL","₹1",true],["P03_SINGLE_MONTH","₹449",false],["P04_SINGLE_YEAR","₹3,999",false],["P05_BUSINESS_YEAR","₹11,000",false]]
+PASS a5 without a plan no bill can be saved :: 0
+PASS b1 the email is confirmed by a code and the trial can be pressed :: false
+PASS b2 ₹1 paid: the trial is on and says 15 days :: ["trial","15",true]
+PASS b3 in the trial real bills are made under the own name, and nothing says DEMO :: [1,"Test Shop",false]
+PASS b4 backup is open in the trial :: "function"
+PASS b5 a second company in the trial is only for viewing, with the reason :: [0,true]
+PASS c1 reminders: none at 8 days, then at 7, 3 and 1 day :: [false,"7","3","1"]
+PASS c2 on the last day the reminder says so clearly and in red :: [true,true]
+PASS d1 after the end: no new bill, no change and no removal; every old bill is there :: [0,1,1]
+PASS d2 old reports, print, backup and data files stay open after the end :: [true,true,"function"]
+PASS d3 the bar says that the data is safe and offers a plan and the demo :: [true,2]
+PASS e1 from the ended trial to a paid plan: the same data goes on :: ["active",1,1,"Test Shop"]
+PASS e2 my account shows the licence number, the payments with receipts and this computer :: [true,2,2,true]
+PASS e3 the receipt prints with its number, the amount and the reference :: [true,true,true]
+PASS f1 without internet the paid app works on, and bills are saved :: [true,1]
+PASS f2 after 7 days without internet new bills wait for a check, the old data is open; the check opens it again :: [false,true,true]
+PASS f3 a computer whose date is put back does not get longer time :: [false,true]
+PASS g1 a suspended licence shows the reason and stops new bills only :: [0,true,true]
+PASS h1 the accountant fills in the form, prints the letter in both languages and uploads the signed paper :: ["DRAFT",true,true,1]
+PASS h2 a wrong file is refused on the screen with the reason :: true
+PASS h3 sent: the state is shown, no ₹7,500 yet; approved: ₹7,500 can be pressed :: [true,false,"₹7,500"]
+PASS i1 a failed payment is said on the screen and nothing changes :: [true,"P04_SINGLE_YEAR"]
+PASS i2 a pending payment is shown when the page is opened again, with a warning not to pay twice :: true
+PASS i3 with the plan for several users the shared parts are open :: [true,"P06_ACCOUNTANT_YEAR"]
+PASS j1 both languages: no Hindi letters on the English plan page :: []
+PASS j2 with the present server, which does not know the new plans, the earlier page stays :: [true,0]
+PASS console no error in the browser console :: []
+== r106: 31 of 31 passed

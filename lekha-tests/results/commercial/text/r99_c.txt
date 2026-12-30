@@ -1,0 +1,13 @@
+PASS 076 a backup is made beside the data file, checked, and listed only with this company :: {"ok":true,"listed":true,"recs":true,"file":true,"cash":"RIGHT"}
+PASS 077 only the owner may bring a backup back :: ["RIGHT","RIGHT","HOLD"]
+PASS 078 everybody who is working is told, and has time to save first :: {"others":["Asha","Mina","Owner One"],"heard":"restore","by":"Owner One","save":"ok","soon":"SOON"}
+PASS 079 after that time no new entry is taken, and it says who is doing what :: {"code":"HOLD","say":true,"run":"HOLD"}
+PASS 080, 082 the book is the backup again record by record; today's book was kept first; stock and trail are whole :: {"ok":true,"same":true,"stock":[70,30],"kept":true,"chain":true,"late":0}
+PASS 079 work goes on after it; the number of a bill that went away is not given to a new one :: {"ok":"ok","no":true}
+PASS 078 the other windows hear of what changed through the usual way :: true
+PASS 081 a damaged backup: refused, the present book as it was, and work goes on :: {"code":"BADFILE","same":true,"work":"ok"}
+PASS 081 a file that is no data file at all, and a name from outside the folder :: ["BADFILE","BADFILE"]
+PASS 082 the book brought back does not match in the last check: all of it is taken back :: {"code":"MATCH","same":true}
+PASS 076 the daily copy: once a day, only after a change, the last 14 are kept :: {"first":true,"again":null,"next":true,"n":14}
+PASS 077 a hold that was forgotten ends by itself :: ["HOLD","ok"]
+== r99c: 12 of 12 passed

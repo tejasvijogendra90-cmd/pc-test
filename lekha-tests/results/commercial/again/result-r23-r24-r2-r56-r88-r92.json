@@ -1,0 +1,121 @@
+{
+ "commit": "1e4f708192eac63726b261e7a01084faaedbe715",
+ "uncommitted": false,
+ "app": "04754745f7caee93acf09013442614798399813d1a283595f21b5860196d9e97",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-30T13:45:51.685Z",
+ "summary": {
+  "files": 10,
+  "planned": 10,
+  "PASS": 10,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 202,
+  "minutes": 6.1
+ },
+ "tests": [
+  {
+   "group": "A",
+   "test": "r56 b",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r56_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r88 a",
+   "status": "PASS",
+   "passed": 9,
+   "failed": 0,
+   "seconds": 20,
+   "fails": [],
+   "text": "text/r88_a.txt"
+  },
+  {
+   "group": "A",
+   "test": "r56 a",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 42,
+   "fails": [],
+   "text": "text/r56_a.txt"
+  },
+  {
+   "group": "E",
+   "test": "r92 1/3",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r92_1_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r88 b",
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r88_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r92 2/3",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r92_2_3.txt"
+  },
+  {
+   "group": "E",
+   "test": "r92 3/3",
+   "status": "PASS",
+   "passed": 5,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r92_3_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r2",
+   "status": "PASS",
+   "passed": 96,
+   "failed": 0,
+   "seconds": 49,
+   "fails": [],
+   "text": "text/r2.txt"
+  },
+  {
+   "group": "F",
+   "test": "r24",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 45,
+   "fails": [],
+   "text": "text/r24.txt"
+  },
+  {
+   "group": "F",
+   "test": "r23",
+   "status": "PASS",
+   "passed": 44,
+   "failed": 0,
+   "seconds": 298,
+   "fails": [],
+   "text": "text/r23.txt"
+  }
+ ]
+}

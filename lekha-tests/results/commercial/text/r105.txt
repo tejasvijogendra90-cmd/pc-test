@@ -1,0 +1,35 @@
+PASS a1 the demo opens with the name DEMO and with sample goods, sales and purchases :: ["DEMO",6,14,3]
+PASS a2 the sample books agree: trial balance and balance sheet to zero :: [0,0]
+PASS a3 the company window cannot give a name; the name set by hand goes back to DEMO at the next save :: ["DEMO",false,"DEMO"]
+PASS a4 logo, signature, GSTIN, bank account and payment QR of a real shop do not stay :: {"logo":"","sign":"","gstin":"","upi":"","acc":""}
+PASS a5 a book read in from anywhere is called DEMO too :: ["DEMO",""]
+PASS a6 a second company cannot be made :: 1
+PASS b1 a sale, a purchase and both returns work, and the books still agree :: [true,true,0,0]
+PASS b2 all parts of the app are open in the demo, as in the real app :: []
+PASS b3 every report opens without an error :: []
+PASS c1 backup, restore and the backup folder are off, with a message :: [true,true,true,true]
+PASS c2 the automatic backup writes nothing and the online backup calls nobody :: [false,false,0]
+PASS c3 sheet, CSV and data files cannot be saved: each try is answered with a message :: 1
+PASS c4 no file was really saved by any of these: the download folder of the browser is empty :: []
+PASS c5 no message, mail, payment or other site is opened; other servers cannot be called :: [null,null,"DEMO","DEMO",""]
+PASS c6 copying data out by a button and sharing are off :: ["DEMO","undefined","undefined"]
+PASS d1 the demo keeps its work after closing and opening :: [true,"DEMO"]
+PASS d2 everything stored by the demo carries its own name; the real shop's store is untouched to the letter :: [true,true]
+PASS d3 the databases of the demo have their own names too :: true
+PASS d4 the demo cannot see the real shop :: [false,null]
+PASS w-a4 one-page and many-page bill on a4: big DEMO, DEMO on top and the note at the foot of every page, without background printing :: [true,true,true]
+PASS w-a5 one-page and many-page bill on a5: big DEMO, DEMO on top and the note at the foot of every page, without background printing :: [true,true,true]
+PASS w-letter one-page and many-page bill on letter: big DEMO, DEMO on top and the note at the foot of every page, without background printing :: [true,true,true]
+PASS w-dot one-page and many-page bill on dot: big DEMO, DEMO on top and the note at the foot of every page, without background printing :: [true,true,true]
+PASS w-thermal 80 mm roll: DEMO again and again along the paper, with the note :: [true,true]
+PASS w-th58 58 mm roll: DEMO again and again along the paper, with the note :: [true,true]
+PASS w-reports ledger, stock, trial balance, day book, GST and quotation screens print with the mark too (the browser's own print) :: []
+PASS w-direct printing past the app's own function still carries the mark :: true
+PASS w-pdf a PDF made by the app itself: the mark is drawn into every page, and this PDF may be saved :: [true,true,true]
+PASS w-off no setting takes the mark away: all print settings off, it still stands :: true
+PASS w-real the real app prints no DEMO :: 0
+PASS r1 an empty start: no entries, still DEMO, and the real shop untouched :: [0,0,"DEMO",true]
+PASS r2 the erase button leaves nothing of the old demo entries and does not touch the real shop :: [6,false,true]
+PASS r3 the real shop opens again exactly as it was :: ["Real Shop",7,"08ABCDE1234F1Z5"]
+PASS console no error in the browser console :: []
+== r105: 34 of 34 passed
