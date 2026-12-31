@@ -1,0 +1,56 @@
+// REJOBAHI for Windows: the setup, the computer key and the uninstaller in one small program (phase 2.2.9). A product by REJOTEJ SOFTWARE.
+//   REJOBAHI-Setup.exe               puts the program into the person's own folder (no administrator needed), makes the shortcut, starts the computer key and opens the app
+//   REJOBAHI-Setup.exe --serve       the computer key: answers the app's own pages on this computer only, with one thing: which computer is this
+//   REJOBAHI-Setup.exe --uninstall   asks whether the practice (demo) data is to be erased, then takes itself off. Data of real companies is never touched
+// The key is made by Windows and cannot be read out or copied; in the security chip of the computer where there is one.
+// Nothing about the person, the files or the browsing is read, kept or sent. For tests: --data <folder> --port <n> --origin <address> --name <key name> --quiet, and --forget.
+using System; using System.Collections.Generic; using System.Diagnostics; using System.IO; using System.Net; using System.Net.Sockets; using System.Security.Cryptography; using System.Text; using System.Text.RegularExpressions; using System.Threading; using System.Windows.Forms; using Microsoft.Win32;
+[assembly: System.Reflection.AssemblyTitle("REJOBAHI")]
+[assembly: System.Reflection.AssemblyCompany("REJOTEJ SOFTWARE")]
+[assembly: System.Reflection.AssemblyProduct("REJOBAHI")]
+[assembly: System.Reflection.AssemblyVersion("1.1.11.0")]
+static class RejobahiSetup {
+  const string App = "https://app.tejsoftware.com/", Reg = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\REJOBAHI", Run = @"Software\Microsoft\Windows\CurrentVersion\Run", T = "REJOBAHI";
+  static string[] A; static int Port = 8433; static string KeyName = "REJOBAHI computer key", Origin = ""; static volatile bool Cleaned;
+  static string Arg(string k){ int i = Array.IndexOf(A, "--" + k); return i >= 0 && i + 1 < A.Length ? A[i + 1] : ""; }
+  static bool Has(string k){ return Array.IndexOf(A, "--" + k) >= 0; }
+  static string Folder { get { string d = Arg("data"); return d != "" ? Path.GetFullPath(d) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "REJOBAHI"); } }
+  static string Me { get { return Process.GetCurrentProcess().MainModule.FileName; } }
+  [STAThread] static int Main(string[] a){ A = a; int p; if(int.TryParse(Arg("port"), out p)) Port = p; if(Arg("name") != "") KeyName = Arg("name"); Origin = Arg("origin"); ServicePointManager.Expect100Continue = false;
+    try{ if(Has("forget")){ Forget(); return 0; } if(Has("serve")) return Serve(false); if(Has("uninstall")) return Uninstall(); return Install(); }
+    catch(Exception e){ if(Has("quiet") || Has("serve")) Console.Error.WriteLine(e.Message); else MessageBox.Show("यह काम पूरा नहीं हुआ। / This was not finished.\n\n" + e.Message, T, MessageBoxButtons.OK, MessageBoxIcon.Warning); return 1; } }
+  // ---- the key ----
+  static readonly CngProvider[] Where = { new CngProvider("Microsoft Platform Crypto Provider"), CngProvider.MicrosoftSoftwareKeyStorageProvider };
+  static CngKey Key(){ foreach(CngProvider w in Where) try{ if(CngKey.Exists(KeyName, w)) return CngKey.Open(KeyName, w); }catch(CryptographicException){}
+    Exception last = null; foreach(CngProvider w in Where) try{ return CngKey.Create(CngAlgorithm.ECDsaP256, KeyName, new CngKeyCreationParameters{ Provider = w, ExportPolicy = CngExportPolicies.None, KeyUsage = CngKeyUsages.Signing }); }catch(CryptographicException e){ last = e; } throw last; }
+  static void Forget(){ foreach(CngProvider w in Where) try{ if(CngKey.Exists(KeyName, w)) CngKey.Open(KeyName, w).Delete(); }catch(CryptographicException){} }
+  static string B64(byte[] b, int at, int n){ return Convert.ToBase64String(b, at, n).TrimEnd('=').Replace('+', '-').Replace('/', '_'); }
+  // ---- the answer to the app's pages ----
+  static bool Ours(string o){ return Origin != "" ? o == Origin : o == App.TrimEnd('/'); }
+  static int Serve(bool cleaning){ bool first; using(Mutex one = new Mutex(true, "REJOBAHI-key-" + Port, out first)){ if(!first && !cleaning) return 0; using(CngKey k = Key()) using(ECDsaCng s = new ECDsaCng(k)){ s.HashAlgorithm = CngAlgorithm.Sha256; byte[] pub = k.Export(CngKeyBlobFormat.EccPublicBlob); string x = B64(pub, 8, 32), y = B64(pub, 40, 32);
+      TcpListener l = new TcpListener(IPAddress.Loopback, Port); l.ExclusiveAddressUse = true; l.Start(); if(Has("quiet")) Console.WriteLine("ready " + Port); DateTime end = DateTime.UtcNow.AddSeconds(90); object gate = new object();
+      while(!cleaning || !Cleaned && DateTime.UtcNow < end){ if(cleaning && !l.Pending()){ Thread.Sleep(100); continue; } TcpClient c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(delegate { try{ using(c) Answer(c, s, gate, x, y, cleaning); }catch(Exception){} }); }
+      Thread.Sleep(cleaning ? 300 : 0); l.Stop(); return 0; } } }
+  static void Answer(TcpClient c, ECDsaCng s, object gate, string x, string y, bool cleaning){ c.ReceiveTimeout = c.SendTimeout = 3000; NetworkStream n = c.GetStream(); byte[] b = new byte[8192]; int len = 0; string t = "";
+    while(len < b.Length){ int r = n.Read(b, len, b.Length - len); if(r <= 0) return; len += r; t = Encoding.ASCII.GetString(b, 0, len); if(t.Contains("\r\n\r\n")) break; }
+    string[] L = t.Split(new[]{ "\r\n" }, StringSplitOptions.None), R = L[0].Split(' '); Dictionary<string, string> H = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach(string z in L){ int i = z.IndexOf(':'); if(i > 0) H[z.Substring(0, i)] = z.Substring(i + 1).Trim(); }
+    string host = H.ContainsKey("Host") ? H["Host"] : "", o = H.ContainsKey("Origin") ? H["Origin"] : ""; if(R.Length < 2 || !Regex.IsMatch(host, @"^(127\.0\.0\.1|localhost)(:\d+)?$") || !Ours(o)){ Say(n, 403, "", "{\"error\":\"origin\"}"); return; } if(R[0] == "OPTIONS"){ Say(n, 204, o, ""); return; } if(R[0] != "GET"){ Say(n, 400, o, "{\"error\":\"word\"}"); return; }
+    if(cleaning && R[1] == "/cleaned"){ Say(n, 200, o, "{\"ok\":true}"); Cleaned = true; return; }
+    Match m = Regex.Match(R[1], @"^/key\?m=(.+)$"); string w = m.Success ? Uri.UnescapeDataString(m.Groups[1].Value) : ""; if(!Regex.IsMatch(w, @"^computer\|[\w-]{8,64}\|\d{10,16}\.[\w-]{20,80}$", RegexOptions.ECMAScript)){ Say(n, 400, o, "{\"error\":\"word\"}"); return; }
+    byte[] g; lock(gate) g = s.SignData(Encoding.ASCII.GetBytes(w)); Say(n, 200, o, "{\"key\":{\"x\":\"" + x + "\",\"y\":\"" + y + "\"},\"s\":\"" + B64(g, 0, g.Length) + "\"}"); }
+  static void Say(NetworkStream n, int code, string o, string body){ byte[] d = Encoding.UTF8.GetBytes("HTTP/1.1 " + code + (code < 300 ? " OK" : " No") + "\r\ncontent-type: application/json\r\ncache-control: no-store\r\nx-content-type-options: nosniff\r\nconnection: close\r\ncontent-length: " + Encoding.UTF8.GetByteCount(body) + "\r\n" + (o == "" ? "" : "access-control-allow-origin: " + o + "\r\nvary: Origin\r\naccess-control-allow-private-network: true\r\n") + "\r\n" + body); n.Write(d, 0, d.Length); n.Flush(); }
+  // ---- putting it on ----
+  static string Short(Environment.SpecialFolder f){ return Path.Combine(Environment.GetFolderPath(f), "REJOBAHI.url"); }
+  static int Install(){ if(!Has("quiet") && MessageBox.Show("REJOBAHI इस कंप्यूटर पर लगाएँ?\n\nआपके पुराने बिल और डेटा वैसे ही रहेंगे।\n\nPut REJOBAHI on this computer? Your old bills and data stay as they are.\n\nA product by REJOTEJ SOFTWARE", T, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) != DialogResult.OK) return 2;
+    Directory.CreateDirectory(Folder); string exe = Path.Combine(Folder, "REJOBAHI.exe"); Stop(exe); if(!string.Equals(Me, exe, StringComparison.OrdinalIgnoreCase)) File.Copy(Me, exe, true); if(Has("quiet")) return 0; /* a test puts on the file only: nothing of Windows is changed */
+    string link = "[InternetShortcut]\r\nURL=" + App + "?pc=1\r\nIconIndex=0\r\nIconFile=" + exe + "\r\n"; File.WriteAllText(Short(Environment.SpecialFolder.Programs), link, Encoding.Default); File.WriteAllText(Short(Environment.SpecialFolder.DesktopDirectory), link, Encoding.Default);
+    using(RegistryKey r = Registry.CurrentUser.CreateSubKey(Run)) r.SetValue("REJOBAHI", "\"" + exe + "\" --serve"); using(RegistryKey r = Registry.CurrentUser.CreateSubKey(Reg)){ r.SetValue("DisplayName", "REJOBAHI"); r.SetValue("Publisher", "REJOTEJ SOFTWARE"); r.SetValue("DisplayVersion", "1.1.11"); r.SetValue("DisplayIcon", exe); r.SetValue("UninstallString", "\"" + exe + "\" --uninstall"); r.SetValue("NoModify", 1); r.SetValue("NoRepair", 1); }
+    Process.Start(new ProcessStartInfo(exe, "--serve"){ UseShellExecute = false }); Process.Start(App + "?pc=1"); return 0; }
+  static void Stop(string exe){ foreach(Process p in Process.GetProcessesByName("REJOBAHI")) try{ if(p.Id != Process.GetCurrentProcess().Id && string.Equals(p.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)){ p.Kill(); p.WaitForExit(3000); } }catch(Exception){} }
+  // ---- taking it off ----
+  static int Uninstall(){ string exe = Path.Combine(Folder, "REJOBAHI.exe"); bool erase = Has("erase"); if(!Has("quiet")){ DialogResult d = MessageBox.Show("REJOBAHI हटाया जा रहा है।\n\nक्या अभ्यास (DEMO) का डेटा भी मिटाएँ? असली कंपनियों का डेटा नहीं मिटेगा।\n\nREJOBAHI is being taken off. Erase the practice (DEMO) data too? Data of real companies is not erased.", T, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2); if(d == DialogResult.Cancel) return 2; erase = d == DialogResult.Yes; }
+    Stop(exe); if(erase){ /* only the app's own page can reach its data in the browser: it erases the practice store and says so here */ Thread w = new Thread(delegate(){ try{ Serve(true); }catch(Exception){} }); w.Start(); if(!Has("quiet")) Process.Start(App + "?demoerase=1"); w.Join(); if(Has("quiet")) Console.WriteLine(Cleaned ? "cleaned" : "not cleaned"); else if(!Cleaned) MessageBox.Show("अभ्यास का डेटा मिटा या नहीं, इसकी पुष्टि नहीं हुई। जिस browser में DEMO चलाया था उसमें REJOBAHI खोलकर DEMO का \"सब मिटाएँ\" दबाएँ।\n\nIt could not be confirmed that the practice data was erased. Open the DEMO in the browser where you used it and erase it there.", T, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    if(!Has("quiet")){ foreach(Environment.SpecialFolder f in new[]{ Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory }) if(File.Exists(Short(f))) File.Delete(Short(f)); using(RegistryKey r = Registry.CurrentUser.OpenSubKey(Run, true)) if(r != null) r.DeleteValue("REJOBAHI", false); Registry.CurrentUser.DeleteSubKeyTree(Reg, false);
+      MessageBox.Show("REJOBAHI हट गया। असली कंपनियों का डेटा browser में वैसा ही है।\n\nREJOBAHI was taken off. Data of real companies is still in the browser.", T, MessageBoxButtons.OK, MessageBoxIcon.Information); }
+    /* a running program cannot delete itself: only this one file, by its full name */ if(File.Exists(exe)){ if(string.Equals(Me, exe, StringComparison.OrdinalIgnoreCase)) Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + exe + "\" & rd \"" + Folder + "\""){ CreateNoWindow = true, UseShellExecute = false }); else { File.Delete(exe); try{ Directory.Delete(Folder); }catch(IOException){} } } return 0; }
+}
