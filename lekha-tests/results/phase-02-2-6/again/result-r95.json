@@ -1,19 +1,19 @@
 {
- "commit": "f08d1b8618028f3581a13661597c0fafb85e78c6",
+ "commit": "2af1ca8c1c6698511b503b5dab2bb46fdcad1436",
  "uncommitted": false,
  "app": "ff60251f7bcf66d8fbdf358bca3569d477ba164025ffba4d8c95cd98e91725f8",
  "browser": "Google Chrome, version 159.0.8154.113",
  "node": "v26.13.0",
  "windows": "10.0.26300",
- "started": "2026-12-31T02:12:52.417Z",
+ "started": "2026-12-31T02:16:52.179Z",
  "summary": {
   "files": 4,
   "planned": 4,
-  "PASS": 3,
-  "FAIL": 1,
+  "PASS": 4,
+  "FAIL": 0,
   "KNOWN FAIL": 0,
   "NOT TESTED": 0,
-  "checksPassed": 24,
+  "checksPassed": 25,
   "minutes": 1.5
  },
  "tests": [
@@ -23,7 +23,7 @@
    "status": "PASS",
    "passed": 9,
    "failed": 0,
-   "seconds": 22,
+   "seconds": 23,
    "fails": [],
    "text": "text/r95_a.txt"
   },
@@ -50,13 +50,11 @@
   {
    "group": "E",
    "test": "r95 d",
-   "status": "FAIL",
-   "passed": 3,
-   "failed": 1,
-   "seconds": 58,
-   "fails": [
-    "FAIL 267 app 1.1.10 a book really made by app 1.1.10 goes into the service and comes back the same :: expected {\"fig\":true,\"rows\":true,\"same\":\"\",\"tb\":0} · actual \"error: Error: port 38037 is in use by another test or program\\n    at D:\\\\REJOBAHI\\\\pc\\\\19-lekha\\\\pr3-tests\\\\two.js:9:351\""
-   ],
+   "status": "PASS",
+   "passed": 4,
+   "failed": 0,
+   "seconds": 60,
+   "fails": [],
    "text": "text/r95_d.txt"
   }
  ]

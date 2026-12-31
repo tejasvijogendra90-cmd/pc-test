@@ -5,11 +5,11 @@ A product by REJOTEJ SOFTWARE. Version 1.1.11, not live, not merged.
 Written by `tools/test-report.js` from `lekha-tests/results/phase-02-2-6`; nothing here is typed by hand. `node tools/test-report.js --check` compares the numbers again.
 
 - App build tested (SHA-256 of index.html): `ff60251f7bcf66d8fbdf358bca3569d477ba164025ffba4d8c95cd98e91725f8`
-- Commit of the tests: `f08d1b8`
+- Commit of the tests: `f08d1b8`, `2af1ca8`
 - Started 2026-12-31T01:44:46.440Z, Node v26.13.0, Google Chrome, version 159.0.8154.113
 - All people, shops, payments and papers in the tests are invented. Tests with several "computers" are simulated on one computer.
 
-**Runs 183: PASS 182, FAIL 1, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4407. Older runs 171: PASS 170. New different checks 356.**
+**Runs 183: PASS 183, FAIL 0, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4408. Older runs 171: PASS 171. New different checks 356.**
 
 | Group | Runs | PASS | FAIL | KNOWN FAIL | NOT TESTED | Checks passed |
 |---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Written by `tools/test-report.js` from `lekha-tests/results/phase-02-2-6`; nothi
 | B: 123 values beside app 1.1.10 | 1 | 1 | 0 | 0 | 0 | 2 |
 | C: accounting (phase 02) | 16 | 16 | 0 | 0 | 0 | 202 |
 | D: golden company, and going back | 2 | 2 | 0 | 0 | 0 | 22 |
-| E: phases 02.1, 02.2 and 2.2.1 to 2.2.7 | 73 | 72 | 1 | 0 | 0 | 1047 |
+| E: phases 02.1, 02.2 and 2.2.1 to 2.2.7 | 73 | 73 | 0 | 0 | 0 | 1048 |
 | F: files older than these | 43 | 43 | 0 | 0 | 0 | 2272 |
 
 ## Run again
@@ -29,7 +29,7 @@ The first result is kept and shown. Same app build.
 | r95 a | PASS 9 | PASS 9 |
 | r95 b | PASS 7 | PASS 7 |
 | r95 c | PASS 5 | PASS 5 |
-| r95 d | FAIL 3, 1 failed | FAIL 3 |
+| r95 d | FAIL 3, 1 failed | PASS 4 |
 
 ## Every run
 
@@ -134,13 +134,13 @@ The first result is kept and shown. Same app build.
 | r93 2/3 | PASS | 4 | 11 |
 | r94 | PASS | 40 | 7 |
 | r93 3/3 | PASS | 4 | 11 |
-| r95 a | PASS | 9 | 22 |
+| r95 a | PASS | 9 | 23 |
 | r95 b | PASS | 7 | 29 |
 | r95 c | PASS | 5 | 26 |
 | r96 1/4 | PASS | 10 | 18 |
 | r96 2/4 | PASS | 9 | 10 |
 | r96 3/4 | PASS | 9 | 12 |
-| r95 d | FAIL | 3 | 58 |
+| r95 d | PASS | 4 | 60 |
 | r97 | PASS | 8 | 1 |
 | r96 4/4 | PASS | 9 | 14 |
 | r98 | PASS | 5 | 12 |

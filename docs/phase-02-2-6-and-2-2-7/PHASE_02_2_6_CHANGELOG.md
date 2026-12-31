@@ -24,3 +24,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build and version date unch
 - Cleaning a text twice left half a mark behind.
 - The guide printed wrong lines in the boxes of automations and notices.
 - Amounts with paise in the panel always show two digits.
+- **Two books could be joined:** when the clock of the computer was put back and an older backup was brought in after that, an earlier save that reached the second store late looked like the work of another window; a bill and stock came out wrong. The time of a save never goes back now (r92, number 81: failed before, passes now). App 1.1.10 has the same old line.
+- On a very slow computer the notice of what is new could open before the whole app was read (r115, f1). Only in 1.1.11, which nobody has.
+- Tests: the browser of a test leaves nothing in the temp folder; five tests waited a fixed time or did not end by themselves.

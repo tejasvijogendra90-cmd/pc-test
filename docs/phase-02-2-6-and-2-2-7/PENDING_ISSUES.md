@@ -6,7 +6,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build and version date unch
 - All data in the tests is invented. Several "computers" are simulated on one computer unless a line says otherwise.
 
 ## Not passed in the last run
-- r95 d: FAIL
+None.
 
 ## BLOCKED
 - 128: The gateway's own test mode was not used: no test access was given for this work.
@@ -34,6 +34,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11 (build and version date unch
 5. Working days and hours of the help.
 
 ## To know
+- **App 1.1.10, which is live, can still join two books** if the clock was put back and an older backup is brought in after that. Until the correction is live: look at the date and time of the computer before bringing a backup back. With a clock that runs forward it did not happen in the tests.
 - Two browsers on one computer are two computers.
 - The repository can be read by everybody. It holds the program of the service, but no key or customer data.
 - The commercial service is started by hand and only on this computer.

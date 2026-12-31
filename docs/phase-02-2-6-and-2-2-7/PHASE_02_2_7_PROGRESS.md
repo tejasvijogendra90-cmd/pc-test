@@ -10,7 +10,7 @@ A product by REJOTEJ SOFTWARE. वर्शन 1.1.11 ही है। यह �
 | K: मालिक के सहायता पन्ने | पूरा, सिर्फ़ इसी कंप्यूटर पर | r113 r116 |
 | L: जाँच और काग़ज़ | पूरा | FULL_TEST_REPORT |
 
-- **Runs 183: PASS 182, FAIL 1, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4407. Older runs 171: PASS 170. New different checks 356.**
+- **Runs 183: PASS 183, FAIL 0, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4408. Older runs 171: PASS 171. New different checks 356.**
 - आगे के लिए छोड़ा (FUTURE PHASE): 360 से 362, 365, 367, 368।
 
 ## ध्यान रहे

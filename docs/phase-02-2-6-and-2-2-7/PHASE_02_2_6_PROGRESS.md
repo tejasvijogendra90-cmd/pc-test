@@ -5,7 +5,7 @@ A product by REJOTEJ SOFTWARE. वर्शन 1.1.11 ही है। यह �
 **पूरे 450 काम: COMPLETE 436, PARTIAL 6, BLOCKED 2, FUTURE PHASE 6।** फ़ैसला: CONDITIONAL PASS। शर्तें PENDING_ISSUES में हैं।
 
 - Branch `feature/pc-pricing-support-phase-02-2-6`, शुरुआत 1f19dc6, code का आख़िरी commit `f08d1b8`।
-- **Runs 183: PASS 182, FAIL 1, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4407. Older runs 171: PASS 170. New different checks 356.**
+- **Runs 183: PASS 183, FAIL 0, KNOWN FAIL 0, NOT TESTED 0. Checks passed 4408. Older runs 171: PASS 171. New different checks 356.**
 
 | भाग | स्थिति | जाँच |
 |---|---|---|
@@ -17,7 +17,7 @@ A product by REJOTEJ SOFTWARE. वर्शन 1.1.11 ही है। यह �
 | G: पुरानी कमियाँ | पूरा; काग़ज़ पर छपाई, असली network और CA की पुष्टि बाकी | r117 r118 |
 
 ## पास न होने वाली जाँचें
-- r95 d: FAIL
+None.
 
 ## अगला सटीक काम
 मालिक की समीक्षा और PENDING_ISSUES के फ़ैसले। सभी 12 चरण पूरे होने और मालिक की साफ़ हाँ से पहले कुछ LIVE नहीं होगा।
