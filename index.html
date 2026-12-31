@@ -12350,7 +12350,7 @@ function subDevice(){
   if(!/^[A-Za-z0-9_-]{16,64}$/.test(d)){ d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); try{ localStorage.setItem(SUB_DEV, d); }catch(e){} }
   return d;
 }
-const rs = p => '₹' + (p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const rs = p => '₹' + (p / 100).toLocaleString('en-IN', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const subDate = t => t ? new Date(t).toLocaleDateString(L('hi-IN', 'en-IN'), { day:'numeric', month:'short', year:'numeric' }) : '—';
 
 async function subApi(method, p, body){
