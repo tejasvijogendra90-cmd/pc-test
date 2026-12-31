@@ -1,0 +1,43 @@
+PASS k1 one licence: 15 computers can work :: [15,15,0]
+PASS k2 the 15th computer is accepted and may make bills :: ["OK","active",true]
+PASS k3 the 16th can log in and look, but may make no entry: no place :: ["FULL","full",false]
+PASS k4 the first fifteen go on as before :: true
+PASS k5 logging in again, other tabs and other people on the same computer are not new computers :: [15,15,0]
+PASS k6 before paying the customer sees: 15 computers become 30, the running plan keeps its date :: [15,30,"add",true]
+PASS k7 the second licence: 30 computers at once, the 16th works without a new login :: [30,16,14,"OK"]
+PASS k8 each licence has its own number, payment, start and end :: [2,2,2,true]
+PASS k9 adding computers did not lengthen the first licence :: 365
+PASS k10 two licences: 30 computers :: [30,30,0]
+PASS k11 the 31st waits for a third licence :: ["FULL",30]
+PASS k12 the third licence: 45, and the 31st works :: [45,"OK"]
+PASS k13 how many licences for how many computers :: [1,1,2,2,3,3,4,5,6,7]
+PASS k14 all computers of the account belong to the same customer: more licences make no second account and no second book :: [1,true]
+PASS r1 more time for one licence: only that licence gets longer, the number of computers stays :: ["the same date one year later",0,45]
+PASS r2 the licence that ends first is the one that is renewed when none is named :: true
+PASS r3 more computers cannot be added to a single-user plan, nor before a plan for several users :: ["add","add_first"]
+PASS r4 another customer's licence cannot be renewed or touched :: "line"
+PASS r5 a professional pays the own price for further licences, looked at again each time :: [660000,660000,"not_eligible"]
+PASS s1 twenty new computers at the same moment on one licence: never more than fifteen :: [15,14,6]
+PASS s2 the same payment message three times gives one licence, not three :: [1,30]
+PASS s3 pressing "add 15 computers" twice makes one order :: true
+PASS s4 30 computers of one account asking at the same time all get the right answer :: [30,30]
+PASS d1 every computer has its name, its state and when it was last used :: ["Counter 1","OK",true]
+PASS d2 a new computer in the place of an old one: the number stays 15, the old one is out at once :: [[15,15,0],"OK",401]
+PASS d3 removed: the place is free at once and its login ends :: [[15,14,1],401]
+PASS d4 stolen: blocked, the right password does not open it either; allowed again by the owner it can come back :: ["device_blocked",true]
+PASS d5 the computer one is sitting at cannot be removed by mistake :: "device"
+PASS d6 another customer cannot see or remove these computers :: ["device",1]
+PASS d7 removing a computer changes nothing in payments, licences or companies :: true
+PASS e1 twenty days before the first licence ends the customer is told: 15 computers stay, 5 are too many :: [15,5,true]
+PASS e2 far from the end nothing is shown :: "nothing"
+PASS e3 one licence over, one running: 15 places, nobody logged out, nothing deleted, the plan stays active :: [15,20,5,"active",20]
+PASS e4 the five that came last can only look; the first fifteen work on :: [15,5,"OVER"]
+PASS e5 the owner chooses which computers go on: the last one instead of one of the first :: ["OK",15]
+PASS e6 sixteen cannot be chosen for fifteen places :: "devices"
+PASS e7 the ended licence can be renewed by itself: from today, with the same number, and all twenty work again :: [true,true,30,20]
+PASS e8 all licences over: only looking is open, all computers can still log in and none is thrown out :: ["expired",200,20]
+PASS p1 the panel shows the computers and licences of a customer, and no accounting :: [45,true,false]
+PASS p2 people, companies and computers are three separate rules; what is not decided stays open :: [null,null,15]
+PASS p3 a changed number of computers holds for new licences; a paid licence keeps its fifteen :: [15,20]
+PASS p4 a single-user plan: the second computer takes over from the first, as before :: [401,"active"]
+== r111: 42 of 42 passed

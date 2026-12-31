@@ -1,0 +1,8 @@
+PASS n15 15 counters save 6 bills each at the same time, from three godowns, 1 of 6 pieces without charge: all are there, numbers differ, every godown agrees :: {"ok":90,"bills":90,"nos":90,"bad":[]}
+PASS n30 30 counters save 6 bills each at the same time, from three godowns, 1 of 6 pieces without charge: all are there, numbers differ, every godown agrees :: {"ok":180,"bills":180,"nos":180,"bad":[]}
+PASS same 30 counters open the same bill and save it at the same moment: one is kept, 29 are told :: {"ok":1,"told":29}
+PASS press the same save sent by one counter 10 times (nobody knew whether it went): one bill :: [10,1]
+PASS free purchase with goods without charge into a godown and its part return: 24 in, 6 out :: {"in":24,"out":-6,"bad":[]}
+PASS cut killed three times in the middle: each bill that was answered is there; those without an answer are sent again with the same mark and stand once; nothing half, stock agrees :: {"cuts":3,"missing":0,"twice":0,"resent":true,"half":0,"bad":[],"chain":true}
+PASS after after the cuts the normal service goes on: a new bill is saved :: "ok"
+== r117: 7 of 7 passed

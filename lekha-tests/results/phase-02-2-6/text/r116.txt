@@ -1,0 +1,33 @@
+PASS o1 without an offer the page says so :: true
+PASS o2 a festival offer of 20% is made as a draft; its effect on each plan is shown before anything is public :: [true,true,true,399900]
+PASS o3 published: the customer has the lower price and the banner at once :: ["closed",319920,1]
+PASS o4 a payment with the offer is counted: used 1, money and discount shown :: [true,true]
+PASS o5 paused: the old price is back; started again: the offer holds :: [399900,319920]
+PASS o6 a change is kept with its history :: ["closed",299925,true]
+PASS o7 a copy is a new draft; the first one is not touched :: [2,"DRAFT","ON"]
+PASS o8 a wrong offer is refused on the screen: end before start, 95% :: [true,true]
+PASS o9 the lowest price set by the owner holds against every offer :: ["closed",350000]
+PASS o10 stopped for good: gone for customers, the account of it stays :: [399900,true]
+PASS s1 the morning page: counts, the most serious first, and a summary to copy :: [true,true,true]
+PASS s2 a card opens the list behind it; serious only shows the serious one :: [true,"serious"]
+PASS s3 search by the number of the complaint :: 1
+PASS s4 one complaint: words, picture, wish for a call, plan and payment beside it, technical part, like ones :: [true,true,true,true]
+PASS s5 the picture opens inside the panel :: true
+PASS s6 a ready answer is put in, and the answer reaches the customer :: [true,true]
+PASS s7 a note inside is never seen by the customer :: ["closed",false]
+PASS s8 the priority needs a reason; the change is written down :: [true,true]
+PASS s9 the most serious one cannot be closed from here, the customer is asked :: [true,1]
+PASS s10 two of the same fault are joined; one answer is shown first, then goes to both :: [true,2,2]
+PASS s11 the report for the repair has steps and version, but no name, mobile or email :: [true,false]
+PASS s12 an article is made from a real complaint without the name of the customer, and reaches the app only when switched on :: [true,0,1]
+PASS s13 working hours and a holiday are set here and told to the customer :: [true,true]
+PASS s14 a wish for the money back is seen on the payments page and refused with a reason the customer reads :: [true,true]
+PASS s15 a name with code in it is only text :: 0
+PASS p1 plans page: three fixed prices with GST, two worked out by percent, the missing GSTIN is said :: [true,true,true]
+PASS p2 someone for help only sees complaints but no offers, prices to change or payments :: [false,true,false]
+PASS w 1280 nothing is wider than the page: offers, morning page, complaint :: [[],[],[]]
+PASS w 1366 nothing is wider than the page: offers, morning page, complaint :: [[],[],[]]
+PASS w 1920 nothing is wider than the page: offers, morning page, complaint :: [[],[],[]]
+PASS w 390 nothing is wider than the page: offers, morning page, complaint :: [[],[],[]]
+PASS console no error in the browser console :: []
+== r116: 32 of 32 passed

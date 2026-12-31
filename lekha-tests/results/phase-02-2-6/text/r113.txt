@@ -1,0 +1,64 @@
+PASS n1 a complaint gets its own number of the year and starts as OPEN :: ["RJB-2026-000001","OPEN"]
+PASS n2 the customer is told that it is noted, with the number and no promise of an hour :: [true,false]
+PASS n3 the next one has the next number :: "RJB-2026-000002"
+PASS n4 the same press sent again (lost answer) is the same complaint :: [true,true]
+PASS n5 the same words within a day do not make a second complaint :: [true,true]
+PASS n6 five presses at the same moment make one :: 1
+PASS n7 numbers of twenty complaints at the same moment are all different and without a gap :: [20,true]
+PASS n8 too short or without a title: said clearly :: ["title","x"]
+PASS s1 passwords, codes, card and identity numbers are taken out: 10 ways of writing :: []
+PASS s2 ordinary words, amounts, dates, bill numbers and the word "password" in a question stay :: []
+PASS s3 the server takes them out too, even if the app did not :: [false,false]
+PASS s4 the technical report comes only with the person's consent, and without mobile, email or GSTIN :: [false,true,false]
+PASS s5 a whole book cannot be sent as a technical report: it is cut at 20,000 letters :: true
+PASS f1 a picture is added, and read back by its owner exactly :: [1,true]
+PASS f2 a short recording (WEBM or MP4) is taken :: [2,3]
+PASS f3 a program, a page and an empty file are refused, whatever their name :: ["type","type","empty"]
+PASS f4 a picture over 5 MB is refused :: "big"
+PASS f5 on the disk the file is locked: the picture cannot be read there :: false
+PASS f6 not more than five files in one complaint :: "many"
+PASS i1 another customer cannot read, answer, close or add to it, nor open its file :: ["ticket","ticket","ticket","ticket","file"]
+PASS i2 nor by its number, and nobody without a login :: ["ticket",401]
+PASS i3 each sees only the own list :: [true,true]
+PASS i4 the owner's door: someone without the right sees no complaint and no file :: [403,403]
+PASS i5 private notes never reach the customer :: [true,false,false]
+PASS t1 the owner takes it, answers in the same complaint; the customer reads it there :: ["ACKNOWLEDGED","IN_PROGRESS",true]
+PASS t2 waiting for the customer; the customer writes and it goes on :: ["WAITING_FOR_CUSTOMER","IN_PROGRESS","owner"]
+PASS t3 waiting for the next update :: "WAITING_FOR_UPDATE"
+PASS t4 solved by the owner, the customer agrees and is content: closed with 5 :: ["RESOLVED",true,"CLOSED",5]
+PASS t5 closed wrongly: the customer opens it again, the old answers are still there :: ["REOPENED",1,true]
+PASS t6 the history has every state with its time :: true
+PASS t7 the same message pressed twice stands once :: 1
+PASS t8 a solved complaint closes itself after 7 days :: ["RESOLVED","CLOSED"]
+PASS p1 the first priority from kind and words :: [0,0,0,1,1,2,3,4]
+PASS p2 money taken and no licence: found from the payments too, not only from the words :: [1,1]
+PASS p3 the owner changes the priority only with a reason, and the reason stays :: ["why",3,"सिर्फ़ सेटिंग थी"]
+PASS p4 the serious ones stand on top :: [0,true]
+PASS p5 a serious complaint is not closed by the owner alone: the customer is asked, and only the yes closes it :: ["confirm","WAITING_FOR_CUSTOMER",1]
+PASS p6 and it never closes by itself, even after 60 days :: "WAITING_FOR_CUSTOMER"
+PASS p7 the customer says yes: now it is closed :: "CLOSED"
+PASS g1 four complaints about the same thing are found :: [3,true]
+PASS g2 joined under one name :: 4
+PASS g3 one answer: first only shown, nothing sent :: [true,4,0]
+PASS g4 then sent to each one apart, in the own language; no name of another customer in it :: [4,"सुधार आ गया, फिर कोशिश करें","Corrected, please try again",false]
+PASS g5 the complaints of the group are now solved, and the group is done :: [4,"DONE"]
+PASS d1 the figures of the page are the figures of the data :: true
+PASS d2 the summary of the morning has the serious ones first and can be copied :: [true,true]
+PASS d3 average time to the first answer and to the solution, content of the customers :: [2,5,5]
+PASS d4 the most frequent problem is the joined one with four :: ["PDF में HSN खाली",4]
+PASS d5 complaints waiting for seven days stand apart :: true
+PASS d6 found by number, name or mobile; filtered by day and priority :: [1,true,true,true]
+PASS d7 the plan and payment of the customer stand beside the complaint; amounts, books and passwords do not :: [true,false]
+PASS d8 a time for a call is set and seen by the customer :: true
+PASS h1 nothing decided: no hours are claimed :: [false,null]
+PASS h2 working hours, holiday and absence each have their own honest word :: ["closed|","holiday","away",false]
+PASS h3 a wrong time is refused, and so is anybody without the right :: ["cfg",403]
+PASS r1 ready answers are there from the start; the owner adds, changes and removes :: [true,1,"नया",0]
+PASS r2 an article from a real complaint: a draft without the customer's name, number or mail :: [true,false]
+PASS r3 a draft is not seen by customers; published it is, with its version; the earlier text is kept :: [0,1,2,1]
+PASS r4 an article without the English part cannot be published :: "article"
+PASS r5 the report for the repair: number, version, module, steps, expected, real, error, seriousness; without a person's data :: [true,false]
+PASS r6 how many helped themselves with an article: counted once each :: [{"ok":true,"n":2},{"ok":true,"n":0},1,1]
+PASS r7 every step of the owner is in the record, and the record is whole :: [true,true]
+PASS r8 after a restart of the service every complaint is there :: true
+== r113: 63 of 63 passed

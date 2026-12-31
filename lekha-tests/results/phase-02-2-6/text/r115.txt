@@ -1,0 +1,26 @@
+PASS a1 the form opens with 14 subjects and the working hours of the company :: [14,true]
+PASS a2 nothing is sent without a title or a clear text :: [true,true,0]
+PASS a3 the page is closed and opened again: what was written is still there :: ["बिल का PDF नहीं बनता",true]
+PASS a4 only pictures and short recordings can be added :: [0,true,1]
+PASS a5 sending: a number is shown, the picture goes too, the draft is empty :: [true,1,null]
+PASS a6 the password was taken out before it left this computer :: false
+PASS a7 the technical part has version, screen and counts, and no name of shop or customer :: [true,false]
+PASS a8 the picture opens in the app :: true
+PASS b1 the company asks something: the bar shows 1, the list marks it, the words are seen :: ["1",true,true]
+PASS b2 the answer of the customer goes, without a one-time code written in it :: [true,false]
+PASS b3 "solved" by the company is only asked; the customer says no: open again :: ["RESOLVED","REOPENED"]
+PASS b4 the customer says yes: closed, and gives four stars :: ["CLOSED",4]
+PASS c1 no internet: the complaint is kept here and says so :: [1,true,1]
+PASS c2 the answers of the help centre and the search work without internet :: "SALE-01"
+PASS c3 the internet is back: it goes by itself, once :: [0,2,1]
+PASS c4 the answer of the server is lost after it has noted the complaint: no second one is made :: 3
+PASS c5 without the yes to sending by itself: it waits when the internet is back, and goes at "Send now" :: [1,1,0,4]
+PASS d1 what people say about answers reaches the company as counts :: [true,true]
+PASS d2 an answer written by the company is in the app, found by search, and opens without internet :: [true,"अनोखी मशीन कैसे जोड़ें?"]
+PASS e1 another customer on this computer sees none of these complaints :: [0,true]
+PASS e2 an idea is sent from its own page :: "idea"
+PASS e3 code in a complaint stays text on the screen :: 0
+PASS e4 the screens in English have no Hindi of our own :: []
+PASS f1 the notice of what is new waits until the whole app has been read, and then comes :: [0,1]
+PASS console no error in the browser console :: []
+== r115: 25 of 25 passed

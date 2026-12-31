@@ -1,0 +1,12 @@
+PASS help home in all 12 sizes :: []
+PASS search in all 12 sizes :: []
+PASS one answer in all 12 sizes :: []
+PASS complaint form in all 12 sizes :: []
+PASS idea form in all 12 sizes :: []
+PASS list of complaints in all 12 sizes :: []
+PASS one complaint in all 12 sizes :: []
+PASS help over the sale screen in all 12 sizes :: []
+PASS plans in all 12 sizes :: []
+PASS computers and licences in all 12 sizes :: []
+PASS console no error in the browser console :: []
+== r119a: 11 of 11 passed

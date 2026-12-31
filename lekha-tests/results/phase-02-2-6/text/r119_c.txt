@@ -1,0 +1,13 @@
+PASS new offer in all 12 sizes :: []
+PASS one offer in all 12 sizes :: []
+PASS offers in all 12 sizes :: []
+PASS morning page in all 12 sizes :: []
+PASS list of complaints in all 12 sizes :: []
+PASS articles in all 12 sizes :: []
+PASS ready answers in all 12 sizes :: []
+PASS hours and holidays in all 12 sizes :: []
+PASS one complaint in all 12 sizes :: []
+PASS summary in all 12 sizes :: []
+PASS payments in all 12 sizes :: []
+PASS prices and settings in all 12 sizes :: []
+== r119c: 12 of 12 passed

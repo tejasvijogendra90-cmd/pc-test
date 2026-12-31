@@ -1,0 +1,34 @@
+PASS a1 trial, then a single-user year: 15 days of trial are shown as 15 days, the year stands apart, the whole cover is 380 days :: ["P02_TRIAL",15,"P04_SINGLE_YEAR",15,365,380]
+PASS a2 after the trial the paid plan starts by itself, on the minute :: ["P04_SINGLE_YEAR",365,0]
+PASS a3 trial, then several users: starts now, the trial days left are not lost (their value, one day, is added), 15 computers at once :: ["P05_BUSINESS_YEAR",366,15,0]
+PASS a4 single to several users: before paying it is said how many days are added for the rest of the old plan, and exactly that comes :: [true,true,"P05_BUSINESS_YEAR"]
+PASS a5 several users to single: the bigger plan runs to its end, the smaller one follows; nothing is cut :: ["P05_BUSINESS_YEAR",365,"P04_SINGLE_YEAR",0]
+PASS a6 and when the smaller plan begins one computer works; which one, the owner may choose; the others can look :: ["P04_SINGLE_YEAR","OK","OVER"]
+PASS a7 renewed early: today's plan keeps its end and the next year begins there :: ["P05_BUSINESS_YEAR",0,0]
+PASS a8 the licence that is seen, the plan of today and the plan that follows all have their dates :: true
+PASS a9 an earlier or later date on the customer's computer changes no licence: only the server's clock counts :: true
+PASS a10 the trial is 15 days, paid once, never again, and nothing is charged afterwards :: [15,"trial_used",1,"expired"]
+PASS p1 waiting for the bank: said as waiting, no licence yet :: ["pending","new",true]
+PASS p2 refused by the bank: said as failed, and it can be tried again :: ["failed","paid","active"]
+PASS p3 paid, but the licence could not be made: the payment is safe, it is shown as its own problem to the customer and the owner :: ["paid","pending",true,1,1]
+PASS p4 the comparison with the payment service gives the missing licence, once :: [1,0,"active","given",1]
+PASS p5 the message was lost: the comparison finds the payment :: ["new","active"]
+PASS p6 a message with a wrong seal gives nothing :: ["sign","new"]
+PASS m1 the customer asks for money back: only a wish, no money moves, asked twice is one :: ["ASKED","again",0]
+PASS m2 the ₹1 of the trial cannot be asked back; another person's payment neither :: ["trial_refund","order"]
+PASS m3 someone without the right cannot send money back :: 403
+PASS m4 the owner's own step sends it: the wish is done, the plan ends, the old receipt stays :: ["DONE","REFUNDED",true,1]
+PASS m5 a wish that is turned down: the customer reads why :: ["REFUSED","the time for it is over"]
+PASS v1 no mail service joined: the app says so and never calls an address confirmed :: ["mail",false,false]
+PASS v2 a mobile is confirmed only by a person with the right, never by the app itself :: [false,true]
+PASS v3 the place for a later code service for mobiles is there and closed: it says that nothing is joined :: ["BLOCKED","BLOCKED"]
+PASS v4 the real payment service is a separate part and is locked: without a key, and with a key, it takes no money :: ["BLOCKED","BLOCKED",false]
+PASS o1 the earlier file really had ₹7,500 :: [750000,750000]
+PASS o2 opened by the new program: every licence with the same dates, every payment with the same amount and number :: [true,true]
+PASS o3 the old ₹7,500 receipt still shows ₹7,500 and its right runs on :: [750000,"active",365,15]
+PASS o4 the open old order is closed: no new payment at ₹7,500; a new order costs ₹6,600 :: ["CANCELLED",false,660000]
+PASS o5 the old price stays readable in the list of prices :: true
+PASS o6 the record of all steps is whole after the change :: [true,true]
+PASS o7 opened a second time nothing changes again :: true
+PASS o8 the earlier program refuses the newer file and does not harm it: going back needs the copy made before :: [true,"active"]
+== r112: 33 of 33 passed
