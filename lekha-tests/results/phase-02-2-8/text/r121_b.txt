@@ -1,0 +1,20 @@
+PASS h1 an ordinary customer: no answer of the server holds a professional price or percentage :: [false,false,false,false,false]
+PASS h2 an ordinary paying customer has no application: the server sends him to the support :: [true,false,"pro_support"]
+PASS h3 after a talk the owner opens it for this one customer, with a reason :: ["why",true,"DRAFT"]
+PASS h4 sent but not approved: still no price; approved: only the own price, never the other one :: [[],["P07_CA_YEAR"],["P06_ACCOUNTANT_YEAR"],"not_eligible"]
+PASS i1 a copied login without the key of the browser opens nothing: neither the licence nor anything else :: ["device_proof","device_proof","active"]
+PASS i2 a copied number of a computer with another key is refused, also with the right password :: "device_copy"
+PASS i3 a proof is good for five minutes only :: "device_proof"
+PASS i4 a new computer waits for a yes: it may look, takes no place and cannot let itself or others in :: ["ASK","full",1,"device_ask","OK",2]
+PASS i5 another browser of the same computer, joined with the code: no further place :: [1,"OK",1,2]
+PASS i6 the code: on a computer that looks different, wrong, used twice and too late it does not work :: ["pair_other","pair","pair","pair"]
+PASS i7 five wrong codes: the right one no longer works either :: "pair"
+PASS i8 three browsers for one computer, not a fourth :: ["pair_many",1]
+PASS i9 one user: the second browser of the same computer does not throw the first one out; another computer does :: ["active","active",401]
+PASS i10 the only joined computer is lost: the recovery code of the account lets the new one in, a wrong one does not :: ["wrong","OK"]
+PASS i11 fifteen in, the last place wanted by two at the same moment: one gets it :: [15,1,1]
+PASS i12 the list says name, short number, first and last day, on or off, who works there :: ["Counter 2","Ramu",6,true,true,true]
+PASS i13 removed and back again: it has to ask again; blocked: not even that :: ["ASK","device_blocked"]
+PASS i14 with the program "computer-key" the browsers of one computer are one by themselves, without a code :: [1,"OK",true]
+PASS i15 it answers only the app's pages, and its key copied to another computer is a new computer :: ["origin",false]
+== r121 b: 19 of 19 passed

@@ -1,0 +1,12 @@
+PASS t1 help centre: 15 sizes :: []
+PASS t2 writing a complaint: 15 sizes :: []
+PASS t3 a new company: 15 sizes :: []
+PASS t0 the menu, the bars and the foot of the app: 15 sizes :: []
+PASS t4 a sale: 15 sizes :: []
+PASS t5 the first page of the app: 15 sizes :: []
+PASS t6 the printed bill before printing: 15 sizes :: []
+PASS n1 renewal is paid, but the app was closed before the answer came: opened again it shows Renewal Scheduled, once :: [1,true]
+PASS n2 the internet goes while paying: nothing breaks, bills go on, and after it is back the plan is there :: [1,"P05_BUSINESS_YEAR"]
+PASS n3 the plan ends without internet: books stay, new entries stop; with internet and a new plan they go on :: [0,true,1]
+PASS console no error in the browser console :: []
+== r124b: 11 of 11 passed

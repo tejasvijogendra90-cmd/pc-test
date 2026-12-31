@@ -1,0 +1,14 @@
+PASS d0 the red bar of the practice mode can be seen and its button pressed, also after scrolling :: 
+PASS d1 practice, home: 15 sizes :: 
+PASS d2 practice, sale: 15 sizes :: 
+PASS d3 practice, companies: 15 sizes :: 
+PASS d4 practice, preview: 15 sizes :: 
+PASS w-hi the web page about the practice mode in hi: 15 sizes :: 
+PASS w-en the web page about the practice mode in en: 15 sizes :: 
+PASS w-m also on a phone nothing is wider than the page :: 
+PASS w-1 the words people search for stand on it in full :: 
+PASS w-2 the button leads to the address of the app itself, and nowhere else :: 
+PASS w-3 it is a draft: closed for search engines, no promise of a place in the search :: 
+PASS w-4 every picture loads and both languages have the same parts :: 
+PASS w-5 the data for search engines is well-formed :: 
+== r124 c: 13 of 13 passed

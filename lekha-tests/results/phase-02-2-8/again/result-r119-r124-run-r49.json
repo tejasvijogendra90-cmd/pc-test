@@ -1,0 +1,111 @@
+{
+ "commit": "db57970bad21db92b04a98d3d42a338db8cec611",
+ "uncommitted": false,
+ "app": "faa54278ca206e20e9dc25e80813343c848dd5eda9ea3bb9a477a97e8c5c8457",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-31T14:21:59.007Z",
+ "summary": {
+  "files": 9,
+  "planned": 9,
+  "PASS": 9,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 372,
+  "minutes": 1.3
+ },
+ "tests": [
+  {
+   "group": "E",
+   "test": "r119 a",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r119_a.txt"
+  },
+  {
+   "group": "E",
+   "test": "r124 c",
+   "status": "PASS",
+   "passed": 13,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r124_c.txt"
+  },
+  {
+   "group": "E",
+   "test": "r124 b",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 34,
+   "fails": [],
+   "text": "text/r124_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r119 b",
+   "status": "PASS",
+   "passed": 11,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r119_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r124 a",
+   "status": "PASS",
+   "passed": 13,
+   "failed": 0,
+   "seconds": 46,
+   "fails": [],
+   "text": "text/r124_a.txt"
+  },
+  {
+   "group": "E",
+   "test": "r119 c",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r119_c.txt"
+  },
+  {
+   "group": "F",
+   "test": "r49 en",
+   "status": "PASS",
+   "passed": 16,
+   "failed": 0,
+   "seconds": 8,
+   "fails": [],
+   "text": "text/r49_en.txt"
+  },
+  {
+   "group": "F",
+   "test": "r49 hi",
+   "status": "PASS",
+   "passed": 19,
+   "failed": 0,
+   "seconds": 8,
+   "fails": [],
+   "text": "text/r49_hi.txt"
+  },
+  {
+   "group": "F",
+   "test": "run",
+   "status": "PASS",
+   "passed": 266,
+   "failed": 0,
+   "seconds": 45,
+   "fails": [],
+   "text": "text/run.txt"
+  }
+ ]
+}

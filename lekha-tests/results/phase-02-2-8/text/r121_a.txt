@@ -1,0 +1,24 @@
+PASS d1 every day of 2027 and 2028 as first day: 31 and 372 days, the end is always a midnight of India :: [731,0]
+PASS d2 bought on 1 February at 11:30 at night: first day 1 February, last day 3 March, ends at midnight :: ["2027-02-01 23:30","2027-03-04 00:00",31]
+PASS d3 on the last evening it still works, one minute after midnight not :: ["active",1,"expired"]
+PASS d4 the dates are said before anything is paid :: ["2027-06-10 09:00","2027-07-11 00:00"]
+PASS e1 last day 25 October: on the 21st closed, on the 22nd, 23rd and 24th open, the last day still open :: ["renew_early","2027-10-22 00:00",true,true,true,true]
+PASS e2 paid on the 22nd: the receipt is there at once, the new time starts on the 26th, today's plan keeps its last day :: ["PAID",true,"2027-10-26 00:00","2027-11-26 00:00","2027-10-26 00:00","P03_SINGLE_MONTH"]
+PASS e3 a second renewal is refused, by any plan and by any way: "Renewal Scheduled" :: ["renew_done","renew_done","renew_done",true,"none"]
+PASS e4 on the 26th the next plan runs by itself :: [31,"2027-10-26 00:00"]
+PASS e5 two windows pay for the same renewal: one new period, the second money is kept to be given back :: [1,1,"the next period was paid already"]
+PASS e6 a renewal that the bank refuses changes nothing, and it can be tried again :: [0,true,true]
+PASS e7 paid after the end: starts with the payment, a full 31 days, the same licence number :: [true,31,true]
+PASS e8 a time of an earlier version that ends in the middle of a day is not shortened: the next one counts from the next midnight :: ["2027-12-10 14:20","2028-01-11 00:00"]
+PASS f1 monthly to yearly at the next renewal: closed before, open in the last days, 372 days after today's plan :: ["renew_early",true,372]
+PASS f2 monthly to yearly at once: the unused days are worth money and become days; worked out by hand and said before paying :: [true,25,34,406]
+PASS f3 at once only upwards: not to the same, a smaller or a cheaper plan :: ["not_bigger","not_bigger"]
+PASS f4 several users to one: the customer is told first how many computers there are to choose from :: 2
+PASS g1 a paid plan without the trial: the trial is gone for ever and is not offered; the app is told to say so :: ["open","skipped",false,"trial_used"]
+PASS g2 a payment that fails does not end the right to the trial :: ["open","paid"]
+PASS g3 installed again, another browser, another computer: the account has had its trial :: "trial_used"
+PASS g4 the same confirmed email in a second account gives no second trial :: "trial_used"
+PASS g5 different people at one computer: nobody is refused, from the third on a person looks at it :: [null,true]
+PASS g6 a date sent by the computer gives no extra day :: true
+PASS g7 every plan has exactly the owner's price and days :: {"P02_TRIAL":[100,15],"P03_SINGLE_MONTH":[44900,31],"P04_SINGLE_YEAR":[399900,372],"P05_BUSINESS_YEAR":[1100000,372],"P06_ACCOUNTANT_YEAR":[825000,372],"P07_CA_YEAR":[660000,372]}
+== r121 a: 23 of 23 passed
