@@ -16,6 +16,8 @@ const ROLES = [
   r('purchase', 'ख़रीद ऑपरेटर', 'Purchase Operator', ['view', 'create', 'edit', 'print', 'prate'], ['purchase', 'payment', 'master', 'other']),
   r('stock', 'स्टॉक मैनेजर', 'Stock Manager', ['view', 'create', 'edit', 'print', 'adj'], ['stock', 'master']),
   r('entry', 'डेटा एंट्री ऑपरेटर', 'Data Entry Operator', ['view', 'create'], ['sale', 'purchase', 'receipt', 'payment', 'master', 'other']),
+  r('biller', 'बिलिंग ऑपरेटर', 'Billing Operator', ['view', 'create', 'edit', 'print', 'discount'], ['sale', 'receipt']),
+  r('salesmgr', 'बिक्री मैनेजर', 'Sales Manager', ['view', 'create', 'edit', 'cancel', 'print', 'export', 'discount', 'rate', 'profit', 'prate', 'approve', 'back'], ['sale', 'receipt', 'master', 'other']),
   r('auditor', 'ऑडिटर', 'Auditor', ['view', 'print', 'export', 'prate', 'profit', 'ledger', 'audit'], []),
   r('reader', 'सिर्फ़ देखने वाला', 'Read Only User', ['view'], [])
 ];
