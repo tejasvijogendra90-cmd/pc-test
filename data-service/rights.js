@@ -28,10 +28,10 @@ const COLS = {
   items:{ m:'master' }, customers:{ m:'master' }, suppliers:{ m:'master' }, accounts:{ m:'master' }, godowns:{ m:'master' }, settings:{ m:'settings', p:'setup' }, obs:{ m:'journal' }, quotes:{ m:'other', d:'date' }, audit:{ m:'any' }, users:{ m:'none' }
 };
 const colOf = c => COLS[c] || (/^lx\./.test(c) ? LX[c.slice(3)] || { m:'other' } : { m:'other' });
-const LX = { pv:{ m:'journal', v:1, d:'d', no:'no', own:'id' }, fn:{ m:'journal', v:1, d:'d' }, ln:{ m:'journal' }, fa:{ m:'journal' }, it:{ m:'purchase' }, tt:{ m:'settings', p:'setup' }, sr:{ m:'settings', p:'setup' }, vt:{ m:'settings', p:'setup' }, cl:{ m:'settings', p:'setup' }, acc:{ m:'any' }, use:{ m:'settings', p:'setup' }, au:{ m:'settings', p:'auto' } };
+const LX = { pv:{ m:'journal', v:1, d:'d', no:'no', own:'id' }, fn:{ m:'journal', v:1, d:'d' }, ln:{ m:'journal' }, fa:{ m:'journal' }, it:{ m:'purchase' }, tt:{ m:'settings', p:'setup' }, sr:{ m:'settings', p:'setup' }, vt:{ m:'settings', p:'setup' }, cl:{ m:'settings', p:'setup' }, acc:{ m:'any' }, use:{ m:'settings', p:'setup' }, au:{ m:'settings', p:'auto' }, cc:{ m:'receipt', v:1, d:'d', p:'ledger' } };
 /* numbers a person without the right never receives, so they cannot be read from the network either */
 const HIDE = {
   prate:{ purchases:['r', 'gross', 'uc', 'da', 'dp', 'tx', 'v'], items:['buy', 'openingCost', 'lastBuy'], prods:['uc', 'cost'] },
-  ledger:['journals', 'obs', 'accounts', 'cashbook', 'lx.pv', 'lx.fn', 'lx.ln', 'lx.fa']
+  ledger:['journals', 'obs', 'accounts', 'cashbook', 'lx.pv', 'lx.fn', 'lx.ln', 'lx.fa', 'lx.cc']
 };
 module.exports = { PERMS, MORE, MODS, ROLES, COLS, colOf, HIDE };
