@@ -968,6 +968,7 @@ function normalize(d){
   d = (d && typeof d === 'object') ? d : {}; const _lkR = lkRawOf(d), _lxR = lxRawOf(d);
   const s = d.settings = Object.assign({}, blankSettings, (d.settings && typeof d.settings === 'object') ? d.settings : {});
   ['name','addr','city','phone','gstin','upi','terms','footer'].forEach(k => { s[k] = safeStr(s[k], k === 'terms' ? 2000 : 300); });
+  ['coid', 'bkid', 'rpid'].forEach(k => { if(k in s){ s[k] = String(s[k] || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 40); if(!s[k]) delete s[k]; } }); if('rpn' in s) s.rpn = Math.max(0, Math.floor(safeNum(s.rpn))); delete d.bk;
   s.gst = safeNum(s.gst); s.next = Math.max(1, Math.floor(safeNum(s.next)) || 1);
   s.lang = pick(s.lang, Object.keys(LANGS), 'en');
   s.billPrefix = safeTxt(s.billPrefix, 20);
@@ -1128,14 +1129,61 @@ const VIDEOS = [
 /* Saving is batched: many quick changes are written once, a moment later, so the app never stutters.
    Data goes to quick storage and is also copied to the large IndexedDB store (hundreds of MB). */
 let saveTimer = 0, saveDirty = false, saveWarned = false;
+/* ===== phase 2.2.8: every company and every book has its own identity, which does not depend on a date or a clock =====
+   coid = the company, for good · bkid = one book (one financial year) of it · rpid = one placing of a book on this computer:
+   a new one is given each time a whole book is put in the place of another (a backup, a year close). Two windows only join
+   their changes when all three are the same. */
+const idNew = p => { const b = new Uint8Array(10); crypto.getRandomValues(b); return p + [...b].map(x => x.toString(16).padStart(2, '0')).join(''); };
+function idGive(d){ const s = d && d.settings; if(!s) return d; if(!s.coid) s.coid = idNew('co'); if(!s.bkid) s.bkid = idNew('bk'); if(!s.rpid) s.rpid = idNew('rp'); return d; }
+const bkSid = d => { const s = (d && d.settings) || {}; return s.coid ? s.coid + '/' + (s.bkid || '') + '/' + (s.rpid || '') : ''; };
+const bkSidRaw = raw => { const g = k => { const m = String(raw || '').match(new RegExp('"' + k + '":"([A-Za-z0-9]{1,40})"')); return m ? m[1] : ''; }, c = g('coid'); return c ? c + '/' + g('bkid') + '/' + g('rpid') : ''; };
+const bkSidStored = () => { try{ return bkSidRaw(localStorage.getItem(DB_KEY)); }catch(e){ return ''; } };
+const bkRpnStored = () => { try{ const m = (localStorage.getItem(DB_KEY) || '').match(/"rpn":(\d+)/); return m ? Number(m[1]) : 0; }catch(e){ return 0; } };
+/* another window has put another book here, and this window still holds the earlier one: it may not write */
+function bkForeign(){ let own = ''; try{ own = LIVE.sid || ''; }catch(e){ return false; } if(!own || bkSid(db) !== own) return false; const st = bkSidStored(); return !!st && st !== own; }
+/* the book of another window takes the place of this one as a whole; nothing is joined. What was not saved here is kept apart. */
+function liveSwap(th, raw){
+  const had = saveDirty && LIVE.base && JSON.stringify(db) !== LIVE.base, whole = bkSid(th).split('/')[2] !== (LIVE.sid || '').split('/')[2]; if(had) safeCopy(JSON.stringify(db), 'aside').catch(() => {});
+  saveDirty = false; clearTimeout(saveTimer); if(whole){ editingNo = null; cur = blankInv(); purchDraft = blankPurch(); if(typeof pvKeep === 'function') pvKeep(); closePreview(true); }
+  db = normalize(th); LIVE.at = (db.settings.savedAt || 0); LIVE.base = raw; LIVE.sid = bkSid(db); applyLang(); showTab('home');
+  const msg = L('दूसरी खिड़की में दूसरी किताब (बैकअप या नया वर्ष) लगाई गई है। अब यहाँ भी वही किताब खुली है; दोनों को मिलाया नहीं गया।', 'Another book (a backup or a new year) was put in place in another window. The same book is open here now; the two were not joined.');
+  if(had) setTimeout(() => alert('⚠️ ' + msg + '\n\n' + L('इस खिड़की का जो बदलाव सेव नहीं हुआ था, वह अलग कॉपी में रखा है: सेटिंग्स → बैकअप।', 'The change of this window that was not saved is kept in a copy of its own: Settings → Backup.')), 50); else toast('📒 ' + msg);
+}
+/* copies kept on this computer before a book is replaced: the last five different ones, so doing a restore again and again never loses the first book */
+const SAFE_IX = () => 'safe-ix:' + DB_KEY, SAFE_K = n => 'safe:' + DB_KEY + ':' + n;
+async function safeCopy(str, why){
+  const ix = (await idbOp('readonly', st => st.get(SAFE_IX()))) || [], fp = await bigSha(str.replace(/"savedAt":\d+/, '')), same = ix.find(x => x.fp === fp); if(same) return same.n;
+  const d = JSON.parse(str), c = bookCount(d), n = idNew('s'), keep = [{ n, fp, at:Date.now(), why:why || '', name:(d.settings || {}).name || '', coid:(d.settings || {}).coid || '', bills:c.invoices, purch:c.purchases, pays:c.payments }, ...ix], cut = keep.splice(str.length > 2e7 ? 2 : 5);
+  await idbOp('readwrite', st => { st.put(str, SAFE_K(n)); cut.forEach(x => st.delete(SAFE_K(x.n))); return st.put(keep, SAFE_IX()); }); if((await idbOp('readonly', st => st.get(SAFE_K(n)))) !== str) throw Error('copy'); return n; }
+async function safeBack(n){ let raw = null; try{ raw = JSON.parse(await idbOp('readonly', st => st.get(SAFE_K(n))) || 'null'); }catch(e){} if(!raw){ alert(L('यह कॉपी नहीं मिली।', 'This copy was not found.')); return; } await restoreBook(raw, L('इस कंप्यूटर की सुरक्षित कॉपी वापस लाएँ', 'Bring back a safe copy of this computer')); }
+/* a plain backup file carries its identity and a seal, so a changed or damaged file is known before anything is touched */
+async function bkSealed(d){ idGive(d); const body = JSON.stringify(d), s = d.settings; return '{"bk":' + JSON.stringify({ v:1, coid:s.coid, bkid:s.bkid, savedAt:s.savedAt || 0, sha:await bigSha(body) }) + ',' + body.slice(1); }
+/* '' = whole · 'bad' = damaged · 'none' = an older file without a seal (or changed later by an older app) */
+async function bkSealOk(raw){ const b = raw && raw.bk; if(!b || !b.sha) return 'none'; const r = Object.assign({}, raw); delete r.bk; if(((r.settings || {}).savedAt || 0) !== b.savedAt) return 'none'; return await bigSha(JSON.stringify(r)) === b.sha ? '' : 'bad'; }
+/* ---- whose book is it: shown before anything is replaced ---- */
+const bkDates = d => { let a = '', z = ''; const f = v => { if(!v) return; if(!a || v < a) a = v; if(v > z) z = v; }; ((d || {}).invoices || []).forEach(x => f(x.cd)); ((d || {}).purchases || []).forEach(x => f(x.date)); ((d || {}).payments || []).forEach(x => f(x.date)); ((d || {}).journals || []).forEach(x => f(x.date)); return [a, z]; };
+function bkWho(d){ const s = (d && d.settings) || {}, [a, z] = bkDates(d), cl = Array.isArray(s.fyClosed) ? s.fyClosed.map(x => x && x.fy).filter(Boolean) : []; let fy = ''; try{ fy = z ? withDb(d, () => fyLabel(z)) : ''; }catch(e){} return { coid:s.coid || '', bkid:s.bkid || '', name:s.name || '', gstin:s.gstin || '', a, z, closed:cl, fy, at:s.savedAt || 0 }; }
+const bkBlank = d => !((d.invoices || []).length || (d.purchases || []).length || (d.items || []).length || (d.payments || []).length || (d.customers || []).length > 1 || (d.suppliers || []).length > 1 || (d.journals || []).length || (d.cashbook || []).length || Object.keys(d.obs || {}).length);
+/* same · other · unknown (one of the two was made before books had an identity) · blank */
+function bkSame(now, inc, nowBlank){ if(nowBlank) return 'blank'; if(now.coid && inc.coid) return now.coid === inc.coid ? 'same' : 'other'; const n = v => String(v || '').trim().toLowerCase(); return n(now.name) === n(inc.name) && n(now.gstin) === n(inc.gstin) ? 'unknown' : 'other'; }
+function bkWhoH(A, B, how){ const id = c => c ? c.slice(-6).toUpperCase() : '—', row = (n, x, y) => `<tr><td>${n}</td><td>${x}</td><td>${y}</td></tr>`, dt = w => w.a ? fmtDate(w.a) + ' – ' + fmtDate(w.z) : '—';
+  return `<table class="bkWho" style="font-size:13px"><tr><th></th><th>${L('अभी खुली किताब', 'Book open now')}</th><th>${L('बैकअप में', 'In the backup')}</th></tr>${row(L('कंपनी', 'Company'), '<b>' + esc(A.name || '—') + '</b>', '<b>' + esc(B.name || '—') + '</b>')}${A.gstin || B.gstin ? row('GSTIN', esc(A.gstin || '—'), esc(B.gstin || '—')) : ''}${row(L('कंपनी की पहचान', 'Identity of the company'), id(A.coid), id(B.coid))}${row(L('वित्त वर्ष', 'Financial year'), esc(A.fy || '—'), esc(B.fy || '—'))}${row(L('बंद वर्ष', 'Closed years'), esc(A.closed.join(', ') || '—'), esc(B.closed.join(', ') || '—'))}${row(L('एंट्री की तारीख़ें', 'Dates of entries'), dt(A), dt(B))}</table>
+    ${how === 'other' ? `<p class="due" id="bkOther">⛔ <b>${L('यह दूसरी कंपनी का बैकअप है।', 'This is a backup of another company.')}</b> ${L('इसे यहाँ लाने पर अभी खुली कंपनी की किताब इसकी जगह से हट जाएगी। दोनों को मिलाया कभी नहीं जाता। अलग रखने के लिए नई कंपनी बनाकर उसमें लाएँ।', 'If you bring it here, the book of the company that is open now is replaced by it. The two are never joined. To keep both, make a new company and bring it back there.')}</p><button class="light" id="bkApart" onclick="bkApart()">🏢 ${L('अलग रखें: नई कंपनी बनाकर उसमें लाएँ', 'Keep both: make a new company for it')}</button>` : how === 'unknown' ? `<p class="hint2" id="bkUnknown">ℹ️ ${L('यह पुराने समय का बैकअप है, इसमें कंपनी की पहचान नहीं है। नाम और तारीख़ें ख़ुद मिला लें।', 'This is an older backup without the identity of the company. Compare the name and the dates yourself.')}</p>` : how === 'same' && A.at && B.at && B.at < A.at ? `<p class="hint2">${L('यह इसी कंपनी की पहले की किताब है। इसके बाद की एंट्री इसमें नहीं हैं।', 'This is an earlier book of this same company. Entries made after it are not in it.')}</p>` : ''}`; }
+/* agreeing to put another company's book in the place of this one is asked for by itself */
+const bkOtherOk = (A, B) => confirm(L('पक्का? अभी खुली कंपनी "' + (A.name || '') + '" की किताब की जगह दूसरी कंपनी "' + (B.name || '') + '" की किताब आ जाएगी।\n\nअभी वाली की सुरक्षित कॉपी इस कंप्यूटर पर रखी जाएगी।', 'Sure? The book of the company "' + (A.name || '') + '" that is open now will be replaced by the book of another company "' + (B.name || '') + '".\n\nA safe copy of the present book is kept on this computer.'));
+function bkApart(){ const nm = prompt(L('नई कंपनी का नाम लिखें। वह ख़ाली खुलेगी; फिर "बैकअप वापस लाएँ" से यही फ़ाइल चुनें।', 'Name of the new company. It opens empty; then choose this same file again under "Bring a backup back".'), ''); if(!nm || !nm.trim()) return; closePreview(true); coNew(nm.trim()); }
+/* ---- one restore at a time, in all windows ---- */
+async function restoreLock(f){ if(typeof fyHold === 'function' && fyHold()) return false; const busy = () => { alert(L('एक बैकअप पहले से वापस लाया जा रहा है (शायद दूसरी खिड़की में)। उसके पूरा होने के बाद करें।', 'A backup is already being brought back (perhaps in another window). Do this after it is done.')); return false; }; if(restoreLock.on) return busy(); restoreLock.on = true; try{ if(!navigator.locks) return await f(); return await navigator.locks.request('bepctest_restore_' + DB_KEY, { ifAvailable:true }, l => l ? f() : busy()); } finally { restoreLock.on = false; } }
+/* the app was shut in the middle of a restore: the book is the whole earlier one or the whole new one; the person is told which */
+async function restoreCut(){ let j = null; try{ j = await idbOp('readonly', st => st.get('restoring:' + DB_KEY)); }catch(e){} if(!j) return; const go = async () => { let st = null; try{ st = await storedBook(); }catch(e){} const done = ((st || {}).settings || {}).rpid === j.to; try{ await idbOp('readwrite', s => s.delete('restoring:' + DB_KEY)); }catch(e){} alert('ℹ️ ' + (done ? L('पिछली बार बैकअप वापस लाते समय ऐप बंद हो गया था। बैकअप वाली किताब पूरी आ चुकी है।', 'The app was shut while a backup was being brought back. The book of the backup is here in full.') : L('पिछली बार बैकअप वापस लाते समय ऐप बंद हो गया था। बैकअप नहीं आया; आपकी पहले वाली किताब पूरी जैसी थी वैसी है।', 'The app was shut while a backup was being brought back. The backup was not used; your earlier book is whole, as it was.')) + '\n' + L('सुरक्षित कॉपी: सेटिंग्स → बैकअप।', 'Safe copies: Settings → Backup.')); }; if(navigator.locks) await navigator.locks.request('bepctest_restore_' + DB_KEY, { ifAvailable:true }, l => l ? go() : 0); else await go(); }
 function flushSave(){ if(SH_ON) return shFlush();
-  if(!saveDirty || SAVE_OFF || fyHold()) return; saveDirty = false; clearTimeout(saveTimer);
+  if(!saveDirty || SAVE_OFF || fyHold() || bkForeign()) return; saveDirty = false; clearTimeout(saveTimer); idGive(db);
   const at = db.settings.savedAt = Math.max(Date.now(), (db.settings.savedAt || 0) + 1), str = JSON.stringify(db); let ok = true;
   try{ localStorage.setItem(DB_KEY, str); localStorage.removeItem(DB_KEY + '_big'); }catch(e){ ok = false; try{ localStorage.setItem(DB_KEY + '_big', '1'); }catch(e2){} }
-  const put = idbOp('readwrite', st => { st.put(at, 'sv:' + DB_KEY); return st.put(str, 'db:' + DB_KEY); });
+  const put = idbOp('readwrite', st => { st.put(at, 'sv:' + DB_KEY); st.put(db.settings.rpn || 0, 'rpn:' + DB_KEY); return st.put(str, 'db:' + DB_KEY); });
   if(ok) put.catch(() => {});
   /* too big for quick storage: the old copy there is replaced by a small marker only after the large store has really taken the data */
-  else put.then(() => { saveWarned = false; try{ localStorage.setItem(DB_KEY, JSON.stringify({ __idb:1, settings:{ name:db.settings.name, lang:db.settings.lang, zipOn:db.settings.zipOn, savedAt:at } })); }catch(e){} })
+  else put.then(() => { saveWarned = false; try{ localStorage.setItem(DB_KEY, JSON.stringify({ __idb:1, settings:{ name:db.settings.name, lang:db.settings.lang, zipOn:db.settings.zipOn, savedAt:at, coid:db.settings.coid, bkid:db.settings.bkid, rpid:db.settings.rpid, rpn:db.settings.rpn } })); }catch(e){} })
     .catch(() => { saveDirty = true; if(!saveWarned){ saveWarned = true; alert(L('⚠️ डेटा सेव नहीं हो पाया। फ़ोन / कंप्यूटर में जगह ख़ाली करें और अभी बैकअप लें। ऐप बंद न करें।', '⚠️ Your data could not be saved. Free some space and take a backup now. Do not close the app.')); } });
   autoBackup();
 }
@@ -1211,7 +1259,7 @@ async function writeFolderCopy(){
   if(!backupDir || db.settings.backupMode !== 'auto' || SAVE_OFF) return;
   try{
     if((await backupDir.queryPermission({ mode:'readwrite' })) !== 'granted') throw Error('permission');
-    const data = JSON.stringify(db), put = async n => { const fh = await backupDir.getFileHandle(n, { create:true }), w = await fh.createWritable(); await w.write(data); await w.close(); const size = new Blob([data]).size; if(((await fh.getFile()).size || 0) !== size) throw Error('size'); };
+    const data = await bkSealed(db), put = async n => { const fh = await backupDir.getFileHandle(n, { create:true }), w = await fh.createWritable(); await w.write(data); await w.close(); const size = new Blob([data]).size; if(((await fh.getFile()).size || 0) !== size) throw Error('size'); };
     await put(CO === 'main' ? 'billeasy-backup.json' : 'billeasy-backup-' + CO + '.json');
     await put('billeasy-' + CO + '-day-' + new Date().getDay() + '.json');
     lastBackup = new Date().toLocaleString(); backupFailed = ''; bkMark(); try{ localStorage.setItem('backup-time:' + DB_KEY, lastBackup); }catch(e){}
@@ -1795,7 +1843,7 @@ function purDue(key){ const rows = db.purchases.filter(p => (p.pno || p.id) === 
 /* money paid against each bill, found once (a big shop has tens of thousands of bills and payments) */
 const payIdx = (pays, ok) => { const m = new Map(); pays.concat(lxAdj()).forEach(p => { if(!p.inv || (ok && !ok(p))) return; const k = p.ty + '|' + p.inv + '|' + (p.cfy ? p.cfy + '|' + p.pid : ''); m.set(k, (m.get(k) || 0) + p.amt); }); return m; };
 /* a fingerprint of every record (the save time and the app's own store mark left out): a close goes ahead only on the records its preview was made from */
-function fyFp(x){ const s = JSON.stringify(x, (k, v) => k === 'savedAt' || k === 'bigGen' ? undefined : v); let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) + i | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + s.length.toString(16); }
+function fyFp(x){ const s = JSON.stringify(x, (k, v) => ['savedAt', 'bigGen', 'coid', 'bkid', 'rpid', 'rpn'].includes(k) ? undefined : v); let a = 0x811c9dc5, b = 0x01000193 ^ s.length; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b ^ c, 2246822519) + i | 0; } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + s.length.toString(16); }
 function fyPlan(t){
   const D = JSON.parse(JSON.stringify(db)), lab = fyLabel(t), le = d => !!d && d <= t, far = '9999-12-31', nx = fyNext(t);
   const C = withDb(D, () => {
@@ -1947,7 +1995,7 @@ async function fyCloseDo(){
     const n = (await bigTx(d, ['idx'], 'readonly', tx => tx.objectStore('idx').index('fy').count(P.lab))); if(n !== rows.length) throw Error(L('खोज-सूची पूरी नहीं बनी', 'the search list was not complete'));
     /* the last look, right before the new book: nothing may have changed since the preview */
     if(fyFp(db) !== P.fp){ changed = true; throw Error(L('साल बंद करते समय नया रिकॉर्ड आया', 'a new record came while the year was being closed')); }
-    FY_WRITING = true; let ok = await writeBook(normalize(P.N)); FY_WRITING = false;
+    FY_WRITING = true; P.N.settings.bkid = idNew('bk'); let ok = await writeBook(normalize(P.N)); FY_WRITING = false;
     if(!ok){ try{ const s = await storedBook(), nos = new Set(((s && s.invoices) || []).map(v => v.no)); ok = !!s && (s.settings.fyClosed || []).some(z => z.fy === P.lab) && P.N.invoices.every(v => nos.has(v.no)) && !s.invoices.some(v => v.cd && v.cd <= P.t) && (s.openBills || []).length >= (P.N.openBills || []).length; }catch(x){} }
     if(!ok) throw Error(L('नई किताब लिखी नहीं जा सकी', 'the new book could not be written'));
     /* before writes are allowed again: book, year file and search list agree */
@@ -1987,7 +2035,7 @@ async function bkPlan(scope, fy, withFiles){
     links = { openBills:(db.openBills || []).filter(o => o.fy === fy), payments:db.payments.filter(p => p.cfy === fy).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv, amt:p.amt, date:p.date })) }; }
   const fl = files.filter(f => scope === 'all' || f.links.some(x => (!x.fy || x.fy === fy) && keys.has(x.t + ':' + x.k)));
   const pays = (scope === 'all' ? db.payments : []).map(p => ({ id:p.id, ty:p.ty, pid:p.pid, pname:partyName(p.ty, p.pid), inv:p.inv || '', cfy:p.cfy || '', amt:p.amt }));
-  return { book, links, years, files:fl, withFiles, man:{ v:1, scope, fy:fy || '', counts:book ? bookCount(db) : null, sums:book ? bookSum(db) : null, bookSha:book ? await bigSha(book) : '', refs:book ? bookRefs(db) : [], years:years.map(y => ({ fy:y.fy, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum })), files:fl.map(f => ({ id:f.id, size:f.size, name:f.name, type:f.type, links:f.links, inside:!!withFiles })), pays, links } };
+  return { book, links, years, files:fl, withFiles, man:{ v:1, who:bkWho(idGive(db)), scope, fy:fy || '', counts:book ? bookCount(db) : null, sums:book ? bookSum(db) : null, bookSha:book ? await bigSha(book) : '', refs:book ? bookRefs(db) : [], years:years.map(y => ({ fy:y.fy, sha:y.sha, size:y.size, counts:y.counts, sum:y.sum })), files:fl.map(f => ({ id:f.id, size:f.size, name:f.name, type:f.type, links:f.links, inside:!!withFiles })), pays, links } };
 }
 const bkName = (scope, fy) => 'REJOBAHI-' + (db.settings.name || 'shop').replace(/[^\wऀ-ॿ-]+/g, '-').slice(0, 30) + '-' + (scope === 'all' ? 'all' : fy) + '-' + today() + '.bebk';
 /* the file goes straight to the place the person chose (a folder, USB, drive) when the device allows it; otherwise into the app's own space, then downloaded */
@@ -2069,8 +2117,8 @@ async function bkPick(inp){ const f = inp.files[0]; inp.value = ''; if(!f) retur
 async function bkShow(){
   const f = window._rsFile, pass = valOf('rsP'), el = document.getElementById('rsMan'); el.innerHTML = '⏳';
   try{ const { head, it } = await bkHead(f), key = await deriveAes(pass, hexToBytes(head.salt)), r1 = await it.next(); let man; try{ man = JSON.parse(new TextDecoder().decode((await bkOpenRec(key, r1.value)).body)); }catch(e){ throw Error(L('पासवर्ड ग़लत है', 'Wrong password')); }
-    window._rsMan = man; window._rsPass = pass; const d = await bigDb(), have = new Set((await bigAll(d, 'files')).map(x => x.id)), C = man.counts, A = bookCount(db), miss = man.files.filter(x => !x.inside && !have.has(x.id));
-    el.innerHTML = (man.scope === 'all' ? `<table style="font-size:13px"><tr><th></th><th style="text-align:right">${L('अभी', 'Now')}</th><th style="text-align:right">${L('बैकअप में', 'In the backup')}</th></tr>${BOOK_LISTS().map(([k, n]) => `<tr><td>${n}</td><td style="text-align:right">${A[k]}</td><td style="text-align:right">${C[k]}</td></tr>`).join('')}</table>` : `<p>${L('वर्ष ', 'Year ')}${esc(man.fy)}: ${man.years[0] ? man.years[0].counts.invoices + L(' बिक्री बिल', ' sale bills') : ''}</p>`)
+    window._rsMan = man; window._rsPass = pass; const wa = bkWho(db), wb = man.who || { coid:'', name:head.shop || '', gstin:'', closed:man.years.map(y => y.fy), a:'', z:'', fy:'' }, how = man.who ? bkSame(wa, wb, bkBlank(db)) : bkBlank(db) ? 'blank' : String(head.shop || '').trim().toLowerCase() === String(wa.name).trim().toLowerCase() ? 'unknown' : 'other'; window._rsHow = how; window._rsWho = [wa, wb]; const d = await bigDb(), have = new Set((await bigAll(d, 'files')).map(x => x.id)), C = man.counts, A = bookCount(db), miss = man.files.filter(x => !x.inside && !have.has(x.id));
+    el.innerHTML = bkWhoH(wa, wb, how) + (man.scope === 'all' ? `<table style="font-size:13px"><tr><th></th><th style="text-align:right">${L('अभी', 'Now')}</th><th style="text-align:right">${L('बैकअप में', 'In the backup')}</th></tr>${BOOK_LISTS().map(([k, n]) => `<tr><td>${n}</td><td style="text-align:right">${A[k]}</td><td style="text-align:right">${C[k]}</td></tr>`).join('')}</table>` : `<p>${L('वर्ष ', 'Year ')}${esc(man.fy)}: ${man.years[0] ? man.years[0].counts.invoices + L(' बिक्री बिल', ' sale bills') : ''}</p>`)
       + `<p>${L('बंद वर्ष: ', 'Closed years: ')}${man.years.map(y => y.fy).join(', ') || '—'} · ${L('फ़ाइलें: ', 'Files: ')}${man.files.length} (${(man.files.reduce((a, x) => a + x.size, 0) / 1048576).toFixed(1)} MB)${miss.length ? ` · <span class="due">${miss.length} ${L('फ़ाइलें न बैकअप में हैं न इस डिवाइस पर; उनके बिल खुलेंगे पर मूल PDF नहीं', 'files are neither in the backup nor on this device; their bills open but not the original PDF')}</span>` : ''}</p>
       ${man.refs && man.refs.length ? `<p class="due">⚠️ ${L('बैकअप में पहले से जुड़ाव की गड़बड़ी: ', 'The backup already has link problems: ')}${man.refs.slice(0, 5).map(esc).join('; ')}</p>` : ''}
       <button class="red" onclick="bkRestoreGo()">♻️ ${L('हाँ, जाँचकर वापस लाएँ', 'Yes, check and bring back')}</button><div id="rsGo"></div>`;
@@ -2078,6 +2126,9 @@ async function bkShow(){
 }
 let RS_RUN = false;
 async function bkRestoreGo(){
+  if(RS_RUN || !document.getElementById('rsGo')) return; if(window._rsHow === 'other'){ if(window._rsMan.scope !== 'all'){ alert('⛔ ' + L('यह दूसरी कंपनी का बंद वर्ष है। उसे इस कंपनी में नहीं जोड़ा जा सकता। कुछ नहीं बदला।', 'This is a closed year of another company. It cannot be added to this company. Nothing changed.')); return; } if(!bkOtherOk(...window._rsWho)) return; }
+  return restoreLock(bkRestoreGo0); }
+async function bkRestoreGo0(){
   if(RS_RUN) return; const f = window._rsFile, pass = window._rsPass, man = window._rsMan, el = document.getElementById('rsGo'); RS_RUN = true; const t0 = performance.now(), oldGen = await bigGen(), gen = 'g' + Date.now(); let stage = null, switching = false, oldStr = ''; const part = [];
   const say = s => { el.innerHTML = '⏳ ' + s; };
   try{
@@ -2105,7 +2156,7 @@ async function bkRestoreGo(){
       /* 3. used: the book, its years and its files switch together. A note of the switch is written first; if the app
          stops half way, the next start finishes it when the stored book is the new one, and otherwise removes the new store. */
       say(L('चालू कर रहे हैं…', 'Switching…'));
-      oldStr = JSON.stringify(db);
+      oldStr = JSON.stringify(db); if(!bkBlank(db)) await safeCopy(oldStr, 'restore').catch(() => {});
       await idbOp('readwrite', st => { st.put(oldStr, 'before-restore:' + DB_KEY); st.put(Date.now(), 'before-restore-at:' + DB_KEY); st.put(oldGen, 'bigprev:' + DB_KEY); return st.put({ to:gen, from:oldGen, at:Date.now() }, 'bigswitch:' + DB_KEY); });
       switching = true; nb.settings.bigGen = gen; if(!await writeBook(nb)) throw Error(L('किताब लिखी नहीं जा सकी', 'the book could not be written'));
       await bigTx(sd, ['meta'], 'readwrite', tx => tx.objectStore('meta').put({ at:Date.now(), v:1, from:'restore' }, 'complete'));
@@ -2570,8 +2621,10 @@ function saveCompany(){
 function addCompany(){
   const name = document.getElementById('co_new').value.trim();
   if(!name){ toast(L('नई कंपनी का नाम लिखें', 'Type the new company name')); document.getElementById('co_new').focus(); return; }
+  coNew(name); }
+function coNew(name){
   const id = 'c' + Date.now().toString(36);
-  const fresh = normalize({ settings:{ name, lang:db.settings.lang, zipOn:db.settings.zipOn } });
+  const fresh = idGive(normalize({ settings:{ name, lang:db.settings.lang, zipOn:db.settings.zipOn } }));
   try{ localStorage.setItem(dbKey(id), JSON.stringify(fresh)); }catch(e){ alert(L('फ़ोन में जगह कम है', 'Not enough storage')); return; }
   COS.push({ id, name });
   try{ localStorage.setItem(COS_KEY, JSON.stringify(COS)); }catch(e){}
@@ -5953,7 +6006,7 @@ async function exportData(){
   if(pass === null) return;
   if(!pass){ alert(t('passNeed')); return; }
   if(pass.length < 8){ alert('बैकअप पासवर्ड कम से कम 8 अक्षर का रखें / Use at least 8 characters'); return; }
-  const text = await encryptBackup(JSON.stringify(db), pass);
+  const text = await encryptBackup(await bkSealed(db), pass);
   const blob = new Blob([text], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -5970,18 +6023,20 @@ function bookFp(d){ d = d || {}; const A = x => Array.isArray(x) ? x : [], z = J
   A(d.items).map(i => [i.id, Number(i.stock) || 0]), A(d.customers).map(c => [c.id, c.name]), A(d.suppliers).map(c => [c.id, c.name]), A(d.openBills).map(o => [o.ty, o.no, o.fy, o.pid, r2p(Number(o.due) || 0)]), d.obs || {}]); let h = 5381, h2 = 52711;
   for(let k = 0; k < z.length; k++){ const c = z.charCodeAt(k); h = ((h << 5) + h + c) >>> 0; h2 = ((h2 << 5) + h2 ^ c) >>> 0; } return h.toString(36) + h2.toString(36) + '-' + z.length.toString(36); }
 function restoreAsk(now, inc, raw, title){
+  const who = bkWho(now), wb = bkWho(inc), how = bkSame(who, wb, bkBlank(now));
   return new Promise(res => { const A = bookCount(now), B = bookCount(inc), R = bookCount(raw), lost = BOOK_LISTS().filter(([k]) => R[k] > B[k]), less = BOOK_LISTS().filter(([k]) => B[k] < A[k]);
-    openWin(`<h3>🔄 ${title || L('बैकअप वापस लाना', 'Restore a backup')}</h3><p>${L('अभी के आँकड़े हटकर बैकअप वाले आ जाएँगे। पहले गिनती देख लें।', 'The present books are replaced by the backup. Check the counts first.')}</p><table class="rsT"><tr><th></th><th style="text-align:right">${L('अभी', 'Now')}</th><th style="text-align:right">${L('बैकअप में', 'In the backup')}</th></tr>${BOOK_LISTS().map(([k, n]) => `<tr><td>${n}</td><td style="text-align:right">${A[k]}</td><td style="text-align:right;${B[k] < A[k] ? 'color:#dc2626;font-weight:700' : ''}">${B[k]}</td></tr>`).join('')}<tr><td>${L('आख़िरी बार सेव', 'Last saved')}</td><td style="text-align:right">${(now.settings || {}).savedAt ? new Date(now.settings.savedAt).toLocaleString('en-IN') : '—'}</td><td style="text-align:right">${(raw.settings || {}).savedAt ? new Date(raw.settings.savedAt).toLocaleString('en-IN') : '—'}</td></tr></table>
+    openWin(`<h3>🔄 ${title || L('बैकअप वापस लाना', 'Restore a backup')}</h3>${bkWhoH(who, wb, how)}${raw._noSeal ? `<p class="hint2" id="rsNoSeal">ℹ️ ${L('यह पुरानी तरह की फ़ाइल है; इसमें पूरी होने की मुहर नहीं है। नीचे की गिनती देखकर ही आगे बढ़ें।', 'This is an older kind of file without a seal that proves it is whole. Look at the counts below before you go on.')}</p>` : ''}<p>${L('अभी के आँकड़े हटकर बैकअप वाले आ जाएँगे। पहले गिनती देख लें।', 'The present books are replaced by the backup. Check the counts first.')}</p><table class="rsT"><tr><th></th><th style="text-align:right">${L('अभी', 'Now')}</th><th style="text-align:right">${L('बैकअप में', 'In the backup')}</th></tr>${BOOK_LISTS().map(([k, n]) => `<tr><td>${n}</td><td style="text-align:right">${A[k]}</td><td style="text-align:right;${B[k] < A[k] ? 'color:#dc2626;font-weight:700' : ''}">${B[k]}</td></tr>`).join('')}<tr><td>${L('आख़िरी बार सेव', 'Last saved')}</td><td style="text-align:right">${(now.settings || {}).savedAt ? new Date(now.settings.savedAt).toLocaleString('en-IN') : '—'}</td><td style="text-align:right">${(raw.settings || {}).savedAt ? new Date(raw.settings.savedAt).toLocaleString('en-IN') : '—'}</td></tr></table>
       ${(() => { const p = bookRefs(inc); return p.length ? `<div class="due"><b>⚠️ ${L('बैकअप में आपसी जुड़ाव की गड़बड़ी: ', 'Broken links inside the backup: ')}${p.length}</b><br>${p.slice(0, 8).map(esc).join('<br>')}${p.length > 8 ? '<br>…' : ''}<br><small>${L('बैकअप लाने पर ये वैसे ही आएँगी, ऐप इन्हें अपने आप नहीं बदलता। बाद में ठीक करें या "नहीं" दबाएँ।', 'They come as they are; the app does not change them by itself. Correct them later or press "No".')}</small></div>` : ''; })()}
       ${less.length ? `<p class="due">⚠️ ${L('बैकअप में कम है: ', 'The backup has fewer: ')}${less.map(([k, n]) => n + ' ' + (A[k] - B[k]) + L(' कम', ' fewer')).join(', ')}</p>` : ''}${lost.length ? `<p class="due">⚠️ ${L('बैकअप की ये एंट्री अधूरी हैं और नहीं आएँगी: ', 'These entries of the backup are incomplete and will not come: ')}${lost.map(([k, n]) => n + ' ' + (R[k] - B[k])).join(', ')}</p>` : ''}
       <p class="hint2">${L('अभी के आँकड़ों की एक सुरक्षित कॉपी इसी डिवाइस पर रख ली जाएगी, जिसे सेटिंग्स → बैकअप से वापस ला सकते हैं।', 'A safe copy of the present books is kept on this device; bring it back from Settings → Backup.')}</p><button class="red" id="rsYes">${L('हाँ, बैकअप लाएँ', 'Yes, restore')}</button><button class="gray" id="rsNo">${L('नहीं, कुछ न बदलें', 'No, change nothing')}</button>`);
     const m = document.getElementById('modal'); let done = false; const end = v => { if(done) return; done = true; clearInterval(iv); if(m.style.display === 'block') closePreview(); setTimeout(() => res(v), 120); };
     const iv = setInterval(() => { if(m.style.display !== 'block' || !document.getElementById('rsYes')) end(false); }, 250);
-    document.getElementById('rsYes').onclick = () => end(true); document.getElementById('rsNo').onclick = () => end(false); });
+    document.getElementById('rsYes').onclick = () => { if(how === 'other' && !bkOtherOk(who, wb)) return; end(true); }; document.getElementById('rsNo').onclick = () => end(false); });
 }
 /* what is really written, read again from the store */
 async function storedBook(){ if(SH_ON){ await SH.p; return saveDirty || SH.stuck || SH.bad ? shBook() : JSON.parse(JSON.stringify(db)); } let raw = localStorage.getItem(DB_KEY); if(raw && /^\{"__idb":1/.test(raw)) raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); else if(localStorage.getItem(DB_KEY + '_big')) raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); return raw ? JSON.parse(raw) : null; }
-async function writeBook(d){
+async function writeBook(d, rp){
+  if(!SH_ON){ idGive(d); d.settings.rpid = rp || idNew('rp'); let sv = 0, rn = 0; try{ sv = await idbOp('readonly', st => st.get('sv:' + DB_KEY)) || 0; rn = await idbOp('readonly', st => st.get('rpn:' + DB_KEY)) || 0; }catch(e){} d.settings.rpn = Math.max(db.settings.rpn || 0, bkRpnStored(), rn) + 1; d.settings.savedAt = Math.max(d.settings.savedAt || 0, LIVE.at || 0, liveStored(), sv); if(LIVE.sid === undefined) LIVE.sid = bkSid(db); }
   db = d; SAVE_OFF = false; editingNo = null; cur = blankInv(); purchDraft = blankPurch(); if(typeof pvKeep === 'function') pvKeep(); saveDraft(); save(); const want = bookSum(db), wfp = bookFp(normalize(JSON.parse(JSON.stringify(db))));
   for(let i = 0; i < 60; i++){ try{ await flushSave(); }catch(e){} try{ const s = await storedBook(); if(s && !saveDirty && bookSum(s) === want && bookFp(normalize(s)) === wfp) return true; }catch(e){} await new Promise(r => setTimeout(r, 150)); }
   return false;
@@ -6005,20 +6060,22 @@ function bookRefs(d){
   return out;
 }
 let RESTORING = false;
-async function restoreBook(raw, title){
-  if(RESTORING) return false; if(!can('setup') && !BOOT_BAD){ alert(L('यह काम सिर्फ़ मालिक या सेटअप अधिकार वाला कर सकता है।', 'Only the owner, or a person with the setup right, can do this.')); return false; } let inc; try{ if(!raw || typeof raw !== 'object' || !raw.settings || !Array.isArray(raw.invoices)) throw Error(); if(lxNewer(raw)){ alert(lxNewTxt() + '\n' + L('कुछ नहीं बदला।', 'Nothing changed.')); return false; } inc = normalize(JSON.parse(JSON.stringify(raw))); }catch(e){ alert(t('badFile')); return false; }
+async function restoreBook(raw, title){ return restoreLock(() => restoreBook0(raw, title)); }
+async function restoreBook0(raw, title){
+  if(!can('setup') && !BOOT_BAD){ alert(L('यह काम सिर्फ़ मालिक या सेटअप अधिकार वाला कर सकता है।', 'Only the owner, or a person with the setup right, can do this.')); return false; } let inc; try{ if(!raw || typeof raw !== 'object' || !raw.settings || !Array.isArray(raw.invoices)) throw Error(); if(lxNewer(raw)){ alert(lxNewTxt() + '\n' + L('कुछ नहीं बदला।', 'Nothing changed.')); return false; } const seal = await bkSealOk(raw); if(seal === 'bad'){ alert('⛔ ' + L('यह बैकअप फ़ाइल ख़राब या बदली हुई है, इसलिए नहीं लाई गई। कुछ नहीं बदला।', 'This backup file is damaged or was changed, so it was not used. Nothing changed.')); return false; } raw = Object.assign({}, raw); delete raw.bk; inc = normalize(JSON.parse(JSON.stringify(raw))); if(seal === 'none' && !title) raw._noSeal = true; }catch(e){ alert(t('badFile')); return false; }
   if(!await restoreAsk(db, inc, raw, title)) return false;
   RESTORING = true;
   try{
-    const nowStr = JSON.stringify(db), blank = !db.invoices.length && !db.purchases.length && !db.items.length && !db.payments.length && db.customers.length < 2 && db.suppliers.length < 2 && !db.journals.length && !db.cashbook.length && !Object.keys(db.obs || {}).length;
+    const nowStr = JSON.stringify(db), J = { to:idNew('rp'), at:Date.now() }, blank = !db.invoices.length && !db.purchases.length && !db.items.length && !db.payments.length && db.customers.length < 2 && db.suppliers.length < 2 && !db.journals.length && !db.cashbook.length && !Object.keys(db.obs || {}).length;
     if(!blank || SAVE_OFF){ let same = false; try{ await idbOp('readwrite', st => { st.put(Date.now(), 'before-restore-at:' + DB_KEY); return st.put(nowStr, 'before-restore:' + DB_KEY); }); same = await idbOp('readonly', st => st.get('before-restore:' + DB_KEY)) === nowStr; }catch(e){}
-      if(!same && !SAVE_OFF){ alert(L('अभी के आँकड़ों की सुरक्षित कॉपी नहीं बन पाई (जगह कम है?)। कुछ नहीं बदला।', 'A safe copy of the present books could not be made (no space?). Nothing changed.')); return false; } }
+      if(same) await safeCopy(nowStr, 'restore').catch(() => {}); if(!same && !SAVE_OFF){ alert(L('अभी के आँकड़ों की सुरक्षित कॉपी नहीं बन पाई (जगह कम है?)। कुछ नहीं बदला।', 'A safe copy of the present books could not be made (no space?). Nothing changed.')); return false; } }
     const wasOff = SAVE_OFF, refs0 = bookRefs(inc);
-    if(await writeBook(inc)){ let st = null; try{ st = normalize(await storedBook()); }catch(e){} const same = st && bookSum(st) === bookSum(inc) && bookFp(st) === bookFp(normalize(JSON.parse(JSON.stringify(inc)))) && JSON.stringify(bookRefs(st)) === JSON.stringify(refs0);
+    try{ await idbOp('readwrite', st => st.put(J, 'restoring:' + DB_KEY)); }catch(e){}
+    if(await writeBook(inc, J.to)){ let st = null; try{ st = normalize(await storedBook()); }catch(e){} const same = st && bookSum(st) === bookSum(inc) && bookFp(st) === bookFp(normalize(JSON.parse(JSON.stringify(inc)))) && JSON.stringify(bookRefs(st)) === JSON.stringify(refs0);
       if(same){ BOOT_BAD = ''; applyLang(); alert(t('restored') + '\n' + L('गिनती और आपसी जुड़ाव जाँच लिए गए।', 'Counts and links were checked.') + (refs0.length ? '\n\n⚠️ ' + L('बैकअप में पहले से ये गड़बड़ियाँ हैं: ', 'The backup already has these problems: ') + '\n' + refs0.slice(0, 10).join('\n') : '')); showTab('list'); return true; } }
     /* the new copy could not be written or read back the same: the old books come back */
     await writeBook(normalize(JSON.parse(nowStr))); SAVE_OFF = wasOff; applyLang(); alert(L('बैकअप पूरा नहीं लिखा जा सका, इसलिए पहले वाले आँकड़े वापस रख दिए।', 'The backup could not be written fully, so the earlier books were put back.')); showTab('home'); return false;
-  } finally { RESTORING = false; }
+  } finally { RESTORING = false; try{ await idbOp('readwrite', st => st.delete('restoring:' + DB_KEY)); }catch(e){} }
 }
 function importData(input){
   const f = input.files[0]; if(!f) return; const r = new FileReader();
@@ -6033,6 +6090,7 @@ async function restoreBack(){ let raw = null; try{ raw = JSON.parse(await idbOp(
 async function backupInfo(){
   const el = document.getElementById('bkInfo'); if(!el) return; let h = '';
   try{ const at = await idbOp('readonly', st => st.get('before-restore-at:' + DB_KEY)), has = await idbOp('readonly', st => st.get('before-restore:' + DB_KEY)); if(has){ const d = JSON.parse(has); h += `<p>↩️ ${L('पिछले रिस्टोर से पहले की कॉपी: ', 'Copy from before the last restore: ')}${at ? new Date(at).toLocaleString('en-IN') : ''} · ${(d.invoices || []).length} ${L('बिल', 'bills')}, ${(d.payments || []).length} ${L('पैसे की एंट्री', 'payments')} <button class="light sm" onclick="restoreBack()">${L('यह वापस लाएँ', 'Bring it back')}</button></p>`; } }catch(e){}
+  try{ const ix = (await idbOp('readonly', st => st.get(SAFE_IX()))) || []; if(ix.length) h += `<p id="safeList"><b>${L('इस कंप्यूटर की सुरक्षित कॉपियाँ', 'Safe copies on this computer')}</b><br>${ix.map(x => new Date(x.at).toLocaleString('en-IN') + ' · ' + esc(x.name || '—') + ' · ' + x.bills + ' ' + L('बिल', 'bills') + (x.why === 'aside' ? ' · ' + L('दूसरी खिड़की का बिना सेव बदलाव', 'unsaved change of another window') : '') + ` <button class="light sm" onclick="safeBack('${x.n}')">${L('वापस लाएँ', 'Bring back')}</button>`).join('<br>')}</p>`; }catch(e){}
   if(backupDir){ try{ if((await backupDir.queryPermission({ mode:'readwrite' })) === 'granted'){ const fs = []; for await(const [n, fh] of backupDir.entries()) if(/^billeasy-.*\.json$/.test(n) && (CO === 'main' ? !/^billeasy-backup-/.test(n) && !/^billeasy-(?!main-|backup)/.test(n) : n.includes(CO))){ const f = await fh.getFile(); fs.push([n, f.lastModified, f.size]); } fs.sort((a, b) => b[1] - a[1]); if(fs.length) h += `<p><b>${L('फ़ोल्डर की कॉपियाँ', 'Copies in the folder')}</b><br>${fs.slice(0, 12).map(f => esc(f[0]) + ' · ' + new Date(f[1]).toLocaleString('en-IN') + ' · ' + Math.ceil(f[2] / 1024) + ' KB').join('<br>')}</p>`; } else h += `<p class="due">⚠️ ${L('फ़ोल्डर की अनुमति नहीं है, बैकअप नहीं लिखा जा रहा। "' + t('backupGrant') + '" दबाएँ।', 'No permission for the folder, so no backup is being written. Press "' + t('backupGrant') + '".')}</p>`; }catch(e){ h += `<p class="due">⚠️ ${L('बैकअप फ़ोल्डर नहीं मिला। फ़ोल्डर दोबारा चुनें।', 'The backup folder was not found. Choose it again.')}</p>`; } }
   el.innerHTML = h;
 }
@@ -11255,18 +11313,18 @@ function liveAdopt(d, s){
 let liveBusy = false;
 async function liveIn(){ if(SH_ON) return;
   if(SAVE_OFF || liveBusy) return; if(window._quietSave || SAVING){ setTimeout(liveIn, 200); return; }
-  const at = liveStored(); if(!LIVE.at) LIVE.at = db.settings.savedAt || 0; if(!at || at <= LIVE.at) return;
+  const at = liveStored(); if(!LIVE.at) LIVE.at = db.settings.savedAt || 0; if(LIVE.sid === undefined) LIVE.sid = bkSid(db); if(LIVE.sid && bkSid(db) !== LIVE.sid) return; /* this window itself is putting another book in place */ if(!at || (at <= LIVE.at && !bkForeign())) return;
   let raw = localStorage.getItem(DB_KEY); liveBusy = true;
   try{ if(/^\{"__idb":1/.test(raw)) raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); if(raw) liveTake(raw); }catch(e){ console.error('live:', e); } finally { liveBusy = false; }
 }
 function liveTake(raw){
-  const th = JSON.parse(raw), at = (th.settings || {}).savedAt || 0; if(at <= LIVE.at) return;
+  const th = JSON.parse(raw), at = (th.settings || {}).savedAt || 0, ts = bkSid(th); if(LIVE.sid && ts && ts !== LIVE.sid){ if(bkSid(db) === LIVE.sid && ts === bkSidStored()) liveSwap(th, raw); return; } /* a late copy of an earlier book in the second store is never used */ if(at <= LIVE.at) return;
   const lang = db.settings.lang, own = saveDirty && LIVE.base, ed = editingNo && JSON.stringify(db.invoices.find(i => i.no === editingNo) || null); let nx = th;
   if(own){ const ctx = { clash:[] }, mine = JSON.parse(JSON.stringify(db)), base = JSON.parse(LIVE.base); nx = liveMerge(base, mine, JSON.parse(raw), '', ctx); nx.settings.savedAt = at;
     ctx.clash.forEach(i => { /* both windows gave a new bill the same number: the one here takes the next */
       const was = i.no; let n; do{ n = (nx.settings.billPrefix || '') + String(nx.settings.next++).padStart(4, '0'); }while(nx.invoices.some(q => q.no === n)); i.no = n; nx.invoices.push(i);
       const known = new Set(base.payments.concat(th.payments || []).map(p => p.id)); nx.payments.forEach(p => { if(p.inv === was && p.ty === 'c' && !p.cfy && !known.has(p.id)) p.inv = n; }); toast(L('बिल नंबर बदला: ', 'Bill number changed: ') + was + ' → ' + n); }); }
-  liveAdopt(db, normalize(nx)); LIVE.at = at; LIVE.base = raw; db.settings.savedAt = at;
+  liveAdopt(db, normalize(nx)); LIVE.at = at; LIVE.base = raw; LIVE.sid = bkSid(db); db.settings.savedAt = at;
   if(own) markSave();
   if(editingNo){ const i = db.invoices.find(q => q.no === editingNo); if(!i){ editingNo = null; toast(L('यह बिल दूसरी विंडो में हटा दिया गया। सेव करने पर नया बिल बनेगा।', 'This bill was deleted in another window. Saving will make a new bill.')); } else if(JSON.stringify(i) !== ed) toast(L('यह बिल दूसरी विंडो में बदल गया है। सेव करने से पहले जाँच लें।', 'This bill was changed in another window. Check before saving.')); }
   if(purchDraft && purchDraft.edit && !db.purchases.some(p => (p.pno || p.id) === purchDraft.edit)){ purchDraft.edit = undefined; toast(L('यह ख़रीद दूसरी विंडो में हटा दी गई।', 'This purchase was deleted in another window.')); }
@@ -11274,11 +11332,11 @@ function liveTake(raw){
 }
 /* one window writes at a time: before writing it first takes in whatever another window has written. On closing, the app's own quick save still runs. */
 { const o = flushSave; let q = null;
-  const write = () => { if((db.settings.savedAt || 0) < LIVE.at) db.settings.savedAt = LIVE.at; o(); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
+  const write = () => { if(bkForeign()){ saveDirty = true; liveIn(); return; } db.settings.savedAt = Math.max(db.settings.savedAt || 0, LIVE.at, liveStored()); o(); LIVE.sid = bkSid(db); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
   const plain = () => { if(liveStored() > LIVE.at){ const raw = localStorage.getItem(DB_KEY); if(/^\{"__idb":1/.test(raw)){ if(!liveBusy) liveIn().then(() => { if(saveDirty) flushSave(); }); return; } try{ liveTake(raw); }catch(e){ console.error('live:', e); } } write(); };
   flushSave = function(){
     if(!saveDirty || SAVE_OFF || q || fyHold()) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
-    if(!LIVE.at) LIVE.at = db.settings.savedAt || 0;
+    if(!LIVE.at) LIVE.at = db.settings.savedAt || 0; if(LIVE.sid === undefined) LIVE.sid = bkSid(db);
     if(!navigator.locks || !LIVE.base){ plain(); return; }
     q = navigator.locks.request('bepctest_live_' + DB_KEY, async () => {
       let sv = 0; try{ sv = await idbOp('readonly', st => st.get('sv:' + DB_KEY)) || 0; if(sv > LIVE.at){ const raw = await idbOp('readonly', st => st.get('db:' + DB_KEY)); if(raw) liveTake(raw); } }catch(e){ console.error('live:', e); }
@@ -11290,7 +11348,7 @@ addEventListener('storage', e => {
   if(e.key === DB_KEY && e.newValue) setTimeout(liveIn, 20);
   else if(e.key === COS_KEY && e.newValue){ try{ const a = JSON.parse(e.newValue); if(Array.isArray(a)){ COS.length = 0; a.forEach(x => COS.push(x)); pcShell(); } }catch(x){} }
 });
-addEventListener('focus', () => liveIn()); document.addEventListener('visibilitychange', () => { if(!document.hidden) liveIn(); }); addEventListener('pageshow', () => liveIn()); addEventListener('pagehide', () => { if((db.settings.savedAt || 0) > LIVE.at && !saveDirty){ LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); } }); /* what this window wrote while closing is its own, not another window's */ addEventListener('blur', () => flushSave());
+addEventListener('focus', () => liveIn()); document.addEventListener('visibilitychange', () => { if(!document.hidden) liveIn(); }); addEventListener('pageshow', () => liveIn()); addEventListener('pagehide', () => { if((db.settings.savedAt || 0) > LIVE.at && !saveDirty){ LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); LIVE.sid = bkSid(db); } }); /* what this window wrote while closing is its own, not another window's */ addEventListener('blur', () => flushSave());
 /* the stock report adds up the bills once, not once for every item, so it opens at once with thousands of items */
 /* ===== PC: a very pale background that drifts through soft colours, so slowly that the change itself is not seen ===== */
 const FX = { C:[[227, 243, 234], [225, 239, 249], [235, 230, 248], [249, 228, 232], [253, 234, 219], [248, 243, 216]], HOLD:75, was:'', t0:Date.now(), on:true }; try{ FX.on = localStorage.getItem('bepctest_pcfx') !== '0'; }catch(e){}
@@ -12216,9 +12274,10 @@ renderStockSum = function(){ _lkSS.apply(this, arguments); const v = document.ge
 if(SH_ON){ SAVE_OFF = true; if(document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r)); await shStart(); }
 if(BOOT_BAD !== '') await bootRecover();
 if(NEED_IDB || IDB_BIG){ try{ const str = await idbOp('readonly', st => st.get('db:' + DB_KEY)); if(!str) throw Error('empty');
-  const big = JSON.parse(str); if(NEED_IDB || ((big.settings || {}).savedAt || 0) > (db.settings.savedAt || 0)) db = normalize(big); }
+  const big = JSON.parse(str); const rn = (big.settings || {}).rpn || 0, r0 = db.settings.rpn || 0; if(NEED_IDB || rn > r0 || (rn === r0 && ((big.settings || {}).savedAt || 0) > (db.settings.savedAt || 0))) db = normalize(big); }
   catch(e){ if(NEED_IDB){ SAVE_OFF = true; /* never write an empty book over the real one */
     alert('आपका डेटा अभी नहीं खुल पाया। ऐप पूरी तरह बंद करके दोबारा खोलें। अभी कोई एंट्री न करें, वह सेव नहीं होगी।\n\nYour data could not be opened. Close the app fully and open it again. Do not make entries now, they will not be saved.'); } } }
+if(!SH_ON){ LIVE.sid = bkSid(db); if(!SAVE_OFF) try{ const rn = await idbOp('readonly', st => st.get('rpn:' + DB_KEY)) || 0; if(rn > (db.settings.rpn || 0)){ const b = JSON.parse(await idbOp('readonly', st => st.get('db:' + DB_KEY))); if((b.settings || {}).rpn === rn) db = normalize(b); } }catch(e){ console.warn('second store:', e); } }
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){} /* ask the phone not to clear our data */
 /* PC keeps the language last chosen */
 if(lxNewer(db)) SAVE_OFF = true; /* a book of a newer app is only looked at */
@@ -12235,7 +12294,7 @@ restoreBackupHandle();
 showLockIfNeeded();
 resetIdle();
 if(WAS_REFRESH){ try{ sessionStorage.setItem('bepctest_nozip', '1'); }catch(e){} }
-setTimeout(() => { if(!SAVE_OFF && !SH_ON) bigInit(); }, 1500);
+setTimeout(() => { if(!SAVE_OFF && !SH_ON) bigInit(); if(!SH_ON) restoreCut(); }, 1500);
 startZip();
 /* with staff accounts the screen comes back after login; some screens need the second script block, so wait for it */
 if(!db.users.length){ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreTab); else restoreTab(); }
