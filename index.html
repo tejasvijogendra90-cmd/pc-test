@@ -13237,7 +13237,7 @@ function newsStart(){
   const seen = newsSeen();
   if(!seen && (NEWS_FRESH || newsBlank()) && !SAVE_OFF && !pcNeed()){ try{ localStorage.setItem(NEWS_KEY, PC_VER); }catch(e){} return; }
   if(seen >= PC_VER || !NEWS.some(n => n.v > seen && n.v <= PC_VER)) return; let n = 0;
-  const go = () => { if(newsSeen() >= PC_VER || n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
+  const go = () => { if(newsSeen() >= PC_VER || n++ > 3600) return; if(document.readyState === 'loading'){ setTimeout(go, 1000); return; } const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
     if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } newsOpen(); }; go();
 }
 setTimeout(newsStart, 2500);
@@ -13249,7 +13249,7 @@ const bkAskSkip = () => SAVE_OFF || newPc() || (db.settings.bkAsked && !bkAskNew
 function bkAskStart(){
   if(bkAskSkip()) return;
   if(backupDir && db.settings.backupMode === 'auto'){ db.settings.bkAsked = true; save(); return; }   /* already set up before this question existed */
-  let n = 0; const go = () => { if(bkAskSkip()) return; if($id('subWall').style.display === 'block' || document.getElementById('welcomeBox')){ setTimeout(go, 1000); return; } if(n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
+  let n = 0; const go = () => { if(bkAskSkip()) return; if(document.readyState === 'loading' || $id('subWall').style.display === 'block' || document.getElementById('welcomeBox')){ setTimeout(go, 1000); return; } if(n++ > 3600) return; const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value && a.type !== 'button';
     if(pcNeed() || $id('lamp').classList.contains('show') || document.hidden || typing || Date.now() - NEWS_ACT < 4000 || document.querySelector('.warnOv') || verOpenWork() || (tab === 'new' && cur && cur.lines.some(l => l.n || l.iid)) || (ST[tab] || []).some(x => x.a || x.amt) || $id('modal').style.display === 'block' || RESTORING){ setTimeout(go, 1000); return; } bkAskOpen(); }; go();
 }
 function bkAskOpen(){
