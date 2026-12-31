@@ -5432,7 +5432,7 @@ function cashRows(){
   if(ob) rows.push({ date:'', dir:ob > 0 ? 'in' : 'out', amt:Math.abs(ob), who:'', note:L('शुरुआती कैश (Opening)', 'Opening cash'), ts:0 });
   (db.journals || []).filter(j => j.dr === 'sys:cash' || j.cr === 'sys:cash').forEach(j => rows.push({ ref:['jr', j.id], date:j.date, dir:j.dr === 'sys:cash' ? 'in' : 'out', amt:j.amt,
     who:accName(j.dr === 'sys:cash' ? j.cr : j.dr), note:'Journal' + (j.note ? ' · ' + j.note : ''), ts:j.id, gp:j.gp }));
-  { const one = lxOne(rows, r => r.dir === 'in' ? 1 : -1); rows.length = 0; rows.push(...one); }
+  { const one = lxOne(rows, r => r.dir === 'in' ? 1 : -1); rows.length = 0; one.forEach(r => rows.push(r)); }
   const tnum = x => Number(String(x).replace(/\D/g, '').slice(0, 13)) || 0;
   return rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || tnum(a.ts) - tnum(b.ts));
 }
@@ -8172,7 +8172,7 @@ function gxRead2b(txt){
   const once = list => { const seen = new Map(); return list.filter(x => { const s = JSON.stringify(x), o = seen.get(s); if(o){ o.dup = (o.dup || 0) + 1; return false; } seen.set(s, x); return true; }); };
   const R1 = once(rows), J1 = once(rej), grp = new Map(); R1.filter(x => !x.am).forEach(x => { const k = x.src + '|' + (x.cn ? 'c' : x.dn ? 'd' : x.note ? 'v' : 'b') + '|' + x.g + '|' + gxNoX(x.no); grp.has(k) ? grp.get(k).push(x) : grp.set(k, [x]); });
   grp.forEach((a, k) => { if(a.length > 1) a.forEach(x => { x.twin = a.length; x.tk = k; x.odd = true; }); });
-  rows.length = 0; rows.push(...R1); rej.length = 0; rej.push(...J1);
+  rows.length = 0; R1.forEach(r => rows.push(r)); rej.length = 0; J1.forEach(r => rej.push(r));
   /* a bill that was amended in the same file: the original is not counted again in the available total */
   rows.filter(a => !a.note && a.am).forEach(a => rows.forEach(o => { if(!o.note && !o.am && o.g === a.g && gxNoX(o.no) === gxNoX(a.on || a.no)){ o.odd = true; o.sup = true; } }));
   /* month or quarter: a field of the file that says so is used; a period that is not the last month of a quarter can only be a month.
@@ -10008,7 +10008,7 @@ function serOf(no, map){ let best = null; for(const x of serKeys(no)){ const c =
 /* bills whose number lies inside an existing series are moved to their own place in the book */
 function billPlace(nos){
   if(!nos.length || db.invoices.length < 2) return false; const map = serMap(), want = new Set(nos); let moved = false;
-  for(const no of want){ const i = db.invoices.findIndex(x => x.no === no); if(i < 0) continue; const me = serOf(no, map); if(!me || me.c < 2 || me.n > Math.max(...[...map.get(me.k)].filter(n => n !== me.n))) continue;
+  for(const no of want){ const i = db.invoices.findIndex(x => x.no === no); if(i < 0) continue; const me = serOf(no, map); if(!me || me.c < 2 || me.n > topOf([...map.get(me.k)].filter(n => n !== me.n))) continue;
     const num = x => { const s = serKeys(x.no).find(z => z[0] === me.k); return s ? s[1] : null; }, inv = db.invoices[i], rest = db.invoices.filter((_, j) => j !== i);
     let at = -1, lo = -1; rest.forEach((x, j) => { const n = num(x); if(n === null) return; if(n < me.n && (lo < 0 || n > num(rest[lo]))) lo = j; if(n > me.n && (at < 0 || n < num(rest[at]))) at = j; });
     const to = lo >= 0 ? lo + 1 : at >= 0 ? at : i; if(to !== i){ rest.splice(to, 0, inv); db.invoices = rest; moved = true; } }
@@ -10018,9 +10018,12 @@ let placeQ = [];
 function billPlaceSoon(no){ placeQ.push(no); if(placeQ.length === 1) setTimeout(() => { const l = placeQ; placeQ = []; if(billPlace(l)){ markSave(); if(tab === 'list') renderBillRows(); } }, 60); }
 function goneAdd(list){ const g = db.settings.gone = (db.settings.gone || []).filter(x => !list.some(i => i.no === x.no)); list.forEach(i => g.push({ no:i.no, cd:i.cd, cn:i.cn, total:i.total })); if(g.length > 3000) g.splice(0, g.length - 3000); }
 /* numbers that are free inside the series: deleted ones, and holes in our own automatic numbers */
+/* the largest and the smallest of a list of any length: Math.max(...list) stops with an error when a book has more than about a lakh of them */
+function topOf(A){ let m = -Infinity; for(const v of A) if(v > m) m = v; return m; }
+function lowOf(A){ let m = Infinity; for(const v of A) if(v < m) m = v; return m; }
 function goneNos(){
   const used = new Set(db.invoices.map(i => i.no)), out = (db.settings.gone || []).filter(x => !used.has(x.no)), have = new Set(out.map(x => x.no)), pf = db.settings.billPrefix || '';
-  const own = db.invoices.map(i => i.no.startsWith(pf) && /^\d+$/.test(i.no.slice(pf.length)) ? Number(i.no.slice(pf.length)) : null).filter(n => n !== null); if(own.length){ let c = 0; const vals = new Set(own), p = noPad(); out.forEach(x => { if(x.no.startsWith(pf) && /^\d+$/.test(x.no.slice(pf.length))) vals.add(Number(x.no.slice(pf.length))); }); for(let n = Math.min(...own) + 1; n < Math.min(db.settings.next, Math.max(...own) + 1) && c < 300; n++) if(!vals.has(n)){ out.push({ no:pf + String(n).padStart(p, '0') }); c++; } }
+  const own = db.invoices.map(i => i.no.startsWith(pf) && /^\d+$/.test(i.no.slice(pf.length)) ? Number(i.no.slice(pf.length)) : null).filter(n => n !== null); if(own.length){ let c = 0; const vals = new Set(own), p = noPad(); out.forEach(x => { if(x.no.startsWith(pf) && /^\d+$/.test(x.no.slice(pf.length))) vals.add(Number(x.no.slice(pf.length))); }); const lo = lowOf(own), hi = Math.min(db.settings.next, topOf(own) + 1); for(let n = lo + 1; n < hi && c < 300; n++) if(!vals.has(n)){ out.push({ no:pf + String(n).padStart(p, '0') }); c++; } }
   return out.sort((a, b) => NAT(a.no, b.no));
 }
 const NAT = (a, b) => String(a).localeCompare(String(b), 'en', { numeric:true });
@@ -10038,7 +10041,7 @@ function goneOpen(){
 function gonePick(v){
   const no = safeTxt(String(v || '').trim(), 40); if(!no){ toast(t('needBillNo')); return; }
   if(db.invoices.some(i => pdfKeyNo(i.no) === pdfKeyNo(no))){ alert(t('dupBillNo') + ': ' + no); return; }
-  cur.no = no; const g = (db.settings.gone || []).find(x => x.no === no); if(g && g.cd && cur.cd === today()) cur.cd = g.cd; else if(!g && cur.cd === today()){ const map = serMap(), me = serOf(no, map); if(me && me.c){ const nb = db.invoices.map(i => [serKeys(i.no).find(z => z[0] === me.k), i]).filter(x => x[0] && x[0][1] < me.n).sort((a, b) => b[0][1] - a[0][1])[0]; if(nb && map.get(me.k) && Math.max(...map.get(me.k)) > me.n) cur.cd = nb[1].cd; } }
+  cur.no = no; const g = (db.settings.gone || []).find(x => x.no === no); if(g && g.cd && cur.cd === today()) cur.cd = g.cd; else if(!g && cur.cd === today()){ const map = serMap(), me = serOf(no, map); if(me && me.c){ const nb = db.invoices.map(i => [serKeys(i.no).find(z => z[0] === me.k), i]).filter(x => x[0] && x[0][1] < me.n).sort((a, b) => b[0][1] - a[0][1])[0]; if(nb && map.get(me.k) && topOf(map.get(me.k)) > me.n) cur.cd = nb[1].cd; } }
   afterClose(() => { if(tab !== 'new') showTab('new'); else renderNew(); saveDraft(); toast(L('यह बिल इस नंबर से सेव होगा: ', 'This bill will be saved as: ') + no + ' · ' + fmtDate(cur.cd)); });
 }
 function goneRow(){ if(db.settings.billNoMode === 'manual' || editingNo) return ''; const n = goneNos().length; return `<div style="margin-top:6px">${cur.no ? `<b class="paid">🔢 ${esc(cur.no)}</b> ` : ''}${n || cur.no ? `<button class="light sm" onclick="goneOpen()">🔢 ${L('हटाया / छूटा नंबर', 'Deleted / missing number')}${n ? ' (' + n + ')' : ''}</button>` : ''}</div>`; }
