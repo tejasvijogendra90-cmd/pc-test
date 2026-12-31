@@ -11274,7 +11274,7 @@ function liveTake(raw){
 }
 /* one window writes at a time: before writing it first takes in whatever another window has written. On closing, the app's own quick save still runs. */
 { const o = flushSave; let q = null;
-  const write = () => { o(); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
+  const write = () => { if((db.settings.savedAt || 0) < LIVE.at) db.settings.savedAt = LIVE.at; o(); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
   const plain = () => { if(liveStored() > LIVE.at){ const raw = localStorage.getItem(DB_KEY); if(/^\{"__idb":1/.test(raw)){ if(!liveBusy) liveIn().then(() => { if(saveDirty) flushSave(); }); return; } try{ liveTake(raw); }catch(e){ console.error('live:', e); } } write(); };
   flushSave = function(){
     if(!saveDirty || SAVE_OFF || q || fyHold()) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
