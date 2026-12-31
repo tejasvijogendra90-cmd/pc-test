@@ -1,0 +1,5 @@
+PASS A14 the app shut before the new book is written: one whole book, never half; the safe copy is there :: {"see":"Whole Shop/6/66 Whole Shop/6/66 Whole Shop/6/66","j":null,"safe":true}
+PASS A15 the app shut after the quick store, before the second one: one whole book, never half; the safe copy is there :: {"see":"Cut Shop/2/22 Cut Shop/2/22 Cut Shop/2/22","j":null,"safe":true}
+PASS A16 a power cut in the middle: one whole book :: Whole Shop/6/66 Whole Shop/6/66 Whole Shop/6/66
+PASS A17 a power cut right after the restore was done: the restored book is there, not the earlier one :: Done Shop/2/22 Done Shop/2/22 Done Shop/2/22
+== r120: 4 of 4 passed

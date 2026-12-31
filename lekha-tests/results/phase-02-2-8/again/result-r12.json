@@ -1,0 +1,31 @@
+{
+ "commit": "db57970bad21db92b04a98d3d42a338db8cec611",
+ "uncommitted": false,
+ "app": "faa54278ca206e20e9dc25e80813343c848dd5eda9ea3bb9a477a97e8c5c8457",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2026-12-31T14:23:26.665Z",
+ "summary": {
+  "files": 1,
+  "planned": 1,
+  "PASS": 1,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 23,
+  "minutes": 0.7
+ },
+ "tests": [
+  {
+   "group": "F",
+   "test": "r12",
+   "status": "PASS",
+   "passed": 23,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r12.txt"
+  }
+ ]
+}

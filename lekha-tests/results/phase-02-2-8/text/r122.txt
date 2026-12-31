@@ -1,0 +1,23 @@
+PASS n1 every sample customer, supplier, item and store carries DEMO in its name :: [true,true,true,true]
+PASS n2 a real name typed for a customer, supplier, item, bank or account is given the word; taking it out does not help :: ["DEMO - Ram Traders","DEMO - Sita Supply","DEMO - Rice","DEMO - City Bank","DEMO - Ram Traders"]
+PASS n3 the word is not given twice, and Cash stays Cash :: ["DEMO - Ram Traders","Cash"]
+PASS n4 the box in the window shows it as soon as it is left :: "DEMO - Mohan Store"
+PASS n5 dates, amounts, quantities and rates stay plain numbers, and the books agree :: [true,0,0]
+PASS n6 a receipt, a payment, a journal, a contra, both notes and a store transfer are practised; notes carry the word :: [true,0,0]
+PASS p-a4 a bill for a real person on a4: the three lines on every page, the identity is ****, no picture :: [true,false,true,0]
+PASS p-a5 a bill for a real person on a5: the three lines on every page, the identity is ****, no picture :: [true,false,true,0]
+PASS p-thermal a bill for a real person on thermal: the three lines on every page, the identity is ****, no picture :: [true,false,true,0]
+PASS p-th58 a bill for a real person on th58: the three lines on every page, the identity is ****, no picture :: [true,false,true,0]
+PASS p-dot a bill for a real person on dot: the three lines on every page, the identity is ****, no picture :: [true,false,true,0]
+PASS p-land sideways paper carries the same marks :: true
+PASS p-scr reports and ledgers printed from the screen hide the same identity :: []
+PASS p-prev the preview on the screen shows the same marks and hides the same identity :: [false,true,true]
+PASS p-draw a PDF drawn by the app hides a name that is written into it :: ["****","DEMO - ****"]
+PASS p-pay no payment QR and no usable bank details can be made :: ["",""]
+PASS c1 three practice companies: DEMO-002, DEMO-003 …, each with its own books :: ["DEMO-002","DEMO-003",false]
+PASS c2 the company window offers the list, a new one and the reset, but no box for a name, logo or bank :: [3,true,true,0]
+PASS c3 no needed update interrupts practice :: "false"
+PASS o1 without internet practice goes on: a sale is saved :: [true,false]
+PASS r1 a new person sees the button; after a paid plan nothing of the practice mode is on the plan page, in the news or in the help :: [true,false,false,0]
+PASS console no error in the browser console :: []
+== r122: 22 of 22 passed

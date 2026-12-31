@@ -1,0 +1,6 @@
+PASS A1 clock a month back, an older book put in place, another window with an unsaved change: nothing is joined :: {"a":["Shop N/2/48 Shop N/2/48 Shop N/2/48","Cash,Shop N customer"],"b":["Shop N/2/48 Shop N/2/48 Shop N/2/48","Cash,Shop N customer"]}
+PASS A2 the change that was not saved is kept apart and the person is told :: {"al":"⚠️ Another book (a backup or a new year) was put in place in another window. The same book is open here now; the two were not joined.\n\nThe change of this window that was not saved is kept in a copy of its own: Settings → Backup.","n":true}
+PASS A3 clock five years ahead: the same :: {"a":["Shop N/2/48 Shop N/2/48 Shop N/2/48","Cash,Shop N customer"],"b":["Shop N/2/48 Shop N/2/48 Shop N/2/48","Cash,Shop N customer"]}
+PASS A4 after the clock is right again both windows work on in the same book :: Shop N/2/40 Shop N/2/40 Shop N/2/40
+PASS A5 two windows of the same book: both changes are there :: C1,C7,C8,CASH
+== r120: 5 of 5 passed

@@ -1,0 +1,25 @@
+PASS a1 the pricing page has the practice button at the very top with its line, and no word on professional prices :: [true,true,false]
+PASS a2 only a small line for accountants and chartered accountants stands at the foot :: true
+PASS b1 before paying: first day, last day and 31 days are shown :: [31,true]
+PASS b2 a monthly plan bought directly: the page in Settings shows everything :: {"name":true,"badge":"✓ Active Plan","st":true,"left":"31","pc":"1","free":"0","next":true,"same":31}
+PASS b3 the last day on the screen is the last day that can be used, not the day after :: true
+PASS b4 who bought directly is told that the trial was not used, and cannot buy it :: [true,true]
+PASS b5 after a paid plan the practice button is gone from every page :: [false,false,false]
+PASS c1 four days before the last day the renewal is closed and its opening date is shown :: [true,true]
+PASS c2 three days before the last day it is open; the new plan starts after the last day :: [false,true]
+PASS c3 a failed payment changes nothing :: [true,null]
+PASS c4 paid: Renewal Scheduled with its days, today's plan goes on, and a second renewal is not offered :: [true,"P03_SINGLE_MONTH",372,true]
+PASS c5 the history shows both purchases and an invoice button for each :: [2,2,2]
+PASS d1 the new plan begins by itself; a bigger one can be taken at once, with the full working before paying :: ["P04_SINGLE_YEAR",true,true]
+PASS d2 paid: several computers may work now, and the books are the same :: ["P05_BUSINESS_YEAR",15,1]
+PASS e1 a new computer waits; the owner sees it with a number, a date and two buttons, and lets it in :: ["ASK",true,"OK","2"]
+PASS e2 a code for the second browser of this computer is shown for five minutes :: [true,true]
+PASS e3 the other browser types that code at the login: it works and no further place is taken :: [true,"2"]
+PASS e4 this browser in place of a stranger: a copied login without the key of the browser is refused :: 401
+PASS e5 the word is known only for a short time: after the clock moves the app asks for a new one by itself :: true
+PASS f1 on the waiting computer: entries are closed, the reason and three ways are shown :: [0,true,3]
+PASS f2 the master key lets it in on the spot, and a bill can be saved :: [true,1]
+PASS g1 after the last day: old books open, new entries stop, no practice mode is offered :: [0,true,false]
+PASS g2 one minute before midnight of the last day it still worked: the days are whole days of India :: true
+PASS console no error in the browser console :: []
+== r123: 24 of 24 passed
