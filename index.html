@@ -11656,7 +11656,7 @@ pcShell = function(){
   const empty = !db.invoices.length && !db.items.length && !db.purchases.length;
   b.innerHTML = `<span class="pill no">${L('जाँच', 'Trial')}</span>${pcDemoHere() ? `<span class="pill">${L('नमूना कंपनी', 'Sample company')}</span><button class="light" data-y="own">${L('अपनी कंपनी पर जाएँ', 'Go to my company')}</button><button class="light" data-y="clr">${L('नमूना हटाएँ', 'Remove sample')}</button>` : pcDemoCo() ? `<button class="light" data-y="see">${L('नमूना देखें', 'See sample')}</button><button class="light" data-y="clr">${L('नमूना हटाएँ', 'Remove sample')}</button>` : empty ? `<button class="light" data-y="demo">${L('नमूना डेटा भरें', 'Fill sample data')}</button>` : ''}${pcIns ? `<button class="light" data-y="ins">Install</button>` : ''}<button data-y="fb">${L('राय दें', 'Feedback')}</button>`;
 };
-async function pcInstall(){ if(!pcIns) return; const p = pcIns; pcIns = null; p.prompt(); await p.userChoice; pcShell(); }
+async function pcInstall(){ if(!pcIns) return; const p = pcIns; pcIns = null; try{ await p.prompt(); await p.userChoice; }catch(e){ pcIns = p; } pcShell(); }
 function pcDemo(){
   if(pcDemoCo()) return switchCompany(pcDemoCo());
   const id = 'sample' + Date.now().toString(36), from = CO;
