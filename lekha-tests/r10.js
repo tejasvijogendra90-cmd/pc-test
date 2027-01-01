@@ -44,7 +44,7 @@ const N = Number(process.env.BILLS || 20000), ROOT = path.join(__dirname, '..');
     return JSON.stringify(o);`);
   console.log('TIME (ms) ' + tm);
   const ck = await ev(String.raw`
-    const R = []; const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const R = []; /* the quick way gives whole paise; the plain way can carry a tail of the computer's sums such as 0.000000000004 */ const S6 = x => JSON.stringify(x, (k, v) => typeof v === 'number' ? Math.round(v * 1e6) / 1e6 + 0 : v), eq = (a, b) => S6(a) === S6(b);
     for(const d of ['2025-03-31', '2026-03-31', today()]){ const a0 = performance.now(), f = trialBalance(d), a1 = performance.now(); IX_OFF = true; const sl = trialBalance(d); IX_OFF = false; const a2 = performance.now(); const v1 = stockValue(d); IX_OFF = true; const v0 = stockValue(d), e1 = stockEst(d) === stockEst(d); IX_OFF = false; R.push(['stock value on ' + d + ' same as the old way (' + r2p(v1) + ')', v1 === v0 && e1]); R.push(['trial balance on ' + d + ' same as the old way (' + Math.round(a1 - a0) + ' ms now, ' + Math.round(a2 - a1) + ' ms before)', eq(f, sl)]); }
     const js = JSON.stringify(db), b = await encryptBackup(js, 'TestPass#123'), o = JSON.parse(b), back = await decryptBackup(o, 'TestPass#123');
     R.push(['backup of ' + (js.length / 1048576).toFixed(1) + ' MB data: ' + (js.length > 8e6 ? 'packed (enc 2)' : 'old form (enc 1)') + ', ' + (b.length / 1048576).toFixed(1) + ' MB, opens back to the same data', o.enc === (js.length > 8e6 ? 2 : 1) && back === js]);
