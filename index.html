@@ -16598,7 +16598,7 @@ async function svWait(ms){ const n = SV.n, t0 = Date.now(); for(let k = 0; ; k++
   const sv = save; save = function(){ if(SV.on) SV.wrote = true; return sv.apply(this, arguments); }; }
 /* the books go back to what is stored; what was typed on the form is put there again */
 async function svBack(form){ let s = null; try{ s = await storedBook(); }catch(e){} if(!s) return false; db = normalize(s); saveDirty = false; clearTimeout(saveTimer); LIVE.at = db.settings.savedAt || 0; LIVE.sid = bkSid(db); LIVE.base = JSON.stringify(db); SV.ok = db.settings.savedAt || 0; SV.bad = ''; SV.was = ''; clearTimeout(SV.t); SV.lost = true; form(); svBar(); renderSide(); renderBar(); return true; }
-SV.big = () => db.invoices.length > 100000;
+SV.big = () => db.invoices.length > 30000;
 const SV_FORM = {
   saveInv:() => { const c = JSON.stringify(cur), e = editingNo, tb = tab; return () => { cur = JSON.parse(c); editingNo = e; saveDraft(); if(tb === 'new') tab === 'new' ? renderNew() : showTab('new'); }; },
   savePurch:() => { const c = JSON.stringify(purchDraft); return () => { purchDraft = JSON.parse(c); LIST.purch = false; tab === 'purch' ? renderPurch() : showTab('purch'); }; },
