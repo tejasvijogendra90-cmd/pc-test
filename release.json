@@ -29,13 +29,19 @@
   "\"सूचनाएँ\": ऑटोमेशन जो बताए वह एक जगह, ऊपर घंटी पर और पहली स्क्रीन पर।",
   "साल बंद करने पर हर बैच अपनी एक्सपायरी, रेट और सीरियल नंबर के साथ अपने ही गोदाम में नए साल में जाता है।",
   "जो GST क्रेडिट नहीं मिलेगा, उसे ITC की जाँच से ख़र्च, संपत्ति या माल की लागत में एक बार चढ़ा सकते हैं।",
-  "🛟 नया \"सहायता केंद्र\" (Alt + S): अपनी दिक़्क़त अपनी भाषा में लिखें, 124 जवाब एक-एक कदम में, बिना इंटरनेट भी। हर स्क्रीन पर उसी स्क्रीन की मदद।",
+  "🛟 नया \"सहायता केंद्र\" (Alt + S): अपनी दिक़्क़त अपनी भाषा में लिखें, 250 से ज़्यादा जवाब एक-एक कदम में, बिना इंटरनेट भी। हर स्क्रीन पर उसी स्क्रीन की मदद।",
   "जवाब न मिले तो वहीं से शिकायत या सुझाव लिखें, फ़ोटो जोड़ें, और नंबर से उसका हाल देखें।",
   "प्लान के दाम में अब GST शामिल दिखता है, और भुगतान से पहले पूरा हिसाब। जो प्लान चल रहा है उसके दिन नहीं कटते।",
   "कई लोगों वाले प्लान में हर लाइसेंस पर 15 कंप्यूटर; प्लान की स्क्रीन पर अपने कंप्यूटर देखें, हटाएँ या और जोड़ें।",
   "नया \"My Plan & Subscription\" (सेटिंग्स में सबसे ऊपर): प्लान, आख़िरी दिन, बाकी दिन, कंप्यूटर, भुगतान और बिल एक जगह।",
   "रिन्यू आख़िरी दिन से 3 दिन पहले खुलता है और नया प्लान पुराने के बाद ही शुरू होता है: कोई दिन नहीं कटता। महीने का प्लान पूरे 31 दिन और साल का पूरे 372 दिन।",
   "नया कंप्यूटर आपकी मंज़ूरी से ही जुड़ता है। उसी कंप्यूटर का दूसरा browser जोड़ने पर नई जगह ख़र्च नहीं होती।",
+  "सहायता केंद्र में नया बटन \"मेरी समस्या जाँचें\": ऐप ख़ुद 13 बातें देखता है और 🟢 🟡 🔴 में बताता है कि क्या करना है। हिसाब में कुछ नहीं बदलता।",
+  "ज़रूरी चेतावनी के साथ अब RB-BKP-001 जैसा कोड आता है; उसे सहायता केंद्र में लिखते ही वजह और हल खुलता है। शिकायत का नंबर RB-2027-000001 जैसा है, और वैसी शिकायत पहले से खुली हो तो ऐप बता देता है।",
+  "कैश बुक में \"कैश मिलान\": गल्ले का पैसा गिनकर लिखें, बही से कितना कम या ज़्यादा है, दिख जाता है।",
+  "चार नए ऑटोमेशन: कैश का अंतर, मंज़ूरी की प्रतीक्षा, एक जैसा बिल दो बार, और अलग सी एंट्री। ऐप बंद हो तब क्या चलता है, यह भी वहीं लिखा है।",
+  "कई कंप्यूटर के साझा काम में दो नई भूमिकाएँ, एक व्यक्ति की सबसे ज़्यादा छूट, और रिकॉर्ड में कंप्यूटर और काम के हिसाब से खोज।",
+  "बहुत बड़ी किताब (50,000 बिल से ऊपर) में अगला बिल, लेजर और स्टॉक रिपोर्ट अब तुरंत खुलते हैं।",
   "बैकअप वापस लाते समय ऐप अब कंपनी की पहचान देखता है: दूसरी कंपनी का, अधूरा या बदला हुआ बैकअप रुकता है, दो किताबें कभी नहीं मिलतीं, और पहले मौजूदा किताब की सुरक्षित प्रति बनती है।",
   "तारीख़ में अब वही दिन लिया जाता है जो कैलेंडर में हो (31 फ़रवरी नहीं), और हाथ से लिखते समय दिन पहले आता है।",
   "किसी एंट्री से स्टॉक शून्य से नीचे न जाए, यह रोक (अगर आपने चुनी है) अब हर तरह की एंट्री पर एक जैसी लगती है, साथ में दिया सामान भी गिनकर।",
@@ -74,13 +80,19 @@
   "\"Notices\": what the automations tell you in one place, on the bell at the top and on the first screen.",
   "When a year is closed each batch goes into the new year in its own godown, with its expiry, rate and serial numbers.",
   "GST credit that is not allowed can be posted once from the ITC check to an expense, an asset or the cost of goods.",
-  "🛟 New \"Help Centre\" (Alt + S): write your trouble in your own words; 124 answers step by step, also without internet. Each screen has its own help.",
+  "🛟 New \"Help Centre\" (Alt + S): write your trouble in your own words; more than 250 answers step by step, also without internet. Each screen has its own help.",
   "If there is no answer, write a complaint or an idea from there, add pictures, and follow it by its number.",
   "Plan prices now show GST inside, with the full working before you pay. The days of a plan that is running are not cut.",
   "15 computers with each licence in the plans for several people; see, take off or add computers on the plan screen.",
   "New \"My Plan & Subscription\" (at the top of Settings): plan, last day, days left, computers, payments and invoices in one place.",
   "Renewal opens 3 days before the last day and the new plan starts only after the old one: no day is lost. A monthly plan is 31 full days, a yearly plan 372 full days.",
   "A new computer joins only with your approval. Joining another browser of the same computer takes no further place.",
+  "A new button \"Check My Problem\" in the Help Centre: the app itself looks at 13 things and tells in 🟢 🟡 🔴 what to do. Nothing in the books changes.",
+  "An important warning now carries a code such as RB-BKP-001; type it in the Help Centre and its cause and solution open. A complaint has a number such as RB-2027-000001, and the app tells you when one like it is open already.",
+  "\"Match the cash\" in the cash book: count the cash box and see how much less or more it is than the book.",
+  "Four new automations: cash difference, waiting for approval, the same bill twice, and an unusual entry. What works while the app is closed is written there too.",
+  "In shared work on several computers: two more roles, the most discount of one person, and a record that can be searched by computer and kind of work.",
+  "With a very big book (above 50,000 bills) the next bill, the ledger and the stock report now open at once.",
   "When a backup is brought back the app now checks the identity of the company: a backup of another company, or one cut short or changed, is stopped; two books are never joined; and a safe copy of the present book is made first.",
   "Only a day that is in the calendar is taken now (not 31 February), and a typed date starts with the day.",
   "If you chose that stock may not go below zero, this now holds the same way for every kind of entry, goods given along with a bill included.",
@@ -97,8 +109,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 3043733,
-   "sha": "55d46adb32105c49dbaa2152823ad5a919692d42834ea81c0d78c53e671d316f"
+   "size": 3047317,
+   "sha": "824629cc9f9e0b945bed3fe1e12a38a5291b5b8edc80bea886fc65c8e61d7859"
   },
   {
    "p": "manifest.json",
@@ -137,13 +149,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 4028157,
-   "sha": "efbbfbcc205ca8547caea7553737f50591d834cf861703a269cbff32f770991a"
+   "size": 4063315,
+   "sha": "eaa779a81351d973efc54b6f3b3e08ee6124915bdc035f9f6b48a289897fb654"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3830846,
-   "sha": "1e2114686c68ef3c16e2c60b17b44720c8e9bc356b0eed6d85a8fea48d93f20f"
+   "size": 3863364,
+   "sha": "4a85b359cb1abb44a97fb90386c22142f9257a0e52f4c4b469767e00468fb302"
   },
   {
    "p": "privacy-policy.html",
