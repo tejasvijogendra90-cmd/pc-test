@@ -2564,7 +2564,6 @@ function goBack(){
   while(NAV.length && (NAV[NAV.length - 1] === tab || !allowedTab(NAV[NAV.length - 1]))) NAV.pop();
   const to = NAV.pop() || 'home'; navBack = true; showTab(to);
 }
-function toggleMenu(){ setMenu(!document.body.classList.contains('menu')); }
 function fitHeader(){ const h = document.querySelector('header'); if(h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); }
 window.addEventListener('resize', fitHeader);
 /* a cut-off name pops out in full beside the menu when its item is tapped */
@@ -2747,20 +2746,6 @@ function pickCustomer(id){
   cur.cgstin = c.gstin || ''; cur.cemail = c.email || ''; cur.caddr = c.address || '';
   cur.cextra = Object.assign({}, c.extra || {}); cur.cgroup = c.group || 'Sundry Debtors'; cur.pos = c.st || stCode((c.gstin || '').slice(0, 2)) || '';
   renderNew();
-}
-function phoneChanged(v){
-  cur.cp = v;
-  const c = findByPhone(v);
-  if(c) pickCustomer(c.id); else { cur.cid = null; updateCustSugg(); }
-}
-function customerFields(src){
-  const extra = db.settings.cfields.map(f => `
-    <div><label>${esc(f)}</label><input value="${esc((src.cextra||{})[f]||'')}" oninput="cur.cextra['${esc(f)}']=this.value"></div>`).join('');
-  return `<div class="grid2 cmore">
-    <div><label>${t('gstin')}</label><input value="${esc(src.cgstin)}" oninput="cur.cgstin=this.value"></div>
-    <div><label>${t('email')}</label><input value="${esc(src.cemail)}" oninput="cur.cemail=this.value"></div>
-    <div style="grid-column:1/-1"><label>${t('address')}</label><input value="${esc(src.caddr)}" oninput="cur.caddr=this.value"></div>
-    ${extra}</div>`;
 }
 
 /* ---------- New bill with catalogue lines ---------- */
@@ -3917,7 +3902,6 @@ function pdfBelow(lines, label, value){
   }
   return '';
 }
-function pdfHash(s){ let h = 0; for(const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h.toString(36).toUpperCase(); }
 function pdfParseOnePage(lines, full, pageNum, prevAlt){
   const bill = { pageNum, rawItems:[], returnItems:[], returnAmt:0, no:'', date:'', customer:'', payment:'', gstins:[], gAfter:[], taxRates:[] };
   let m;
@@ -4624,10 +4608,6 @@ async function bookStoredNow(){ if(SH_ON) return storedBook();
   const at = d => (d && d.settings && d.settings.savedAt) || 0; return at(b) > at(a) ? b : a || b;
 }
 /* success only when the stored copy has every saved bill once */
-async function bookConfirmIds(list, ids){
-  for(let i = 0; i < 25; i++){ try{ await flushSave(); }catch(e){} const s = await bookStoredNow(); if(s && !saveDirty){ const h = new Set((s[list] || []).map(x => x.id)); if(ids.every(id => h.has(id)) && (s[list] || []).length === db[list].length) return true; } await new Promise(r => setTimeout(r, 160)); }
-  return false;
-}
 let PDF_SAVING = false;
 async function pdfSaveBills(){
   if(PDF_SAVING) return; const all = window._pdfBills || [], bills = all.filter(pdfGoOk); if(!bills.length) return;
@@ -4874,11 +4854,6 @@ function saveItem(){
   if(idx >= 0) db.items[idx] = rec; else db.items.push(rec);
   save(); alert(t('itemSaved')); newItem();
 }
-function editItem(id){
-  const it = itemById(id); if(!it) return;
-  itemDraft = Object.assign({}, it); editMode = true; renderItems();
-  window.scrollTo(0,0);
-}
 function delItem(id){
   const used = db.invoices.filter(i => i.lines.some(l => l.iid === id)).length + db.purchases.filter(p => p.iid === id).length + db.notes.filter(n => n.iid === id).length + db.stockadj.filter(a => a.iid === id).length + (db.prods || []).filter(p => p.iid === id || p.parts.some(x => x.iid === id)).length;
   if(used){ alert(L('इस सामान की ' + used + ' एंट्री हैं (बिक्री, ख़रीद, वापसी…), इसलिए इसे हटाया नहीं जा सकता। हटाने से स्टॉक और मुनाफ़े का हिसाब बिगड़ जाता।', 'This item has ' + used + ' entries (sales, purchases, returns…), so it cannot be deleted. Deleting it would break stock and profit.')); return; }
@@ -5014,7 +4989,6 @@ function importFile(input){
 
 /* ---------- Purchase voucher: many items, GST, batch and expiry (stock in) ---------- */
 const blankPurch = () => ({ gd:gdFirst() || undefined, supplier:'Cash', date:today(), bill:'', lines:[], paid:false, pmode:'', ro:!!db.settings.ro });
-function purchLineTot(l){ return (Number(l.q) || 0) * (Number(l.r) || 0) * (1 + (Number(l.gst) || 0) / 100); }
 /* the purchase being typed, in the same shape as a sale bill, so discounts, charges, round off and CGST / SGST / IGST work the same way */
 function purchPos(d){ return stCode(d.sst) || stCode((d.sgstin || '').slice(0, 2)) || db.settings.st || ''; }
 /* what was printed on the paper stays as long as the lines are not changed */
@@ -5320,15 +5294,6 @@ function addPayment(){
     mode: document.getElementById('lpMode').value,
     note: document.getElementById('lpNote').value.trim() });
   save(); renderLedger();
-}
-function editPaymentOld(id){
-  const p = db.payments.find(x => x.id === id);
-  if(!p || p.auto) return;
-  const ans = prompt(t('newAmt'), fmtIn(p.amt));
-  if(ans === null) return;
-  const v = parseNum(ans);
-  if(!(v > 0)) return;
-  p.amt = v; if(p.ty === 'c') syncPaid(p.inv); save(); renderLedger();
 }
 function delPayment(id){
   if(!confirm(t('confDel'))) return;
@@ -6943,7 +6908,6 @@ function qtPdf(id){
 }
 
 /* ---------- Payment voucher: money paid to a supplier or for an expense ---------- */
-let pvMode = '';
 function renderPay(){
   const v = document.getElementById('payView');
   const pv = [...db.payments.filter(p => p.ty === 's' && p.amt > 0 && !p.auto).map(p => ({ id:p.id, src:'p', no:p.rno || '', date:p.date, to:partyName('s', p.pid), amt:p.amt, mode:p.mode, note:p.note })),
@@ -7475,7 +7439,6 @@ savePurch = function(){
 
 /* ---------- Bank reconciliation: tick the entries that show in the bank statement ---------- */
 let BRS_ON = false;
-function bankKey(r){ return r.key; }
 function brsToggle(key, on){ if(on) db.brs[key] = today(); else delete db.brs[key]; save(); renderBank(); }
 function brsDate(key, d){ if(d) db.brs[key] = d; save(); }
 
@@ -9126,7 +9089,6 @@ function acctPack(f, to){
 }
 
 /* ---------- paper sizes: A4, A5, thermal 80 mm, thermal 58 mm, dot-matrix ---------- */
-const PAPERS = ['a4', 'a5', 'thermal', 'th58', 'dot'];
 const paperNarrow = () => db.settings.paper === 'thermal' || db.settings.paper === 'th58';
 const paperW = () => ({ thermal:268, th58:178, a5:484 })[db.settings.paper] || 716;
 function paperPage(){ let s = document.getElementById('pgSize'); if(!s){ s = document.createElement('style'); s.id = 'pgSize'; document.head.appendChild(s); } s.textContent = db.settings.paper === 'a5' ? '@page{size:A5;margin:0}' : ''; }
@@ -10388,7 +10350,7 @@ function pcList(){
 renderBillRows = function(){
   const el = $id('billRows'); if(!el) return;
   const list = pcList(); if(!list.some(i => i.no === pcSel)) pcSel = list[0] ? list[0].no : '';
-  $id('pcSum').innerHTML = `<span>${L('बिल', 'Bills')} <b>${list.length}</b></span><span>${L('कुल मात्रा', 'Total qty')} <b>${fmtQty(sumBy(list, i => totals(i).qty))}</b></span><span>${L('कुल', 'Total')} <b>${money(sumBy(list, i => i.total))}</b></span><span>${L('बाकी', 'Due')} <b>${money(dueOf(list))}</b></span>`;
+  $id('pcSum').innerHTML = `<span>${L('बिल', 'Bills')} <b>${list.length}</b></span><span>${L('कुल मात्रा', 'Total qty')} <b>${fmtQty(sumBy(list, i => i.lines.reduce((a, l) => a + (Number(l.q) || 0), 0)))}</b></span><span>${L('कुल', 'Total')} <b>${money(sumBy(list, i => i.total))}</b></span><span>${L('बाकी', 'Due')} <b>${money(dueOf(list))}</b></span>`;
   const at = list.findIndex(i => i.no === pcSel); if(at >= pcMax) pcMax = at + 50;
   el.innerHTML = pcRows(list.slice(0, pcMax), pcSel) + (list.length > pcMax ? `<button class="light" id="pcMore">${L('और दिखाएँ', 'Show more')} (${list.length - pcMax})</button>` : '');
   pcPreview();
@@ -14210,7 +14172,6 @@ const LV_ST = { reg:() => L('पक्का (हिसाब में)', 'Regu
 let LV = null, LV_F = { st:'', s:'' };
 const lvVt = id => db.lx.vt.find(x => x.id === id), lvName = v => (v.xt && lvVt(v.xt) ? lvVt(v.xt).n : LV_B[v.b]()), lvStat = v => v.s === 'cancel' ? '⛔ ' + L('रद्द', 'Cancelled') : v.st === 'rev' ? (v.gp2 ? '✅ ' + L('पलट गई', 'Reversed') : '⏳ ' + L('पलटना बाक़ी', 'Reversal pending')) : v.s === 'done' ? '✅ ' + L('हिसाब में', 'In the books') : v.need && !v.ak ? '✋ ' + L('मंज़ूरी बाक़ी', 'Waiting for approval') : v.st === 'pd' ? (v.e === today() ? '🔔 ' + L('आज की', 'Due today') : v.e < today() ? '⚠️ ' + L('तारीख़ निकली', 'Date passed') : '⏳ ' + L('रुकी हुई', 'Pending')) : '⏳ ' + L('हिसाब में नहीं', 'Not in the books');
 const lvTot = v => r2p(sumBy(v.l || [], x => Math.max(0, v.b === 'rcpt' ? -x.a : x.a)));
-const lvSplit = l => l.reduce((a, x) => { if(/^[cs]:/.test(x.k)) a.push(x); return a; }, []);
 /* the whole entry with the cash / bank side worked out */
 function lvLegs(v){ const l = v.l.filter(x => x.k && r2p(x.a)); if(v.b === 'rcpt' || v.b === 'pay') return l.concat([{ k:v.m, a:-lxDiff(l) }]); return l; }
 function lvCheck(v){
@@ -15939,7 +15900,6 @@ if(DEMO){
    The check only reads. It never changes, erases or restores an entry of the books. */
 const RB_RX = /RB-[A-Z]{2,4}-\d{3}/g, RB_SEEN = [], rbSee = s => { (String(s ?? '').match(RB_RX) || []).forEach(c => { const i = RB_SEEN.indexOf(c); if(i >= 0) RB_SEEN.splice(i, 1); RB_SEEN.unshift(c); RB_SEEN.length = Math.min(RB_SEEN.length, 5); RB_AT = Date.now(); }); return s; }; let RB_AT = 0; const rbNow = () => Date.now() - RB_AT < 9e5 ? RB_SEEN[0] || '' : '';
 { const t0 = toast; toast = function(m){ rbSee(m); return t0.apply(this, arguments); }; const a0 = window.alert; window.alert = function(m){ rbSee(m); return a0.apply(window, arguments); }; }
-const hcCode = c => hcGet(String(c || '').trim().toUpperCase());
 let CK = null;
 const ckLate = (p, ms) => Promise.race([Promise.resolve().then(p), new Promise((_, r) => setTimeout(() => r(Error('late')), ms))]), ckNum = n => Number(n || 0).toLocaleString('en-IN');
 /* [name, how it is looked at] → { s:'g' | 'y' | 'r', t:text, id:article with the solution, go:[label, call] } */
@@ -16633,6 +16593,7 @@ async function svWait(ms){ const n = SV.n, t0 = Date.now(); for(let k = 0; ; k++
   const sv = save; save = function(){ if(SV.on) SV.wrote = true; return sv.apply(this, arguments); }; }
 /* the books go back to what is stored; what was typed on the form is put there again */
 async function svBack(form){ let s = null; try{ s = await storedBook(); }catch(e){} if(!s) return false; db = normalize(s); saveDirty = false; clearTimeout(saveTimer); LIVE.at = db.settings.savedAt || 0; LIVE.sid = bkSid(db); LIVE.base = JSON.stringify(db); SV.ok = db.settings.savedAt || 0; SV.bad = ''; SV.was = ''; clearTimeout(SV.t); SV.lost = true; form(); svBar(); renderSide(); renderBar(); return true; }
+SV.big = () => db.invoices.length > 100000;
 const SV_FORM = {
   saveInv:() => { const c = JSON.stringify(cur), e = editingNo, tb = tab; return () => { cur = JSON.parse(c); editingNo = e; saveDraft(); if(tb === 'new') tab === 'new' ? renderNew() : showTab('new'); }; },
   savePurch:() => { const c = JSON.stringify(purchDraft); return () => { purchDraft = JSON.parse(c); LIST.purch = false; tab === 'purch' ? renderPurch() : showTab('purch'); }; },
@@ -16643,9 +16604,10 @@ Object.keys(SV_FORM).forEach(n => { const f = window[n]; window[n] = async funct
     try{ if((saveDirty || SV.bad) && !await svWait()){ svBar(); say('⛔ ' + svWhy(SV.bad) + L('। इसलिए यह एंट्री सेव नहीं की गई; फ़ॉर्म में सब वैसा ही है। जगह ख़ाली करके फिर सेव करें।', '. So this entry was not saved; everything stays on the form. Free some space and save again.')); return; }
       const inv0 = db, n0 = SV.n; back = SV_FORM[n](...a); SV.in = n === 'pvSaveAll'; const sum = svSum(); try{ r = await f.apply(this, a); }catch(e){ err = e; console.warn('save stopped:', e); } SV.in = false;
       if(!SV.wrote && !err) return r; if(err && !SV.wrote && svSum() === sum) throw err;
+      if(!err && SV.big()) return r; /* a very big book takes seconds to write: the next bill can be begun at once, "saved" is said when it is stored, and a failure brings the red line and the warning */
       if(!err && await svWait()){ return r; }
       if(SV.wrote || err){ SV.q = []; const why = err ? L('RB-DB-001: सेव के बीच में रुकावट आई', 'RB-DB-001: the save was stopped in the middle') : svWhy(SV.bad); if(!await svBack(back)){ SV.was = ''; SV.on = false; if(SV.bad) SV.onBad(SV.bad); return r; } say('⛔ ' + L('सेव नहीं हुआ। ', 'Not saved. ') + why + L('। हिसाब, स्टॉक और बकाया पहले जैसे हैं और फ़ॉर्म में लिखा सब वैसा ही है। ठीक करके फिर सेव करें।', '. The books, stock and dues are as before, and everything typed on the form is still there. Put it right and save again.')); }
-    } finally { SV.on = false; SV.in = false; if(SV.q.length){ const q = SV.q.splice(0); SV.say = true; try{ q.forEach(f => f()); } finally { SV.say = false; } } } }; });
+    } finally { SV.on = false; SV.in = false; if(SV.q.length && !(SV.wrote && !SV.lost && SV.big() && (saveDirty || SV.ok < (db.settings.savedAt || 0)))){ const q = SV.q.splice(0); SV.say = true; try{ q.forEach(f => f()); } finally { SV.say = false; } } } }; });
 /* a quick mark of the books: has an interrupted save changed anything? */
 function svSum(){ let s = 0; for(const i of db.items) s += Number(i.stock) || 0; return [db.invoices.length, db.purchases.length, db.payments.length, db.journals.length, db.customers.length, db.settings.next, db.settings.nextPur, s].join('|'); }
 /* the other saves: refused while nothing can be written; "saved" is said only after it is stored; if it fails, the entry stays in memory and the red line stays until it is written */
