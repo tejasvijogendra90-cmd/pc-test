@@ -5,6 +5,10 @@
  "date": "2026-12-29",
  "data": 1,
  "hi": [
+  "\"अपना बिल स्वयं बनाएँ\" (Smart Bill Designer): बिल पर लोगो, पता, तालिका, रक़म, QR, मोहर, कुछ भी खींचकर जहाँ चाहें रखें, रंग और अक्षर बदलें, F1 से सेव करें। पुराने बिल जैसे थे वैसे ही रहते हैं।",
+  "60 तरह के कारोबार के तैयार डिज़ाइन: कंपनी बनाते समय अपना कारोबार चुनें (किराना, दवा, कपड़ा, मोबाइल…) और बिल की असली झलक वहीं देखें। एक कंपनी में दो-तीन कारोबार भी चलेंगे।",
+  "A3 से 58 mm रोल तक हर काग़ज़, एक A4 पर 2 या 4 बिल, असली / दूसरी / ट्रांसपोर्ट कॉपी, और प्रिंट, PDF, ट्रांसपोर्ट के लिए अलग-अलग डिज़ाइन।",
+  "अपने संदेश और अपने फ़ील्ड: त्योहार की शुभकामना तारीख़ से ख़ुद शुरू और बंद हो, और गाड़ी नंबर, IMEI, डॉक्टर जैसे खाने बिल में ख़ुद जोड़ें।",
   "अब पूरा काम सिर्फ़ keyboard से: ↑ ↓ ← → से चलें, Enter से खोलें या अगले खाने पर जाएँ, Shift + Enter से पिछले खाने पर, Esc से एक क़दम वापस। चुनी हुई चीज़ पर मोटी नारंगी रेखा दिखती है।",
   "रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।",
   "Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।",
@@ -56,6 +60,10 @@
   "मात्रा में ग़लती से − लग जाए तो ऐप रुककर पूछता है; बेचे से ज़्यादा वापसी पर भी बताता है।"
  ],
  "en": [
+  "\"Smart Bill Designer\": drag the logo, address, table, amounts, QR or stamp anywhere on the bill, change colours and letters, and save with F1. Older bills stay as they were.",
+  "Ready designs for 60 kinds of business: choose your business while creating the company and see the real bill at once. One company may have two or three businesses.",
+  "Every paper from A3 to a 58 mm roll, 2 or 4 bills on one A4, original / duplicate / transport copies, and separate designs for print, PDF and transport.",
+  "Your own messages and fields: a festival greeting starts and ends by its dates, and boxes such as vehicle number, IMEI or doctor are added to the bill by you.",
   "All work with the keyboard alone: move with ↑ ↓ ← →, open or go to the next box with Enter, go to the box before with Shift + Enter, one step back with Esc. The chosen thing has a thick orange border.",
   "Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.",
   "Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.",
@@ -109,8 +117,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 3047317,
-   "sha": "824629cc9f9e0b945bed3fe1e12a38a5291b5b8edc80bea886fc65c8e61d7859"
+   "size": 3381924,
+   "sha": "04dcbe0ea9952a4f7b1ef78a9d51dbd8c49720ab6aa245f8d12ed26c2a69d3b2"
   },
   {
    "p": "manifest.json",
@@ -149,13 +157,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 4063315,
-   "sha": "eaa779a81351d973efc54b6f3b3e08ee6124915bdc035f9f6b48a289897fb654"
+   "size": 4086063,
+   "sha": "b9fbbaca34724ad879e81bb748a4cdbaef19551cc0d0ba095083a8b3807aa76c"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3863364,
-   "sha": "4a85b359cb1abb44a97fb90386c22142f9257a0e52f4c4b469767e00468fb302"
+   "size": 3885157,
+   "sha": "401822c63de5b216aae97393468022f69ee6565eabaa0ac10fc4a816b5acbfc5"
   },
   {
    "p": "privacy-policy.html",

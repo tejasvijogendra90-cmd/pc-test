@@ -1,0 +1,12 @@
+PASS a1 bill in A4, window opens with its preview :: expected true · actual true
+PASS a2 printed once, page of 210 x 297 mm, no margin of the browser :: expected [1,true,1] · actual [1,true,1]
+PASS a3 three copies: three pages, each with its own words :: expected [3,true,true,true] · actual [3,true,true,true]
+PASS a4 two small bills on one A4 sheet :: expected [1,true] · actual [1,true]
+PASS a5 thermal: a page of 80 mm, as long as the bill :: expected true · actual true
+PASS a6 printing again is written in the record with name and time :: expected true · actual true
+PASS a7 the other papers from the same bill: packing, gate pass, challan, job card, estimate - no amount on packing and gate pass :: expected [true,true] · actual [true,true]
+PASS a8 the bill itself is the same as before all this printing :: expected true · actual true
+PASS a9 GST on paper: taxable value, rate, CGST and SGST inside the state, IGST outside, and they add up :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS a10 a shop with its own book never sees the word DEMO on a page :: expected false · actual false
+PASS no error in the browser console :: []
+== r138a: 11 of 11 passed

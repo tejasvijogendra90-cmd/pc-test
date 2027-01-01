@@ -1,0 +1,20 @@
+PASS a1 dragging moves it :: expected true · actual true
+PASS a2 Ctrl+Z puts it back :: expected [23,0] · actual [23,0]
+PASS a3 Ctrl+Y does it again :: expected true · actual true
+PASS a4 arrow moves half a millimetre, with Shift five :: expected [23.5,5] · actual [23.5,5]
+PASS a5 the corner changes the size :: expected true · actual true
+PASS a6 copy, paste and duplicate :: expected 26 · actual 26
+PASS a7 Delete removes what is chosen :: expected 25 · actual 25
+PASS a8 Ctrl+A chooses all, Esc lets go :: expected 0 · actual 0
+PASS a9 grouped :: expected 1 · actual 1
+PASS a10 a locked part does not move :: expected 23.5 · actual 23.5
+PASS a11 typed code stays plain text; an unknown word is told :: expected [true,true] · actual [true,true]
+PASS a12 needed information taken away: told at once, and saving stops :: expected [true,0,true] · actual [true,0,true]
+PASS a13 the unfinished design is kept as a draft by itself :: expected true · actual true
+PASS a14 F1 saves the design, stays on the page and makes it the default when there was none :: expected [false,1,"dz",true] · actual [false,1,"dz",true]
+PASS a15 leaving with unsaved work asks :: expected [true,"dz"] · actual [true,"dz"]
+PASS a16 throw away: gone, the saved one is as it was :: expected ["home",1] · actual ["home",1]
+PASS a17 locked design: no saving over it, no deleting :: expected [1,1] · actual [1,1]
+PASS a18 keys of the shop still work outside: F1 on a bill saves the bill, and the calculator opens :: expected true · actual true
+PASS no error in the browser console :: []
+== r136a: 19 of 19 passed

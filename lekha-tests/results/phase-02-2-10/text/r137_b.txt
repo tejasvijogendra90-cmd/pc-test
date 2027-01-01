@@ -1,0 +1,13 @@
+PASS b1 message from a date to a date: on the bills of those days only :: expected [false,true,true,false] · actual [false,true,true,false]
+PASS b2 the message is taken away or changed: the bills already made keep it :: expected true · actual true
+PASS b3 conditions: cash, credit, amount, customer, customer group, item, item group, purchase, switched off :: expected [[1,0],[0,1],[0,1],[1,0],[0,1],[1,0],[1,0],[0,0],[0,0]] · actual [[1,0],[0,1],[0,1],[1,0],[0,1],[1,0],[1,0],[0,0],[0,0]]
+PASS b4 made by hand on the page; the word in it fills itself :: expected [1,true] · actual [1,true]
+PASS b5 seven kinds of field stand on the bill :: expected 7 · actual 7
+PASS b6 a needed field left empty: the bill is not saved and the field is told :: expected [0,true] · actual [0,true]
+PASS b7 filled: kept with the bill, totals the same as without fields :: expected [true,52.5,true] · actual [true,52.5,true]
+PASS b8 a field switched off: gone from new bills, still on the old one :: expected [true,true] · actual [true,true]
+PASS b9 the report of fields finds it :: expected true · actual true
+PASS b10 on a purchase too: saved with the bill and its line, and there again when it is opened :: expected [true,true] · actual [true,true]
+PASS b11 picture tool: a large picture becomes a small one; other files are refused :: expected [true,true] · actual [true,true]
+PASS no error in the browser console :: []
+== r137b: 12 of 12 passed

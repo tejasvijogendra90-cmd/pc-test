@@ -1,0 +1,14 @@
+PASS s1 who may make a design :: ["ok","ok","RIGHT","RIGHT"]
+PASS s2 change: manager yes, cashier no; favourite: cashier too :: ["ok","RIGHT","ok"]
+PASS s3 two people change one design: the second is told, nothing is written over :: true
+PASS s4 locked: no change until it is unlocked :: ["ok","LOCK","ok"]
+PASS s5 delete and put away need their own right :: ["RIGHT","RIGHT","ok"]
+PASS s6 the default design: manager yes, cashier no :: ["ok","RIGHT"]
+PASS s7 the copy an issued bill stands on: every one who bills may add it, nobody may change or remove it, the owner neither :: ["ok","RIGHT","RIGHT"]
+PASS s8 the company copy: only by those who may change the company, and not with a false date :: ["RIGHT","ok","DATE"]
+PASS s9 older forms of a design are not changed :: ["ok","RIGHT"]
+PASS s10 bank, payment QR, logo, signature each need their right; terms: manager yes :: ["RIGHT","RIGHT","RIGHT","RIGHT","ok","ok"]
+PASS s11 printing again is a right of its own and is written down :: ["ok","RIGHT"]
+PASS s12 all thirteen rights and "print again" are known and can be given :: [true,34]
+PASS s13 a data file of phase 2.2.9 opens: ready roles get the new rights, an own role with "settings" keeps all it could do, one without print gets nothing :: [true,true,false,5]
+== r139: 13 of 13 passed

@@ -1,0 +1,7 @@
+PASS v1 ready designs by business, by paper, by a word :: expected [true,true,true] · actual [true,true,true]
+PASS v2 the button that removes empty space lowers the height of the head :: expected true · actual true
+PASS v3 own field: most letters, value put in by itself, list, and one that only the owner may fill :: expected ["12","पहला",3,true,false] · actual ["12","पहला",3,true,false]
+PASS v4 field for print only or PDF only :: expected [[1,0],[0,1]] · actual [[1,0],[0,1]]
+PASS v5 picture tool: cut, size, see-through paper, black view :: expected [true,true,true] · actual [true,true,true]
+PASS no error in the browser console :: []
+== r143: 6 of 6 passed

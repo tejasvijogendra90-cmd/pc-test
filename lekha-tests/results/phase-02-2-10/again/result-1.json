@@ -1,0 +1,41 @@
+{
+ "commit": "00d0673eff445df81feccb4396dc0b56fd1386e5",
+ "uncommitted": false,
+ "app": "04dcbe0ea9952a4f7b1ef78a9d51dbd8c49720ab6aa245f8d12ed26c2a69d3b2",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2027-01-01T02:53:48.832Z",
+ "summary": {
+  "files": 2,
+  "planned": 2,
+  "PASS": 2,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 34,
+  "minutes": 0.3
+ },
+ "tests": [
+  {
+   "group": "E",
+   "test": "r136 b",
+   "status": "PASS",
+   "passed": 15,
+   "failed": 0,
+   "seconds": 11,
+   "fails": [],
+   "text": "text/r136_b.txt"
+  },
+  {
+   "group": "E",
+   "test": "r136 a",
+   "status": "PASS",
+   "passed": 19,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r136_a.txt"
+  }
+ ]
+}

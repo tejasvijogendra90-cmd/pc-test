@@ -1,0 +1,5 @@
+PASS a1 ready designs: 15 sizes :: expected [] · actual []
+PASS a2 my designs: 15 sizes :: expected [] · actual []
+PASS a3 which design where: 15 sizes :: expected [] · actual []
+PASS no error in the browser console :: []
+== r140a: 4 of 4 passed

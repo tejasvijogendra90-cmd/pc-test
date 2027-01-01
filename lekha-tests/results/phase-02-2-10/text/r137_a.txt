@@ -1,0 +1,11 @@
+PASS a1 typing in everyday spelling shows the right business on top :: expected true · actual true
+PASS a2 looking only: nothing is saved while the preview changes :: expected [4,0,0,true] · actual [4,0,0,true]
+PASS a3 the seven buttons of the brief are there :: expected 6 · actual 6
+PASS a4 two businesses, each with its design; the first is the default :: expected [2,2,true] · actual [2,2,true]
+PASS a5 accounts, GST, items, customers: not one letter changed :: expected true · actual true
+PASS a6 the rest is only suggested, with ticks :: expected true · actual true
+PASS a7 after a yes the fields are there, the books still unchanged :: expected [true,true] · actual [true,true]
+PASS a8 item groups given to a business: its bill takes its own design by itself, a mixed one gets the columns of both :: expected [true,true,true] · actual [true,true,true]
+PASS a9 a new company is made with its business and design; the first one is there as it was :: expected ["नई दुकान",7,true,0,true] · actual ["नई दुकान",7,true,0,true]
+PASS no error in the browser console :: []
+== r137a: 10 of 10 passed

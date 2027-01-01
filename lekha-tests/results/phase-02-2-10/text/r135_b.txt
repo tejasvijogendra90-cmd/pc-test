@@ -1,0 +1,8 @@
+PASS b1 every document, with the styles of five businesses, on the papers that fit: none fails :: expected [] · actual []
+PASS b2 size of the page in mm for each paper :: expected [[297,420],[210,297],[148,210],[105,148],[210,148.5],[215.9,279.4],[215.9,355.6],[241.3,279.4]] · actual [[297,420],[210,297],[148,210],[105,148],[210,148.5],[215.9,279.4],[215.9,355.6],[241.3,279.4]]
+PASS b3 a roll is as long as the bill: 58, 80 mm and 4 inch :: expected [[58,true],[80,true],[101.6,true]] · actual [[58,true],[80,true],[101.6,true]]
+PASS b4 landscape turns the page :: expected [297,210] · actual [297,210]
+PASS b5 2 and 4 bills on one A4; copies for buyer, transporter and office :: expected [1,1,2] · actual [1,1,2]
+PASS b6 every style: no number of the item table or of the totals is cut or broken into two lines :: expected [] · actual []
+PASS no error in the browser console :: []
+== r135b: 7 of 7 passed

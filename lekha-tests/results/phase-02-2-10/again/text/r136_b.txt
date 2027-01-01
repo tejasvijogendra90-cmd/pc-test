@@ -1,0 +1,16 @@
+PASS b1 the bill carries design, form and figures of the day :: expected [true,true,1] · actual [true,true,1]
+PASS b2 after a new name, address, bank, logo, signature, terms: the old bill is the same to the letter :: expected true · actual true
+PASS b3 after the design itself is changed, archived and another is the default :: expected true · actual true
+PASS b4 after customer, item name, rate and GST of the item change :: expected true · actual true
+PASS b5 after closing and opening the app (the book is read from the store) :: expected true · actual true
+PASS b6 after a backup is taken and restored :: expected true · actual true
+PASS b7 the same as on the day it was made :: expected true · actual true
+PASS b8 a new bill has the new details and the new design :: expected [true,true] · actual [true,true]
+PASS b9 the old bill is corrected: its design and the company of that day stay, the quantity is new :: expected [true,false,3] · actual [true,false,3]
+PASS b10 an extra copy with present details can be made, and the original stays :: expected [true,true] · actual [true,true]
+PASS b11 every form of a design is kept and can be brought back; the bring-back is a new form :: expected [2,true,3] · actual [2,true,3]
+PASS b12 a bill made before this phase keeps the older plain look, also when it is corrected :: expected [true,true] · actual [true,true]
+PASS b13 the design is deleted for good: the bill made in it still has it :: expected true · actual true
+PASS b14 what bills were made of is never written over: a changed stored form is a new one :: expected true · actual true
+PASS no error in the browser console :: []
+== r136b: 15 of 15 passed
