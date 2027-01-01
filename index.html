@@ -13676,7 +13676,7 @@ const knText = e => !!e && ((e.tagName === 'INPUT' && !['checkbox', 'radio', 'fi
 const knBtn = e => !!e && (/^(BUTTON|SUMMARY|A)$/.test(e.tagName) || knFile(e));
 /* a table line with boxes to type in is a grid; every other line is one row to choose */
 const knGrid = tr => !!tr && tr.tagName === 'TR' && (!!tr.closest('.pvT') || !!tr.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea'));
-const knIsRow = e => !!e && e.nodeType === 1 && e.matches(KN_ROW) && (e.tagName !== 'TR' || (!!e.querySelector('td') && !e.matches('.tbG') && !knGrid(e)));
+const knIsRow = e => !!e && e.nodeType === 1 && e.matches(KN_ROW) && !e.closest('.dzP') /* a bill shown as a picture of a design */ && (e.tagName !== 'TR' || (!!e.querySelector('td') && !e.matches('.tbG') && !knGrid(e)));
 const knRowOf = e => { let r = e && e.closest && e.closest(KN_ROW); while(r && !knIsRow(r)) r = r.parentElement && r.parentElement.closest(KN_ROW); return r || null; };
 /* the window on top: everything under it is left alone */
 function knBox(){
