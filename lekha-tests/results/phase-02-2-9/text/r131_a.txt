@@ -1,0 +1,10 @@
+PASS n1 the counted cash beside the book: figures, words, and not one entry of the accounts :: {"bk":101300,"v":101250,"word":true,"jr":0,"cash":101300,"tb":0,"bs":0,"check":0}
+PASS n2 not counted today: told; counted and equal: nothing; 50 short: told with the words; the forgotten expense written later: agrees by itself :: {"a":1,"b":0,"c":["ok",1],"t":true,"d":0,"tb":0,"bs":0,"check":0}
+PASS n3 a wrong amount, no amount, or a day to come is refused :: {"n":0,"tb":0,"bs":0,"check":0}
+PASS n4 the same sale under two numbers: found; another quantity, another day, and walk-in cash customers: not :: {"n":1,"t":true,"tb":0,"bs":0,"check":0}
+PASS n5 far from the usual: 12 bills of 150, one of 3000 (20 times); a discount of 50%; with fewer than 10 bills nothing is called large :: {"few":0,"n":2,"big":true,"off":true,"tb":0,"bs":0,"check":0}
+PASS n6 waiting for the owner: the entry is named; after the yes there is nothing :: {"a":1,"t":true,"b":0,"tb":0,"bs":0,"check":0}
+PASS n7 all twelve kinds of the brief can be switched on, changed in time and switched off; the page says what works while the app is closed :: {"miss":[],"at":"07:30","off":false,"shut":true,"wide":true,"tb":0,"bs":0,"check":0}
+PASS n8 the counted cash comes back after a save, a backup and a restore :: {"n":1,"v":777,"tb":0,"bs":0,"check":0}
+PASS no error in the browser console :: []
+== r131a: 9 of 9 passed

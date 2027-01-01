@@ -1,0 +1,8 @@
+PASS n1 connected: the card says so, with the last time and nothing waiting :: [true,true,"0",false]
+PASS n2 the server goes away: the strip and the card say it plainly, with the reason and the button :: [true,true,true,true]
+PASS n3 a bill typed now is kept as one waiting entry, and a second one is not taken :: ["stuck",1,1,0]
+PASS n4 the network is back and "try now" pressed: that one bill is saved once, the strip goes :: [1,true,"on"]
+PASS n5 the page is closed while an entry waits and opened again: it is still there and is saved once :: [1,0]
+PASS n6 the record on the screen by kind of work and by computer :: [true,true]
+PASS n7 a new person with the role "Billing Operator" and 5 % as the most discount, on the screen :: ["biller",5]
+== r126 b: 7 of 7 passed

@@ -1,0 +1,30 @@
+PASS m1 1 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [3,3,3,true]
+PASS m2 2 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [6,6,6,true]
+PASS m5 5 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [15,15,15,true]
+PASS m10 10 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [30,30,30,true]
+PASS m15 15 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [45,45,45,true]
+PASS m16 16 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [48,48,48,true]
+PASS m30 30 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [90,90,90,true]
+PASS m31 31 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [93,93,93,true]
+PASS m45 45 computers save 3 bills each at the same moment (Simulated): every bill once, every number different, the shared stock exact :: [135,135,135,true]
+MEASURED computers, all bills saved in ms, slowest single bill in ms :: [[1,19,10],[2,40,16],[5,84,34],[10,212,79],[15,317,118],[16,285,125],[30,356,149],[31,350,123],[45,753,297]]
+PASS m0 the same total after all of it, and the trail of changes is whole :: [100000,true]
+Error: database or disk is full
+    at Store.run (D:\REJOBAHI\pc\21-hardening\data-service\store.js:63:135)
+    at D:\REJOBAHI\pc\21-hardening\data-service\store.js:140:111
+    at Array.forEach (<anonymous>)
+    at Store.write (D:\REJOBAHI\pc\21-hardening\data-service\store.js:129:23)
+    at D:\REJOBAHI\pc\21-hardening\data-service\store.js:100:47
+    at Store.atomic (D:\REJOBAHI\pc\21-hardening\data-service\store.js:65:62)
+    at Store.commit (D:\REJOBAHI\pc\21-hardening\data-service\store.js:97:17)
+    at Server.<anonymous> (D:\REJOBAHI\pc\21-hardening\data-service\service.js:23:194)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 13,
+  errstr: 'database or disk is full'
+}
+PASS f1 the disk is full: the bill is refused as a whole with a clear answer; nothing is half written; what was there is still read :: [true,0,0,true]
+PASS f2 there is space again: work goes on and the file is sound :: [200,"ok"]
+PASS t1 the clock of the server is put back a day and forward a month: bills keep their own dates and order of saving, nothing is lost :: [true,true]
+PASS w1 the power goes off while bills are being saved (the service is killed), five times: every bill that was answered is there, none is half, the stock agrees with the bills :: [0,0,0,"ok"]
+== r133: 14 of 14 passed

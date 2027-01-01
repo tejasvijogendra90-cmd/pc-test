@@ -1,0 +1,13 @@
+PASS a1 the time is the owner's: 5 minutes to 24 hours, nothing else :: ["cfg","cfg",12]
+PASS a2 the order says until when it holds: 12 minutes :: 12
+PASS a3 the price goes up while the payment is open: this order keeps its price for its time, a new one has the new price :: [399900,419900,399900]
+PASS a4 after its time the payment page takes no money for the old order; a new press makes a new order :: [true,false,true]
+PASS a5 a payment that failed: worked out again. The same price, the same order, not two :: [true,44900]
+PASS a6 failed, and the price changed meanwhile: the new order has the new price, the old one is not used :: [46900,true]
+PASS b1 none is set to begin with: no real value was put in by us :: [null,null,null,null,null]
+PASS b2 a lowest price above the present price is refused :: "cfg"
+PASS b3 with a lowest price set: a lower list price, a lower special price and a lower percentage are refused :: ["floor","floor","floor","floor"]
+PASS b4 an offer of 90% stops at the lowest price :: 350000
+PASS b5 at the lowest price itself everything is allowed; then taken out again :: [350000,null]
+PASS b6 every change is in the record with the name of the person :: true
+== r128a: 12 of 12 passed

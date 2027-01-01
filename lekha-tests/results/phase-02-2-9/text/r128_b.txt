@@ -1,0 +1,8 @@
+PASS u1 before anything is pressed the page says for how long the price holds :: [true,false]
+PASS u2 after the press the time runs down on the screen :: [true,true]
+PASS u3 the price went up and the time ends: old and new price stand there, nothing is opened or paid by itself :: [true,true,1,true]
+PASS u4 only the person's own press goes on, now with the new amount :: [2,419900]
+PASS u5 the bank refuses, the price is lower again: said, worked out again, and the button has the present price :: [true,true,true]
+PASS u6 no internet at the press: a clear word, no money, the button works again :: [true,false]
+PASS console no error in the browser console :: []
+== r128 b: 7 of 7 passed

@@ -16,6 +16,8 @@ const ROLES = [
   r('purchase', 'ख़रीद ऑपरेटर', 'Purchase Operator', ['view', 'create', 'edit', 'print', 'prate'], ['purchase', 'payment', 'master', 'other']),
   r('stock', 'स्टॉक मैनेजर', 'Stock Manager', ['view', 'create', 'edit', 'print', 'adj'], ['stock', 'master']),
   r('entry', 'डेटा एंट्री ऑपरेटर', 'Data Entry Operator', ['view', 'create'], ['sale', 'purchase', 'receipt', 'payment', 'master', 'other']),
+  r('biller', 'बिलिंग ऑपरेटर', 'Billing Operator', ['view', 'create', 'edit', 'print', 'discount'], ['sale', 'receipt']),
+  r('salesmgr', 'बिक्री मैनेजर', 'Sales Manager', ['view', 'create', 'edit', 'cancel', 'print', 'export', 'discount', 'rate', 'profit', 'prate', 'approve', 'back'], ['sale', 'receipt', 'master', 'other']),
   r('auditor', 'ऑडिटर', 'Auditor', ['view', 'print', 'export', 'prate', 'profit', 'ledger', 'audit'], []),
   r('reader', 'सिर्फ़ देखने वाला', 'Read Only User', ['view'], [])
 ];
@@ -26,10 +28,10 @@ const COLS = {
   items:{ m:'master' }, customers:{ m:'master' }, suppliers:{ m:'master' }, accounts:{ m:'master' }, godowns:{ m:'master' }, settings:{ m:'settings', p:'setup' }, obs:{ m:'journal' }, quotes:{ m:'other', d:'date' }, audit:{ m:'any' }, users:{ m:'none' }
 };
 const colOf = c => COLS[c] || (/^lx\./.test(c) ? LX[c.slice(3)] || { m:'other' } : { m:'other' });
-const LX = { pv:{ m:'journal', v:1, d:'d', no:'no', own:'id' }, fn:{ m:'journal', v:1, d:'d' }, ln:{ m:'journal' }, fa:{ m:'journal' }, it:{ m:'purchase' }, tt:{ m:'settings', p:'setup' }, sr:{ m:'settings', p:'setup' }, vt:{ m:'settings', p:'setup' }, cl:{ m:'settings', p:'setup' }, acc:{ m:'any' }, use:{ m:'settings', p:'setup' }, au:{ m:'settings', p:'auto' } };
+const LX = { pv:{ m:'journal', v:1, d:'d', no:'no', own:'id' }, fn:{ m:'journal', v:1, d:'d' }, ln:{ m:'journal' }, fa:{ m:'journal' }, it:{ m:'purchase' }, tt:{ m:'settings', p:'setup' }, sr:{ m:'settings', p:'setup' }, vt:{ m:'settings', p:'setup' }, cl:{ m:'settings', p:'setup' }, acc:{ m:'any' }, use:{ m:'settings', p:'setup' }, au:{ m:'settings', p:'auto' }, cc:{ m:'receipt', v:1, d:'d', p:'ledger' } };
 /* numbers a person without the right never receives, so they cannot be read from the network either */
 const HIDE = {
   prate:{ purchases:['r', 'gross', 'uc', 'da', 'dp', 'tx', 'v'], items:['buy', 'openingCost', 'lastBuy'], prods:['uc', 'cost'] },
-  ledger:['journals', 'obs', 'accounts', 'cashbook', 'lx.pv', 'lx.fn', 'lx.ln', 'lx.fa']
+  ledger:['journals', 'obs', 'accounts', 'cashbook', 'lx.pv', 'lx.fn', 'lx.ln', 'lx.fa', 'lx.cc']
 };
 module.exports = { PERMS, MORE, MODS, ROLES, COLS, colOf, HIDE };

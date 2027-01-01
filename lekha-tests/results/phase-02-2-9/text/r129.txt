@@ -1,0 +1,25 @@
+PASS h1 at least 250 answers :: true
+PASS h2 no number, Hindi question or English question stands twice :: [0,0,0]
+PASS h3 each one has question, cause, steps and how to see that it is right, in both languages, with equal steps :: []
+PASS h4 every subject of the brief has answers :: []
+PASS h5 the seven sentences of the brief find the right answer on top :: []
+PASS h6 no answer speaks of the private key or carries a tool or company of others :: 0
+PASS h7 the first page has check, video, updates and the address of support :: [true,true,true,"mailto:support@tejsoftware.com"]
+PASS i0 a bill is made first, so there is a book to look at :: 1
+PASS i1 thirteen things are looked at, each with its mark :: [13,true]
+PASS i2 the book opens and is whole :: "g"
+PASS i3 never backed up: said in red, with the way to put it right :: ["r",true]
+PASS i4 the check changes nothing in the books, neither on the screen nor in the store :: ["182904344:310","2914:2","-419994197:139","-36771065:3150"]
+PASS i5 after a backup of today the mark is green :: "g"
+PASS i6 no internet: a yellow mark, not a red one, and the check still ends :: ["y","g"]
+PASS i7 a clock that is an hour fast is found :: ["y","g"]
+PASS i8 little space: red :: "r"
+PASS i9 a half-made bill is told :: "y"
+PASS i10 the result and what was typed go on into the complaint; no name, bill or amount in it :: [true,true,false]
+PASS i11 in English too :: ["Check My Problem",true]
+PASS o1 the ten codes of the brief have an explanation, and typing one brings exactly it :: ["RB-LIC-001","RB-PAY-001","RB-DB-001","RB-SYNC-001","RB-PRN-001","RB-NET-001","RB-BKP-001","RB-RST-001","RB-USR-001","RB-STK-001"]
+PASS o2 every code that the app can show has its article :: []
+PASS o3 a message with a code is remembered and goes with the technical details :: true
+PASS o4 without the right a page says it with the code :: true
+PASS console no error in the browser console :: []
+== r129: 24 of 24 passed

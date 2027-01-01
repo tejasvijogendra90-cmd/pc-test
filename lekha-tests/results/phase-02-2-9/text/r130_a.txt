@@ -1,0 +1,26 @@
+PASS j1 the number is RB, the year and six digits :: "RB-2027-000001"
+PASS j2 the code in the words is noted by itself; the one sent by the app is noted too; a wrong one is not :: ["RB-PRN-001","RB-DB-001",null]
+PASS j3 the eight states of the brief, one after the other :: ["OPEN","ACKNOWLEDGED","UNDER_REVIEW","WAITING_FOR_CUSTOMER","IN_PROGRESS","RESOLVED","CLOSED","REOPENED"]
+PASS j4 the priority is suggested: missing data 1, licence after payment 2, print 3, a question 4, a wish 5 :: [1,2,3,4,5]
+PASS j5 the owner sees customer number, plan, version, subject, code, date and history in one place :: true
+PASS k1 the first answer comes by itself, in the words of the brief, with the number :: [true,true,true]
+PASS k2 a complaint like an open one of the same customer is found, and nothing is made :: ["RB-2027-000001",0]
+PASS k3 a different trouble is not taken for the same; another customer's complaint is never shown :: [0,0,0]
+PASS k4 at least 50 ready answers in both languages, the subject known; none asks for a secret :: [true,0,0]
+PASS k5 they are put in once only, and one that the owner removed does not come back :: [0,0]
+PASS m1 after some days: serious, waiting, long open, payment, and the plan that ends :: ["ending","long","pay","serious","waiting"]
+PASS m2 in the last three days the same plan says that the next one can be taken :: ["renew"]
+PASS m3 nothing was sent and nothing was put into the queue of letters by looking :: [false,0]
+PASS m4 put off for three days: gone, and back on the fourth :: [0,1]
+PASS m5 who has no right for money is not told of payments :: [false,true]
+PASS l1 the figures of the day are the figures of the data :: [true,true,true,true,true]
+PASS l2 money that was given back is taken off the money of the day :: true
+PASS l3 the summary says it in words and has the serious ones :: [true,true]
+PASS l4 each sees only the own part: finance no complaints, support no money, verifier neither :: [[true,false],[false,true],[false,false]]
+PASS l5 one box: customer number, company, mobile, email, licence, payment and complaint number each find the right person :: [true,true,true,true,true,true,true]
+PASS l6 support does not find by payment, finance not by complaint :: [0,0]
+PASS l7 an ordinary customer cannot open any of it :: [true,true,true]
+PASS o1 a code tells the owner trouble, likely causes and solution :: ["RB-BKP-001",true,true]
+PASS o2 and is found by a word too :: true
+PASS u1 the data file of phase 2.2.8 with complaints opens: same rows, same answers, all rights of the table kept, new states possible :: [3,true,true,"UNDER_REVIEW",0,"ok"]
+== r130a: 25 of 25 passed

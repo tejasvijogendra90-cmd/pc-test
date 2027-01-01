@@ -70,7 +70,7 @@ const SHOP = String.raw`
     _al = []; await stdApply(); ok('B1 damaged file in the new shop: "Bring these in" is off, the bad rows are shown, nothing brought in', $id('stdGo').disabled && !!$id('stdBad') && db.invoices.length === 0 && (await stored()).invoices.length === 0, _al);
     const r = stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })); STD = Object.assign(r, { file:'a.xlsx', links:[] });
     const real = bookStoredNow; bookStoredNow = async () => null; _al = []; await stdApply(); bookStoredNow = real; await sleep(300); const S = await stored();
-    ok('B2 the write fails: told in one language, the new shop stays empty (screen and stored copy)', _al.length === 1 && /^Not saved, nothing changed: could not/.test(_al[0]) && db.invoices.length === 0 && (!S || S.invoices.length === 0), _al);
+    ok('B2 the write fails: told in one language, the new shop stays empty (screen and stored copy)', _al.length === 1 && /^RB-DB-001: Not saved, nothing changed: could not/.test(_al[0]) && db.invoices.length === 0 && (!S || S.invoices.length === 0), _al);
     { const mk = f => { const r2 = stdRead(XLSX.read(${JSON.stringify(b64)}, { type:'base64' })); f(r2.d); return Object.assign(r2, { file:'x.xlsx', links:stdLinks(r2.d) }); };
       const tryIt = async (r2) => { STD = r2; stdShow(); await sleep(50); const off = $id('stdGo').disabled, box = { busy:!!$id('stdBusy'), links:$id('stdLinks') ? $id('stdLinks').innerText : '' }; _al = []; await stdApply(); const S3 = await stored(); closePreview(); return { off, box, al:_al.slice(), empty:db.invoices.length === 0 && (!S3 || S3.invoices.length === 0) }; };
       const keep = JSON.stringify(db); db.customers.push({ id:'CZ', name:'Opening Party' }); db.obs['c:CZ'] = 500;

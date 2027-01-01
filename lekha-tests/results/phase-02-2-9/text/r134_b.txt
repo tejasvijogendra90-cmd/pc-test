@@ -1,0 +1,9 @@
+PASS b1 summary of the day: 15 sizes :: []
+PASS b2 the one search box with results: 15 sizes :: []
+PASS b3 reminders: 15 sizes :: []
+PASS b4 numbers of faults: 15 sizes :: []
+PASS b5 verification centre: 15 sizes :: []
+PASS b6 one complaint: 15 sizes :: []
+PASS b7 ready answers to choose from: 15 sizes :: []
+PASS console no error in the browser console :: []
+== r134b: 8 of 8 passed
