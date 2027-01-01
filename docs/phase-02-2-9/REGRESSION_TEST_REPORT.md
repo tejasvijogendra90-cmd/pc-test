@@ -37,8 +37,8 @@ None.
 
 ## Run a second time
 - r54 a: first FAIL (FAIL gstr: the line is there :: {"tag":"TR","id":"","d":{},"v":"","t":"बिक्री (B2B + B2C)\t₹500.00\t₹0.00\t₹0.00\t₹0.00","cls":"line knR","seen":true,"tab":"gstr"}), again PASS
-- r54 b: first PASS (), again PASS
-- r114: first PASS (), again PASS
+- r54 b: first PASS, again PASS
+- r114: first PASS, again PASS
 - r115: first FAIL (FAIL f1 the notice of what is new waits until the whole app has been read, and then comes :: expected [0,1] · actual [0,0]), again PASS
 - r9: first FAIL (FAIL B2 the write fails: told in one language, the new shop stays empty (screen and stored copy) :: ["RB-DB-001: Not saved, nothing changed: could not be written on this computer"]), again PASS
 

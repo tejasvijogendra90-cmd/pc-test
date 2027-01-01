@@ -3,7 +3,7 @@
 A product by REJOTEJ SOFTWARE. वर्शन 1.1.11 ही है। यह काम LIVE नहीं है और `main` में नहीं है।
 
 - Repository: pc-test · Branch: `feature/pc-security-support-automation-phase-02-2-9` (शुरुआत 348bae2)
-- program और जाँच का आख़िरी commit: `1616789` · Draft PR: (added after the push)
+- program और जाँच का आख़िरी commit: `1616789` · Draft PR: https://github.com/tejasvijogendra90-cmd/pc-test/pull/43
 - जाँच: Runs 210: PASS 210, FAIL 0, NOT TESTED 0. Checks passed 4793.
 
 **यह "बाज़ार के लिए तैयार" नहीं है।** सिर्फ़ development branch पर बना और जाँचा गया है।
