@@ -117,8 +117,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 3373486,
-   "sha": "de3d2311fc857eeefef659f96c077ab72178b469f08b28b30d8b25d09720ab03"
+   "size": 3379691,
+   "sha": "941226f5526f944ea210464bf7bebcd3e93c9e24127d64f5f29ce7f0cb395772"
   },
   {
    "p": "manifest.json",
@@ -157,13 +157,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 4063315,
-   "sha": "eaa779a81351d973efc54b6f3b3e08ee6124915bdc035f9f6b48a289897fb654"
+   "size": 4086063,
+   "sha": "b9fbbaca34724ad879e81bb748a4cdbaef19551cc0d0ba095083a8b3807aa76c"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3863364,
-   "sha": "4a85b359cb1abb44a97fb90386c22142f9257a0e52f4c4b469767e00468fb302"
+   "size": 3885157,
+   "sha": "401822c63de5b216aae97393468022f69ee6565eabaa0ac10fc4a816b5acbfc5"
   },
   {
    "p": "privacy-policy.html",
