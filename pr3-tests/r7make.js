@@ -22,7 +22,7 @@ const P = {
   /* a real bill without tax: 0% goods, total tax 0.00 printed */
   r7_tax0ok: bill({ no:'TZ-3', d:'2026-07-05', it:[['Wheat Seed', '01012100', 4, 25, 0]], tax:[['Total Tax', 0]], tot:100 }),
 };
-(async () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mk7-')), port = 9900 + Math.floor(Math.random() * 90), p = spawn(BR, ['--headless=new', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost , EXCLUDE *.localhost', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', 'about:blank'], { stdio:'ignore' }); let l;
+(async () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mk7-')), port = 9900 + Math.floor(Math.random() * 90), p = spawn(BR, ['--headless=new', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=127.0.0.1;localhost;*.localhost', '--remote-debugging-port=' + port, '--user-data-dir=' + dir, '--no-first-run', 'about:blank'], { stdio:'ignore' }); let l;
   for(let i = 0; i < 40 && !l; i++){ await wait(300); try{ l = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); }catch(e){} }
   const ws = new WebSocket(l.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let id = 0; const cb = {}; ws.onmessage = m => { const d = JSON.parse(m.data); if(d.id && cb[d.id]) cb[d.id](d); };
   const send = (m, q) => new Promise(r => { cb[++id] = r; ws.send(JSON.stringify({ id, method:m, params:q || {} })); }); const fid = (await send('Page.getFrameTree')).result.frameTree.frame.id;
