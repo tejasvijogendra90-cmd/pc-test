@@ -1,0 +1,9 @@
+PASS v1 the balance of every customer and supplier :: {"n":66,"bad":[]}
+PASS v2 the stock of every item on eight days, at the start and now: the same to the last digit :: {"n":344,"bad":[]}
+PASS v3 the value of the stock by both ways of valuing, with the walk and without it :: {"n":258,"bad":[]}
+PASS v4 cost and profit of what was sold, item looked up either way :: {"n":1200,"bad":[]}
+PASS v5 two items with one id: the slow and sure way is used :: {"n":43,"bad":[]}
+PASS v6 free numbers inside the series: the same list as before, holes and deleted ones :: {"n":1,"bad":[]}
+PASS v7 two lakh bills in one series: free numbers, the place of a bill and the cash book work and are quick :: {"n":1,"ms":556,"bad":[]}
+PASS no error in the browser console :: []
+== r132: 8 of 8 passed

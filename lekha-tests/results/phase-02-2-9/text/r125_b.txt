@@ -1,0 +1,10 @@
+NOT TESTED the Windows program: this computer does not let an unsigned program run (UNKNOWN)
+PASS c1 without the program no page asks this computer anything, also not at a login :: [0,null]
+PASS c2 an account is made and the plan for several people bought :: true
+PASS c3 opened from the shortcut of the program: the app knows the computer by itself and says so :: [true,true]
+PASS c4 the page shows the numbers and the history :: [6,true,true]
+PASS c5 practice data is there in two places of the browser beside the real data :: [true,true]
+PASS c6 the page of the uninstaller asks first; "keep" erases nothing :: [true,true]
+PASS c7 taken off with "erase": the uninstaller waits, the page erases only the practice data and tells it :: ["cleaned",0,0,true]
+PASS console no error in the browser console :: []
+== r125 b: 8 of 8 passed

@@ -1,0 +1,15 @@
+NOT TESTED the Windows program: this computer does not let an unsigned program run (UNKNOWN)
+PASS b1 the small program answers the app's page, and its key stays the same after a restart :: [true,true]
+PASS b2 other pages, pages without a name and other words get nothing :: ["origin","origin","word","word"]
+PASS b4 a browser that is logged in already is known as this computer as soon as the program is there; the second one is the same computer without a code :: [1,1,1,true,2]
+PASS b5 a proof made for one browser is of no use to another, nor a false one :: ["computer","computer"]
+PASS b6 two browsers joined with a code before stay together when the program comes :: [1,2,true]
+PASS b7 a blocked computer stays blocked, also for a new browser on it :: ["device_blocked","device_blocked"]
+PASS b20 one licence 15, two 30, three 45, four 60, five 75 computers :: [15,30,45,60,75]
+PASS b21 75 computers come in, the 76th does not (Simulated) :: [75,0,"FULL",75]
+PASS b22 two computers ask for the last place at the same moment: only one gets it (20 times) :: [20,0]
+PASS b23 the counts of the page: all, working, open now, closed now, free, blocked :: [true,74,1,0,1,true]
+PASS b24 every licence keeps its own dates; when fewer remain the owner chooses, and no data is taken away :: [5,true,30,"devices",30,true]
+PASS b25 the history shows what was done with the computers, newest first, and nothing of another account :: [true,true,true,0]
+PASS b26 nothing needless is kept about a computer :: ["ask","customer","first","id","ip","key","last","main","name","odd","off","off_why","pc","st","sure","who"]
+== r125 a: 13 of 13 passed

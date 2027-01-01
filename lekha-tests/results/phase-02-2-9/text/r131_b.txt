@@ -1,0 +1,4 @@
+PASS p1 counted at counter 1 by the owner, seen by the accountant at counter 2 :: {"v":900,"n":1}
+PASS p2 the cashier, who may not see the cash book, does not get it from the network either, and cannot write it :: [0,true,1]
+PASS p3 an entry above the limit waits with the service: the rule of the owner names it; after the yes there is nothing :: {"a":1,"t":true,"b":0}
+== r131b: 3 of 3 passed

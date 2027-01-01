@@ -1,0 +1,15 @@
+PASS s1 while the trouble is written the likely answers stand below; one is opened from there :: [true,true]
+PASS s2 "still there": nothing has to be written again, and the answer that was tried goes along :: ["बिल का प्रिंट नहीं निकलता, दो बार दबाया",true,1]
+PASS s3 "solved": no complaint is made and the draft is gone :: [1,null]
+PASS s4 the same trouble again: the open complaint is shown, and nothing is made yet :: [true,1]
+PASS s5 added to it: the words stand in the old complaint :: [1,true]
+PASS s6 or "this is a different one": a new complaint :: 2
+PASS s7 the state is told in the words of the brief :: [["New","Received","Under review","Waiting for your answer","Being worked on","Closed","Open again"]]
+PASS d1 the first page has the money, the complaints, the plans that end and the space :: [true,true]
+PASS d2 a complaint number typed into the box finds its customer :: [true,true]
+PASS d3 reminders: the page says that nothing is sent from it :: [true,true]
+PASS d4 the dictionary of codes :: [true,true]
+PASS d5 a ready answer: those of the subject first; it is changed before it is sent :: [true,true]
+PASS d6 the verification centre shows how many wait :: true
+PASS console no error in the browser console :: []
+== r130b: 14 of 14 passed

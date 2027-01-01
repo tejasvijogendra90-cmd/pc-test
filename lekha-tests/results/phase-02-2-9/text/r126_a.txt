@@ -1,0 +1,12 @@
+PASS d1 nine roles: make a bill, change it, delete it, purchase, receipt, stock, settings, see the purchase rate :: {"admin":"ok ok ok ok ok ok ok 1","accountant":"ok ok RIGHT ok ok RIGHT RIGHT 1","biller":"ok ok RIGHT RIGHT ok RIGHT RIGHT 0","cashier":"ok RIGHT RIGHT RIGHT ok RIGHT RIGHT 0","purchase":"RIGHT RIGHT RIGHT ok RIGHT RIGH
+PASS d2 export, backup, bringing back, people and the record: only who may :: {"biller":"RIGHT RIGHT RIGHT RIGHT RIGHT","auditor":"ok RIGHT RIGHT RIGHT ok","accountant":"ok ok RIGHT RIGHT ok"}
+PASS d3 the most discount of one person: 5 % passes, 6 % waits for the owner; another person with the rule of the shop (10 %) passes 6 % :: ["ok","wait",5,"ok","wait"]
+PASS d4 the limit is seen with the person and may be taken away again; a wrong number is not taken :: [5,null,null]
+PASS d5 an old date: allowed, refused by days, allowed for who has the right :: ["wait","ok"]
+PASS e1 found by kind of work: made, changed, cancelled, stock, discount, people :: [true,true,true,true,true,true]
+PASS e2 found by computer, person, voucher and day; the line says who, where, when, before and after :: [true,true,1,0,true]
+PASS e3 nobody can change or wipe the record: not through the service, not in the file itself :: ["NONE","kept","kept",true]
+PASS e4 no password in the record, also when one is changed :: [0,true]
+PASS c1 one receipt, its button pressed ten times and the answer lost twice: written once :: [1,10]
+PASS d6 a company is closed only by the owner, with its name and the password; a checked backup first; nothing is erased; the server computer opens it again :: ["RIGHT","BAD","BAD",true,true,"NOCO",true,true]
+== r126a: 11 of 11 passed
