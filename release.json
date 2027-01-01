@@ -9,6 +9,8 @@
   "60 तरह के कारोबार के तैयार डिज़ाइन: कंपनी बनाते समय अपना कारोबार चुनें (किराना, दवा, कपड़ा, मोबाइल…) और बिल की असली झलक वहीं देखें। एक कंपनी में दो-तीन कारोबार भी चलेंगे।",
   "A3 से 58 mm रोल तक हर काग़ज़, एक A4 पर 2 या 4 बिल, असली / दूसरी / ट्रांसपोर्ट कॉपी, और प्रिंट, PDF, ट्रांसपोर्ट के लिए अलग-अलग डिज़ाइन।",
   "अपने संदेश और अपने फ़ील्ड: त्योहार की शुभकामना तारीख़ से ख़ुद शुरू और बंद हो, और गाड़ी नंबर, IMEI, डॉक्टर जैसे खाने बिल में ख़ुद जोड़ें।",
+  "PDF के शब्द अब असली हैं: बिल या रिपोर्ट की PDF में Ctrl + F से ग्राहक, सामान या रक़म खोजें और चुनकर कॉपी करें। हिंदी, अंग्रेज़ी और ₹ तीनों।",
+  "बदलाव के रिकॉर्ड पर मुहर: कोई पुरानी एंट्री बदले, हटाए या बीच में जोड़े तो लाल सूचना आती है।",
   "अब पूरा काम सिर्फ़ keyboard से: ↑ ↓ ← → से चलें, Enter से खोलें या अगले खाने पर जाएँ, Shift + Enter से पिछले खाने पर, Esc से एक क़दम वापस। चुनी हुई चीज़ पर मोटी नारंगी रेखा दिखती है।",
   "रिपोर्ट की लाइन पर Enter (या mouse से दबाने) पर उसका खाता और असली बिल खुलता है; Esc से उसी लाइन पर वापस।",
   "Ctrl + / से \"कीबोर्ड मदद\": हर शॉर्टकट की सूची, और अपनी पसंद की key चुनने का तरीका।",
@@ -45,6 +47,9 @@
   "कैश बुक में \"कैश मिलान\": गल्ले का पैसा गिनकर लिखें, बही से कितना कम या ज़्यादा है, दिख जाता है।",
   "चार नए ऑटोमेशन: कैश का अंतर, मंज़ूरी की प्रतीक्षा, एक जैसा बिल दो बार, और अलग सी एंट्री। ऐप बंद हो तब क्या चलता है, यह भी वहीं लिखा है।",
   "कई कंप्यूटर के साझा काम में दो नई भूमिकाएँ, एक व्यक्ति की सबसे ज़्यादा छूट, और रिकॉर्ड में कंप्यूटर और काम के हिसाब से खोज।",
+  "\"सेव हो गया\" अब तभी आता है जब बिल सच में लिख जाए। कंप्यूटर में जगह भर जाए तो साफ़ बताया जाता है, फ़ॉर्म वैसा ही रहता है और आधा बिल या आधा स्टॉक कभी नहीं बनता।",
+  "बहुत बड़ी किताब में रिपोर्टें और तेज़: ट्रायल बैलेंस, बैलेंस शीट, बाक़ी की सूची और अगला बिल।",
+  "सेवा (सर्विस) की वापसी पर अब उसका स्टॉक नहीं बनता।",
   "बहुत बड़ी किताब (50,000 बिल से ऊपर) में अगला बिल, लेजर और स्टॉक रिपोर्ट अब तुरंत खुलते हैं।",
   "बैकअप वापस लाते समय ऐप अब कंपनी की पहचान देखता है: दूसरी कंपनी का, अधूरा या बदला हुआ बैकअप रुकता है, दो किताबें कभी नहीं मिलतीं, और पहले मौजूदा किताब की सुरक्षित प्रति बनती है।",
   "तारीख़ में अब वही दिन लिया जाता है जो कैलेंडर में हो (31 फ़रवरी नहीं), और हाथ से लिखते समय दिन पहले आता है।",
@@ -64,6 +69,8 @@
   "Ready designs for 60 kinds of business: choose your business while creating the company and see the real bill at once. One company may have two or three businesses.",
   "Every paper from A3 to a 58 mm roll, 2 or 4 bills on one A4, original / duplicate / transport copies, and separate designs for print, PDF and transport.",
   "Your own messages and fields: a festival greeting starts and ends by its dates, and boxes such as vehicle number, IMEI or doctor are added to the bill by you.",
+  "The words of a PDF are real now: search a bill or report for a customer, item or amount with Ctrl + F, and select and copy. Hindi, English and ₹ all work.",
+  "Seals on the change log: if an older entry is changed, taken out or put in between, a red notice comes.",
   "All work with the keyboard alone: move with ↑ ↓ ← →, open or go to the next box with Enter, go to the box before with Shift + Enter, one step back with Esc. The chosen thing has a thick orange border.",
   "Enter (or a click) on a line of a report opens its account and the real bill; Esc comes back to the same line.",
   "Ctrl + / opens \"Keyboard help\": a list of every shortcut, and a way to choose your own keys.",
@@ -100,6 +107,9 @@
   "\"Match the cash\" in the cash book: count the cash box and see how much less or more it is than the book.",
   "Four new automations: cash difference, waiting for approval, the same bill twice, and an unusual entry. What works while the app is closed is written there too.",
   "In shared work on several computers: two more roles, the most discount of one person, and a record that can be searched by computer and kind of work.",
+  "\"Saved\" now comes only when the bill is really written. If the computer is full you are told plainly, the form stays as it is, and no half bill or half stock is ever made.",
+  "Reports of a very big book are quicker: trial balance, balance sheet, list of dues and the next bill.",
+  "A service that is returned no longer gets a stock.",
   "With a very big book (above 50,000 bills) the next bill, the ledger and the stock report now open at once.",
   "When a backup is brought back the app now checks the identity of the company: a backup of another company, or one cut short or changed, is stopped; two books are never joined; and a safe copy of the present book is made first.",
   "Only a day that is in the calendar is taken now (not 31 February), and a typed date starts with the day.",
@@ -117,8 +127,8 @@
  "files": [
   {
    "p": "index.html",
-   "size": 3415052,
-   "sha": "b1dd37f6d125496ebc95dce888a68c8d795689f3981afcadcc4f0471fbfdcc02"
+   "size": 3418253,
+   "sha": "e49a101418a62f046d0bf2f7399446b2737440f8917e5b0b283a9d3889ce2b1a"
   },
   {
    "p": "manifest.json",
@@ -157,13 +167,13 @@
   },
   {
    "p": "guide-pc-hi.pdf",
-   "size": 4086063,
-   "sha": "b9fbbaca34724ad879e81bb748a4cdbaef19551cc0d0ba095083a8b3807aa76c"
+   "size": 4094483,
+   "sha": "773cf31a07c6016dbb48430e770e4b2c4e60bdffb6ce43382f347d7191479bd7"
   },
   {
    "p": "guide-pc-en.pdf",
-   "size": 3885157,
-   "sha": "401822c63de5b216aae97393468022f69ee6565eabaa0ac10fc4a816b5acbfc5"
+   "size": 3888834,
+   "sha": "2cad8e71513d6ee7f95f0b6ba7eb61dc4b9f4ce875ab673a0dab069b9ffd2dfa"
   },
   {
    "p": "privacy-policy.html",
