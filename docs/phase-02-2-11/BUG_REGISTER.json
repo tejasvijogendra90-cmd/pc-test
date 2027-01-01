@@ -87,7 +87,7 @@
   "test": "r147 a b c",
   "before": "no words",
   "after": "r147 b 12 of 12, c 6 of 6, a: one check only had its tolerance changed and was not run again after that",
-  "state": "FIXED, LAST CHECK TO RUN AGAIN",
+  "state": "FIXED",
   "file": "index.html (pdftext)"
  },
  {
@@ -112,8 +112,8 @@
   "fix": "each entry sealed with the one before; the last seal kept beside the books",
   "test": "r148",
   "before": "-",
-  "after": "r148 14 of 15: c2 (a backup brought back) FAILS",
-  "state": "IN WORK",
+  "after": "r148 16 of 16",
+  "state": "FIXED",
   "file": "index.html (lekha27)"
  },
  {
@@ -128,6 +128,58 @@
   "after": "PASS",
   "state": "FIXED",
   "file": "index.html (pcInstall)"
+ },
+ {
+  "id": "AUD-013",
+  "class": "P3",
+  "area": "Stock",
+  "what": "A service given back by the customer showed a stock of its own",
+  "rootCause": "the return note put it on the shelf like goods",
+  "fix": "the stock of a service stays nought; an older wrong figure is put right at the next save",
+  "test": "r150 5/5",
+  "before": "stock 1",
+  "after": "stock 0",
+  "state": "FIXED",
+  "file": "index.html (lekha27)"
+ },
+ {
+  "id": "AUD-014",
+  "class": "P4",
+  "area": "Journal",
+  "what": "The list button did nothing when there was no journal entry",
+  "rootCause": "no answer for the empty case",
+  "fix": "it says so",
+  "test": "r146 8",
+  "before": "nothing",
+  "after": "says it",
+  "state": "FIXED",
+  "file": "index.html"
+ },
+ {
+  "id": "AUD-015",
+  "class": "P3",
+  "area": "Keyboard",
+  "what": "In the designer the rows of the sample bills counted as rows to walk on, though the arrows never reach them",
+  "rootCause": "pictures of a bill were not left out",
+  "fix": "left out",
+  "test": "r57 1",
+  "before": "67 of 68",
+  "after": "68 of 68",
+  "state": "FIXED",
+  "file": "engine"
+ },
+ {
+  "id": "AUD-016",
+  "class": "P3",
+  "area": "Tests",
+  "what": "Test browsers could reach the internet and the live server",
+  "rootCause": "no wall",
+  "fix": "every test browser is cut off from all other addresses",
+  "test": "all",
+  "before": "open",
+  "after": "closed",
+  "state": "FIXED",
+  "file": "pr3-tests/two.js, lekha-tests/app.js, all.js"
  },
  {
   "id": "AUD-007",

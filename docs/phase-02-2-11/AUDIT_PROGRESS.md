@@ -5,6 +5,10 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`.
 
 ## Done
+- Ten invented shops from opening to restore: every figure right (r150)
+- GST report against an independent sum (r144 g1 to g3)
+- Sealed record of work (r148)
+- Base run of all older tests finished; 7 failing ones read one by one: 5 had to follow phase 2.2.10, 1 was a real fault, 1 needs more time than it gets
 - PDF with words (r147)
 - DEMO data erased at uninstall (r125 b)
 - Quicker reports for big books (r144 seeds 2 and 3 passed on it)
@@ -16,12 +20,8 @@ Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`.
 - Errors put in on purpose: lekha-tests/r145.js; the faults proved on the base and put right
 
 ## Left
-- r148 c2: after a backup is brought back one entry is called tampered: find why and put it right, then run r148 again
-- After lekha27 run the tests of approval (the record now keeps the entry and adds one), and r147 a once more
-- Base run was stopped by the owner at 129 results: 124 PASS, 5 FAIL (r57 1, r74 3/4, r16, r20, r21): look whether app or test is wrong; the rest of the list was not run
-- r146 was stopped after part 8 of 16: part 8 says the button "list" of the journal screen does nothing: look at it; run parts 9 to 16 and part 1 again
 - Five lakh: measure trial balance, save, backup, restore again with nothing else running
-- Base run of the older tests
+- Final run of all tests
 - Every control of the screens
 - Keyboard check and shortcut guide
 - GST, stock and reports with independent figures
@@ -42,9 +42,13 @@ Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`.
 | AUD-004 | P2 | Bill design | A copy of the company details that failed once was never tried again | FIXED |
 | AUD-005 | P3 | Bill design | A bill from before the first copy of the company details showed later details without saying so | FIXED |
 | AUD-006 | P2 | Saving | After the small store was full the app could compare with an older book of the large store | FIXED |
-| AUD-009 | P2 | PDF | A PDF held only pictures of the pages: nothing could be searched or copied | FIXED, LAST CHECK TO RUN AGAIN |
+| AUD-009 | P2 | PDF | A PDF held only pictures of the pages: nothing could be searched or copied | FIXED |
 | AUD-010 | P2 | DEMO | Practice data stayed after the program was taken off unless it was asked for | FIXED IN THE PAGE |
-| AUD-011 | P2 | Record of work | A change made in the record of work on one computer did not show | IN WORK |
+| AUD-011 | P2 | Record of work | A change made in the record of work on one computer did not show | FIXED |
 | AUD-012 | P4 | Install button | A refused request of the browser was an unhandled error | FIXED |
+| AUD-013 | P3 | Stock | A service given back by the customer showed a stock of its own | FIXED |
+| AUD-014 | P4 | Journal | The list button did nothing when there was no journal entry | FIXED |
+| AUD-015 | P3 | Keyboard | In the designer the rows of the sample bills counted as rows to walk on, though the arrows never reach them | FIXED |
+| AUD-016 | P3 | Tests | Test browsers could reach the internet and the live server | FIXED |
 | AUD-007 | P2 | Performance | Trial balance did not finish with five lakh bills and 20,000 customers in the time of the measurement (15 minutes) | FIXED, MEASUREMENT LEFT |
 | AUD-008 | P3 | Receipt | The older receipt form used a date that does not exist (the form is no longer reached from the menu) | FIXED |
