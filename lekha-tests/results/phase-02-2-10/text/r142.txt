@@ -1,0 +1,15 @@
+PASS u1 left, centre, right, top, middle, bottom: the edges are in one line :: expected [1,1,1,1,1,1] · actual [1,1,1,1,1,1]
+PASS u2 equal space between three parts, across and down :: expected [true,true] · actual [true,true]
+PASS u3 bring to front, send to back :: expected ["q0","q0"] · actual ["q0","q0"]
+PASS u4 group and ungroup; lock and unlock :: expected [1,0,3,0] · actual [1,0,3,0]
+PASS u5 a part dragged near another one is pulled to its line; switched off it is not :: expected [true,true] · actual [true,true]
+PASS u6 zoom in, zoom out, fit to width, fit to page :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS u7 ruler is drawn in mm and can be switched off :: expected [true,false] · actual [true,false]
+PASS u8 the whole preview shows every page of a long sample :: expected true · actual true
+PASS u9 sixteen things can be put on the page by a press :: expected [] · actual []
+PASS u10 Ctrl+S saves the design :: expected true · actual true
+PASS u11 product labels and price tags are really made, each in its own size, also without a barcode :: expected [["label",true],["tag",true]] · actual [["label",true],["tag",true]]
+PASS u12 reminder letter of a customer: each unpaid bill and the sum of the ledger :: expected [true,true,true] · actual [true,true,true]
+PASS u13 a design for tax invoices only and one for bills of supply only: each bill takes its own, the rest the common one :: expected ["TAX","BOS",true] · actual ["TAX","BOS",true]
+PASS no error in the browser console :: []
+== r142: 14 of 14 passed

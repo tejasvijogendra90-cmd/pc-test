@@ -1,0 +1,5 @@
+PASS c1 the business and its bill: 15 sizes :: expected [] · actual []
+PASS c2 print and PDF: 15 sizes :: expected [] · actual []
+PASS c3 the designer: 15 sizes :: expected [] · actual []
+PASS no error in the browser console :: []
+== r140c: 4 of 4 passed

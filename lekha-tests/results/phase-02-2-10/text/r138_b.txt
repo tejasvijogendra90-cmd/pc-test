@@ -1,0 +1,16 @@
+PASS b-a4 PDF page in the real size: a4 :: expected [210,297] · actual [210,297]
+PASS b-a5 PDF page in the real size: a5 :: expected [148,210] · actual [148,210]
+PASS b-a6 PDF page in the real size: a6 :: expected [105,148] · actual [105,148]
+PASS b-half PDF page in the real size: half :: expected [210,148.5] · actual [210,148.5]
+PASS b-letter PDF page in the real size: letter :: expected [215.9,279.4] · actual [215.9,279.4]
+PASS b-dot PDF page in the real size: dot :: expected [241.3,279.4] · actual [241.3,279.4]
+PASS b-th80 PDF of a roll: 80 mm wide, as long as the bill :: expected true · actual true
+PASS b50 50 items: two pages in the PDF :: expected 2 · actual 2
+PASS    445 KB, 424 ms
+PASS b500 500 items: every page in the PDF :: expected 12 · actual 12
+PASS    3717 KB, 1561 ms
+PASS b-note credit and debit note show the number and day of the original bill :: expected [true,true] · actual [true,true]
+PASS b-num receipt, payment, credit and debit note, journal: the number and the day stand on it in every style :: expected [] · actual []
+PASS b-line the picture in the PDF is not empty: dark points stand on the page :: expected true · actual true
+PASS no error in the browser console :: []
+== r138b: 15 of 15 passed

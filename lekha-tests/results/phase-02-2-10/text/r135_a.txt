@@ -1,0 +1,7 @@
+PASS a1 60 kinds of business, each with a Hindi and an English name, words to find it by and a design :: expected [60,0] · actual [60,0]
+PASS a2 a ready design for every business: made, drawn, and it passes the app's own check of needed information :: expected [] · actual []
+PASS a3 main businesses have 3 to 5 designs of their own, every other at least one; all twelve styles exist :: expected [true,12] · actual [true,12]
+PASS a4 the search understands Hindi, English and everyday spelling :: expected ["किराना स्टोर","किराना स्टोर","मेडिकल स्टोर","मेडिकल स्टोर","मोबाइल दुकान","ज्वेलरी","डेयरी","वाहन सर्विस सेंटर"] · actual ["किराना स्टोर","किराना स्टोर","मेडिकल स्टोर","मेडिकल स्टोर","मोबाइल दुकान","ज्वेलरी","डेयरी","वाहन सर्विस सेंटर"]
+PASS a5 when it is not sure it says so, and nonsense finds nothing :: expected [false,0] · actual [false,0]
+PASS no error in the browser console :: []
+== r135a: 6 of 6 passed

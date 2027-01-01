@@ -1,0 +1,6 @@
+PASS d1 DEMO: the layer stands on every page of every style, also on a roll :: expected [] · actual []
+PASS d2 a design that tries to cover it (a white box over the whole page, highest layer) stays under it :: expected true · actual true
+PASS d3 printed and as PDF: the layer is there too :: expected [true,true] · actual [true,true]
+PASS d4 the designer opens in the DEMO as well :: expected "dz" · actual "dz"
+PASS no error in the browser console :: []
+== r138d: 5 of 5 passed

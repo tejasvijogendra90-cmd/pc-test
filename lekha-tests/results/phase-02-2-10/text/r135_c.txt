@@ -1,0 +1,32 @@
+PASS c1simple 1 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 159 ms
+PASS c1detail 1 items, detail: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 65 ms
+PASS c1premium 1 items, premium: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 72 ms
+PASS c5simple 5 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 17 ms
+PASS c5detail 5 items, detail: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 21 ms
+PASS c5premium 5 items, premium: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 1, 17 ms
+PASS c50simple 50 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 2, 338 ms
+PASS c50detail 50 items, detail: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 2, 181 ms
+PASS c50premium 50 items, premium: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 2, 197 ms
+PASS c100simple 100 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 3, 156 ms
+PASS c100detail 100 items, detail: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 3, 148 ms
+PASS c100premium 100 items, premium: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 3, 180 ms
+PASS c500simple 500 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 12, 158 ms
+PASS c1000simple 1000 items, simple: each printed once, the total on the last page only, pages numbered :: expected [true,true,true,true] · actual [true,true,true,true]
+PASS    pages 24, 335 ms
+PASS c8 nothing runs out of the page: every box ends above the lower edge :: expected [] · actual []
+PASS c9 carried forward and brought forward agree from page to page :: expected true · actual true
+PASS no error in the browser console :: []
+== r135c: 31 of 31 passed

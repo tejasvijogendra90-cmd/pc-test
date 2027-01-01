@@ -1,0 +1,7 @@
+PASS b1 my businesses: 15 sizes :: expected [] · actual []
+PASS b2 messages: 15 sizes :: expected [] · actual []
+PASS b3 own fields: 15 sizes :: expected [] · actual []
+PASS b4 a new message: 15 sizes :: expected [] · actual []
+PASS b5 a new field: 15 sizes :: expected [] · actual []
+PASS no error in the browser console :: []
+== r140b: 6 of 6 passed
