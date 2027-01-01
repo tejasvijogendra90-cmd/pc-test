@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `1616789`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
@@ -38,6 +38,7 @@ None.
 ## Run a second time
 - r54 a: first FAIL (FAIL gstr: the line is there :: {"tag":"TR","id":"","d":{},"v":"","t":"बिक्री (B2B + B2C)\t₹500.00\t₹0.00\t₹0.00\t₹0.00","cls":"line knR","seen":true,"tab":"gstr"}), again PASS
 - r54 b: first PASS (), again PASS
+- r114: first PASS (), again PASS
 - r115: first FAIL (FAIL f1 the notice of what is new waits until the whole app has been read, and then comes :: expected [0,1] · actual [0,0]), again PASS
 - r9: first FAIL (FAIL B2 the write fails: told in one language, the new shop stays empty (screen and stored copy) :: ["RB-DB-001: Not saved, nothing changed: could not be written on this computer"]), again PASS
 
@@ -187,7 +188,7 @@ No test was taken out. The changes follow the new orders of the brief; one check
 | r112 | PASS | 33 | 11 |
 | r111 | PASS | 42 | 20 |
 | r113 | PASS | 63 | 11 |
-| r114 | PASS | 53 | 35 |
+| r114 | PASS | 53 | 23 |
 | r115 | PASS | 25 | 16 |
 | r117 | PASS | 7 | 8 |
 | r116 | PASS | 32 | 19 |
