@@ -1,4 +1,9 @@
 [
+ "r148 c2: after a backup is brought back one entry is called tampered: find why and put it right, then run r148 again",
+ "After lekha27 run the tests of approval (the record now keeps the entry and adds one), and r147 a once more",
+ "Base run was stopped by the owner at 129 results: 124 PASS, 5 FAIL (r57 1, r74 3/4, r16, r20, r21): look whether app or test is wrong; the rest of the list was not run",
+ "r146 was stopped after part 8 of 16: part 8 says the button \"list\" of the journal screen does nothing: look at it; run parts 9 to 16 and part 1 again",
+ "Five lakh: measure trial balance, save, backup, restore again with nothing else running",
  "Base run of the older tests",
  "Every control of the screens",
  "Keyboard check and shortcut guide",

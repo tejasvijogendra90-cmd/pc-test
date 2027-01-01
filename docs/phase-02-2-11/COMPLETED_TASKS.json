@@ -1,4 +1,8 @@
 [
+ "PDF with words (r147)",
+ "DEMO data erased at uninstall (r125 b)",
+ "Quicker reports for big books (r144 seeds 2 and 3 passed on it)",
+ "Every control of every screen: test made (r146); frame, new and cust passed",
  "Base 0b81c53 checked: all earlier phases are in it; work tree clean",
  "Requirement matrix built from the briefs and the status papers",
  "Code read as a syntax tree: tools/code-audit.js",
