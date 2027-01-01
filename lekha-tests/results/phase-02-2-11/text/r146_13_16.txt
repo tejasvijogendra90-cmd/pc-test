@@ -1,0 +1,6 @@
+by level 27 71 26
+FAIL ui every control of 4 screens (124 controls) does something and nothing breaks :: expected [] · actual [["cust","शेयर करें","NOTHING HAPPENS"]]
+seconds 76 bad 1 not reached again 4 [["aled","sys:bank"],["aled",""],["aled",""],["tds",""]]
+   ["cust","शेयर करें","NOTHING HAPPENS"]
+PASS no error in the browser console :: []
+== r146: 1 of 2 passed

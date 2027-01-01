@@ -1,0 +1,23 @@
+PASS कपड़ा: 1 business chosen, its bill design is in place :: expected [true,true] · actual [true,true]
+PASS कपड़ा: 2 purchase on credit saved :: expected true · actual true
+PASS कपड़ा: 3 purchase in cash saved :: expected true · actual true
+PASS कपड़ा: 4 sale in cash saved :: expected true · actual true
+PASS कपड़ा: 5 sale on credit: the total of the bill :: expected 6159.16 · actual 6159.16
+PASS कपड़ा: 6 sale return saved :: expected "" · actual ""
+PASS कपड़ा: 7 purchase return saved :: expected "" · actual ""
+PASS कपड़ा: 8 cash, dues, sales, purchase, stock, GST, trial balance, balance sheet, the app's own check :: expected {"cash":501974.6,"cust":2940.44,"sup":21892.9,"sales":8036.44,"purch":23014.88,"stock":[43,176.25],"gOut":401.82,"gIn":1150.74,"tb":0,"bs":0,"wrong":0} · actual {"cash":501974.6,"cust":2940.44,"sup":21892.9,"sales":8036.44,"purch":23014.88,"stock":[43,176.25],"gOut":401.82,"gIn":1150.74,"tb":0,"bs":0,"wrong":0}
+PASS कपड़ा: 9 day book of the whole time: money in less money out is the change of cash :: expected 1974.6 · actual 1974.6
+PASS कपड़ा: 10 the printed bill has both goods, the customer, number and total :: expected [true,true,true,true,true,false] · actual [true,true,true,true,true,false]
+PASS कपड़ा: 11 the PDF of it can be searched for the goods and the total :: expected [true,true,true] · actual [true,true,true]
+PASS कपड़ा: 12 the books were damaged, the backup was brought back, the app opened again: every figure as before :: expected [true,{"cash":501974.6,"cust":2940.44,"sup":21892.9,"sales":8036.44,"purch":23014.88,"stock":[43,176.25],"gOut":401.82,"gIn":1150.74,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true] · actual [true,{"cash":501974.6,"cust":2940.44,"sup":21892.9,"sales":8036.44,"purch":23014.88,"stock":[43,176.25],"gOut":401.82,"gIn":1150.74,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true]
+PASS सर्विस: 1 business chosen, its bill design is in place :: expected [true,true] · actual [true,true]
+PASS सर्विस: 4 sale in cash saved :: expected true · actual true
+PASS सर्विस: 5 sale on credit: the total of the bill :: expected 18585 · actual 18585
+PASS सर्विस: 6 sale return saved :: expected "" · actual ""
+PASS सर्विस: 8 cash, dues, sales, purchase, stock, GST, trial balance, balance sheet, the app's own check :: expected {"cash":516213.5,"cust":9676,"sup":0,"sales":23000,"purch":0,"stock":[0,0],"gOut":4140,"gIn":0,"tb":0,"bs":0,"wrong":0} · actual {"cash":516213.5,"cust":9676,"sup":0,"sales":23000,"purch":0,"stock":[0,0],"gOut":4140,"gIn":0,"tb":0,"bs":0,"wrong":0}
+PASS सर्विस: 9 day book of the whole time: money in less money out is the change of cash :: expected 16213.5 · actual 16213.5
+PASS सर्विस: 10 the printed bill has both goods, the customer, number and total :: expected [true,true,true,true,true,false] · actual [true,true,true,true,true,false]
+PASS सर्विस: 11 the PDF of it can be searched for the goods and the total :: expected [true,true,true] · actual [true,true,true]
+PASS सर्विस: 12 the books were damaged, the backup was brought back, the app opened again: every figure as before :: expected [true,{"cash":516213.5,"cust":9676,"sup":0,"sales":23000,"purch":0,"stock":[0,0],"gOut":4140,"gIn":0,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true] · actual [true,{"cash":516213.5,"cust":9676,"sup":0,"sales":23000,"purch":0,"stock":[0,0],"gOut":4140,"gIn":0,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true]
+PASS no error in the browser console :: []
+== r150-5: 22 of 22 passed

@@ -1,0 +1,9 @@
+PASS a1 new bill: the bill itself is saved with the right total :: expected [2,157.5] · actual [2,157.5]
+PASS a2 the person is told that the record of the design is missing :: expected true · actual true
+PASS a3 a corrected bill keeps the design it was issued in :: expected [4,"dhh8fczcsfj6"] · actual [4,"dhh8fczcsfj6"]
+PASS a4 the record is made later by itself when nothing was changed in between :: expected true · actual true
+PASS a5 after a change of the design no false record is made, and the open bill says so :: expected [false,true] · actual [false,true]
+PASS a6 a copy of the company details that failed is tried again at the next save :: expected [1,true] · actual [1,true]
+PASS a7 after opening the app again :: expected [3,"dhh8fczcsfj6",true] · actual [3,"dhh8fczcsfj6",true]
+PASS no error in the browser console :: []
+== r145a: 8 of 8 passed
