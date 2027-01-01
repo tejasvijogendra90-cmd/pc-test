@@ -182,6 +182,45 @@
   "file": "pr3-tests/two.js, lekha-tests/app.js, all.js"
  },
  {
+  "id": "AUD-017",
+  "class": "P3",
+  "area": "Backup",
+  "what": "When the drive was pulled out while a backup was written, the message was an English word of the browser",
+  "rootCause": "the error was shown as it came",
+  "fix": "said in the language of the person, with what to do",
+  "test": "r145 f",
+  "before": "\"gone\"",
+  "after": "Hindi and English, with the next step",
+  "state": "FIXED",
+  "file": "index.html (bkErr)"
+ },
+ {
+  "id": "AUD-018",
+  "class": "P3",
+  "area": "Screens",
+  "what": "The button \"Open\" of the daily tasks was cut in a very small window (1024 x 768 at 175 per cent, English)",
+  "rootCause": "it was pressed together by the text",
+  "fix": "keeps its width",
+  "test": "r151 en 1/3",
+  "before": "cut",
+  "after": "not cut",
+  "state": "FIXED",
+  "file": "index.html (css2211)"
+ },
+ {
+  "id": "AUD-019",
+  "class": "P4",
+  "area": "Complaints",
+  "what": "Pictures of closed complaints stayed for ever",
+  "rootCause": "no rule",
+  "fix": "the owner can set the days",
+  "test": "r113 w1",
+  "before": "stays",
+  "after": "goes after the days",
+  "state": "FIXED",
+  "file": "commercial-service/pro.js, plans.js, panel.js"
+ },
+ {
   "id": "AUD-007",
   "class": "P2",
   "area": "Performance",
@@ -190,8 +229,8 @@
   "fix": "lookups by key, one reading for one report; quick and plain way compared in r144",
   "test": "vol 500000",
   "before": "not finished",
-  "after": "50,000 bills: trial balance 0.24 s, balance sheet 0.86 s; FIVE LAKH NOT MEASURED YET",
-  "state": "FIXED, MEASUREMENT LEFT",
+  "after": "about 3 seconds (PERFORMANCE_BEFORE_AFTER.md)",
+  "state": "FIXED",
   "file": "index.html"
  },
  {

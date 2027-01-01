@@ -50,5 +50,8 @@ Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`.
 | AUD-014 | P4 | Journal | The list button did nothing when there was no journal entry | FIXED |
 | AUD-015 | P3 | Keyboard | In the designer the rows of the sample bills counted as rows to walk on, though the arrows never reach them | FIXED |
 | AUD-016 | P3 | Tests | Test browsers could reach the internet and the live server | FIXED |
-| AUD-007 | P2 | Performance | Trial balance did not finish with five lakh bills and 20,000 customers in the time of the measurement (15 minutes) | FIXED, MEASUREMENT LEFT |
+| AUD-017 | P3 | Backup | When the drive was pulled out while a backup was written, the message was an English word of the browser | FIXED |
+| AUD-018 | P3 | Screens | The button "Open" of the daily tasks was cut in a very small window (1024 x 768 at 175 per cent, English) | FIXED |
+| AUD-019 | P4 | Complaints | Pictures of closed complaints stayed for ever | FIXED |
+| AUD-007 | P2 | Performance | Trial balance did not finish with five lakh bills and 20,000 customers in the time of the measurement (15 minutes) | FIXED |
 | AUD-008 | P3 | Receipt | The older receipt form used a date that does not exist (the form is no longer reached from the menu) | FIXED |
