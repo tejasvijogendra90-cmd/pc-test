@@ -8,7 +8,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 
 - Branch: `feature/pc-smart-business-bill-designer-phase-02-2-10`
 - Commit of program and tests: `00d0673`
-- Draft pull request: (added after the push)
+- Draft pull request: https://github.com/tejasvijogendra90-cmd/pc-test/pull/44
 - Way back: `149a0c3`
 
 **791 tasks: COMPLETE 777, PARTIAL 7, FAILED 0, BLOCKED 0, NOT TESTED 7, FUTURE PHASE 0.**
