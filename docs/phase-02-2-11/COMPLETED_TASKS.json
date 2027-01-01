@@ -1,0 +1,7 @@
+[
+ "Base 0b81c53 checked: all earlier phases are in it; work tree clean",
+ "Requirement matrix built from the briefs and the status papers",
+ "Code read as a syntax tree: tools/code-audit.js",
+ "Independent ledger with random work: lekha-tests/r144.js",
+ "Errors put in on purpose: lekha-tests/r145.js; the faults proved on the base and put right"
+]
