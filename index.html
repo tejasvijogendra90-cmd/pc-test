@@ -224,6 +224,7 @@ svg.donut{width:170px;height:170px;flex:none}.cslice{transition:transform .2s;tr
 .ulBox .green{width:100%;margin:0 0 6px}
 #svBar{position:fixed;left:0;right:0;top:0;z-index:9990;background:#b91c1c;color:#fff;padding:8px 14px;font-size:14px;line-height:1.5;text-align:center;box-shadow:0 2px 8px #0005}#svBar .sm{margin:0 0 0 6px;padding:4px 10px}@media print{#svBar{display:none}}
 .dzOld{background:#fff8e1;color:#5c4200;border:1px solid #e6c65c;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:13px;line-height:1.5}@media print{.dzOld{display:none}}
+.osRow{content-visibility:auto;contain-intrinsic-size:auto 96px}
 /* phase 2.2.10 */
 .bzPk{position:relative}.bzPk input{width:100%}.bzL{position:absolute;left:0;right:0;top:100%;z-index:40;max-height:300px;overflow:auto;background:#fff;border:1px solid #94a3b8;border-radius:8px;box-shadow:0 10px 24px rgba(15,23,42,.22)}.bzL button{display:block;width:100%;text-align:left;background:none;color:#0f172a;border:0;border-radius:0;margin:0;padding:8px 10px;font-weight:400}.bzL button.on,.bzL button:hover{background:#dbeafe}.bzN{margin:0;padding:8px 10px;background:#fef9c3;color:#713f12;font-size:13px}
 #modal.dzWide #modalBody{max-width:1240px;width:100%}.dzPwG{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:16px;align-items:start}.dzPwL label{display:block}.dzPwR{min-width:0;overflow:auto;max-height:calc(100vh - 130px);background:#e2e8f0;border-radius:10px;padding:12px}.cwG{grid-template-columns:minmax(300px,410px) minmax(0,1fr)}.cwTop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#0f172a}.cwBt{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cwBt button{margin:0}.cwLg{display:flex;gap:8px;align-items:center;margin:8px 0}.cwLg img{height:36px;border-radius:6px}.cwMo .chip{display:inline-flex;gap:4px;align-items:center;background:#e0e7ff;color:#1e1b4b;border-radius:999px;padding:2px 10px;margin:3px 4px 0 0}.cwMo .chip button{background:none;color:inherit;border:0;padding:0 4px;margin:0}
@@ -1221,8 +1222,8 @@ function svOk(at){ SV.ok = Math.max(SV.ok, at); SV.bad = ''; if(SV.onOk) SV.onOk
 function svBad(e){ SV.bad = e || Error('?'); SV.n++; saveDirty = true; if(SV.onBad) SV.onBad(e); }
 function flushSave(){ if(SH_ON) return shFlush();
   if(!saveDirty || SAVE_OFF || fyHold() || bkForeign()) return; saveDirty = false; clearTimeout(saveTimer); idGive(db);
-  const at = db.settings.savedAt = Math.max(Date.now(), (db.settings.savedAt || 0) + 1), str = JSON.stringify(db); let ok = true;
-  try{ localStorage.setItem(DB_KEY, str); localStorage.removeItem(DB_KEY + '_big'); }catch(e){ ok = false; try{ localStorage.setItem(DB_KEY + '_big', '1'); }catch(e2){} }
+  const at = db.settings.savedAt = Math.max(Date.now(), (db.settings.savedAt || 0) + 1), str = JSON.stringify(db); SV.str = str; let ok = true;
+  try{ if(str.length > 6e6) throw new DOMException('big', 'QuotaExceededError'); localStorage.setItem(DB_KEY, str); localStorage.removeItem(DB_KEY + '_big'); }catch(e){ ok = false; try{ localStorage.setItem(DB_KEY + '_big', '1'); }catch(e2){} }
   const put = idbOp('readwrite', st => { st.put(at, 'sv:' + DB_KEY); st.put(db.settings.rpn || 0, 'rpn:' + DB_KEY); return st.put(str, 'db:' + DB_KEY); });
   if(ok){ svOk(at); put.catch(() => {}); }
   /* too big for quick storage: the old copy there is replaced by a small marker only after the large store has really taken the data */
@@ -1322,12 +1323,13 @@ function setBackupMode(m){
 function digits(s){ return String(s||'').replace(/\D/g,''); }
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 /* Indian digit grouping: 100000 -> 1,00,000.00 */
-function money(n){ n = Number(n) || 0; return (n < -0.004 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+const NF2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 }), NF3 = new Intl.NumberFormat('en-IN', { maximumFractionDigits:3 });
+function money(n){ n = Number(n) || 0; return (n < -0.004 ? '-' : '') + '₹' + NF2.format(Math.abs(n)); }
 /* Dates are stored as YYYY-MM-DD and shown as DD/MM/YY */
 function fmtDate(ymd){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || '')); return m ? `${m[3]}/${m[2]}/${m[1].slice(2)}` : String(ymd || ''); }
 /* Bill time in the phone's own time format (12 or 24 hour, as set on the device) */
 function fmtTime(ts){ return ts ? new Date(ts).toLocaleTimeString(undefined, { hour:'numeric', minute:'2-digit' }) : ''; }
-function fmtQty(n){ return (Number(n)||0).toLocaleString('en-IN', { maximumFractionDigits:3 }); }
+function fmtQty(n){ return NF3.format(Number(n)||0); }
 /* Amount boxes show commas while typing; the stored value is always a plain number */
 function parseNum(v){ const n = Number(String(v ?? '').replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
 function fmtIn(v, neg){
@@ -11392,7 +11394,7 @@ function liveTake(raw){
 }
 /* one window writes at a time: before writing it first takes in whatever another window has written. On closing, the app's own quick save still runs. */
 { const o = flushSave; let q = null;
-  const write = () => { if(bkForeign()){ saveDirty = true; liveIn(); return; } db.settings.savedAt = Math.max(db.settings.savedAt || 0, LIVE.at, liveStored()); o(); LIVE.sid = bkSid(db); LIVE.at = db.settings.savedAt; LIVE.base = JSON.stringify(db); };
+  const write = () => { if(bkForeign()){ saveDirty = true; liveIn(); return; } db.settings.savedAt = Math.max(db.settings.savedAt || 0, LIVE.at, liveStored()); SV.str = ''; o(); LIVE.sid = bkSid(db); LIVE.at = db.settings.savedAt; LIVE.base = SV.str || JSON.stringify(db); SV.str = ''; };
   const plain = () => { if(liveStored() > LIVE.at){ const raw = localStorage.getItem(DB_KEY); if(/^\{"__idb":1/.test(raw)){ if(!liveBusy) liveIn().then(() => { if(saveDirty) flushSave(); }); return; } try{ liveTake(raw); }catch(e){ console.error('live:', e); } } write(); };
   flushSave = function(){
     if(!saveDirty || SAVE_OFF || q || fyHold()) return; if(window._quietSave && (PV.sale.stack || PV.purch.stack)){ markSave(); return; }
@@ -16633,6 +16635,34 @@ function dzNoteH(inv){ const b = inv && !inv._kind && inv.no && db.invoices.find
   const A = dzX().ds.filter(x => x.k === 'c'), t = b.cts || b.ts || 0; if(A.length && t && Math.min(...A.map(x => x.t)) > t + 60000) o.push(L('उस समय का कंपनी का नाम, पता और लोगो ऐप में नहीं रखा गया था। यहाँ ' + fmtDate(ymd(new Date(Math.min(...A.map(x => x.t))))) + ' को रखी सबसे पुरानी जानकारी दिख रही है; छपा हुआ मूल बिल ही सही माना जाए।', 'The name, address and logo of the company of that time were not kept by the app. What is shown is the oldest copy, kept on ' + fmtDate(ymd(new Date(Math.min(...A.map(x => x.t))))) + '; the bill printed at that time is the true one.')); return o.length ? '<div class="dzOld" role="note">ℹ️ ' + o.join('<br>') + '</div>' : ''; }
 { const o = openPreview; openPreview = function(inv){ const r = o.apply(this, arguments); try{ const h = dzNoteH(inv); if(h) $id('modalBody').insertAdjacentHTML('afterbegin', h); }catch(e){ console.warn('note', e); } return r; }; }
 setTimeout(() => { try{ dzMend(); }catch(e){} }, 4000);
+
+/* ===== phase 2.2.11: a big book. The figures are the same as before; only the looking up is quicker =====
+   ixOf: where a record with this id stands in its list. The place is remembered and is looked at again every time, so a changed list can never give a wrong record. */
+const KX = new WeakMap();
+function ixOf(A, id){ let m = KX.get(A); if(m){ const k = m.p.get(id); if(k !== undefined && A[k] && A[k].id === id) return A[k]; if(m.n === A.length) return A.find(x => x.id === id); if(m.n > A.length || (m.n && A[m.n - 1] !== m.z)) m = null; } if(!id) return A.find(x => x.id === id); if(!m) KX.set(A, m = { p:new Map(), n:0, z:null }); for(let i = m.n; i < A.length; i++){ const x = A[i]; if(x && !m.p.has(x.id)) m.p.set(x.id, i); } m.n = A.length; m.z = A[A.length - 1]; const k = m.p.get(id); return k !== undefined && A[k] && A[k].id === id ? A[k] : A.find(x => x.id === id); }
+itemById = id => ixOf(db.items, id);
+partyName = (ty, id) => { const p = ixOf(ty === 'c' ? db.customers : db.suppliers, id); return p ? p.name : ''; };
+{ const o = accName; accName = function(key){ const k = String(key), i = k.indexOf(':'), ty = k.slice(0, i), id = k.slice(i + 1); if(ty === 'a') return (ixOf(db.accounts || [], id) || {}).name || '?'; if(ty === 'c' || ty === 's') return partyName(ty, id) || '?'; return o.apply(this, arguments); }; }
+{ const o = accGroup; accGroup = function(key){ const k = String(key), i = k.indexOf(':'), ty = k.slice(0, i), id = k.slice(i + 1); if(ty === 'a') return rootGroup((ixOf(db.accounts || [], id) || {}).group); if(ty === 'c' && id !== 'CASH'){ const g = rootGroup((ixOf(db.customers, id) || {}).group || 'Sundry Debtors'); return PL_GROUPS.includes(g) ? 'Sundry Debtors' : g; } return o.apply(this, arguments); }; }
+/* ---- one report, one reading: what several figures of the same report need is worked out once. It lives only while that report is being made and only for the book it was made from ---- */
+let RX = null; const rxOn = () => RX && RX.db === db && !window.IX_OFF;
+function rxRun(f, me, a){ if(window.IX_OFF || rxOn()) return f.apply(me, a); const was = RX; RX = { db, got:null, sv:null, sk:null, jr:null, tot:null, adj:null, rg:new Map() }; try{ return f.apply(me, a); } finally { RX = was; } }
+['trialBalance', 'profitLoss', 'balanceSheet', 'osList', 'ageingMap', 'renderList', 'renderBillRows', 'renderHome', 'renderTB', 'renderPL', 'renderBS', 'renderOuts', 'renderStockSum', 'renderLedger', 'renderAled', 'renderCustRows', 'globalSearch', 'rcCalc', 'auCheck'].forEach(n => { const f = window[n]; if(typeof f === 'function' && f.constructor.name === 'Function') window[n] = function(){ return rxRun(f, this, arguments); }; });
+{ const o = rootGroup; rootGroup = function(g){ if(!rxOn()) return o.apply(this, arguments); let r = RX.rg.get(g); if(r === undefined) RX.rg.set(g, r = o.apply(this, arguments)); return r; }; }
+/* the money put on each bill, added in the order of the book as before */
+{ const o = lxAdj; lxAdj = function(){ if(!rxOn()) return o.apply(this, arguments); return RX.adj || (RX.adj = o.apply(this, arguments)); }; }
+{ const o = billGot; billGot = function(no){ if(!rxOn()) return o.apply(this, arguments); if(!RX.got){ const m = new Map(), n = new Map(); db.payments.forEach(p => { if(p.ty === 'c' && !p.cfy && p.inv !== undefined) m.set(p.inv, (m.get(p.inv) || 0) + p.amt); }); lxAdj().forEach(a => { if(a.ty === 'c' && a.inv && !a.cfy) n.set(a.inv, (n.get(a.inv) || 0) + a.amt); }); RX.got = [m, n]; } return (RX.got[0].get(no) || 0) + (RX.got[1].get(no) || 0); }; }
+{ const o = svcRows; svcRows = function(key){ if(!rxOn()) return o.apply(this, arguments); if(!RX.sv) RX.sv = o.call(this); return key ? RX.sv.filter(r => r.k === key) : RX.sv; }; }
+/* taxable value and tax of a bill: both are needed by the trial balance and the profit */
+function rxTot(i){ let m = RX.tot; if(!m) m = RX.tot = new Map(); let r = m.get(i); if(!r){ const x = totals(i); m.set(i, r = [x.sub + x.round + (x.after || 0), x.gstAmt]); } return r; }
+{ const o = saleVal; saleVal = function(i){ return rxOn() ? rxTot(i)[0] : o.apply(this, arguments); }; }
+{ const o = gstNet; gstNet = function(inP){ if(!rxOn()) return o.apply(this, arguments); let a = 0, b = 0, c = 0, d = 0; db.invoices.forEach(i => { if(inP(i.cd)) a += rxTot(i)[1]; }); db.notes.forEach(x => { if(inP(x.date)){ if(x.ty === 'cn') b += nTax(x); else if(x.ty === 'dn') d += nTax(x); } }); db.purchases.forEach(x => { if(inP(x.date)) c += pTax(x); }); return a - b - c + d; }; }
+{ const o = jrnlDr; jrnlDr = function(key, upto, from){ if(!rxOn()) return o.apply(this, arguments); if(!RX.jr){ const M = new Map(), put = (k, j) => { let a = M.get(k); if(!a) M.set(k, a = []); a.push(j); }; (db.journals || []).forEach(j => { put(j.dr, j); if(j.cr !== j.dr) put(j.cr, j); }); RX.jr = M; }
+    let v = 0; (RX.jr.get(key) || []).forEach(j => { const d = j.date || ''; if((!upto || d <= upto) && (!from || d >= from)) v = v + (j.dr === key ? j.amt : 0) - (j.cr === key ? j.amt : 0); }); if(key[0] === 'a'){ if(!RX.sk){ RX.sk = new Map(); svcRows().forEach(r => { let a = RX.sk.get(r.k); if(!a) RX.sk.set(r.k, a = []); a.push(r); }); } const S = RX.sk.get(key); if(S) v += sumBy(S.filter(r => (!upto || r.d <= upto) && (!from || r.d >= from)), r => r.a); } return v; }; }
+/* the balance of a customer or supplier on a date, without writing out every line of the ledger */
+{ const o = accBal; accBal = function(key, upto){ const ty = key[0], own = PE_IX && PE_IX.db === db; if(!rxOn() || key[1] !== ':' || (ty !== 'c' && ty !== 's')) return o.apply(this, arguments); const X = own ? PE_IX : RX.pe || (RX.pe = peBuild()), id = key.slice(2), g = (m, k) => m.get(k) || [], U = d => !upto || (d || '') <= upto; let v = (db.obs || {})[key] || 0;
+    if(ty === 'c'){ g(X.inv, id).forEach(i => { if(U(i.cd)) v += i.total; }); g(X.pay, 'c:' + id).forEach(p => { if(U(p.date)) v -= p.amt; }); g(X.note, 'cn:' + id).forEach(n => { if(U(n.date)) v -= nAmt(n); }); } else { g(X.pur, id).forEach(p => { if(U(p.date)) v -= pAmt(p); }); g(X.pay, 's:' + id).forEach(p => { if(U(p.date)) v += p.amt; }); g(X.note, 'dn:' + id).forEach(n => { if(U(n.date)) v += nAmt(n); }); }
+    g(X.jr, key).forEach(j => { if(U(j.date)) v += j.dr === key ? j.amt : -j.amt; }); return v; }; }
 </script>
 </body>
 </html>
