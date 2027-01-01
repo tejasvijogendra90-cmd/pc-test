@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
@@ -54,6 +54,6 @@ Assumed for one customer in the first year: two payments, three complaints, the 
 | Q02 | Estimate for 100, 500, 1,000, 5,000 and 10,000 customers | COMPLETE | docs/phase-02-2-9/SERVER_CAPACITY_REPORT.md | the document |
 | Q03 | What costs nothing more, what may cost | COMPLETE | docs/phase-02-2-9/ESTIMATED_RUNNING_COST.md | the document |
 | Q04 | When the server has to grow | COMPLETE | docs/phase-02-2-9/SERVER_CAPACITY_REPORT.md | the document |
-| Q05 | Safe cleaning and limits for attachments | COMPLETE | commercial-service/support.js, pro.js | r113, r115, r103 |
+| Q05 | Safe cleaning and limits for attachments (limits work and papers are erased after a set time; pictures of old complaints are not erased by themselves yet, the owner has to decide) | PARTIAL | commercial-service/support.js, pro.js | r113, r115, r103 |
 | Q06 | Books of customers are not stored on this server by these parts | COMPLETE | commercial-service | r129 i10, r113 s1 |
 | Q07 | Load on the real server (measured on this computer only; nothing was put on the internet) | NOT TESTED | - | - |

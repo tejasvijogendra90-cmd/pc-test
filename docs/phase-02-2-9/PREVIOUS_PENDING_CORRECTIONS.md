@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
@@ -11,7 +11,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 | No. | Task | State | File | Proof |
 |---|---|---|---|---|
 | A01 | H19 Time for keeping verification papers: set in the panel, erased by itself after it (the owner has to say how many days) | BLOCKED | commercial-service/pro.js, admin.js | r103, r121 h |
-| A02 | I08 Program that lets the app know the computer itself (works and is tested in parts; the finished Setup is not signed and was not run on this computer (see B)) | PARTIAL | computer-key | r125 b1 to b8 |
+| A02 | I08 Program that lets the app know the computer itself (works and is tested in parts; the finished Setup is not signed and was not run on this computer (see B)) | PARTIAL | computer-key | r125 b1 b2 b4 to b7 |
 | A03 | J09 The word DEMO in every name field | COMPLETE | demo.css, index.html | r127 n1 f1 |
 | A04 | J31 Practice data after taking the program off (only when it was put on with our own Setup, and only in the browser in which the page opens) | PARTIAL | computer-key/RejobahiSetup.cs, index.html | r125 c5 to c7 |
 | A05 | L11 Lowest price of an offer: a page for it (works; the owner has to give the lowest price of each plan) | BLOCKED | commercial-service/admin.js, panel.js | r128 b1 to b6 |

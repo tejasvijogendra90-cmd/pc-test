@@ -2,7 +2,7 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
@@ -11,7 +11,7 @@ This is a review by the builder. A review by somebody else is needed before goin
 | Danger | What stands against it | Proof |
 |---|---|---|
 | Another page asks the program on the computer | only the app's own address is answered | r125 b2 |
-| The key of a computer is copied | it cannot be taken out of Windows | r125 b3 |
+| The key of a computer is copied | it is kept in the key store of Windows and marked as not to be given out | NOT TESTED (r125 b3 was not run) |
 | A false or borrowed proof | bound to one browser and one word of the server | r125 b5 |
 | Two want the last place | one step in the data store | r125 b22 |
 | An employee gets past the screen | the service looks at the right again | r126 d1 d2, r95 146 |

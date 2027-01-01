@@ -2,18 +2,18 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
-**212 tasks: COMPLETE 190, PARTIAL 8, FAILED 0, BLOCKED 6, NOT TESTED 5, FUTURE PHASE 3.** COMPLETE means built and checked on this development branch; it does not mean live.
+**212 tasks: COMPLETE 188, PARTIAL 10, FAILED 0, BLOCKED 6, NOT TESTED 5, FUTURE PHASE 3.** COMPLETE means built and checked on this development branch; it does not mean live.
 
 ## A: What was left from phase 2.2.8
 
 | No. | Task | State | File | Proof |
 |---|---|---|---|---|
 | A01 | H19 Time for keeping verification papers: set in the panel, erased by itself after it (the owner has to say how many days) | BLOCKED | commercial-service/pro.js, admin.js | r103, r121 h |
-| A02 | I08 Program that lets the app know the computer itself (works and is tested in parts; the finished Setup is not signed and was not run on this computer (see B)) | PARTIAL | computer-key | r125 b1 to b8 |
+| A02 | I08 Program that lets the app know the computer itself (works and is tested in parts; the finished Setup is not signed and was not run on this computer (see B)) | PARTIAL | computer-key | r125 b1 b2 b4 to b7 |
 | A03 | J09 The word DEMO in every name field | COMPLETE | demo.css, index.html | r127 n1 f1 |
 | A04 | J31 Practice data after taking the program off (only when it was put on with our own Setup, and only in the browser in which the page opens) | PARTIAL | computer-key/RejobahiSetup.cs, index.html | r125 c5 to c7 |
 | A05 | L11 Lowest price of an offer: a page for it (works; the owner has to give the lowest price of each plan) | BLOCKED | commercial-service/admin.js, panel.js | r128 b1 to b6 |
@@ -30,17 +30,17 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 
 | No. | Task | State | File | Proof |
 |---|---|---|---|---|
-| B01 | Each registered computer has a safe identity of its own | COMPLETE | computer-key/computer-key.js, commercial-service/devices.js | r125 b1 b3 b5 |
+| B01 | Each registered computer has a safe identity of its own | COMPLETE | computer-key/computer-key.js, commercial-service/devices.js | r125 b1 b5 |
 | B02 | Another browser of the same computer takes no further place | COMPLETE | commercial-service/devices.js | r125 b4 b6, r121 i5 |
 | B03 | Browser profiles joined in a proper way | COMPLETE | commercial-service/devices.js | r125 b6, r123 e3 |
-| B04 | The identity stays after an update | COMPLETE | computer-key/computer-key.js | r125 b3 b8 |
+| B04 | The identity stays after an update (it stays after a restart; a real update of the installed program is NOT TESTED) | PARTIAL | computer-key/computer-key.js | r125 b1 |
 | B05 | Work goes on without internet by the approved rules | COMPLETE | index.html | r106 f3, r124 c |
 | B06 | An old computer is taken off when it is changed | COMPLETE | commercial-service/devices.js | r121 i, r123 e |
 | B07 | A broken computer can be taken off by the owner | COMPLETE | commercial-service/devices.js, panel.js | r121 i8, r125 b25 |
 | B08 | Registration without permission is held back | COMPLETE | commercial-service/devices.js | r121 i1 to i7, r125 b2 b5 |
 | B09 | Date of registration and last work | COMPLETE | commercial-service/devices.js | r125 b23 b26 |
 | B10 | A computer can be stopped for a while and started again | COMPLETE | commercial-service/devices.js | r125 b7 |
-| B11 | The program as part of one ordinary installation (the finished Setup is blocked by the protection of Windows on this computer because it has no signature; it was not worked around) | NOT TESTED | computer-key/RejobahiSetup.cs, build.cmd | r125 b8 (parts) |
+| B11 | The program as part of one ordinary installation (the finished Setup is blocked by the protection of Windows on this computer because it has no signature; it was not worked around) | NOT TESTED | computer-key/RejobahiSetup.cs, build.cmd | - |
 | B12 | No needless private data | COMPLETE | commercial-service/devices.js | r125 b26 |
 | B13 | Page: total, active, offline, free places | COMPLETE | index.html, panel.js | r125 b23 c4 |
 | B14 | Page: name, employee, last active, registration date | COMPLETE | index.html, panel.js | r125 c4, r123 e |
@@ -133,7 +133,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 | F11 | Erasing practice data while taking the program off (tested in parts with a stand-in for the finished Setup) | PARTIAL | computer-key/RejobahiSetup.cs | r125 c5 to c7 |
 | F12 | Only the practice data is erased; real data stays | COMPLETE | index.html | r125 c6 c7 |
 | F13 | "Reset Demo Data" is easy to find | COMPLETE | index.html | r105, r122 |
-| F14 | No false promise, no Setup of its own for the practice mode | COMPLETE | index.html | r125 b8 c6 |
+| F14 | No false promise, no Setup of its own for the practice mode | COMPLETE | index.html | r125 c6 |
 | F15 | Eleven exercises for students | COMPLETE | index.html | r127 f6 to f12 |
 | F16 | Exercises are invented and work without internet | COMPLETE | index.html | r127 f6 f11 |
 
@@ -290,7 +290,7 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 | Q02 | Estimate for 100, 500, 1,000, 5,000 and 10,000 customers | COMPLETE | docs/phase-02-2-9/SERVER_CAPACITY_REPORT.md | the document |
 | Q03 | What costs nothing more, what may cost | COMPLETE | docs/phase-02-2-9/ESTIMATED_RUNNING_COST.md | the document |
 | Q04 | When the server has to grow | COMPLETE | docs/phase-02-2-9/SERVER_CAPACITY_REPORT.md | the document |
-| Q05 | Safe cleaning and limits for attachments | COMPLETE | commercial-service/support.js, pro.js | r113, r115, r103 |
+| Q05 | Safe cleaning and limits for attachments (limits work and papers are erased after a set time; pictures of old complaints are not erased by themselves yet, the owner has to decide) | PARTIAL | commercial-service/support.js, pro.js | r113, r115, r103 |
 | Q06 | Books of customers are not stored on this server by these parts | COMPLETE | commercial-service | r129 i10, r113 s1 |
 | Q07 | Load on the real server (measured on this computer only; nothing was put on the internet) | NOT TESTED | - | - |
 

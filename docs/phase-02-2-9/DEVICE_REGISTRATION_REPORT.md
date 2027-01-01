@@ -2,13 +2,13 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
-**How it works.** A small program on the computer keeps a key in the key store of Windows; the key cannot be read out. It answers only the app and only on this computer (127.0.0.1). Every browser on the computer is known through it, so a second browser takes no further place. Without the program the way of phase 2.2.8 stays: joining with a code.
+**How it works.** A small program on the computer keeps a key in the key store of Windows, marked so that it is not given out. Whether Windows really refuses to give it out could not be tried here (r125 b3, b8 were not run, because the program has no signature). It answers only the app and only on this computer (127.0.0.1). Every browser on the computer is known through it, so a second browser takes no further place. Without the program the way of phase 2.2.8 stays: joining with a code.
 
-**What was not tested.** The finished Setup has no signature. The protection of Windows on this computer blocks it; the protection was neither switched off nor worked around. Its parts were tested with a stand-in. **The Setup itself is NOT TESTED** and should not be given to customers before it is signed.
+**What was not tested.** The finished Setup has no signature. The protection of Windows on this computer blocks it; the protection was neither switched off nor worked around. The same talk between app and program was tested with a stand-in. **The Setup itself is NOT TESTED** and should not be given to customers before it is signed.
 
 **To know.** The key belongs to one Windows user. Two Windows users of one computer are two computers. A browser may ask the person once whether the page may speak to a program on this computer.
 
@@ -16,17 +16,17 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 
 | No. | Task | State | File | Proof |
 |---|---|---|---|---|
-| B01 | Each registered computer has a safe identity of its own | COMPLETE | computer-key/computer-key.js, commercial-service/devices.js | r125 b1 b3 b5 |
+| B01 | Each registered computer has a safe identity of its own | COMPLETE | computer-key/computer-key.js, commercial-service/devices.js | r125 b1 b5 |
 | B02 | Another browser of the same computer takes no further place | COMPLETE | commercial-service/devices.js | r125 b4 b6, r121 i5 |
 | B03 | Browser profiles joined in a proper way | COMPLETE | commercial-service/devices.js | r125 b6, r123 e3 |
-| B04 | The identity stays after an update | COMPLETE | computer-key/computer-key.js | r125 b3 b8 |
+| B04 | The identity stays after an update (it stays after a restart; a real update of the installed program is NOT TESTED) | PARTIAL | computer-key/computer-key.js | r125 b1 |
 | B05 | Work goes on without internet by the approved rules | COMPLETE | index.html | r106 f3, r124 c |
 | B06 | An old computer is taken off when it is changed | COMPLETE | commercial-service/devices.js | r121 i, r123 e |
 | B07 | A broken computer can be taken off by the owner | COMPLETE | commercial-service/devices.js, panel.js | r121 i8, r125 b25 |
 | B08 | Registration without permission is held back | COMPLETE | commercial-service/devices.js | r121 i1 to i7, r125 b2 b5 |
 | B09 | Date of registration and last work | COMPLETE | commercial-service/devices.js | r125 b23 b26 |
 | B10 | A computer can be stopped for a while and started again | COMPLETE | commercial-service/devices.js | r125 b7 |
-| B11 | The program as part of one ordinary installation (the finished Setup is blocked by the protection of Windows on this computer because it has no signature; it was not worked around) | NOT TESTED | computer-key/RejobahiSetup.cs, build.cmd | r125 b8 (parts) |
+| B11 | The program as part of one ordinary installation (the finished Setup is blocked by the protection of Windows on this computer because it has no signature; it was not worked around) | NOT TESTED | computer-key/RejobahiSetup.cs, build.cmd | - |
 | B12 | No needless private data | COMPLETE | commercial-service/devices.js | r125 b26 |
 | B13 | Page: total, active, offline, free places | COMPLETE | index.html, panel.js | r125 b23 c4 |
 | B14 | Page: name, employee, last active, registration date | COMPLETE | index.html, panel.js | r125 c4, r123 e |

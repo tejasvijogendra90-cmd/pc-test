@@ -2,27 +2,27 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `a44efb3`. App tested (SHA-256) `824629cc9f9e…`.
+- Branch `feature/pc-security-support-automation-phase-02-2-9`, started from `348bae2`. Last commit of program and tests `e33e6f5`. App tested (SHA-256) `824629cc9f9e…`.
 - All people, shops, payments and papers in the tests are invented. **Several computers are Simulated on one computer.**
 - Test names such as `r125 b4` are files in `lekha-tests` and the check inside; their results are in `lekha-tests/results/phase-02-2-9`.
 
-**Runs 210: PASS 207, FAIL 3, NOT TESTED 0. Checks passed 4788.** Older runs 194, of them PASS 191.
+**Runs 210: PASS 210, FAIL 0, NOT TESTED 0. Checks passed 4793.** Older runs 194, of them PASS 194.
 
 | Group | Runs | PASS | Checks |
 |---|---|---|---|
-| A: keyboard: F1, calculator, arrows, slide | 48 | 47 | 859 |
+| A: keyboard: F1, calculator, arrows, slide | 48 | 48 | 862 |
 | B: 123 values beside app 1.1.10 | 1 | 1 | 2 |
 | C: accounting: purchase, ledger, stock, payment, journal | 16 | 16 | 202 |
 | D: golden company, going back | 2 | 2 | 22 |
-| E: phases 02.1 to 2.2.9 | 100 | 99 | 1392 |
-| F: older files | 43 | 42 | 2311 |
+| E: phases 02.1 to 2.2.9 | 100 | 100 | 1393 |
+| F: older files | 43 | 43 | 2312 |
 
 ## The parts named in the brief
 | Part | Runs | Result |
 |---|---|---|
 | F1 Save | r52 r56 r60 | PASS |
 | Calculator | r53 | PASS |
-| Arrows, left and right slide | r51 r54 r57 | look below |
+| Arrows, left and right slide | r51 r54 r57 | PASS |
 | Sales, purchase, payment, journal | r60 r70 r71 | PASS |
 | Ledger, stock | r72 r73 r99 | PASS |
 | GST | r93 r80 | PASS |
@@ -30,15 +30,16 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 | Backup, restore | r120 r74 r101 | PASS |
 | Demo | r105 r122 r127 | PASS |
 | Subscription | r102 r110 r121 | PASS |
-| Help and complaints | r113 r115 r116 | look below |
+| Help and complaints | r113 r115 r116 | PASS |
 
 ## Not passed
-- r54 a: FAIL. FAIL gstr: the line is there :: {"tag":"TR","id":"","d":{},"v":"","t":"बिक्री (B2B + B2C)\t₹500.00\t₹0.00\t₹0.00\t₹0.00","cls":"line knR","seen":true,"tab":"gstr"}
-- r115: FAIL. FAIL f1 the notice of what is new waits until the whole app has been read, and then comes :: expected [0,1] · actual [0,0]
-- r9: FAIL. FAIL B2 the write fails: told in one language, the new shop stays empty (screen and stored copy) :: ["RB-DB-001: Not saved, nothing changed: could not be written on this computer"]
+None.
 
 ## Run a second time
-None.
+- r54 a: first FAIL (FAIL gstr: the line is there :: {"tag":"TR","id":"","d":{},"v":"","t":"बिक्री (B2B + B2C)\t₹500.00\t₹0.00\t₹0.00\t₹0.00","cls":"line knR","seen":true,"tab":"gstr"}), again PASS
+- r54 b: first PASS (), again PASS
+- r115: first FAIL (FAIL f1 the notice of what is new waits until the whole app has been read, and then comes :: expected [0,1] · actual [0,0]), again PASS
+- r9: first FAIL (FAIL B2 the write fails: told in one language, the new shop stays empty (screen and stored copy) :: ["RB-DB-001: Not saved, nothing changed: could not be written on this computer"]), again PASS
 
 ## Older tests that were changed, and why
 No test was taken out. The changes follow the new orders of the brief; one check (r114) lets a few more words pass, said in the table.
@@ -49,6 +50,8 @@ No test was taken out. The changes follow the new orders of the brief; one check
 | r113, r116 | priorities are called P1 to P5 as ordered, before P0 to P4; a trouble with printing is P3 |
 | r94 | thirteen ready roles in place of eleven |
 | r114 a5, u1 | 26 parts of help in place of 24 |
+| r9 B2 | the message now begins with its code RB-DB-001, as ordered |
+| r54 a | the GST page begins with the present month; the test now chooses a longer time, because on the first day of a month yesterday's bill is not in it |
 | r114, names in the answers | names of buttons that belong to the browser, to Windows or to the shared service are no longer looked for in the page; those of the service are compared with its own list |
 
 ## Every run
@@ -59,8 +62,8 @@ No test was taken out. The changes follow the new orders of the brief; one check
 | r51 | PASS | 51 | 34 |
 | r53 | PASS | 33 | 23 |
 | r52 b | PASS | 24 | 33 |
-| r54 a | FAIL | 51 | 32 |
-| r54 b | PASS | 12 | 29 |
+| r54 a | PASS | 54 | 26 |
+| r54 b | PASS | 12 | 19 |
 | r55 | PASS | 30 | 22 |
 | r56 b | PASS | 11 | 22 |
 | r56 a | PASS | 11 | 61 |
@@ -185,7 +188,7 @@ No test was taken out. The changes follow the new orders of the brief; one check
 | r111 | PASS | 42 | 20 |
 | r113 | PASS | 63 | 11 |
 | r114 | PASS | 53 | 35 |
-| r115 | FAIL | 24 | 32 |
+| r115 | PASS | 25 | 16 |
 | r117 | PASS | 7 | 8 |
 | r116 | PASS | 32 | 19 |
 | r121 a | PASS | 23 | 11 |
@@ -230,7 +233,7 @@ No test was taken out. The changes follow the new orders of the brief; one check
 | r6 | PASS | 44 | 53 |
 | r8 | PASS | 22 | 36 |
 | r4 | PASS | 105 | 139 |
-| r9 | FAIL | 23 | 37 |
+| r9 | PASS | 24 | 38 |
 | r10 | PASS | 11 | 36 |
 | r12 | PASS | 23 | 40 |
 | r14 | PASS | 75 | 43 |
