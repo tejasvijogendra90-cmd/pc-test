@@ -10572,7 +10572,7 @@ function pvDo(k, a){
   if(a === 'cancel'){ if(k === 'purch'){ purchDraft = blankPurch(); renderPurch(); return; } return cancelEdit(); }
   if(a === 'cust') return openCustWin();
   if(a === 'next') return pvNext(k);
-  if(a === 'view'){ if(k === 'sale') previewCur(); else if(purchDraft.lines.length) openPreview(Object.assign(purchInv(purchDraft), { _kind:'purch', no:'—', bill:purchDraft.bill || '', cn:purchDraft.supplier || 'Cash', cp:'', cgstin:purchDraft.sgstin || '', caddr:'', cextra:{}, cd:purchDraft.date })); return; }
+  if(a === 'view'){ if(k === 'sale') previewCur(); else if(!purchDraft.lines.length) toast(L('पहले सामान डालें', 'Add an item first')); else openPreview(Object.assign(purchInv(purchDraft), { _kind:'purch', no:'—', bill:purchDraft.bill || '', cn:purchDraft.supplier || 'Cash', cp:'', cgstin:purchDraft.sgstin || '', caddr:'', cextra:{}, cd:purchDraft.date })); return; }
   if(a === 'stack'){
     const S = PV[k].stack;
     if(S){ if(S.filter(d => d.lines.length).length > 1 && !confirm(L('बाकी बिल हट जाएँगे, सिर्फ़ ये बिल रहेगा। लौटें?', 'Other bills will be dropped and only this one kept. Go back?'))) return; PV[k].stack = null; PV[k].at = 0; }
