@@ -1,0 +1,28 @@
+PASS new in all 28 sizes (hi) :: expected {} · actual {}
+PASS pay in all 28 sizes (hi) :: expected {} · actual {}
+PASS jv in all 28 sizes (hi) :: expected {} · actual {}
+PASS qt in all 28 sizes (hi) :: expected {} · actual {}
+PASS items in all 28 sizes (hi) :: expected {} · actual {}
+PASS list in all 28 sizes (hi) :: expected {} · actual {}
+PASS ledger in all 28 sizes (hi) :: expected {} · actual {}
+PASS tb in all 28 sizes (hi) :: expected {} · actual {}
+PASS share in all 28 sizes (hi) :: expected {} · actual {}
+PASS aled in all 28 sizes (hi) :: expected {} · actual {}
+PASS gstr in all 28 sizes (hi) :: expected {} · actual {}
+PASS auto in all 28 sizes (hi) :: expected {} · actual {}
+PASS audit in all 28 sizes (hi) :: expected {} · actual {}
+PASS trf in all 28 sizes (hi) :: expected {} · actual {}
+PASS recur in all 28 sizes (hi) :: expected {} · actual {}
+PASS dash in all 28 sizes (hi) :: expected {} · actual {}
+PASS ccb in all 28 sizes (hi) :: expected {} · actual {}
+PASS btsn in all 28 sizes (hi) :: expected {} · actual {}
+PASS vch in all 28 sizes (hi) :: expected {} · actual {}
+PASS fasset in all 28 sizes (hi) :: expected {} · actual {}
+PASS recon in all 28 sizes (hi) :: expected {} · actual {}
+PASS help in all 28 sizes (hi) :: expected {} · actual {}
+PASS company in all 28 sizes (hi) :: expected {} · actual {}
+PASS restore in all 28 sizes (hi) :: expected {} · actual {}
+PASS new company in all 28 sizes (hi) :: expected {} · actual {}
+looked at 700
+PASS no error in the browser console :: []
+== r151hi1: 26 of 26 passed

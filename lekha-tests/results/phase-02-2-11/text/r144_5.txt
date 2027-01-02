@@ -1,0 +1,22 @@
+PASS 0 all figures after 0 entries :: expected {} · actual {}
+PASS s20 all figures after 20 entries :: expected {} · actual {}
+PASS q20 quick way and plain way of every report :: expected "" · actual ""
+PASS s40 all figures after 40 entries :: expected {} · actual {}
+PASS q40 quick way and plain way of every report :: expected "" · actual ""
+PASS s60 all figures after 60 entries :: expected {} · actual {}
+PASS q60 quick way and plain way of every report :: expected "" · actual ""
+PASS s80 all figures after 80 entries :: expected {} · actual {}
+PASS q80 quick way and plain way of every report :: expected "" · actual ""
+PASS s100 all figures after 100 entries :: expected {} · actual {}
+PASS q100 quick way and plain way of every report :: expected "" · actual ""
+PASS s120 all figures after 120 entries :: expected {} · actual {}
+PASS q120 quick way and plain way of every report :: expected "" · actual ""
+PASS may figures up to 2026-05-31 :: expected {} · actual {}
+PASS sep figures up to 2026-09-30 :: expected {} · actual {}
+PASS again all figures after 120 entries :: expected {} · actual {}
+PASS g1 GST report 2026-04-01 to 2027-03-31: bills by rate, small sales by state, goods codes, returns, input tax, payable :: expected {} · actual {}
+PASS g2 GST report 2026-06-01 to 2026-06-30: bills by rate, small sales by state, goods codes, returns, input tax, payable :: expected {} · actual {}
+PASS g3 GST report 2026-08-01 to 2026-10-31: bills by rate, small sales by state, goods codes, returns, input tax, payable :: expected {} · actual {}
+entries {"sale":27,"ct":6,"edit":25,"cn":11,"buy":14,"pay":6,"jv":8,"get":8,"dn":6,"del":5} figures compared 671
+PASS no error in the browser console :: []
+== r144-5: 20 of 20 passed

@@ -1,0 +1,7 @@
+PASS c1 stopped after the stock was taken and before the bill was written: nothing half done :: expected {"half":false,"disk":false,"good":false,"not":true,"form":true} · actual {"half":false,"disk":false,"good":false,"not":true,"form":true}
+PASS c1b saved afterwards: one bill, one payment, stock once :: expected [1,1,-7] · actual [1,1,-7]
+PASS c2 stopped after the bill and before the payment: nothing half done :: expected {"half":false,"disk":false,"good":false,"not":true,"form":true} · actual {"half":false,"disk":false,"good":false,"not":true,"form":true}
+PASS c2b saved afterwards: one bill, one payment, stock once :: expected [1,1,-7] · actual [1,1,-7]
+PASS c3 Save pressed three times at once: one bill :: expected [1,-2] · actual [1,-2]
+PASS no error in the browser console :: []
+== r145c: 6 of 6 passed

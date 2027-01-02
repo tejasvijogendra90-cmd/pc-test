@@ -1,0 +1,8 @@
+PASS f1w the disk is full while the backup file is written: the reason in the language of the person :: expected true · actual true
+PASS f1 the disk is full while the backup file is written: called failed, not kept as a backup, can be tried again :: expected {"ok":false,"bad":true,"file":false,"log":0,"run":false} · actual {"ok":false,"bad":true,"file":false,"log":0,"run":false}
+   said: ❌ फ़ोन / कंप्यूटर में जगह भर गई। जगह ख़ाली करके दोबारा करें।
+PASS f2w the drive is pulled out while it is written: the reason in the language of the person :: expected true · actual true
+PASS f2 the drive is pulled out while it is written: called failed, not kept as a backup, can be tried again :: expected {"ok":false,"bad":true,"file":false,"log":0,"run":false} · actual {"ok":false,"bad":true,"file":false,"log":0,"run":false}
+   said: ❌ जहाँ बैकअप रख रहे थे, वह ड्राइव या फ़ोल्डर नहीं मिल रहा। उसे लगाकर या दूसरी जगह चुनकर दोबारा करें।
+PASS no error in the browser console :: []
+== r145f: 5 of 5 passed

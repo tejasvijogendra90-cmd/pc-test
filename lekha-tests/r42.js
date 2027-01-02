@@ -38,7 +38,7 @@ const two = require('../pr3-tests/two.js');
   say('the message says the old folder is kept', al.some(m => m.includes('f1')), al);
   // 4. a second company: asked for its own folder; the first company keeps its own
   await J(`document.getElementById('co_new') || (showTab('settings'), await new Promise(r => setTimeout(r, 300))); return 1`);
-  await W.ev(`(document.getElementById('co_new') || Object.assign(document.body.appendChild(document.createElement('input')), { id:'co_new' })).value = 'Test Second Shop'; addCompany(); 0`); await T.wait(5500); await W.ev(PICK); await W.ev(`document.getElementById('lamp').classList.remove('show'); 0`);
+  await W.ev(`(document.getElementById('co_new') || Object.assign(document.body.appendChild(document.createElement('input')), { id:'co_new' })).value = 'Test Second Shop'; addCompany(); setTimeout(() => { if(typeof cwSave === 'function' && $id('cw_n')) cwSave(0); }, 900); 0`); await T.wait(6400); await W.ev(PICK); await W.ev(`document.getElementById('lamp').classList.remove('show'); 0`);
   seen = false; for(let i = 0; i < 20 && !seen; i++){ await T.wait(500); seen = await box(); }
   const c2 = await J(`return { co:CO, name:db.settings.name, m:db.settings.backupMode, a:db.settings.bkAsked, f:db.settings.firstUse }`);
   say('a new company is asked for its own folder', seen && c2.co !== 'main' && c2.a === false && /^\d{4}-\d{2}-\d{2}$/.test(c2.f), c2);

@@ -1,0 +1,6 @@
+PASS g1 the form is free at once, "saved" comes only when it is stored :: expected {"quick":true,"now":false,"ready":true,"later":true,"disk":1} · actual {"quick":true,"now":false,"ready":true,"later":true,"disk":1}
+PASS g2 the disk is full: never called saved, warned, the red line stays, the bill is still in the app :: expected {"good":false,"told":true,"line":true,"mem":2} · actual {"good":false,"told":true,"line":true,"mem":2}
+PASS g3 with room again it is written by itself :: expected {"line":false,"disk":2} · actual {"line":false,"disk":2}
+PASS g4 after opening again :: expected 2 · actual 2
+PASS no error in the browser console :: []
+== r145g: 5 of 5 passed

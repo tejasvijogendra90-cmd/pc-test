@@ -23,7 +23,7 @@ const CONFIG = {
   renew:{ openDays:3 },
   /* approve = a new computer waits for a yes from one that is joined already; browsers = how many browsers one computer may have on one place */
   device:{ approve:true, browsers:3 },
-  trial:{ needEmail:true, needMobile:false, reviewSameDevice:2 }, pro:{ months:12, alertPerCa:10, alertDays:30, maxMB:5, pctACC:25, pctCA:40 }, retention:{ daysAfterDecision:null, daysRejected:null }, notices:[7, 3, 1, 0], capWarnDays:30,
+  trial:{ needEmail:true, needMobile:false, reviewSameDevice:2 }, pro:{ months:12, alertPerCa:10, alertDays:30, maxMB:5, pctACC:25, pctCA:40 }, retention:{ daysAfterDecision:null, daysRejected:null, daysPictures:null }, notices:[7, 3, 1, 0], capWarnDays:30,
   /* discounts: best = the one discount that is best for the customer; two are joined only when the owner has switched that on here and on the offer itself. floor = the lowest price of a plan that any offer may reach (null = not decided) */
   stack:{ mode:'best', proPlusOffer:false, couponPlusOffer:false }, orderMinutes:30, floor:{ P03_SINGLE_MONTH:null, P04_SINGLE_YEAR:null, P05_BUSINESS_YEAR:null, P06_ACCOUNTANT_YEAR:null, P07_CA_YEAR:null },
   support:{ days:[], from:'', to:'', away:false, awayHi:'', awayEn:'', holidays:[], closeDays:7, lateDays:7 } };

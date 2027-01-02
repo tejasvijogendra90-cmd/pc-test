@@ -1,0 +1,11 @@
+PASS b1 sale while the disk is full: not called saved, told, the books and the form as before :: expected {"good":false,"not":true,"same":true,"disk":true,"form":true} · actual {"good":false,"not":true,"same":true,"disk":true,"form":true}
+PASS b1b with room again the same form is saved once :: expected [true,true,true] · actual [true,true,true]
+PASS b2 purchase while the disk is full: not called saved, told, the books and the form as before :: expected {"good":false,"not":true,"same":true,"disk":true,"form":true} · actual {"good":false,"not":true,"same":true,"disk":true,"form":true}
+PASS b2b with room again the same form is saved once :: expected [true,true,true] · actual [true,true,true]
+PASS b3 receipt while the disk is full: not called saved, told, the books and the form as before :: expected {"good":false,"not":true,"same":true,"disk":true,"form":true} · actual {"good":false,"not":true,"same":true,"disk":true,"form":true}
+PASS b3b with room again the same form is saved once :: expected [true,true,true] · actual [true,true,true]
+PASS b4 counter sale while the disk is full: not called saved, told, the books and the form as before :: expected {"good":false,"not":true,"same":true,"disk":true,"form":true} · actual {"good":false,"not":true,"same":true,"disk":true,"form":true}
+PASS b4b with room again the same form is saved once :: expected [true,true,true] · actual [true,true,true]
+PASS b5 after opening the app again the stored book is whole :: expected [3,true] · actual [3,true]
+PASS no error in the browser console :: []
+== r145b: 10 of 10 passed

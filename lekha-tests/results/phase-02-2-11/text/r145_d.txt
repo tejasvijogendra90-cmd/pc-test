@@ -1,0 +1,8 @@
+PASS d1 a red line stays on the screen while nothing can be written :: expected [true,true] · actual [true,true]
+PASS d2 a new bill is refused meanwhile, its form stays :: expected {"n":0,"good":false,"not":true,"form":true} · actual {"n":0,"good":false,"not":true,"form":true}
+PASS d3 with room again it is written by itself and the line goes :: expected [62,true] · actual [62,true]
+PASS d4 then the bill is saved :: expected [1,true,true] · actual [1,true,true]
+PASS d5 only the small store is full: saved in the large one, told once as saved :: expected [2,2,true,false] · actual [2,2,true,false]
+PASS d6 after opening again :: expected 2 · actual 2
+PASS no error in the browser console :: []
+== r145d: 7 of 7 passed

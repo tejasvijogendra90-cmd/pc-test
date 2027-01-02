@@ -1,0 +1,28 @@
+PASS rcpt in all 28 sizes (hi) :: expected {} · actual {}
+PASS contra in all 28 sizes (hi) :: expected {} · actual {}
+PASS dn in all 28 sizes (hi) :: expected {} · actual {}
+PASS cust in all 28 sizes (hi) :: expected {} · actual {}
+PASS daybook in all 28 sizes (hi) :: expected {} · actual {}
+PASS bank in all 28 sizes (hi) :: expected {} · actual {}
+PASS stocksum in all 28 sizes (hi) :: expected {} · actual {}
+PASS bs in all 28 sizes (hi) :: expected {} · actual {}
+PASS home in all 28 sizes (hi) :: expected {} · actual {}
+PASS ana in all 28 sizes (hi) :: expected {} · actual {}
+PASS team in all 28 sizes (hi) :: expected {} · actual {}
+PASS hc in all 28 sizes (hi) :: expected {} · actual {}
+PASS gd in all 28 sizes (hi) :: expected {} · actual {}
+PASS intr in all 28 sizes (hi) :: expected {} · actual {}
+PASS sal in all 28 sizes (hi) :: expected {} · actual {}
+PASS bom in all 28 sizes (hi) :: expected {} · actual {}
+PASS apr in all 28 sizes (hi) :: expected {} · actual {}
+PASS fx in all 28 sizes (hi) :: expected {} · actual {}
+PASS loan in all 28 sizes (hi) :: expected {} · actual {}
+PASS doubt in all 28 sizes (hi) :: expected {} · actual {}
+PASS data in all 28 sizes (hi) :: expected {} · actual {}
+PASS dz in all 28 sizes (hi) :: expected {} · actual {}
+PASS backup in all 28 sizes (hi) :: expected {} · actual {}
+PASS print in all 28 sizes (hi) :: expected {} · actual {}
+PASS copy a bill in all 28 sizes (hi) :: expected {} · actual {}
+looked at 700
+PASS no error in the browser console :: []
+== r151hi3: 26 of 26 passed

@@ -1,0 +1,5 @@
+by level 29 25 21
+PASS ui every control of 3 screens (75 controls) does something and nothing breaks :: expected [] · actual []
+seconds 119 bad 0 not reached again 20 [["home","← वापस"],["home","Close"],["home","नमूना ट्रेडर्स"],["home","मालिक का नाम"],["home","9800000000"],["home","मेन बाज़ार"],["home","जयपुर"],["home","GSTIN (हो तो)"],["home","🖼️ लोगो लगाएँ"],["home","लिखें: किराना, dawai, mobile, सोना…"],["home","काम की प्रकृति—खुदराथोकनिर्माणसेवावितरणख़रीद-बिक्रीमिला-जुला"],["home","hi"],["home","a4"],["home","pro"],["home","✅ यही डिज़ाइन लगाएँ"],["home","
+PASS no error in the browser console :: []
+== r146: 2 of 2 passed

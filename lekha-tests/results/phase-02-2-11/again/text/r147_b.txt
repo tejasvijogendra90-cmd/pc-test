@@ -1,0 +1,13 @@
+PASS b-a3 words in a PDF on a3 :: expected [] · actual []
+PASS b-a4 words in a PDF on a4 :: expected [] · actual []
+PASS b-a5 words in a PDF on a5 :: expected [] · actual []
+PASS b-a6 words in a PDF on a6 :: expected [] · actual []
+PASS b-letter words in a PDF on letter :: expected [] · actual []
+PASS b-legal words in a PDF on legal :: expected [] · actual []
+PASS b-dot words in a PDF on dot :: expected [] · actual []
+PASS b-th80 words in a PDF on th80 :: expected [] · actual []
+PASS b-th58 words in a PDF on th58 :: expected [] · actual []
+PASS b1000 1,000 items on 24 pages: each item can be found :: expected [] · actual []
+PASS    7945 KB, 1853 ms
+PASS no error in the browser console :: []
+== r147b: 12 of 12 passed

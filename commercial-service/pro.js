@@ -28,6 +28,9 @@ Object.assign(Store.prototype, {
   qr(tok){ const a = this.one('SELECT id, kind, st, made FROM app WHERE qr=?', String(tok)); return a ? { ok:true, id:a.id, kind:a.kind, st:a.st, made:a.made } : { ok:false }; },
   letter(s, lang){ const a = this.appOf(s.cu); if(!a) no('state', 'पहले आवेदन भरें', 'Fill in the application first'); return { a, d:this.opend(a.data), lang:lang === 'en' ? 'en' : 'hi' }; },
   /* papers are kept only as long as the owner has decided; while nothing is decided nothing is deleted by itself */
-  purge(){ const w = this.cfg('retention'), t = this.now(); let n = 0; const go = (st, days) => { if(!(days > 0)) return; this.rows(`SELECT d.* FROM doc d JOIN app a ON a.id=d.app WHERE d.gone IS NULL AND a.st IN(${st}) AND a.upd<?`, t - days * DAY).forEach(d => { this.docGone(d, 'system'); n++; }); }; go("'APPROVED','EXPIRED','REVOKED'", w.daysAfterDecision); go("'REJECTED'", w.daysRejected); return { ok:true, n }; }
+  purge(){ const w = this.cfg('retention'), t = this.now(); let n = 0; const go = (st, days) => { if(!(days > 0)) return; this.rows(`SELECT d.* FROM doc d JOIN app a ON a.id=d.app WHERE d.gone IS NULL AND a.st IN(${st}) AND a.upd<?`, t - days * DAY).forEach(d => { this.docGone(d, 'system'); n++; }); }; go("'APPROVED','EXPIRED','REVOKED'", w.daysAfterDecision); go("'REJECTED'", w.daysRejected);
+    /* pictures and recordings of complaints that were closed so long ago: the complaint, its words and the name of the file stay, only the file goes */
+    if(w.daysPictures > 0) this.rows("SELECT f.* FROM tk_file f JOIN tk k ON k.id=f.tk WHERE f.gone IS NULL AND k.st='CLOSED' AND k.upd<?", t - w.daysPictures * DAY).forEach(f => { fs.rmSync(path.join(this.dir, 'support', f.id), { force:true }); this.atomic(() => { this.run('UPDATE tk_file SET gone=? WHERE id=?', t, f.id); this.log('system', 'complaint-file-gone', f.id, { tk:f.tk, size:f.size }); }); n++; });
+    return { ok:true, n }; }
 });
 module.exports = { F, NEED, LAB, real };

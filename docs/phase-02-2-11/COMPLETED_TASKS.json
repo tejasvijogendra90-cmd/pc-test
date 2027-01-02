@@ -1,0 +1,16 @@
+[
+ "All 309 runs passed on one and the same app; 46 reports written",
+ "Ten invented shops from opening to restore: every figure right (r150)",
+ "GST report against an independent sum (r144 g1 to g3)",
+ "Sealed record of work (r148)",
+ "Base run of all older tests finished; 7 failing ones read one by one: 5 had to follow phase 2.2.10, 1 was a real fault, 1 needs more time than it gets",
+ "PDF with words (r147)",
+ "DEMO data erased at uninstall (r125 b)",
+ "Quicker reports for big books (r144 seeds 2 and 3 passed on it)",
+ "Every control of every screen: test made (r146); frame, new and cust passed",
+ "Base 0b81c53 checked: all earlier phases are in it; work tree clean",
+ "Requirement matrix built from the briefs and the status papers",
+ "Code read as a syntax tree: tools/code-audit.js",
+ "Independent ledger with random work: lekha-tests/r144.js",
+ "Errors put in on purpose: lekha-tests/r145.js; the faults proved on the base and put right"
+]

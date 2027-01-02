@@ -1,0 +1,5 @@
+by level 32 46 10
+PASS ui every control of 3 screens (88 controls) does something and nothing breaks :: expected [] · actual []
+seconds 89 bad 0 not reached again 6 [["list","pcD1"],["list","pcD2"],["help","पन्ना 15"],["help","पन्ना 28"],["help","पन्ना 29"],["help","पन्ना 11"]]
+PASS no error in the browser console :: []
+== r146: 2 of 2 passed

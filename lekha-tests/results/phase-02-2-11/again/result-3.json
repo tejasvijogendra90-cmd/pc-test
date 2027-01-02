@@ -1,0 +1,81 @@
+{
+ "commit": "5803d1843e208d9eebe707869d61af358db45fc2",
+ "uncommitted": false,
+ "app": "28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2027-01-02T03:08:22.171Z",
+ "summary": {
+  "files": 6,
+  "planned": 6,
+  "PASS": 6,
+  "FAIL": 0,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 464,
+  "minutes": 3.2
+ },
+ "tests": [
+  {
+   "group": "F",
+   "test": "r19 hi 2/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 64,
+   "fails": [],
+   "text": "text/r19_hi_2_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 hi 1/3",
+   "status": "PASS",
+   "passed": 78,
+   "failed": 0,
+   "seconds": 76,
+   "fails": [],
+   "text": "text/r19_hi_1_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 hi 3/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 50,
+   "fails": [],
+   "text": "text/r19_hi_3_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 1/3",
+   "status": "PASS",
+   "passed": 78,
+   "failed": 0,
+   "seconds": 56,
+   "fails": [],
+   "text": "text/r19_en_1_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 2/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 62,
+   "fails": [],
+   "text": "text/r19_en_2_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 3/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 57,
+   "fails": [],
+   "text": "text/r19_en_3_3.txt"
+  }
+ ]
+}
