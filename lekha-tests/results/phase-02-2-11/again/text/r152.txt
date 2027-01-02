@@ -1,0 +1,7 @@
+PASS 1 300 right GST numbers are taken, the same with one sign changed are refused :: expected [300,0] · actual [300,0]
+PASS 2 too short, small letters in the middle of nothing, empty, a state that does not exist :: expected [false,false,false] · actual [false,false,false]
+PASS 3 limit 1,000: 600 is quiet, another 600 warns, a cash sale and a customer without a limit are quiet :: expected [false,true,false,false] · actual [false,true,false,false]
+PASS 4 the warning never stops the save: all four bills are there :: expected 4 · actual 4
+PASS 5 in the designed bill, seller with a GST number: a taxed bill is a Tax Invoice, a bill without tax a Bill of Supply; without the number neither :: expected ["TAX","SUPPLY","NONE"] · actual ["TAX","SUPPLY","NONE"]
+PASS no error in the browser console :: []
+== r152: 6 of 6 passed

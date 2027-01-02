@@ -1,0 +1,153 @@
+{
+ "commit": "3cbbdd84dc93b728ff4fea48bd6d0b9fe3a47595",
+ "uncommitted": false,
+ "app": "28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2027-01-02T02:33:17.220Z",
+ "summary": {
+  "files": 13,
+  "planned": 68,
+  "PASS": 12,
+  "FAIL": 1,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 434,
+  "minutes": 20.1
+ },
+ "tests": [
+  {
+   "group": "F",
+   "test": "r19 hi 1/3",
+   "status": "FAIL",
+   "passed": 34,
+   "failed": 1,
+   "seconds": 47,
+   "fails": [
+    "ended with code 1: PASS hi V2 \"=सूचनाएँ\" opens: • 63 सूचनाएँ"
+   ],
+   "text": "text/r19_hi_1_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 hi 2/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 133,
+   "fails": [],
+   "text": "text/r19_hi_2_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 hi 3/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 151,
+   "fails": [],
+   "text": "text/r19_hi_3_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 1/3",
+   "status": "PASS",
+   "passed": 78,
+   "failed": 0,
+   "seconds": 127,
+   "fails": [],
+   "text": "text/r19_en_1_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 2/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 180,
+   "fails": [],
+   "text": "text/r19_en_2_3.txt"
+  },
+  {
+   "group": "F",
+   "test": "r19 en 3/3",
+   "status": "PASS",
+   "passed": 77,
+   "failed": 0,
+   "seconds": 224,
+   "fails": [],
+   "text": "text/r19_en_3_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 62,
+   "fails": [],
+   "text": "text/r146_1_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 2/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 40,
+   "fails": [],
+   "text": "text/r146_2_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 3/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r146_3_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 4/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 141,
+   "fails": [],
+   "text": "text/r146_4_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 5/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 46,
+   "fails": [],
+   "text": "text/r146_5_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 6/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r146_6_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 7/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 20,
+   "fails": [],
+   "text": "text/r146_7_24.txt"
+  }
+ ]
+}

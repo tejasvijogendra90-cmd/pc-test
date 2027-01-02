@@ -1,7 +1,0 @@
-PASS a1 designed bill: customer, goods in Hindi, number, total and the rupee sign can be found by each reader :: expected [] · actual []
-PASS    166 KB
-PASS a2 each of the 122 words stands in the file where it is seen on the page :: expected [] · actual []
-PASS a3 report: Hindi names and amounts can be found :: expected [] · actual []
-PASS a4 the file holds no date of making, no path and no name of this computer :: expected false · actual false
-PASS no error in the browser console :: []
-== r147a: 6 of 6 passed

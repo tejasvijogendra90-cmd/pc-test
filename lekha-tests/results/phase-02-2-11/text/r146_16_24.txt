@@ -1,0 +1,5 @@
+by level 22 34 6
+PASS ui every control of 3 screens (62 controls) does something and nothing breaks :: expected [] · actual []
+seconds 23 bad 0 not reached again 0 []
+PASS no error in the browser console :: []
+== r146: 2 of 2 passed

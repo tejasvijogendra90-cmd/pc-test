@@ -1,3 +1,0 @@
-PASS self the test finds a dead button, a missing function and a box that runs typed code :: expected ["box","broken","dead"] · actual ["box","broken","dead"]
-PASS no error in the browser console :: []
-== r146: 2 of 2 passed

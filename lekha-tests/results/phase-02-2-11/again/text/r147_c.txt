@@ -1,0 +1,9 @@
+PASS c-bill DEMO bill: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file :: expected [] · actual []
+PASS c-bill-d DEMO bill: the word DEMO can be found :: expected true · actual true
+   sample: Practice bill DEMO-001 Bill no.: DEMO-0001 Date: 20/12/26 Time: 8:15 AM Bill to: DEMO - **** **** Place of supply: Rajasthan (08) Description HSN code Unit Qty Rate GST % Amount (before GST) GST amount CGST SGST Total (with GST) DEMO - नमूना चावल 25kg 1006 Pcs
+PASS c-report DEMO report: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file :: expected [] · actual []
+PASS c-report-d DEMO report: the word DEMO can be found :: expected true · actual true
+   sample: DEMO-001 Ledger Made: 02/01/27 8:15 AM DEMO - **** **** Name Cash DEMO - **** DEMO - **** DEMO - **** Cash DEMO - **** DEMO - नमूना चावल 25kg DEMO - नमूना तेल 1L DEMO - नमूना साबुन DEMO - नमूना बिस्कुट DEMO - नमूना खाद 50kg DEMO - नमूना बैटरी Made with REJOBAH
+PASS c-n there were hidden things to look for :: expected true · actual true
+PASS no error in the browser console :: []
+== r147c: 6 of 6 passed

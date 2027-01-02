@@ -1,0 +1,11 @@
+PASS 1 opening 100, purchase 50, sale 30, returned 5, given back 10: the stock after each step :: expected [100,150,120,125,115] · actual [100,150,120,125,115]
+PASS 2 value of the 115 at the purchase rate, and on each day before :: expected [11500,10000,15000,12000,12500] · actual [11500,10000,15000,12000,12500]
+PASS 3 the same in the store and in the stock report :: expected [115,115] · actual [115,115]
+PASS r1 random work {"sale":14,"move":5,"buy":16,"more":6,"less":4}: each item, store, batch and day (32 figures) :: expected {} · actual {}
+PASS r1b stores together are the stock; trial balance and balance sheet agree :: expected [0,0,0,0] · actual [0,0,0,0]
+PASS r2 random work {"more":6,"buy":17,"sale":14,"move":5,"less":3}: each item, store, batch and day (32 figures) :: expected {} · actual {}
+PASS r2b stores together are the stock; trial balance and balance sheet agree :: expected [0,0,0,0] · actual [0,0,0,0]
+PASS r3 random work {"sale":12,"buy":16,"less":3,"move":8,"more":6}: each item, store, batch and day (31 figures) :: expected {} · actual {}
+PASS r3b stores together are the stock; trial balance and balance sheet agree :: expected [0,0,0,0] · actual [0,0,0,0]
+PASS no error in the browser console :: []
+== r149: 10 of 10 passed

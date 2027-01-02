@@ -1,0 +1,26 @@
+PASS मेडिकल: 1 business chosen, its bill design is in place :: expected [true,true] · actual [true,true]
+PASS मेडिकल: 2 purchase on credit saved :: expected true · actual true
+PASS मेडिकल: 3 purchase in cash saved :: expected true · actual true
+PASS मेडिकल: 4 sale in cash saved :: expected true · actual true
+PASS मेडिकल: 5 sale on credit: the total of the bill :: expected 1664.32 · actual 1664.32
+PASS मेडिकल: 6 sale return saved :: expected "" · actual ""
+PASS मेडिकल: 7 purchase return saved :: expected "" · actual ""
+PASS मेडिकल: 8 cash, dues, sales, purchase, stock, GST, trial balance, balance sheet, the app's own check :: expected {"cash":499698.92,"cust":747.72,"sup":3595.64,"sales":1834,"purch":3529.1,"stock":[245,49],"gOut":220.08,"gIn":423.48,"tb":0,"bs":0,"wrong":0} · actual {"cash":499698.92,"cust":747.72,"sup":3595.64,"sales":1834,"purch":3529.1,"stock":[245,49],"gOut":220.08,"gIn":423.48,"tb":0,"bs":0,"wrong":0}
+PASS मेडिकल: 9 day book of the whole time: money in less money out is the change of cash :: expected -301.08 · actual -301.08
+PASS मेडिकल: 10 the printed bill has both goods, the customer, number and total :: expected [true,true,true,true,true,false] · actual [true,true,true,true,true,false]
+PASS मेडिकल: 11 the PDF of it can be searched for the goods and the total :: expected [true,true,true] · actual [true,true,true]
+PASS मेडिकल: 12 the books were damaged, the backup was brought back, the app opened again: every figure as before :: expected [true,{"cash":499698.92,"cust":747.72,"sup":3595.64,"sales":1834,"purch":3529.1,"stock":[245,49],"gOut":220.08,"gIn":423.48,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true] · actual [true,{"cash":499698.92,"cust":747.72,"sup":3595.64,"sales":1834,"purch":3529.1,"stock":[245,49],"gOut":220.08,"gIn":423.48,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true]
+PASS खाद-बीज: 1 business chosen, its bill design is in place :: expected [true,true] · actual [true,true]
+PASS खाद-बीज: 2 purchase on credit saved :: expected true · actual true
+PASS खाद-बीज: 3 purchase in cash saved :: expected true · actual true
+PASS खाद-बीज: 4 sale in cash saved :: expected true · actual true
+PASS खाद-बीज: 5 sale on credit: the total of the bill :: expected 14435.62 · actual 14435.62
+PASS खाद-बीज: 6 sale return saved :: expected "" · actual ""
+PASS खाद-बीज: 7 purchase return saved :: expected "" · actual ""
+PASS खाद-बीज: 8 cash, dues, sales, purchase, stock, GST, trial balance, balance sheet, the app's own check :: expected {"cash":501175.7,"cust":8101.72,"sup":72529,"sales":17648.5,"purch":77495,"stock":[261,690],"gOut":386.42,"gIn":2541,"tb":0,"bs":0,"wrong":0} · actual {"cash":501175.7,"cust":8101.72,"sup":72529,"sales":17648.5,"purch":77495,"stock":[261,690],"gOut":386.42,"gIn":2541,"tb":0,"bs":0,"wrong":0}
+PASS खाद-बीज: 9 day book of the whole time: money in less money out is the change of cash :: expected 1175.7 · actual 1175.7
+PASS खाद-बीज: 10 the printed bill has both goods, the customer, number and total :: expected [true,true,true,true,true,false] · actual [true,true,true,true,true,false]
+PASS खाद-बीज: 11 the PDF of it can be searched for the goods and the total :: expected [true,true,true] · actual [true,true,true]
+PASS खाद-बीज: 12 the books were damaged, the backup was brought back, the app opened again: every figure as before :: expected [true,{"cash":501175.7,"cust":8101.72,"sup":72529,"sales":17648.5,"purch":77495,"stock":[261,690],"gOut":386.42,"gIn":2541,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true] · actual [true,{"cash":501175.7,"cust":8101.72,"sup":72529,"sales":17648.5,"purch":77495,"stock":[261,690],"gOut":386.42,"gIn":2541,"tb":0,"bs":0,"wrong":0},"श्री राम कुमार",true]
+PASS no error in the browser console :: []
+== r150-2: 25 of 25 passed

@@ -1,0 +1,28 @@
+PASS purch in all 28 sizes (hi) :: expected {} · actual {}
+PASS chq in all 28 sizes (hi) :: expected {} · actual {}
+PASS cn in all 28 sizes (hi) :: expected {} · actual {}
+PASS sadj in all 28 sizes (hi) :: expected {} · actual {}
+PASS acc in all 28 sizes (hi) :: expected {} · actual {}
+PASS cash in all 28 sizes (hi) :: expected {} · actual {}
+PASS outs in all 28 sizes (hi) :: expected {} · actual {}
+PASS pl in all 28 sizes (hi) :: expected {} · actual {}
+PASS settings in all 28 sizes (hi) :: expected {} · actual {}
+PASS cflow in all 28 sizes (hi) :: expected {} · actual {}
+PASS pos in all 28 sizes (hi) :: expected {} · actual {}
+PASS notif in all 28 sizes (hi) :: expected {} · actual {}
+PASS users in all 28 sizes (hi) :: expected {} · actual {}
+PASS smrep in all 28 sizes (hi) :: expected {} · actual {}
+PASS tds in all 28 sizes (hi) :: expected {} · actual {}
+PASS barcode in all 28 sizes (hi) :: expected {} · actual {}
+PASS pcount in all 28 sizes (hi) :: expected {} · actual {}
+PASS reord in all 28 sizes (hi) :: expected {} · actual {}
+PASS setl in all 28 sizes (hi) :: expected {} · actual {}
+PASS accr in all 28 sizes (hi) :: expected {} · actual {}
+PASS vset in all 28 sizes (hi) :: expected {} · actual {}
+PASS videos in all 28 sizes (hi) :: expected {} · actual {}
+PASS customer in all 28 sizes (hi) :: expected {} · actual {}
+PASS old bill in all 28 sizes (hi) :: expected {} · actual {}
+PASS keyboard help in all 28 sizes (hi) :: expected {} · actual {}
+looked at 700
+PASS no error in the browser console :: []
+== r151hi2: 26 of 26 passed

@@ -1,5 +1,0 @@
-by level 64 87 24
-PASS ui every control of 5 screens (175 controls) does something and nothing breaks :: expected [] · actual []
-seconds 144 bad 0 not reached again 11 [["list","pcD1"],["list","pcD2"],["pos","Close"],["pos","प्रिंट / PDF"],["pos","संदेश भेजें"],["pos","शेयर करें"],["pos","ℹ️ जानकारी"],["pos","बदलें"],["pos","नकल बनाएँ"],["pos","🖨️ PDF, कॉपियाँ और दूसरे डिज़ाइन"],["pos","📎 फ़ाइल / फ़ोटो जोड़ें"]]
-PASS no error in the browser console :: []
-== r146: 2 of 2 passed

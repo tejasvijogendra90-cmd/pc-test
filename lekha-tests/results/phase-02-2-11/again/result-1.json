@@ -1,0 +1,645 @@
+{
+ "commit": "3cbbdd84dc93b728ff4fea48bd6d0b9fe3a47595",
+ "uncommitted": false,
+ "app": "28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42",
+ "browser": "Google Chrome, version 159.0.8154.113",
+ "node": "v26.13.0",
+ "windows": "10.0.26300",
+ "started": "2027-01-02T02:34:06.816Z",
+ "summary": {
+  "files": 62,
+  "planned": 62,
+  "PASS": 60,
+  "FAIL": 2,
+  "KNOWN FAIL": 0,
+  "NOT TESTED": 0,
+  "checksPassed": 423,
+  "minutes": 15.1
+ },
+ "tests": [
+  {
+   "group": "G",
+   "test": "r146 2/24",
+   "status": "FAIL",
+   "passed": 0,
+   "failed": 1,
+   "seconds": 0,
+   "fails": [
+    "FAIL stopped: Error: port 33010 is in use by another test or program"
+   ],
+   "text": "text/r146_2_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 3/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 16,
+   "fails": [],
+   "text": "text/r146_3_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 5/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 46,
+   "fails": [],
+   "text": "text/r146_5_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 63,
+   "fails": [],
+   "text": "text/r146_1_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 6/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r146_6_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 7/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r146_7_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 8/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 50,
+   "fails": [],
+   "text": "text/r146_8_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 4/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 138,
+   "fails": [],
+   "text": "text/r146_4_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 10/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 42,
+   "fails": [],
+   "text": "text/r146_10_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 9/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 91,
+   "fails": [],
+   "text": "text/r146_9_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 12/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 21,
+   "fails": [],
+   "text": "text/r146_12_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 11/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 65,
+   "fails": [],
+   "text": "text/r146_11_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 13/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 60,
+   "fails": [],
+   "text": "text/r146_13_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 14/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 55,
+   "fails": [],
+   "text": "text/r146_14_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 15/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 47,
+   "fails": [],
+   "text": "text/r146_15_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 18/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 22,
+   "fails": [],
+   "text": "text/r146_18_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 16/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 43,
+   "fails": [],
+   "text": "text/r146_16_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 19/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 22,
+   "fails": [],
+   "text": "text/r146_19_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 20/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r146_20_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 17/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 65,
+   "fails": [],
+   "text": "text/r146_17_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 22/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 19,
+   "fails": [],
+   "text": "text/r146_22_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 23/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r146_23_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 21/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 44,
+   "fails": [],
+   "text": "text/r146_21_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 24/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r146_24_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#1/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 68,
+   "fails": [],
+   "text": "text/r146_1_1_settings_1_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#2/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 63,
+   "fails": [],
+   "text": "text/r146_1_1_settings_2_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#4/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 72,
+   "fails": [],
+   "text": "text/r146_1_1_settings_4_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#5/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 69,
+   "fails": [],
+   "text": "text/r146_1_1_settings_5_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#3/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 150,
+   "fails": [],
+   "text": "text/r146_1_1_settings_3_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#7/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 72,
+   "fails": [],
+   "text": "text/r146_1_1_settings_7_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#6/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 93,
+   "fails": [],
+   "text": "text/r146_1_1_settings_6_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#1/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 23,
+   "fails": [],
+   "text": "text/r146_1_1_dz_1_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#3/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 20,
+   "fails": [],
+   "text": "text/r146_1_1_dz_3_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#2/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 24,
+   "fails": [],
+   "text": "text/r146_1_1_dz_2_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#8/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 105,
+   "fails": [],
+   "text": "text/r146_1_1_settings_8_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#4/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r146_1_1_dz_4_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#5/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 18,
+   "fails": [],
+   "text": "text/r146_1_1_dz_5_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#7/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r146_1_1_dz_7_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 purch#1/4",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r146_1_1_purch_1_4.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#6/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 64,
+   "fails": [],
+   "text": "text/r146_1_1_dz_6_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 purch#2/4",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r146_1_1_purch_2_4.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#8/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 72,
+   "fails": [],
+   "text": "text/r146_1_1_dz_8_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 purch#3/4",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 28,
+   "fails": [],
+   "text": "text/r146_1_1_purch_3_4.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 self",
+   "status": "FAIL",
+   "passed": 1,
+   "failed": 1,
+   "seconds": 18,
+   "fails": [
+    "FAIL self the test finds a dead button, a missing function and a box that runs typed code :: expected [\"box\",\"broken\",\"dead\"] · actual [\"box\",\"broken\"]"
+   ],
+   "text": "text/r146_1_1_self.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 purch#4/4",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r146_1_1_purch_4_4.txt"
+  },
+  {
+   "group": "G",
+   "test": "r147 a",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 15,
+   "fails": [],
+   "text": "text/r147_a.txt"
+  },
+  {
+   "group": "G",
+   "test": "r147 c",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 8,
+   "fails": [],
+   "text": "text/r147_c.txt"
+  },
+  {
+   "group": "G",
+   "test": "r147 b",
+   "status": "PASS",
+   "passed": 12,
+   "failed": 0,
+   "seconds": 27,
+   "fails": [],
+   "text": "text/r147_b.txt"
+  },
+  {
+   "group": "G",
+   "test": "r149",
+   "status": "PASS",
+   "passed": 10,
+   "failed": 0,
+   "seconds": 19,
+   "fails": [],
+   "text": "text/r149.txt"
+  },
+  {
+   "group": "G",
+   "test": "r148",
+   "status": "PASS",
+   "passed": 18,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r148.txt"
+  },
+  {
+   "group": "G",
+   "test": "r152",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 12,
+   "fails": [],
+   "text": "text/r152.txt"
+  },
+  {
+   "group": "G",
+   "test": "r150 1/5",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 26,
+   "fails": [],
+   "text": "text/r150_1_5.txt"
+  },
+  {
+   "group": "G",
+   "test": "r150 2/5",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 29,
+   "fails": [],
+   "text": "text/r150_2_5.txt"
+  },
+  {
+   "group": "G",
+   "test": "r150 3/5",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r150_3_5.txt"
+  },
+  {
+   "group": "G",
+   "test": "r150 4/5",
+   "status": "PASS",
+   "passed": 25,
+   "failed": 0,
+   "seconds": 31,
+   "fails": [],
+   "text": "text/r150_4_5.txt"
+  },
+  {
+   "group": "G",
+   "test": "r150 5/5",
+   "status": "PASS",
+   "passed": 22,
+   "failed": 0,
+   "seconds": 25,
+   "fails": [],
+   "text": "text/r150_5_5.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 hi 1/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 71,
+   "fails": [],
+   "text": "text/r151_hi_1_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 en 1/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 64,
+   "fails": [],
+   "text": "text/r151_en_1_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 hi 2/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 64,
+   "fails": [],
+   "text": "text/r151_hi_2_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 en 2/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 59,
+   "fails": [],
+   "text": "text/r151_en_2_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 hi 3/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 59,
+   "fails": [],
+   "text": "text/r151_hi_3_3.txt"
+  },
+  {
+   "group": "G",
+   "test": "r151 en 3/3",
+   "status": "PASS",
+   "passed": 26,
+   "failed": 0,
+   "seconds": 59,
+   "fails": [],
+   "text": "text/r151_en_3_3.txt"
+  }
+ ]
+}
