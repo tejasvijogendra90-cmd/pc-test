@@ -3,7 +3,7 @@
 A product by REJOTEJ SOFTWARE. वर्शन 1.1.11 ही है। LIVE नहीं, `main` में नहीं।
 
 - Branch: `feature/pc-complete-audit-phase-02-2-11`, पिछला आधार `0b81c53`, जाँचा हुआ commit `8a914a6`
-- Draft PR: (added after the push)
+- Draft PR: https://github.com/tejasvijogendra90-cmd/pc-test/pull/45
 - ऐप की पहचान (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`
 
 **1. चरण 1 और 2 में कुल कितनी अलग मूल आवश्यकताएँ थीं?**
