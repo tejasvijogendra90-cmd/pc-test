@@ -2,8 +2,8 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **22 runs, 22 passed, 349 checks.**
 
@@ -70,6 +70,15 @@ The example of the brief: 100 + 50 − 30 + 5 − 10 = **115** (r149). Quantitie
 - PASS 79 one walk over the book and the earlier way give the same batches
 - PASS no error in the browser console
 
+**r92 2/3: PASS, 6 checks**
+
+- PASS 63 part of a batch sold, moved and given back before the close
+- PASS 69 serial numbers over the change of the year, store by store
+- PASS 71 an old sale changed and removed: its batch is put right
+- PASS 66 what expires, batch by batch and store by store, after the change of the year too
+- PASS 81 an older book put in the place of this one after the clock was put back, with a slow second store
+- PASS no error in the browser console
+
 **r92 3/3: PASS, 5 checks**
 
 - PASS 72 the year after that: opening batches are made new, never doubled
@@ -78,13 +87,17 @@ The example of the brief: 100 + 50 − 30 + 5 − 10 = **115** (r149). Quantitie
 - PASS 65 the day of making is typed beside the batch, kept, and comes back when the purchase is changed
 - PASS no error in the browser console
 
-**r92 2/3: PASS, 6 checks**
+**r149: PASS, 10 checks**
 
-- PASS 63 part of a batch sold, moved and given back before the close
-- PASS 69 serial numbers over the change of the year, store by store
-- PASS 71 an old sale changed and removed: its batch is put right
-- PASS 66 what expires, batch by batch and store by store, after the change of the year too
-- PASS 81 an older book put in the place of this one after the clock was put back, with a slow second store
+- PASS 1 opening 100, purchase 50, sale 30, returned 5, given back 10: the stock after each step
+- PASS 2 value of the 115 at the purchase rate, and on each day before
+- PASS 3 the same in the store and in the stock report
+- PASS r1 random work {"sale":14,"move":5,"buy":16,"more":6,"less":4}: each item, store, batch and day (32 figures)
+- PASS r1b stores together are the stock; trial balance and balance sheet agree
+- PASS r2 random work {"more":6,"buy":17,"sale":14,"move":5,"less":3}: each item, store, batch and day (32 figures)
+- PASS r2b stores together are the stock; trial balance and balance sheet agree
+- PASS r3 random work {"sale":12,"buy":16,"less":3,"move":8,"more":6}: each item, store, batch and day (31 figures)
+- PASS r3b stores together are the stock; trial balance and balance sheet agree
 - PASS no error in the browser console
 
 **r150 1/5: PASS, 25 checks**

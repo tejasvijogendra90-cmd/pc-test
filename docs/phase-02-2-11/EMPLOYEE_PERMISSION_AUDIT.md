@@ -2,10 +2,10 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
-**10 runs, 10 passed, 167 checks.**
+**10 runs, 10 passed, 169 checks.**
 
 Rights are looked at again by the service at every work; hiding a button is only help for the eye.
 
@@ -84,7 +84,7 @@ Rights are looked at again by the service at every work; hiding a button is only
 - PASS n6 the record on the screen by kind of work and by computer
 - PASS n7 a new person with the role "Billing Operator" and 5 % as the most discount, on the screen
 
-**r148: PASS, 16 checks**
+**r148: PASS, 18 checks**
 
 - PASS a0 the sums of the seal are the known ones
 - PASS a1 after work and a save everything fits
@@ -96,6 +96,8 @@ Rights are looked at again by the service at every work; hiding a button is only
 - PASS b5 one taken out of the middle
 - PASS b6 one put in between
 - PASS b7 two changed places
+- PASS b9 the very first one changed
+- PASS b10 the very first one taken out
 - PASS b8 the last one cut off
 - PASS c1 more entries than the book holds: the older ones move to the side store and still fit
 - PASS c2 a backup brought back is not taken for tampering

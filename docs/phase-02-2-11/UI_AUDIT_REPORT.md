@@ -2,83 +2,224 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
-- 1019 of 1075 controls were really pressed or filled. Each button once and then twice quickly; each box with ten values: nothing, letters, 300 letters, Hindi, program text, zero, negative, very big, three decimals, a far date.
+- 1421 of 1490 controls were really pressed or filled. Each button once and then twice quickly; each box with ten values: nothing, letters, 300 letters, Hindi, program text, zero, negative, very big, three decimals, a far date.
 - Every screen and nine common windows in 28 window sizes (seven sizes at 100, 125, 150 and 175 per cent), Hindi and English: **6 runs, 6 passed, 156 checks.**
 - Esc, half finished entries, opening again, double Enter: r51 to r65.
 - Real screens of other computers: **NOT TESTED**.
 
 ## The checks
 
-**r146 2/16: PASS, 2 checks**
+**r146 3/24: PASS, 2 checks**
 
-- PASS ui every control of 5 screens (72 controls) does something and nothing breaks
+- PASS ui every control of 1 screens (6 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 4/16: PASS, 2 checks**
+**r146 2/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (65 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (78 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 6/16: PASS, 2 checks**
+**r146 1/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (24 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (82 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 5/16: PASS, 2 checks**
+**r146 6/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (67 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (14 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 7/16: PASS, 2 checks**
+**r146 5/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (31 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (36 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 8/16: PASS, 2 checks**
+**r146 7/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (46 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (25 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 9/16: PASS, 2 checks**
+**r146 8/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (46 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (94 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 10/16: PASS, 2 checks**
+**r146 4/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (85 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (75 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 1/16: PASS, 2 checks**
+**r146 10/24: PASS, 2 checks**
 
-- PASS ui every control of 5 screens (175 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (56 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 3/16: FAIL, 0 checks**
+**r146 9/24: PASS, 2 checks**
 
-- FAIL timeout
-
-**r146 14/16: PASS, 2 checks**
-
-- PASS ui every control of 4 screens (62 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (53 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 13/16: FAIL, 1 checks**
+**r146 12/24: PASS, 2 checks**
 
-- FAIL ui every control of 4 screens (124 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (26 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 15/16: PASS, 2 checks**
+**r146 11/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (94 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (84 controls) does something and nothing breaks
 - PASS no error in the browser console
 
-**r146 12/16: PASS, 2 checks**
+**r146 14/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (64 controls) does something and nothing breaks
+- PASS ui every control of 3 screens (59 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 13/24: PASS, 2 checks**
+
+- PASS ui every control of 3 screens (114 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 15/24: PASS, 2 checks**
+
+- PASS ui every control of 3 screens (91 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 16/24: PASS, 2 checks**
+
+- PASS ui every control of 3 screens (62 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 18/24: PASS, 2 checks**
+
+- PASS ui every control of 3 screens (23 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 19/24: PASS, 2 checks**
+
+- PASS ui every control of 2 screens (8 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 17/24: PASS, 2 checks**
+
+- PASS ui every control of 3 screens (88 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 20/24: PASS, 2 checks**
+
+- PASS ui every control of 2 screens (28 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 22/24: PASS, 2 checks**
+
+- PASS ui every control of 2 screens (13 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 24/24: PASS, 2 checks**
+
+- PASS ui every control of 2 screens (12 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#1/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (28 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#2/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (25 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#3/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (32 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#4/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (28 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#5/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (29 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#6/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (34 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#7/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (29 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 settings#8/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (18 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#1/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (0 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#2/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (2 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#3/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (1 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#4/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (0 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#5/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (0 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#6/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (7 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#7/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (2 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 dz#8/8: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (7 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 purch#1/4: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (19 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 purch#2/4: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (17 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 purch#3/4: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (16 controls) does something and nothing breaks
+- PASS no error in the browser console
+
+**r146 1/1 purch#4/4: PASS, 2 checks**
+
+- PASS ui every control of 1 screens (19 controls) does something and nothing breaks
 - PASS no error in the browser console
 
 **r146 1/1 self: PASS, 2 checks**
@@ -86,13 +227,14 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS self the test finds a dead button, a missing function and a box that runs typed code
 - PASS no error in the browser console
 
-**r146 11/16: FAIL, 0 checks**
+**r146 23/24: PASS, 2 checks**
 
-- FAIL timeout
+- PASS ui every control of 2 screens (9 controls) does something and nothing breaks
+- PASS no error in the browser console
 
-**r146 16/16: PASS, 2 checks**
+**r146 21/24: PASS, 2 checks**
 
-- PASS ui every control of 4 screens (120 controls) does something and nothing breaks
+- PASS ui every control of 2 screens (41 controls) does something and nothing breaks
 - PASS no error in the browser console
 
 ## The checks

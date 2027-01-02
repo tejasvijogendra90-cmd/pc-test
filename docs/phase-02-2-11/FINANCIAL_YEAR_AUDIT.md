@@ -2,8 +2,8 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **12 runs, 12 passed, 234 checks.**
 
@@ -13,32 +13,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - Nothing of one company reaches another: r120 A7 A18.
 
 ## The checks
-
-**r63 c: PASS, 23 checks**
-
-- PASS T44 the year window opens from the search box
-- PASS T44 the running year is shown
-- PASS T44 the date for closing is reached
-- PASS it is the last day of the year before
-- PASS T44 closing and opening balances are matched and shown before anything
-- PASS T44 a last question comes, and "No" closes nothing
-- PASS T44 it breaks half way: told, and every entry is back
-- PASS T44 and after opening again too
-- PASS T44 the year is closed by keys, and said so
-- PASS T44 balances go on unchanged in the new year
-- PASS T44 this year's bill stays, last year's six went to the year file
-- PASS T44 after opening again it is the same
-- PASS T44 the same year is not closed twice
-- PASS T44 the old year is reached by keys
-- PASS T44 and opens, with its six bills, only to look
-- PASS T44 nothing can be saved in the old year
-- PASS T44 the way back to the running year is reached by keys
-- PASS T44 the running year is back
-- PASS F12 then Y: new bill numbers
-- PASS its boxes are reached by Enter
-- PASS "No" changes no number
-- PASS "Yes" starts the numbers again
-- PASS c: no error in the page
 
 **r63 b: PASS, 27 checks**
 
@@ -69,6 +43,32 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS T43 and it stays after opening again
 - PASS T43 a safe copy of the shop from before the restore is kept, whole
 - PASS b: no error in the page
+
+**r63 c: PASS, 23 checks**
+
+- PASS T44 the year window opens from the search box
+- PASS T44 the running year is shown
+- PASS T44 the date for closing is reached
+- PASS it is the last day of the year before
+- PASS T44 closing and opening balances are matched and shown before anything
+- PASS T44 a last question comes, and "No" closes nothing
+- PASS T44 it breaks half way: told, and every entry is back
+- PASS T44 and after opening again too
+- PASS T44 the year is closed by keys, and said so
+- PASS T44 balances go on unchanged in the new year
+- PASS T44 this year's bill stays, last year's six went to the year file
+- PASS T44 after opening again it is the same
+- PASS T44 the same year is not closed twice
+- PASS T44 the old year is reached by keys
+- PASS T44 and opens, with its six bills, only to look
+- PASS T44 nothing can be saved in the old year
+- PASS T44 the way back to the running year is reached by keys
+- PASS T44 the running year is back
+- PASS F12 then Y: new bill numbers
+- PASS its boxes are reached by Enter
+- PASS "No" changes no number
+- PASS "Yes" starts the numbers again
+- PASS c: no error in the page
 
 **r63 a: PASS, 25 checks**
 
@@ -107,14 +107,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS 79 one walk over the book and the earlier way give the same batches
 - PASS no error in the browser console
 
-**r92 3/3: PASS, 5 checks**
-
-- PASS 72 the year after that: opening batches are made new, never doubled
-- PASS 70 the main store follows the same rule as the others
-- PASS 74 the review list before the close: less than nothing in a store and in a batch; nothing is changed
-- PASS 65 the day of making is typed beside the batch, kept, and comes back when the purchase is changed
-- PASS no error in the browser console
-
 **r92 2/3: PASS, 6 checks**
 
 - PASS 63 part of a batch sold, moved and given back before the close
@@ -124,13 +116,13 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS 81 an older book put in the place of this one after the clock was put back, with a slow second store
 - PASS no error in the browser console
 
-**r120 a: PASS, 5 checks**
+**r92 3/3: PASS, 5 checks**
 
-- PASS A1 clock a month back, an older book put in place, another window with an unsaved change: nothing is joined
-- PASS A2 the change that was not saved is kept apart and the person is told
-- PASS A3 clock five years ahead: the same
-- PASS A4 after the clock is right again both windows work on in the same book
-- PASS A5 two windows of the same book: both changes are there
+- PASS 72 the year after that: opening batches are made new, never doubled
+- PASS 70 the main store follows the same rule as the others
+- PASS 74 the review list before the close: less than nothing in a store and in a batch; nothing is changed
+- PASS 65 the day of making is typed beside the batch, kept, and comes back when the purchase is changed
+- PASS no error in the browser console
 
 **r120 b: PASS, 11 checks**
 
@@ -145,6 +137,14 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS A18 a closed year of another company is never added to this one
 - PASS A19 a cut or damaged locked file is refused and the shop is as it was
 - PASS A20 the whole shop of another company: its name and identity are shown, No changes nothing, Yes brings all with its closed year
+
+**r120 a: PASS, 5 checks**
+
+- PASS A1 clock a month back, an older book put in place, another window with an unsaved change: nothing is joined
+- PASS A2 the change that was not saved is kept apart and the person is told
+- PASS A3 clock five years ahead: the same
+- PASS A4 after the clock is right again both windows work on in the same book
+- PASS A5 two windows of the same book: both changes are there
 
 **r120 c: PASS, 4 checks**
 
@@ -161,20 +161,20 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS [hi] share button gives the bill text to the device; where that is missing the message link opens
 - PASS [hi] the buttons say "संदेश भेजें" and "शेयर करें"
 - PASS [hi] support email: Help card and Settings line open the address on a press ("✉️ईमेल से मददईमेल लिखें", "ईमेल से मदद")
-- PASS [hi] folder backup not possible: "फ़ोल्डर बैकअप समर्थित नहीं है। फ़ाइल डाउनलोड करें।" and the file download works (billeasy-backup-2027-01-01.json)
+- PASS [hi] folder backup not possible: "फ़ोल्डर बैकअप समर्थित नहीं है। फ़ाइल डाउनलोड करें।" and the file download works (app-backup-2027-01-02.json)
 - PASS [hi] sample bill: taxable 466262.25, CGST 11656.56, SGST 11656.56, round off −0.37, total 489575.00
 - PASS [hi] the bill printed to PDF reads the same figures
 - PASS [hi] all 11 Help buttons open their own page of the guide
-- PASS [hi] the only hidden Help buttons are the three of the portal
+- PASS [hi] the only hidden Help buttons are three for work that is put aside
 - PASS [en] message button: https link with 91 + the 10-digit number and the whole bill text
 - PASS [en] customer without a number: the link opens without one, same text style
 - PASS [en] reminder opens with the number and the balance 488575
 - PASS [en] share button gives the bill text to the device; where that is missing the message link opens
 - PASS [en] the buttons say "Send message" and "Share"
 - PASS [en] support email: Help card and Settings line open the address on a press ("✉️Email supportWrite an email", "Email support")
-- PASS [en] folder backup not possible: "Folder backup is not supported. Download the file." and the file download works (billeasy-backup-2027-01-01.json)
+- PASS [en] folder backup not possible: "Folder backup is not supported. Download the file." and the file download works (app-backup-2027-01-02.json)
 - PASS [en] sample bill: taxable 466262.25, CGST 11656.56, SGST 11656.56, round off −0.37, total 489575.00
 - PASS [en] the bill printed to PDF reads the same figures
 - PASS [en] all 11 Help buttons open their own page of the guide
-- PASS [en] the only hidden Help buttons are the three of the portal
+- PASS [en] the only hidden Help buttons are three for work that is put aside
 - PASS no page errors

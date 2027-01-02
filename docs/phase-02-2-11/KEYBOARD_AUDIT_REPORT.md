@@ -2,8 +2,8 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **51 runs, 51 passed, 911 checks.** The guide is made from the app's own table of shortcuts, so it cannot name a key that does not exist.
 
@@ -17,42 +17,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 | No key makes two entries | r61 a, r62 |
 
 ## The checks
-
-**r53: PASS, 33 checks**
-
-- PASS receipt: account box ready
-- PASS account chosen, next box
-- PASS then the amount
-- PASS then the way of payment
-- PASS Down does not change a closed list
-- PASS note box
-- PASS Enter at the end: a new row
-- PASS Shift+Enter: the date before it
-- PASS Shift+Enter: last box of the row before
-- PASS third row is only a blank one
-- PASS Enter on the blank row: save button
-- PASS T9a two receipts saved once
-- PASS payment: amount next
-- PASS T9 payment saved with Ctrl+S
-- PASS contra: type ready
-- PASS Space opens the list
-- PASS withdraw chosen
-- PASS journal: Dr ready
-- PASS then Cr
-- PASS then the amount
-- PASS T10 contra and journal saved
-- PASS missing amount: the cursor goes to it
-- PASS Ctrl+Delete clears the only row
-- PASS cn: Enter reaches the save button
-- PASS cn: party and item chosen by the lists
-- PASS cn saved
-- PASS dn: Enter reaches the save button
-- PASS dn: party and item chosen by the lists
-- PASS dn saved
-- PASS calculator is open
-- PASS T20 the answer goes to the same box
-- PASS Esc closes the calculator only
-- PASS no error in the browser console
 
 **r52 b: PASS, 24 checks**
 
@@ -79,6 +43,34 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS at the save button
 - PASS T13 held and quick Enter: exactly one bill
 - PASS T6 the 20-item sale is in the stored book
+- PASS no error in the browser console
+
+**r52 a: PASS, 25 checks**
+
+- PASS customers screen by the menu
+- PASS customer window
+- PASS Enter goes through the boxes to the save button
+- PASS T2a the customer is on the bill
+- PASS empty item + Enter: the save button
+- PASS T2 new customer saved with the first bill
+- PASS party, date, then the first item
+- PASS Alt+I: new item window
+- PASS to its save button
+- PASS T4 new item saved and put on the bill
+- PASS T14b leaving the unfinished sale asks first
+- PASS Enter keeps it and goes on
+- PASS new supplier typed in the bill
+- PASS supplier bill number next
+- PASS T5a 20 lines in the bill
+- PASS the new line is in sight
+- PASS Up goes 12 lines back in the same column
+- PASS Right reaches the quantity
+- PASS inside a number Left moves the cursor, not the box
+- PASS Enter: next box
+- PASS Shift+Enter: back
+- PASS T5 purchase of 20 items saved
+- PASS T3 new supplier saved
+- PASS stock went up by the bill
 - PASS no error in the browser console
 
 **r51: PASS, 51 checks**
@@ -135,32 +127,40 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS defaults are back
 - PASS no error in the browser console
 
-**r52 a: PASS, 25 checks**
+**r53: PASS, 33 checks**
 
-- PASS customers screen by the menu
-- PASS customer window
-- PASS Enter goes through the boxes to the save button
-- PASS T2a the customer is on the bill
-- PASS empty item + Enter: the save button
-- PASS T2 new customer saved with the first bill
-- PASS party, date, then the first item
-- PASS Alt+I: new item window
-- PASS to its save button
-- PASS T4 new item saved and put on the bill
-- PASS T14b leaving the unfinished sale asks first
-- PASS Enter keeps it and goes on
-- PASS new supplier typed in the bill
-- PASS supplier bill number next
-- PASS T5a 20 lines in the bill
-- PASS the new line is in sight
-- PASS Up goes 12 lines back in the same column
-- PASS Right reaches the quantity
-- PASS inside a number Left moves the cursor, not the box
-- PASS Enter: next box
-- PASS Shift+Enter: back
-- PASS T5 purchase of 20 items saved
-- PASS T3 new supplier saved
-- PASS stock went up by the bill
+- PASS receipt: account box ready
+- PASS account chosen, next box
+- PASS then the amount
+- PASS then the way of payment
+- PASS Down does not change a closed list
+- PASS note box
+- PASS Enter at the end: a new row
+- PASS Shift+Enter: the date before it
+- PASS Shift+Enter: last box of the row before
+- PASS third row is only a blank one
+- PASS Enter on the blank row: save button
+- PASS T9a two receipts saved once
+- PASS payment: amount next
+- PASS T9 payment saved with Ctrl+S
+- PASS contra: type ready
+- PASS Space opens the list
+- PASS withdraw chosen
+- PASS journal: Dr ready
+- PASS then Cr
+- PASS then the amount
+- PASS T10 contra and journal saved
+- PASS missing amount: the cursor goes to it
+- PASS Ctrl+Delete clears the only row
+- PASS cn: Enter reaches the save button
+- PASS cn: party and item chosen by the lists
+- PASS cn saved
+- PASS dn: Enter reaches the save button
+- PASS dn: party and item chosen by the lists
+- PASS dn saved
+- PASS calculator is open
+- PASS T20 the answer goes to the same box
+- PASS Esc closes the calculator only
 - PASS no error in the browser console
 
 **r54 b: PASS, 12 checks**
@@ -282,20 +282,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS moving about without internet
 - PASS no error in the browser console
 
-**r56 a: PASS, 11 checks**
-
-- PASS bill opened with the mouse: no key frame is shown
-- PASS T22 started with the mouse, finished with the keys
-- PASS mouse goes to a box, the frame of the keys goes away
-- PASS keys carry on from the clicked box
-- PASS T23 started with the keys, finished with the mouse
-- PASS T24 50 quick bills: 50 saved, 50 numbers, right quantity in each
-- PASS all 50 are in the stored book
-- PASS T26 screens and windows opened 100 times: no new listener is left
-- PASS the page does not grow
-- PASS one press, one action
-- PASS no error in the browser console
-
 **r57 0: PASS, 68 checks**
 
 - PASS new: starts on a control in sight
@@ -358,6 +344,20 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS accr: starts on a control in sight
 - PASS accr: every control is reached by the arrows, always in sight
 - PASS accr: Esc goes one step back
+
+**r56 a: PASS, 11 checks**
+
+- PASS bill opened with the mouse: no key frame is shown
+- PASS T22 started with the mouse, finished with the keys
+- PASS mouse goes to a box, the frame of the keys goes away
+- PASS keys carry on from the clicked box
+- PASS T23 started with the keys, finished with the mouse
+- PASS T24 50 quick bills: 50 saved, 50 numbers, right quantity in each
+- PASS all 50 are in the stored book
+- PASS T26 screens and windows opened 100 times: no new listener is left
+- PASS the page does not grow
+- PASS one press, one action
+- PASS no error in the browser console
 
 **r57 1: PASS, 68 checks**
 
@@ -485,11 +485,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS recon: every control is reached by the arrows, always in sight
 - PASS recon: Esc goes one step back
 
-**r60 trf: PASS, 2 checks**
-
-- PASS stock transfer: filled and saved by the keys
-- PASS no error in the browser console
-
 **r58: PASS, 29 checks**
 
 - PASS item screen: Enter reaches Save
@@ -522,6 +517,30 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS a shortcut opens nothing behind it
 - PASS no error in the browser console
 
+**r57 3: PASS, 21 checks**
+
+- PASS 1280x720 at 80%: the selection is never hidden
+- PASS 1280x720 at 100%: the selection is never hidden
+- PASS 1280x720 at 125%: the selection is never hidden
+- PASS 1280x720 at 150%: the selection is never hidden
+- PASS 1366x768 at 80%: the selection is never hidden
+- PASS 1366x768 at 100%: the selection is never hidden
+- PASS 1366x768 at 125%: the selection is never hidden
+- PASS 1366x768 at 150%: the selection is never hidden
+- PASS 1600x900 at 80%: the selection is never hidden
+- PASS 1600x900 at 100%: the selection is never hidden
+- PASS 1600x900 at 125%: the selection is never hidden
+- PASS 1600x900 at 150%: the selection is never hidden
+- PASS 1920x1080 at 80%: the selection is never hidden
+- PASS 1920x1080 at 100%: the selection is never hidden
+- PASS 1920x1080 at 125%: the selection is never hidden
+- PASS 1920x1080 at 150%: the selection is never hidden
+- PASS 2560x1440 at 80%: the selection is never hidden
+- PASS 2560x1440 at 100%: the selection is never hidden
+- PASS 2560x1440 at 125%: the selection is never hidden
+- PASS 2560x1440 at 150%: the selection is never hidden
+- PASS no error in the browser console
+
 **r59: PASS, 20 checks**
 
 - PASS sheet button reached by the keys
@@ -545,6 +564,11 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS T23 the new company is open and empty
 - PASS no error in the browser console
 
+**r60 trf: PASS, 2 checks**
+
+- PASS stock transfer: filled and saved by the keys
+- PASS no error in the browser console
+
 **r60 sadj: PASS, 2 checks**
 
 - PASS stock adjustment: filled and saved by the keys
@@ -561,39 +585,15 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS production: filled and saved by the keys
 - PASS no error in the browser console
 
-**r60 sal: PASS, 3 checks**
-
-- PASS staff member: filled and saved by the keys
-- PASS salary paid: filled and saved by the keys
-- PASS no error in the browser console
-
 **r60 chq: PASS, 2 checks**
 
 - PASS cheque: filled and saved by the keys
 - PASS no error in the browser console
 
-**r57 3: PASS, 21 checks**
+**r60 sal: PASS, 3 checks**
 
-- PASS 1280x720 at 80%: the selection is never hidden
-- PASS 1280x720 at 100%: the selection is never hidden
-- PASS 1280x720 at 125%: the selection is never hidden
-- PASS 1280x720 at 150%: the selection is never hidden
-- PASS 1366x768 at 80%: the selection is never hidden
-- PASS 1366x768 at 100%: the selection is never hidden
-- PASS 1366x768 at 125%: the selection is never hidden
-- PASS 1366x768 at 150%: the selection is never hidden
-- PASS 1600x900 at 80%: the selection is never hidden
-- PASS 1600x900 at 100%: the selection is never hidden
-- PASS 1600x900 at 125%: the selection is never hidden
-- PASS 1600x900 at 150%: the selection is never hidden
-- PASS 1920x1080 at 80%: the selection is never hidden
-- PASS 1920x1080 at 100%: the selection is never hidden
-- PASS 1920x1080 at 125%: the selection is never hidden
-- PASS 1920x1080 at 150%: the selection is never hidden
-- PASS 2560x1440 at 80%: the selection is never hidden
-- PASS 2560x1440 at 100%: the selection is never hidden
-- PASS 2560x1440 at 125%: the selection is never hidden
-- PASS 2560x1440 at 150%: the selection is never hidden
+- PASS staff member: filled and saved by the keys
+- PASS salary paid: filled and saved by the keys
 - PASS no error in the browser console
 
 **r60 tds: PASS, 2 checks**
@@ -695,32 +695,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS copy, paste, undo and the like stay with the box
 - PASS no error in the browser console
 
-**r63 c: PASS, 23 checks**
-
-- PASS T44 the year window opens from the search box
-- PASS T44 the running year is shown
-- PASS T44 the date for closing is reached
-- PASS it is the last day of the year before
-- PASS T44 closing and opening balances are matched and shown before anything
-- PASS T44 a last question comes, and "No" closes nothing
-- PASS T44 it breaks half way: told, and every entry is back
-- PASS T44 and after opening again too
-- PASS T44 the year is closed by keys, and said so
-- PASS T44 balances go on unchanged in the new year
-- PASS T44 this year's bill stays, last year's six went to the year file
-- PASS T44 after opening again it is the same
-- PASS T44 the same year is not closed twice
-- PASS T44 the old year is reached by keys
-- PASS T44 and opens, with its six bills, only to look
-- PASS T44 nothing can be saved in the old year
-- PASS T44 the way back to the running year is reached by keys
-- PASS T44 the running year is back
-- PASS F12 then Y: new bill numbers
-- PASS its boxes are reached by Enter
-- PASS "No" changes no number
-- PASS "Yes" starts the numbers again
-- PASS c: no error in the page
-
 **r63 b: PASS, 27 checks**
 
 - PASS T42 the backup window opens by keys
@@ -750,19 +724,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS T43 and it stays after opening again
 - PASS T43 a safe copy of the shop from before the restore is kept, whole
 - PASS b: no error in the page
-
-**r64 a: PASS, 10 checks**
-
-- PASS a the app keeps itself on the computer
-- PASS a T45 without internet, after shutting the whole browser: the app opens with its accounts
-- PASS a T45 without internet: a sale, a purchase, a receipt and a payment by keys
-- PASS a without internet: h opens its screen
-- PASS a without internet: r opens its screen
-- PASS a without internet: the reports open
-- PASS a T45 shut and opened again, still without internet: every entry is there
-- PASS a T45 the internet is back: nothing is doubled, nothing lost
-- PASS a and it still keeps itself on the computer
-- PASS a no error in the page
 
 **r62 a: PASS, 40 checks**
 
@@ -807,21 +768,31 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS changed in another window of the app: this one follows
 - PASS no error in the browser console
 
-**r64 b: PASS, 13 checks**
+**r63 c: PASS, 23 checks**
 
-- PASS b the app keeps itself on the computer
-- PASS b the app is really installed (test profile, name "KB Test App")
-- PASS b it opens in its own window, without the browser's bars
-- PASS b T45 without internet, after shutting the whole browser: the app opens with its accounts
-- PASS b T45 without internet: a sale, a purchase, a receipt and a payment by keys
-- PASS b without internet: h opens its screen
-- PASS b without internet: r opens its screen
-- PASS b without internet: the reports open
-- PASS b T45 shut and opened again, still without internet: every entry is there
-- PASS b T45 the internet is back: nothing is doubled, nothing lost
-- PASS b and it still keeps itself on the computer
-- PASS b no error in the page
-- PASS b the test app is taken off again
+- PASS T44 the year window opens from the search box
+- PASS T44 the running year is shown
+- PASS T44 the date for closing is reached
+- PASS it is the last day of the year before
+- PASS T44 closing and opening balances are matched and shown before anything
+- PASS T44 a last question comes, and "No" closes nothing
+- PASS T44 it breaks half way: told, and every entry is back
+- PASS T44 and after opening again too
+- PASS T44 the year is closed by keys, and said so
+- PASS T44 balances go on unchanged in the new year
+- PASS T44 this year's bill stays, last year's six went to the year file
+- PASS T44 after opening again it is the same
+- PASS T44 the same year is not closed twice
+- PASS T44 the old year is reached by keys
+- PASS T44 and opens, with its six bills, only to look
+- PASS T44 nothing can be saved in the old year
+- PASS T44 the way back to the running year is reached by keys
+- PASS T44 the running year is back
+- PASS F12 then Y: new bill numbers
+- PASS its boxes are reached by Enter
+- PASS "No" changes no number
+- PASS "Yes" starts the numbers again
+- PASS c: no error in the page
 
 **r63 a: PASS, 25 checks**
 
@@ -851,6 +822,19 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS T49 for the owner everything opens
 - PASS a: no error in the page
 
+**r64 a: PASS, 10 checks**
+
+- PASS a the app keeps itself on the computer
+- PASS a T45 without internet, after shutting the whole browser: the app opens with its accounts
+- PASS a T45 without internet: a sale, a purchase, a receipt and a payment by keys
+- PASS a without internet: h opens its screen
+- PASS a without internet: r opens its screen
+- PASS a without internet: the reports open
+- PASS a T45 shut and opened again, still without internet: every entry is there
+- PASS a T45 the internet is back: nothing is doubled, nothing lost
+- PASS a and it still keeps itself on the computer
+- PASS a no error in the page
+
 **r64 c: PASS, 7 checks**
 
 - PASS c the app keeps itself on the computer
@@ -860,6 +844,22 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS c one whole version runs, old or new, not a mixture
 - PASS c the accounts are the same after it
 - PASS c no error in the page
+
+**r64 b: PASS, 13 checks**
+
+- PASS b the app keeps itself on the computer
+- PASS b the app is really installed (test profile, name "KB Test App")
+- PASS b it opens in its own window, without the browser's bars
+- PASS b T45 without internet, after shutting the whole browser: the app opens with its accounts
+- PASS b T45 without internet: a sale, a purchase, a receipt and a payment by keys
+- PASS b without internet: h opens its screen
+- PASS b without internet: r opens its screen
+- PASS b without internet: the reports open
+- PASS b T45 shut and opened again, still without internet: every entry is there
+- PASS b T45 the internet is back: nothing is doubled, nothing lost
+- PASS b and it still keeps itself on the computer
+- PASS b no error in the page
+- PASS b the test app is taken off again
 
 **r65 a: PASS, 7 checks**
 
@@ -876,20 +876,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS T47 140 times into a report line and back by keys (trial balance 100 times): always the same line, nothing left over
 - PASS T47 the figures are the same
 - PASS no error in the browser console
-
-**r65 d: PASS, 11 checks**
-
-- PASS T50 login by keys
-- PASS T50 a sale, a purchase, a receipt and a payment
-- PASS T50 dues, cash and stock are right to the rupee
-- PASS T50 trial opened from the search
-- PASS T50 stock summary opened from the search
-- PASS T50 day book opened from the search
-- PASS T50 yesterday's and today's bills open from the register
-- PASS T50 the backup of the evening is made and read back
-- PASS T50 not one click of a mouse
-- PASS T50 the next morning: login, and everything is there
-- PASS no error in the page
 
 **r65 e: PASS, 14 checks**
 
@@ -908,6 +894,28 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS a receipt is never below zero: the box does not take the minus sign, and what it shows is what is saved
 - PASS no error in the browser console
 
+**r65 d: PASS, 11 checks**
+
+- PASS T50 login by keys
+- PASS T50 a sale, a purchase, a receipt and a payment
+- PASS T50 dues, cash and stock are right to the rupee
+- PASS T50 trial opened from the search
+- PASS T50 stock summary opened from the search
+- PASS T50 day book opened from the search
+- PASS T50 yesterday's and today's bills open from the register
+- PASS T50 the backup of the evening is made and read back
+- PASS T50 not one click of a mouse
+- PASS T50 the next morning: login, and everything is there
+- PASS no error in the page
+
+**r65 c: PASS, 5 checks**
+
+- PASS T48 100 quick bills: exactly 100 in the stored book, 100 numbers
+- PASS T48 party, item, quantity, rate and total of every one
+- PASS T48 the two customers owe exactly the sum
+- PASS T48 stock went down by what was sold
+- PASS no error in the browser console
+
 **r66: PASS, 12 checks**
 
 - PASS 1280x720: line 12 of the bill, every box of the window and the way back are in sight
@@ -921,14 +929,6 @@ A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not
 - PASS a scan while a window is open does not reach the counter behind it
 - PASS Ctrl+P in the preview prints once
 - PASS the page for the printer can be made (as a PDF)
-- PASS no error in the browser console
-
-**r65 c: PASS, 5 checks**
-
-- PASS T48 100 quick bills: exactly 100 in the stored book, 100 numbers
-- PASS T48 party, item, quantity, rate and total of every one
-- PASS T48 the two customers owe exactly the sum
-- PASS T48 stock went down by what was sold
 - PASS no error in the browser console
 
 **r67: PASS, 23 checks**

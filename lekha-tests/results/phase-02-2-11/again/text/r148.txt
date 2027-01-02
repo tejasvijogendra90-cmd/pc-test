@@ -13,7 +13,7 @@ PASS b10 the very first one taken out :: expected [true,false,true] · actual [t
 PASS b8 the last one cut off :: expected [false,true,true] · actual [false,true,true]
 PASS c1 more entries than the book holds: the older ones move to the side store and still fit :: expected [true,0,false] · actual [true,0,false]
 PASS c2 a backup brought back is not taken for tampering :: expected [0,false] · actual [0,false]
-    [3026,3000,-1,[["बिक्री सेव","INV-0001 · राम कुमार","3854de",57]]]
+    [3026,3000,-1,[["बिक्री सेव","INV-0001 · राम कुमार","8e1801",57]]]
 PASS c2b a much older backup: the work goes on from there, nothing is called tampered; a change in the side store is still seen :: expected [0,false,true] · actual [0,false,true]
 PASS c3 a book of the version before, without seals: nothing is called tampered :: expected [0,false,0] · actual [0,false,0]
 PASS no error in the browser console :: []

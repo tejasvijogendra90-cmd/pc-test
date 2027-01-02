@@ -2,8 +2,8 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **30 runs, 30 passed, 530 checks.**
 
@@ -26,6 +26,15 @@ After each: bills, goods, customers, suppliers, stock, ledgers, trial balance, p
 
 ## The checks
 
+**r74 2/4: PASS, 6 checks**
+
+- PASS 84 backup file made and locked (no readable names inside)
+- PASS 85 two wrong changes, then the backup is brought back: every figure as before
+- PASS 85b the same after closing and opening
+- PASS 93 100 receipts
+- PASS 97 one bill paid in many parts
+- PASS no error in the browser console
+
 **r74 1/4: PASS, 7 checks**
 
 - PASS 89 the disk is full while saving a voucher and an instalment: told, nothing half written; later it saves once
@@ -44,15 +53,6 @@ After each: bills, goods, customers, suppliers, stock, ledgers, trial balance, p
 - PASS 98 reports opened 20 times
 - PASS no error in the browser console
 
-**r74 2/4: PASS, 6 checks**
-
-- PASS 84 backup file made and locked (no readable names inside)
-- PASS 85 two wrong changes, then the backup is brought back: every figure as before
-- PASS 85b the same after closing and opening
-- PASS 93 100 receipts
-- PASS 97 one bill paid in many parts
-- PASS no error in the browser console
-
 **r74 4/4: PASS, 6 checks**
 
 - PASS 87 the app closed and opened again: the figures, and every field of the new lists
@@ -61,14 +61,6 @@ After each: bills, goods, customers, suppliers, stock, ledgers, trial balance, p
 - PASS 95 1000 mixed entries
 - PASS 99 every report agrees
 - PASS no error in the browser console
-
-**r120 a: PASS, 5 checks**
-
-- PASS A1 clock a month back, an older book put in place, another window with an unsaved change: nothing is joined
-- PASS A2 the change that was not saved is kept apart and the person is told
-- PASS A3 clock five years ahead: the same
-- PASS A4 after the clock is right again both windows work on in the same book
-- PASS A5 two windows of the same book: both changes are there
 
 **r120 b: PASS, 11 checks**
 
@@ -83,6 +75,14 @@ After each: bills, goods, customers, suppliers, stock, ledgers, trial balance, p
 - PASS A18 a closed year of another company is never added to this one
 - PASS A19 a cut or damaged locked file is refused and the shop is as it was
 - PASS A20 the whole shop of another company: its name and identity are shown, No changes nothing, Yes brings all with its closed year
+
+**r120 a: PASS, 5 checks**
+
+- PASS A1 clock a month back, an older book put in place, another window with an unsaved change: nothing is joined
+- PASS A2 the change that was not saved is kept apart and the person is told
+- PASS A3 clock five years ahead: the same
+- PASS A4 after the clock is right again both windows work on in the same book
+- PASS A5 two windows of the same book: both changes are there
 
 **r120 c: PASS, 4 checks**
 

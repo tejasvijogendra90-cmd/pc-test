@@ -2,14 +2,26 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **16 runs, 16 passed, 196 checks.**
 
 They run while the app is open. What fell due while it was shut is done at the next start (r96). In shared work the server computer does it (r101 c).
 
 ## The checks
+
+**r96 2/4: PASS, 9 checks**
+
+- PASS 202 stock about to run out
+- PASS 207-208 purchase suggestion and what sells again and again
+- PASS 211 regular costs
+- PASS 219 wrong or missing GST details
+- PASS 225 a rate far from the last one
+- PASS 186-187 every day, every week, every month
+- PASS 196 the preview shows and saves nothing
+- PASS 228-230 notices: the bell, read and unread, search, old ones stay
+- PASS no error in the browser console
 
 **r96 1/4: PASS, 10 checks**
 
@@ -24,18 +36,6 @@ They run while the app is open. What fell due while it was shut is done at the n
 - PASS 71 the close of a year keeps the rules, their history, what ran and the notices
 - PASS no error in the browser console
 
-**r96 2/4: PASS, 9 checks**
-
-- PASS 202 stock about to run out
-- PASS 207-208 purchase suggestion and what sells again and again
-- PASS 211 regular costs
-- PASS 219 wrong or missing GST details
-- PASS 225 a rate far from the last one
-- PASS 186-187 every day, every week, every month
-- PASS 196 the preview shows and saves nothing
-- PASS 228-230 notices: the bell, read and unread, search, old ones stay
-- PASS no error in the browser console
-
 **r96 3/4: PASS, 9 checks**
 
 - PASS 203 before the expiry: each step told once
@@ -46,6 +46,18 @@ They run while the app is open. What fell due while it was shut is done at the n
 - PASS 190-193 the app was closed: the last missed check runs once, a report for each missed day; nothing runs twice
 - PASS 197-189 a rule that writes a voucher waits for the owner when staff makes it; staff without the right sees no screen
 - PASS 181-191 the screens: list, switch on, last and next run, own rule by the form
+- PASS no error in the browser console
+
+**r96 4/4: PASS, 9 checks**
+
+- PASS 204-206 a customer is to pay; overdue; the part already paid is taken off
+- PASS 209b three months closed: three rent proposals, each on its own date; a cancelled one does not come back
+- PASS 217 stock below zero
+- PASS 223 unfinished at the end of the day
+- PASS 183-184 an own rule: when a bill is saved, if above 5000 and to Mohan, then a notice
+- PASS 192-194 a fault: tried again after 5 and 15 minutes, then a clear notice; "try again" works after the cause is gone
+- PASS 198-199 each has its own identity; every change stays in its history; a deleted one keeps it
+- PASS single nothing is on until the person switches it on, and without the right nothing can be changed
 - PASS no error in the browser console
 
 **r99 a: PASS, 23 checks**
@@ -104,18 +116,6 @@ They run while the app is open. What fell due while it was shut is done at the n
 - PASS 082 the book brought back does not match in the last check: all of it is taken back
 - PASS 076 the daily copy: once a day, only after a change, the last 14 are kept
 - PASS 077 a hold that was forgotten ends by itself
-
-**r96 4/4: PASS, 9 checks**
-
-- PASS 204-206 a customer is to pay; overdue; the part already paid is taken off
-- PASS 209b three months closed: three rent proposals, each on its own date; a cancelled one does not come back
-- PASS 217 stock below zero
-- PASS 223 unfinished at the end of the day
-- PASS 183-184 an own rule: when a bill is saved, if above 5000 and to Mohan, then a notice
-- PASS 192-194 a fault: tried again after 5 and 15 minutes, then a clear notice; "try again" works after the cause is gone
-- PASS 198-199 each has its own identity; every change stays in its history; a deleted one keeps it
-- PASS single nothing is on until the person switches it on, and without the right nothing can be changed
-- PASS no error in the browser console
 
 **r100 a: PASS, 12 checks**
 

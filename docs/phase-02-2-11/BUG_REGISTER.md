@@ -2,10 +2,10 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
-**19 faults: P0 1, P1 1, P2 7, P3 7, P4 3. Open: 0.**
+**22 faults: P0 1, P1 1, P2 7, P3 7, P4 6. Open: 1.**
 
 How to see each again: run its test on commit `0b81c53`.
 
@@ -22,11 +22,14 @@ How to see each again: run its test on commit `0b81c53`.
 | AUD-011 | P2 | 2.2.9 | Record of work | A change made in the record of work on one computer did not show | change an old entry of the record | it is seen | no seal | each entry sealed with the one before; the last seal kept beside the books | r148 | - | r148 16 of 16 | FIXED | index.html (lekha27) |
 | AUD-012 | P4 | 1 | Install button | A refused request of the browser was an unhandled error | press Install where the browser refuses | no error | no catch | caught | r146 #frame | FAIL | PASS | FIXED | index.html (pcInstall) |
 | AUD-013 | P3 | 2 | Stock | A service given back by the customer showed a stock of its own | sell a service, take it back | no stock | the return note put it on the shelf like goods | the stock of a service stays nought; an older wrong figure is put right at the next save | r150 5/5 | stock 1 | stock 0 | FIXED | index.html (lekha27) |
-| AUD-014 | P4 | 1 | Journal | The list button did nothing when there was no journal entry | press List on an empty journal page | an answer | no answer for the empty case | it says so | r146 8 | nothing | says it | FIXED | index.html |
+| AUD-014 | P4 | 1 | Journal | The list button of the journal page moves nothing when the list is in sight already | press List on an empty journal page | an answer | the list stands on the same page, below the entry lines | left as it is; an earlier repair of this phase has no effect because the card of the list is always there. A short sign on the list would be better | r146 8 | nothing moves | nothing moves | OPEN, harmless | index.html (stDraw) |
 | AUD-015 | P3 | 2.2.10 | Keyboard | In the designer the rows of the sample bills counted as rows to walk on, though the arrows never reach them | walk the designer page with the arrows | every line reached | pictures of a bill were not left out | left out | r57 1 | 67 of 68 | 68 of 68 | FIXED | engine |
 | AUD-016 | P3 | all | Tests | Test browsers could reach the internet and the live server | run an older test with the internet on | no outside address is asked | no wall | every test browser is cut off from all other addresses | all | open | closed | FIXED | pr3-tests/two.js, lekha-tests/app.js, all.js |
 | AUD-017 | P3 | 2.2.8 | Backup | When the drive was pulled out while a backup was written, the message was an English word of the browser | pull the drive out while the backup is written | a clear message | the error was shown as it came | said in the language of the person, with what to do | r145 f | "gone" | Hindi and English, with the next step | FIXED | index.html (bkErr) |
 | AUD-018 | P3 | 2.2.8 | Screens | The button "Open" of the daily tasks was cut in a very small window (1024 x 768 at 175 per cent, English) | open Help in English in 585 x 438 | whole button | it was pressed together by the text | keeps its width | r151 en 1/3 | cut | not cut | FIXED | index.html (css2211) |
 | AUD-019 | P4 | 2.2.9 | Complaints | Pictures of closed complaints stayed for ever | close a complaint with a picture and wait | it can go | no rule | the owner can set the days | r113 w1 | stays | goes after the days | FIXED | commercial-service/pro.js, plans.js, panel.js |
+| AUD-020 | P4 | 2 | Foreign currency | "Save" in the window for the currency of a bill said nothing when no bill was chosen | open the currency of a bill, press Save without choosing | an answer | no answer for the empty case | it says what to choose | r146 fx | nothing | says it | FIXED | index.html (lekha2) |
+| AUD-021 | P4 | 1 | Purchase | "Preview" of a purchase without goods said nothing | open a new purchase, press Preview | an answer | no answer for the empty case | it says what is missing | r146 purch | nothing | says it | FIXED | index.html (pvDo) |
+| AUD-022 | P4 | 2 | Financial year | The button of the running year said nothing when that year was open already | open Data, press the button of the running year | an answer | a button without work | it says so | r146 data | nothing | says it | FIXED | index.html (fyListShow) |
 | AUD-007 | P2 | 2 | Performance | Trial balance did not finish with five lakh bills and 20,000 customers in the time of the measurement (15 minutes) | open the trial balance with five lakh bills | some seconds | the name and group of every account were looked for in the whole list again and again | lookups by key, one reading for one report; quick and plain way compared in r144 | vol 500000 | not finished | about 3 seconds (PERFORMANCE_BEFORE_AFTER.md) | FIXED | index.html |
 | AUD-008 | P3 | 1 | Receipt | The older receipt form used a date that does not exist (the form is no longer reached from the menu) | save the older receipt form with an empty date | the date of the form | wrong name in the code | the date of the form is used | code audit | - | - | FIXED | index.html (saveRcpt) |

@@ -1,11 +1,11 @@
 {
- "commit": "3cbbdd84dc93b728ff4fea48bd6d0b9fe3a47595",
+ "commit": "5803d1843e208d9eebe707869d61af358db45fc2",
  "uncommitted": false,
  "app": "28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42",
  "browser": "Google Chrome, version 159.0.8154.113",
  "node": "v26.13.0",
  "windows": "10.0.26300",
- "started": "2027-01-02T02:34:06.816Z",
+ "started": "2027-01-02T02:55:45.171Z",
  "summary": {
   "files": 62,
   "planned": 62,
@@ -13,22 +13,10 @@
   "FAIL": 2,
   "KNOWN FAIL": 0,
   "NOT TESTED": 0,
-  "checksPassed": 423,
-  "minutes": 15.1
+  "checksPassed": 424,
+  "minutes": 12.6
  },
  "tests": [
-  {
-   "group": "G",
-   "test": "r146 2/24",
-   "status": "FAIL",
-   "passed": 0,
-   "failed": 1,
-   "seconds": 0,
-   "fails": [
-    "FAIL stopped: Error: port 33010 is in use by another test or program"
-   ],
-   "text": "text/r146_2_24.txt"
-  },
   {
    "group": "G",
    "test": "r146 3/24",
@@ -41,23 +29,23 @@
   },
   {
    "group": "G",
+   "test": "r146 2/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 45,
+   "fails": [],
+   "text": "text/r146_2_24.txt"
+  },
+  {
+   "group": "G",
    "test": "r146 5/24",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 46,
+   "seconds": 45,
    "fails": [],
    "text": "text/r146_5_24.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 1/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 63,
-   "fails": [],
-   "text": "text/r146_1_24.txt"
   },
   {
    "group": "G",
@@ -68,6 +56,16 @@
    "seconds": 17,
    "fails": [],
    "text": "text/r146_6_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 70,
+   "fails": [],
+   "text": "text/r146_1_24.txt"
   },
   {
    "group": "G",
@@ -82,22 +80,14 @@
   {
    "group": "G",
    "test": "r146 8/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 50,
-   "fails": [],
+   "status": "FAIL",
+   "passed": 1,
+   "failed": 1,
+   "seconds": 48,
+   "fails": [
+    "FAIL ui every control of 3 screens (94 controls) does something and nothing breaks :: expected [] · actual [[\"jv\",\"सूची\",\"NOTHING HAPPENS\"]]"
+   ],
    "text": "text/r146_8_24.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 4/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 138,
-   "fails": [],
-   "text": "text/r146_4_24.txt"
   },
   {
    "group": "G",
@@ -111,13 +101,13 @@
   },
   {
    "group": "G",
-   "test": "r146 9/24",
+   "test": "r146 4/24",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 91,
+   "seconds": 138,
    "fails": [],
-   "text": "text/r146_9_24.txt"
+   "text": "text/r146_4_24.txt"
   },
   {
    "group": "G",
@@ -125,9 +115,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 21,
+   "seconds": 22,
    "fails": [],
    "text": "text/r146_12_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 9/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 96,
+   "fails": [],
+   "text": "text/r146_9_24.txt"
   },
   {
    "group": "G",
@@ -135,19 +135,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 65,
+   "seconds": 70,
    "fails": [],
    "text": "text/r146_11_24.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 13/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 60,
-   "fails": [],
-   "text": "text/r146_13_24.txt"
   },
   {
    "group": "G",
@@ -155,9 +145,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 55,
+   "seconds": 53,
    "fails": [],
    "text": "text/r146_14_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 13/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 68,
+   "fails": [],
+   "text": "text/r146_13_24.txt"
   },
   {
    "group": "G",
@@ -165,19 +165,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 47,
+   "seconds": 52,
    "fails": [],
    "text": "text/r146_15_24.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 18/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 22,
-   "fails": [],
-   "text": "text/r146_18_24.txt"
   },
   {
    "group": "G",
@@ -185,9 +175,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 43,
+   "seconds": 45,
    "fails": [],
    "text": "text/r146_16_24.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 18/24",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 20,
+   "fails": [],
+   "text": "text/r146_18_24.txt"
   },
   {
    "group": "G",
@@ -195,7 +195,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 22,
+   "seconds": 20,
    "fails": [],
    "text": "text/r146_19_24.txt"
   },
@@ -205,19 +205,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 26,
+   "seconds": 27,
    "fails": [],
    "text": "text/r146_20_24.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 17/24",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 65,
-   "fails": [],
-   "text": "text/r146_17_24.txt"
   },
   {
    "group": "G",
@@ -225,7 +215,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 19,
+   "seconds": 17,
    "fails": [],
    "text": "text/r146_22_24.txt"
   },
@@ -235,7 +225,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 17,
+   "seconds": 18,
    "fails": [],
    "text": "text/r146_23_24.txt"
   },
@@ -245,7 +235,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 44,
+   "seconds": 45,
    "fails": [],
    "text": "text/r146_21_24.txt"
   },
@@ -255,29 +245,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 18,
+   "seconds": 19,
    "fails": [],
    "text": "text/r146_24_24.txt"
   },
   {
    "group": "G",
-   "test": "r146 1/1 settings#1/8",
+   "test": "r146 17/24",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 68,
+   "seconds": 104,
    "fails": [],
-   "text": "text/r146_1_1_settings_1_8.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 1/1 settings#2/8",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 63,
-   "fails": [],
-   "text": "text/r146_1_1_settings_2_8.txt"
+   "text": "text/r146_17_24.txt"
   },
   {
    "group": "G",
@@ -285,19 +265,21 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 72,
+   "seconds": 70,
    "fails": [],
    "text": "text/r146_1_1_settings_4_8.txt"
   },
   {
    "group": "G",
-   "test": "r146 1/1 settings#5/8",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 69,
-   "fails": [],
-   "text": "text/r146_1_1_settings_5_8.txt"
+   "test": "r146 1/1 settings#1/8",
+   "status": "FAIL",
+   "passed": 1,
+   "failed": 1,
+   "seconds": 130,
+   "fails": [
+    "FAIL ui every control of 1 screens (28 controls) does something and nothing breaks :: expected [] · actual [[\"settings\",\"फ़ोल्डर चुनें\",\"NOTHING HAPPENS\"]]"
+   ],
+   "text": "text/r146_1_1_settings_1_8.txt"
   },
   {
    "group": "G",
@@ -305,29 +287,29 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 150,
+   "seconds": 137,
    "fails": [],
    "text": "text/r146_1_1_settings_3_8.txt"
   },
   {
    "group": "G",
-   "test": "r146 1/1 settings#7/8",
+   "test": "r146 1/1 settings#2/8",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 72,
+   "seconds": 140,
    "fails": [],
-   "text": "text/r146_1_1_settings_7_8.txt"
+   "text": "text/r146_1_1_settings_2_8.txt"
   },
   {
    "group": "G",
-   "test": "r146 1/1 settings#6/8",
+   "test": "r146 1/1 settings#5/8",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 93,
+   "seconds": 66,
    "fails": [],
-   "text": "text/r146_1_1_settings_6_8.txt"
+   "text": "text/r146_1_1_settings_5_8.txt"
   },
   {
    "group": "G",
@@ -335,19 +317,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 23,
+   "seconds": 17,
    "fails": [],
    "text": "text/r146_1_1_dz_1_8.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 1/1 dz#3/8",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 20,
-   "fails": [],
-   "text": "text/r146_1_1_dz_3_8.txt"
   },
   {
    "group": "G",
@@ -361,11 +333,21 @@
   },
   {
    "group": "G",
+   "test": "r146 1/1 dz#3/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 22,
+   "fails": [],
+   "text": "text/r146_1_1_dz_3_8.txt"
+  },
+  {
+   "group": "G",
    "test": "r146 1/1 settings#8/8",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 105,
+   "seconds": 108,
    "fails": [],
    "text": "text/r146_1_1_settings_8_8.txt"
   },
@@ -375,9 +357,29 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 18,
+   "seconds": 19,
    "fails": [],
    "text": "text/r146_1_1_dz_4_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#6/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 130,
+   "fails": [],
+   "text": "text/r146_1_1_settings_6_8.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 settings#7/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 126,
+   "fails": [],
+   "text": "text/r146_1_1_settings_7_8.txt"
   },
   {
    "group": "G",
@@ -385,7 +387,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 18,
+   "seconds": 17,
    "fails": [],
    "text": "text/r146_1_1_dz_5_8.txt"
   },
@@ -395,7 +397,7 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 17,
+   "seconds": 18,
    "fails": [],
    "text": "text/r146_1_1_dz_7_8.txt"
   },
@@ -405,19 +407,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 26,
+   "seconds": 27,
    "fails": [],
    "text": "text/r146_1_1_purch_1_4.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 1/1 dz#6/8",
-   "status": "PASS",
-   "passed": 2,
-   "failed": 0,
-   "seconds": 64,
-   "fails": [],
-   "text": "text/r146_1_1_dz_6_8.txt"
   },
   {
    "group": "G",
@@ -425,19 +417,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 25,
+   "seconds": 23,
    "fails": [],
    "text": "text/r146_1_1_purch_2_4.txt"
   },
   {
    "group": "G",
-   "test": "r146 1/1 dz#8/8",
+   "test": "r146 1/1 dz#6/8",
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 72,
+   "seconds": 61,
    "fails": [],
-   "text": "text/r146_1_1_dz_8_8.txt"
+   "text": "text/r146_1_1_dz_6_8.txt"
   },
   {
    "group": "G",
@@ -445,21 +437,9 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 28,
+   "seconds": 26,
    "fails": [],
    "text": "text/r146_1_1_purch_3_4.txt"
-  },
-  {
-   "group": "G",
-   "test": "r146 1/1 self",
-   "status": "FAIL",
-   "passed": 1,
-   "failed": 1,
-   "seconds": 18,
-   "fails": [
-    "FAIL self the test finds a dead button, a missing function and a box that runs typed code :: expected [\"box\",\"broken\",\"dead\"] · actual [\"box\",\"broken\"]"
-   ],
-   "text": "text/r146_1_1_self.txt"
   },
   {
    "group": "G",
@@ -467,9 +447,19 @@
    "status": "PASS",
    "passed": 2,
    "failed": 0,
-   "seconds": 27,
+   "seconds": 25,
    "fails": [],
    "text": "text/r146_1_1_purch_4_4.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 self",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 17,
+   "fails": [],
+   "text": "text/r146_1_1_self.txt"
   },
   {
    "group": "G",
@@ -477,9 +467,19 @@
    "status": "PASS",
    "passed": 6,
    "failed": 0,
-   "seconds": 15,
+   "seconds": 11,
    "fails": [],
    "text": "text/r147_a.txt"
+  },
+  {
+   "group": "G",
+   "test": "r146 1/1 dz#8/8",
+   "status": "PASS",
+   "passed": 2,
+   "failed": 0,
+   "seconds": 66,
+   "fails": [],
+   "text": "text/r146_1_1_dz_8_8.txt"
   },
   {
    "group": "G",
@@ -487,7 +487,7 @@
    "status": "PASS",
    "passed": 6,
    "failed": 0,
-   "seconds": 8,
+   "seconds": 6,
    "fails": [],
    "text": "text/r147_c.txt"
   },
@@ -497,9 +497,19 @@
    "status": "PASS",
    "passed": 12,
    "failed": 0,
-   "seconds": 27,
+   "seconds": 17,
    "fails": [],
    "text": "text/r147_b.txt"
+  },
+  {
+   "group": "G",
+   "test": "r152",
+   "status": "PASS",
+   "passed": 6,
+   "failed": 0,
+   "seconds": 10,
+   "fails": [],
+   "text": "text/r152.txt"
   },
   {
    "group": "G",
@@ -507,7 +517,7 @@
    "status": "PASS",
    "passed": 10,
    "failed": 0,
-   "seconds": 19,
+   "seconds": 14,
    "fails": [],
    "text": "text/r149.txt"
   },
@@ -517,19 +527,9 @@
    "status": "PASS",
    "passed": 18,
    "failed": 0,
-   "seconds": 26,
+   "seconds": 22,
    "fails": [],
    "text": "text/r148.txt"
-  },
-  {
-   "group": "G",
-   "test": "r152",
-   "status": "PASS",
-   "passed": 6,
-   "failed": 0,
-   "seconds": 12,
-   "fails": [],
-   "text": "text/r152.txt"
   },
   {
    "group": "G",
@@ -537,7 +537,7 @@
    "status": "PASS",
    "passed": 25,
    "failed": 0,
-   "seconds": 26,
+   "seconds": 21,
    "fails": [],
    "text": "text/r150_1_5.txt"
   },
@@ -547,7 +547,7 @@
    "status": "PASS",
    "passed": 25,
    "failed": 0,
-   "seconds": 29,
+   "seconds": 21,
    "fails": [],
    "text": "text/r150_2_5.txt"
   },
@@ -557,7 +557,7 @@
    "status": "PASS",
    "passed": 25,
    "failed": 0,
-   "seconds": 25,
+   "seconds": 20,
    "fails": [],
    "text": "text/r150_3_5.txt"
   },
@@ -567,7 +567,7 @@
    "status": "PASS",
    "passed": 25,
    "failed": 0,
-   "seconds": 31,
+   "seconds": 21,
    "fails": [],
    "text": "text/r150_4_5.txt"
   },
@@ -577,7 +577,7 @@
    "status": "PASS",
    "passed": 22,
    "failed": 0,
-   "seconds": 25,
+   "seconds": 20,
    "fails": [],
    "text": "text/r150_5_5.txt"
   },
@@ -587,7 +587,7 @@
    "status": "PASS",
    "passed": 26,
    "failed": 0,
-   "seconds": 71,
+   "seconds": 59,
    "fails": [],
    "text": "text/r151_hi_1_3.txt"
   },
@@ -597,7 +597,7 @@
    "status": "PASS",
    "passed": 26,
    "failed": 0,
-   "seconds": 64,
+   "seconds": 59,
    "fails": [],
    "text": "text/r151_en_1_3.txt"
   },
@@ -607,7 +607,7 @@
    "status": "PASS",
    "passed": 26,
    "failed": 0,
-   "seconds": 64,
+   "seconds": 59,
    "fails": [],
    "text": "text/r151_hi_2_3.txt"
   },

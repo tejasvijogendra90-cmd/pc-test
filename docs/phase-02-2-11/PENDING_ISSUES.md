@@ -2,11 +2,14 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 ## Faults
-None open. No P0 and no P1 is open.
+| No. | Class | Phase | Part | What was seen | How to see it | Expected | Cause | What was done | Test | Before | After | State | File |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AUD-014 | P4 | 1 | Journal | The list button of the journal page moves nothing when the list is in sight already | press List on an empty journal page | an answer | the list stands on the same page, below the entry lines | left as it is; an earlier repair of this phase has no effect because the card of the list is always there. A short sign on the list would be better | r146 8 | nothing moves | nothing moves | OPEN, harmless | index.html (stDraw) |
+
 
 ## Requirements not complete
 

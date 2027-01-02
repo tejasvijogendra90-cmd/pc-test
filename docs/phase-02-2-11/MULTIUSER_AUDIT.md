@@ -2,10 +2,10 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
-**22 runs, 21 passed, 254 checks.** **All of it SIMULATED**: separate browser programs and services on one computer. A real shop network with two computers: NOT TESTED.
+**22 runs, 22 passed, 257 checks.** **All of it SIMULATED**: separate browser programs and services on one computer. A real shop network with two computers: NOT TESTED.
 
 Five licences of 15 computers each (15, 30, 45, 60, 75), the last place, stopping and switching on: r125 b10 to b22. Two people on one bill, numbers, stock, the network cut off: r95, r108, r109.
 
@@ -135,7 +135,7 @@ Five licences of 15 computers each (15, 30, 45, 60, 75), the last place, stoppin
 - PASS d1 the computer is taken off: its window goes back to the joining page and shows no book
 - PASS console no error in the browser console
 
-**r125 b: FAIL, 9 checks**
+**r125 b: PASS, 10 checks**
 
 - PASS c1 without the program no page asks this computer anything, also not at a login
 - PASS c2 an account is made and the plan for several people bought
@@ -145,18 +145,19 @@ Five licences of 15 computers each (15, 30, 45, 60, 75), the last place, stoppin
 - PASS c6 the page of the uninstaller asks first; "keep" erases nothing
 - PASS c6b a link with "auto" from anywhere else, with no uninstaller waiting: it asks, nothing is erased
 - PASS c7 taken off with "erase": the uninstaller waits, the page erases only the practice data and tells it
-- FAIL c7b the real books beside it are the same, store by store
+- PASS c7b the real books beside it are the same, store by store
 - PASS console no error in the browser console
 
-**r125 a: PASS, 13 checks**
+**r125 a: PASS, 15 checks**
 
-- NOT TESTED the Windows program: this computer does not let an unsigned program run (UNKNOWN)
-- PASS b1 the small program answers the app's page, and its key stays the same after a restart
+- PASS b1 the Windows program answers the app's page, and its key stays the same after a restart
 - PASS b2 other pages, pages without a name and other words get nothing
+- PASS b3 the key cannot be taken out of Windows
 - PASS b4 a browser that is logged in already is known as this computer as soon as the program is there; the second one is the same computer without a code
 - PASS b5 a proof made for one browser is of no use to another, nor a false one
 - PASS b6 two browsers joined with a code before stay together when the program comes
 - PASS b7 a blocked computer stays blocked, also for a new browser on it
+- PASS b8 putting it on and taking it off again (test folder): the file comes and goes, and without the erasing page it says honestly that nothing was erased
 - PASS b20 one licence 15, two 30, three 45, four 60, five 75 computers
 - PASS b21 75 computers come in, the 76th does not (Simulated)
 - PASS b22 two computers ask for the last place at the same moment: only one gets it (20 times)

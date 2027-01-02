@@ -1,5 +1,5 @@
-by level 21 27 4
-PASS ui every control of 3 screens (52 controls) does something and nothing breaks :: expected [] · actual []
-seconds 76 bad 0 not reached again 9 [["cn","0"],["pos","Close"],["pos","प्रिंट / PDF"],["pos","संदेश भेजें"],["pos","शेयर करें"],["pos","ℹ️ जानकारी"],["pos","बदलें"],["pos","नकल बनाएँ"],["pos","🖨️ PDF, कॉपियाँ और दूसरे डिज़ाइन"]]
+by level 21 28 4
+PASS ui every control of 3 screens (53 controls) does something and nothing breaks :: expected [] · actual []
+seconds 83 bad 0 not reached again 10 [["cn","0"],["pos","Close"],["pos","प्रिंट / PDF"],["pos","संदेश भेजें"],["pos","शेयर करें"],["pos","ℹ️ जानकारी"],["pos","बदलें"],["pos","नकल बनाएँ"],["pos","🖨️ PDF, कॉपियाँ और दूसरे डिज़ाइन"],["pos","📎 फ़ाइल / फ़ोटो जोड़ें"]]
 PASS no error in the browser console :: []
 == r146: 2 of 2 passed

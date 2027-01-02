@@ -2,8 +2,8 @@
 
 A product by REJOTEJ SOFTWARE. Version stays 1.1.11. Not merged into `main`, not live.
 
-- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `6767d8d`. App tested (SHA-256): `846011a1f4c355b2db54fe49f2c811fa15fe49cc3fd48c3b2c10b1431a2d9f02`.
-- Tested 2027-01-01, Google Chrome, version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
+- Branch `feature/pc-complete-audit-phase-02-2-11`, started from `0b81c53`. Last commit of program and tests: `8a914a6`. App tested (SHA-256): `28c5c3ded916c225347ea00ec80126b362adaf4caff76db3b4fc6d7dbb92fc42`.
+- Tested 2027-01-02, browser version 159.0.8154.113, Node v26.13.0, Windows. All shops, people and payments are invented; several computers are **SIMULATED on one computer**.
 
 **10 runs, 10 passed, 113 checks.**
 
@@ -47,6 +47,14 @@ Print preview: r138 a. Same pages as the PDF.
 - PASS a10 a shop with its own book never sees the word DEMO on a page
 - PASS no error in the browser console
 
+**r138 d: PASS, 5 checks**
+
+- PASS d1 DEMO: the layer stands on every page of every style, also on a roll
+- PASS d2 a design that tries to cover it (a white box over the whole page, highest layer) stays under it
+- PASS d3 printed and as PDF: the layer is there too
+- PASS d4 the designer opens in the DEMO as well
+- PASS no error in the browser console
+
 **r138 b: PASS, 15 checks**
 
 - PASS b-a4 PDF page in the real size: a4
@@ -57,20 +65,12 @@ Print preview: r138 a. Same pages as the PDF.
 - PASS b-dot PDF page in the real size: dot
 - PASS b-th80 PDF of a roll: 80 mm wide, as long as the bill
 - PASS b50 50 items: two pages in the PDF
-- PASS    479 KB, 211 ms
+- PASS    479 KB, 367 ms
 - PASS b500 500 items: every page in the PDF
-- PASS    3964 KB, 1313 ms
+- PASS    3964 KB, 1012 ms
 - PASS b-note credit and debit note show the number and day of the original bill
 - PASS b-num receipt, payment, credit and debit note, journal: the number and the day stand on it in every style
 - PASS b-line the picture in the PDF is not empty: dark points stand on the page
-- PASS no error in the browser console
-
-**r138 d: PASS, 5 checks**
-
-- PASS d1 DEMO: the layer stands on every page of every style, also on a roll
-- PASS d2 a design that tries to cover it (a white box over the whole page, highest layer) stays under it
-- PASS d3 printed and as PDF: the layer is there too
-- PASS d4 the designer opens in the DEMO as well
 - PASS no error in the browser console
 
 **r147 a: PASS, 6 checks**
@@ -80,15 +80,6 @@ Print preview: r138 a. Same pages as the PDF.
 - PASS a2 each of the 122 words stands in the file where it is seen on the page
 - PASS a3 report: Hindi names and amounts can be found
 - PASS a4 the file holds no date of making, no path and no name of this computer
-- PASS no error in the browser console
-
-**r147 c: PASS, 6 checks**
-
-- PASS c-bill DEMO bill: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file
-- PASS c-bill-d DEMO bill: the word DEMO can be found
-- PASS c-report DEMO report: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file
-- PASS c-report-d DEMO report: the word DEMO can be found
-- PASS c-n there were hidden things to look for
 - PASS no error in the browser console
 
 **r147 b: PASS, 12 checks**
@@ -103,5 +94,14 @@ Print preview: r138 a. Same pages as the PDF.
 - PASS b-th80 words in a PDF on th80
 - PASS b-th58 words in a PDF on th58
 - PASS b1000 1,000 items on 24 pages: each item can be found
-- PASS    7945 KB, 2819 ms
+- PASS    7945 KB, 1853 ms
+- PASS no error in the browser console
+
+**r147 c: PASS, 6 checks**
+
+- PASS c-bill DEMO bill: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file
+- PASS c-bill-d DEMO bill: the word DEMO can be found
+- PASS c-report DEMO report: none of 7 hidden names, numbers and addresses is in the words or the bytes of the file
+- PASS c-report-d DEMO report: the word DEMO can be found
+- PASS c-n there were hidden things to look for
 - PASS no error in the browser console

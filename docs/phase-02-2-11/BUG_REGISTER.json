@@ -1,7 +1,7 @@
 [
  {
   "id": "AUD-001",
-  "class": "P1",
+  "class": "P0",
   "area": "Saving",
   "what": "With the disk full, a sale, a purchase, a receipt and a counter sale were called saved though nothing was written",
   "rootCause": "the message was given before the store had answered; the warning came only once",
@@ -10,7 +10,10 @@
   "before": "r145 b: 2 of 10",
   "after": "r145 b: 10 of 10",
   "state": "FIXED",
-  "file": "index.html (lekha25, flushSave)"
+  "file": "index.html (lekha25, flushSave)",
+  "phase": "all",
+  "steps": "fill the disk of the test browser, save a bill",
+  "expected": "\"not saved\", the form stays"
  },
  {
   "id": "AUD-002",
@@ -23,7 +26,10 @@
   "before": "r145 c: 4 of 6",
   "after": "r145 c: 6 of 6",
   "state": "FIXED",
-  "file": "index.html (lekha25)"
+  "file": "index.html (lekha25)",
+  "phase": "all",
+  "steps": "stop the program inside the save, after the stock",
+  "expected": "nothing half done"
  },
  {
   "id": "AUD-003",
@@ -36,7 +42,10 @@
   "before": "r145 a: 4 of 8",
   "after": "r145 a: 8 of 8",
   "state": "FIXED",
-  "file": "index.html (lekha22, lekha25)"
+  "file": "index.html (lekha22, lekha25)",
+  "phase": "2.2.10",
+  "steps": "let the keeping of the design fail, save a bill",
+  "expected": "the person is told"
  },
  {
   "id": "AUD-004",
@@ -49,7 +58,10 @@
   "before": "FAIL",
   "after": "PASS",
   "state": "FIXED",
-  "file": "index.html (lekha20)"
+  "file": "index.html (lekha20)",
+  "phase": "2.2.10",
+  "steps": "let the copy of the company fail once, save again",
+  "expected": "the copy is made"
  },
  {
   "id": "AUD-005",
@@ -62,7 +74,10 @@
   "before": "no note",
   "after": "note shown",
   "state": "FIXED",
-  "file": "index.html (lekha25)"
+  "file": "index.html (lekha25)",
+  "phase": "2.2.10",
+  "steps": "open a bill older than the first copy of the company",
+  "expected": "the limit is said"
  },
  {
   "id": "AUD-006",
@@ -75,7 +90,10 @@
   "before": "-",
   "after": "PASS",
   "state": "FIXED",
-  "file": "index.html (storedBook)"
+  "file": "index.html (storedBook)",
+  "phase": "2.2.8",
+  "steps": "only the small store is full, save, open again",
+  "expected": "the newest book"
  },
  {
   "id": "AUD-009",
@@ -88,7 +106,10 @@
   "before": "no words",
   "after": "r147 b 12 of 12, c 6 of 6, a: one check only had its tolerance changed and was not run again after that",
   "state": "FIXED",
-  "file": "index.html (pdftext)"
+  "file": "index.html (pdftext)",
+  "phase": "2.2.10",
+  "steps": "search a word in a PDF",
+  "expected": "found"
  },
  {
   "id": "AUD-010",
@@ -101,7 +122,10 @@
   "before": "asked",
   "after": "r125 b 10 of 10; the finished Setup itself NOT TESTED (Windows refuses an unsigned program)",
   "state": "FIXED IN THE PAGE",
-  "file": "demo0, RejobahiSetup.cs"
+  "file": "demo0, RejobahiSetup.cs",
+  "phase": "2.2.9",
+  "steps": "take the program off without choosing anything",
+  "expected": "practice data gone, real data there"
  },
  {
   "id": "AUD-011",
@@ -114,7 +138,10 @@
   "before": "-",
   "after": "r148 16 of 16",
   "state": "FIXED",
-  "file": "index.html (lekha27)"
+  "file": "index.html (lekha27)",
+  "phase": "2.2.9",
+  "steps": "change an old entry of the record",
+  "expected": "it is seen"
  },
  {
   "id": "AUD-012",
@@ -127,7 +154,10 @@
   "before": "FAIL",
   "after": "PASS",
   "state": "FIXED",
-  "file": "index.html (pcInstall)"
+  "file": "index.html (pcInstall)",
+  "phase": "1",
+  "steps": "press Install where the browser refuses",
+  "expected": "no error"
  },
  {
   "id": "AUD-013",
@@ -140,20 +170,26 @@
   "before": "stock 1",
   "after": "stock 0",
   "state": "FIXED",
-  "file": "index.html (lekha27)"
+  "file": "index.html (lekha27)",
+  "phase": "2",
+  "steps": "sell a service, take it back",
+  "expected": "no stock"
  },
  {
   "id": "AUD-014",
   "class": "P4",
   "area": "Journal",
-  "what": "The list button did nothing when there was no journal entry",
-  "rootCause": "no answer for the empty case",
-  "fix": "it says so",
+  "what": "The list button of the journal page moves nothing when the list is in sight already",
+  "rootCause": "the list stands on the same page, below the entry lines",
+  "fix": "left as it is; an earlier repair of this phase has no effect because the card of the list is always there. A short sign on the list would be better",
   "test": "r146 8",
-  "before": "nothing",
-  "after": "says it",
-  "state": "FIXED",
-  "file": "index.html"
+  "before": "nothing moves",
+  "after": "nothing moves",
+  "state": "OPEN, harmless",
+  "file": "index.html (stDraw)",
+  "phase": "1",
+  "steps": "press List on an empty journal page",
+  "expected": "an answer"
  },
  {
   "id": "AUD-015",
@@ -166,7 +202,10 @@
   "before": "67 of 68",
   "after": "68 of 68",
   "state": "FIXED",
-  "file": "engine"
+  "file": "engine",
+  "phase": "2.2.10",
+  "steps": "walk the designer page with the arrows",
+  "expected": "every line reached"
  },
  {
   "id": "AUD-016",
@@ -179,7 +218,10 @@
   "before": "open",
   "after": "closed",
   "state": "FIXED",
-  "file": "pr3-tests/two.js, lekha-tests/app.js, all.js"
+  "file": "pr3-tests/two.js, lekha-tests/app.js, all.js",
+  "phase": "all",
+  "steps": "run an older test with the internet on",
+  "expected": "no outside address is asked"
  },
  {
   "id": "AUD-017",
@@ -192,7 +234,10 @@
   "before": "\"gone\"",
   "after": "Hindi and English, with the next step",
   "state": "FIXED",
-  "file": "index.html (bkErr)"
+  "file": "index.html (bkErr)",
+  "phase": "2.2.8",
+  "steps": "pull the drive out while the backup is written",
+  "expected": "a clear message"
  },
  {
   "id": "AUD-018",
@@ -205,7 +250,10 @@
   "before": "cut",
   "after": "not cut",
   "state": "FIXED",
-  "file": "index.html (css2211)"
+  "file": "index.html (css2211)",
+  "phase": "2.2.8",
+  "steps": "open Help in English in 585 x 438",
+  "expected": "whole button"
  },
  {
   "id": "AUD-019",
@@ -218,7 +266,58 @@
   "before": "stays",
   "after": "goes after the days",
   "state": "FIXED",
-  "file": "commercial-service/pro.js, plans.js, panel.js"
+  "file": "commercial-service/pro.js, plans.js, panel.js",
+  "phase": "2.2.9",
+  "steps": "close a complaint with a picture and wait",
+  "expected": "it can go"
+ },
+ {
+  "id": "AUD-020",
+  "class": "P4",
+  "area": "Foreign currency",
+  "what": "\"Save\" in the window for the currency of a bill said nothing when no bill was chosen",
+  "rootCause": "no answer for the empty case",
+  "fix": "it says what to choose",
+  "test": "r146 fx",
+  "before": "nothing",
+  "after": "says it",
+  "state": "FIXED",
+  "file": "index.html (lekha2)",
+  "phase": "2",
+  "steps": "open the currency of a bill, press Save without choosing",
+  "expected": "an answer"
+ },
+ {
+  "id": "AUD-021",
+  "class": "P4",
+  "area": "Purchase",
+  "what": "\"Preview\" of a purchase without goods said nothing",
+  "rootCause": "no answer for the empty case",
+  "fix": "it says what is missing",
+  "test": "r146 purch",
+  "before": "nothing",
+  "after": "says it",
+  "state": "FIXED",
+  "file": "index.html (pvDo)",
+  "phase": "1",
+  "steps": "open a new purchase, press Preview",
+  "expected": "an answer"
+ },
+ {
+  "id": "AUD-022",
+  "class": "P4",
+  "area": "Financial year",
+  "what": "The button of the running year said nothing when that year was open already",
+  "rootCause": "a button without work",
+  "fix": "it says so",
+  "test": "r146 data",
+  "before": "nothing",
+  "after": "says it",
+  "state": "FIXED",
+  "file": "index.html (fyListShow)",
+  "phase": "2",
+  "steps": "open Data, press the button of the running year",
+  "expected": "an answer"
  },
  {
   "id": "AUD-007",
@@ -231,7 +330,10 @@
   "before": "not finished",
   "after": "about 3 seconds (PERFORMANCE_BEFORE_AFTER.md)",
   "state": "FIXED",
-  "file": "index.html"
+  "file": "index.html",
+  "phase": "2",
+  "steps": "open the trial balance with five lakh bills",
+  "expected": "some seconds"
  },
  {
   "id": "AUD-008",
@@ -244,6 +346,9 @@
   "before": "-",
   "after": "-",
   "state": "FIXED",
-  "file": "index.html (saveRcpt)"
+  "file": "index.html (saveRcpt)",
+  "phase": "1",
+  "steps": "save the older receipt form with an empty date",
+  "expected": "the date of the form"
  }
 ]
